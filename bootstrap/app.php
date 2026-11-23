@@ -51,7 +51,9 @@ return Application::configure(basePath: dirname(__DIR__))
             : null);
 
         // Two requests can both find a name free and both insert it; the unique
-        // index stops the second, and that is a conflict, not a server error.
+        // index stops the second, and that is a conflict, not a server error —
+        // nor a fault worth a stack trace in the log.
+        $exceptions->dontReport(UniqueConstraintViolationException::class);
         $exceptions->render(fn (UniqueConstraintViolationException $e, Request $request) => $request->is('api/*')
             ? response()->json(['message' => 'That is already taken.'], 409)
             : null);

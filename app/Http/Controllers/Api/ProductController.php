@@ -73,8 +73,6 @@ class ProductController extends Controller
         $data = $this->payload($request, self::RULES);
         $this->checkReferences($data);
 
-        $this->rejectTakenName(Product::class, 'Product', $data['name'], message: "The product {$data['name']} already exists.");
-
         $product = DB::transaction(function () use ($data) {
             $product = Product::create($data);
             $product->materials()->sync(array_unique($data['material_ids'] ?? []));
@@ -114,8 +112,6 @@ class ProductController extends Controller
         $data = $this->payload($request, self::RULES);
         $row = Product::find($product) ?? $this->fail(404, "Product #{$product} not found");
         $this->checkReferences($data);
-
-        $this->rejectTakenName(Product::class, 'Product', $data['name'], $row->id, "Product name '{$data['name']}' is already used by another product");
 
         DB::transaction(function () use ($row, $data) {
             $row->update([

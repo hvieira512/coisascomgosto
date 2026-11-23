@@ -1,5 +1,8 @@
 <?php
 
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+
 beforeEach(fn () => signIn());
 
 function productsNames(string $uri): array
@@ -184,6 +187,14 @@ describe('creating', function () {
             'name' => 'Vinho', 'description' => 'Outro', 'type_id' => productType()['id'], 'material_ids' => [$material['id']],
         ])->assertStatus(409);
     });
+
+    // Two requests can both find a name free; the index, not a check in PHP,
+    // is what settles that.
+    it('has the database refuse a duplicate name itself', function () {
+        $product = makeProduct('Vinho');
+
+        DB::table('products')->insert(['type_id' => $product['type']['id'], 'name' => 'Vinho', 'description' => '']);
+    })->throws(UniqueConstraintViolationException::class);
 
     it('refuses missing fields with 400', function (array $payload) {
         makeMaterial('Madeira');
