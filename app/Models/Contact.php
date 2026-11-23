@@ -14,7 +14,7 @@ class Contact extends Model
 
     public $incrementing = false;
 
-    protected $fillable = ['address', 'email', 'whatsapp', 'maps_url', 'facebook_url', 'instagram_url'];
+    protected $fillable = ['id', 'address', 'email', 'whatsapp', 'maps_url', 'facebook_url', 'instagram_url'];
 
     public static function shop(): ?self
     {
