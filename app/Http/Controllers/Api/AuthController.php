@@ -20,7 +20,8 @@ use Illuminate\Support\Facades\RateLimiter;
  */
 class AuthController extends Controller
 {
-    // Five wrong passwords for one username inside fifteen minutes.
+    // Five wrong passwords for one username from one address inside fifteen
+    // minutes: keyed on the username alone, a stranger could lock the owners out.
     public const FAILURES_ALLOWED = 5;
 
     public const WINDOW_SECONDS = 15 * 60;
@@ -42,7 +43,7 @@ class AuthController extends Controller
         ]);
         $username = $data['username'];
         $password = $data['password'] ?? '';
-        $key = "login:{$username}";
+        $key = "login:{$username}|{$request->ip()}";
 
         if (RateLimiter::tooManyAttempts($key, self::FAILURES_ALLOWED)) {
             $this->fail(429, 'Too many failed attempts for this username. Wait a few minutes and try again.');
