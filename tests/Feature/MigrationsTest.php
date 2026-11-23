@@ -36,7 +36,7 @@ function migrationsRun(): void
 /** A database the Flask app built, as far as the migration can tell, at the given migrations. */
 function migrationsFlaskDatabase(array $applied): void
 {
-    migrationsScratch()->statement('CREATE TABLE products (id INT PRIMARY KEY)');
+    migrationsScratch()->statement('CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(180) NOT NULL, KEY idx_products_name (name))');
     migrationsScratch()->statement('CREATE TABLE storefront_events (id BIGINT PRIMARY KEY, created_at DATETIME NOT NULL)');
     migrationsScratch()->statement('CREATE TABLE schema_migrations (filename VARCHAR(255) PRIMARY KEY)');
     foreach ($applied as $filename) {
