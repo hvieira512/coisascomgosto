@@ -84,6 +84,15 @@ describe('the contacts API', function () {
 
         expect(DB::table('contacts')->count())->toBe(1);
     });
+
+    // The schema seeds row 1; when it is gone, the update has to put it back.
+    it('creates the row when it is missing', function () {
+        DB::table('contacts')->delete();
+
+        $this->putJson('/api/contacts/', ['email' => 'novo@example.com'])->assertOk()->assertJsonPath('email', 'novo@example.com');
+
+        expect(DB::table('contacts')->pluck('id')->all())->toBe([1]);
+    });
 });
 
 describe('the landing page', function () {
