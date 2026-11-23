@@ -44,74 +44,10 @@ h3 {
     border-bottom-color: var(--ccg-blue-500);
 }
 
-/* ------------------------------------------------------------------
-   The hero: the round box in WebGL (js/store/hero-box.js), with a hand
-   nudging over it until somebody turns it. The photograph underneath is what
-   shows without WebGL.
-   ------------------------------------------------------------------ */
-
-.hero {
-    overflow-x: clip;
-}
-
-.hero-stage {
+/* The hero: the lid of the round box, cropped to its circle. */
+.hero-photo {
     width: min(100%, 26rem);
     aspect-ratio: 1 / 1;
-    /* Sideways drags turn the box; vertical ones still scroll the page. */
-    touch-action: pan-y;
-    cursor: grab;
-    user-select: none;
-}
-
-.hero-stage.is-dragging {
-    cursor: grabbing;
-}
-
-/* The prompt 3D viewers show (model-viewer's): a hand that appears after a
-   moment, nudges side to side over the box, and goes once the box is turned. */
-.hero-hand {
-    top: 68%;
-    left: 50%;
-    translate: -50% 0;
-    z-index: 1;
-    font-size: 2rem;
-    color: var(--bs-primary);
-    filter: drop-shadow(0 1px 2px rgba(255, 255, 255, .9));
-    pointer-events: none;
-    animation: hero-appear .5s ease 2.5s both, hero-nudge 2s ease-in-out 2.5s infinite;
-}
-
-.hero-stage.is-turned .hero-hand {
-    display: none;
-}
-
-@keyframes hero-appear {
-    from { opacity: 0; }
-}
-
-@keyframes hero-nudge {
-    0%, 100% { transform: translateX(-16px); }
-    50% { transform: translateX(16px); }
-}
-
-.hero-canvas,
-.hero-fallback {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-/* Wider than the stage, so the shadow the lid throws has somewhere to fall.
-   The stage stays the thing to grab; the overflow lets pointers through. */
-.hero-canvas {
-    left: -20%;
-    width: 140%;
-    pointer-events: none;
-}
-
-.hero-fallback {
     border-radius: 50%;
     object-fit: cover;
     object-position: 50% 52%;
@@ -796,8 +732,7 @@ a.card:hover {
     .strip-thumb,
     .variant-option,
     .collection-tile img,
-    .tile-scrim,
-    .hero-hand {
+    .tile-scrim {
         animation: none;
         transition: none;
     }
