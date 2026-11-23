@@ -396,11 +396,14 @@ with bcrypt.
 > the two-step page. The first step sends no password, and is not counted as a
 > failed attempt.
 >
-> **Wrong guesses are counted.** Five failures against one username inside
-> fifteen minutes and the next attempt answers `429`, right password included. A
-> successful sign-in clears the record, and refusals are not counted, so someone
-> who keeps knocking cannot hold the lockout open. Laravel's `RateLimiter` keeps
-> the count in `CACHE_STORE`.
+> **Wrong guesses are counted.** Five failures against one username from one
+> address inside fifteen minutes and the next attempt answers `429`, right
+> password included. A successful sign-in clears the record, and refusals are not
+> counted, so someone who keeps knocking cannot hold the lockout open; counted
+> per address, a stranger cannot lock the owners out either. Separately, one
+> address gets thirty login requests a minute, which caps how fast it can ask
+> which usernames exist. Laravel's `RateLimiter` keeps both counts in
+> `CACHE_STORE`.
 
 ### Conventions
 
@@ -431,7 +434,7 @@ name.
 | `403` | A session-authenticated write with no `X-Requested-With` header |
 | `404` | The resource, or something it references, does not exist |
 | `409` | Name (or variant) already taken, or a type still in use |
-| `429` | Too many failed logins for this username, or storefront events from this address |
+| `429` | Too many failed logins for this username, or login requests or storefront events from this address |
 
 Every error body has a `message`. An optional field sent as `null` is refused
 like any other wrong type: omit it instead.

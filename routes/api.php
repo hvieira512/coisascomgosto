@@ -75,7 +75,9 @@ Route::middleware('auth.api')->group(function () {
     Route::get('analytics/overview', [AnalyticsController::class, 'overview']);
 });
 
-Route::post('auth/login', [AuthController::class, 'login']);
+// The lockout counts wrong passwords only; this caps how fast one address can
+// ask which usernames exist.
+Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:30,1');
 Route::post('auth/refresh', [AuthController::class, 'refresh']);
 Route::post('auth/logout', [AuthController::class, 'logout']);
 

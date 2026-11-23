@@ -195,7 +195,7 @@ describe('guessing is counted', function () {
             authLogin(password: 'wrong');
         }
 
-        expect(RateLimiter::attempts('login:alice'))->toBe(AuthController::FAILURES_ALLOWED);
+        expect(RateLimiter::attempts('login:alice|127.0.0.1'))->toBe(AuthController::FAILURES_ALLOWED);
     });
 
     it('counts an unknown username too', function () {
@@ -204,6 +204,29 @@ describe('guessing is counted', function () {
         }
 
         authLogin('ghost', 'x')->assertStatus(429);
+    });
+
+    // A stranger guessing at the owners' username must not lock the owners out.
+    it('holds the lockout against the address that earned it', function () {
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.7']);
+        foreach (range(1, AuthController::FAILURES_ALLOWED) as $_) {
+            authLogin(password: 'wrong');
+        }
+        authLogin()->assertStatus(429);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1']);
+        authLogin()->assertOk();
+    });
+});
+
+// The lockout counts wrong passwords, so asking which usernames exist was free.
+describe('asking too often', function () {
+    it('refuses the thirty-first question from one address in a minute', function () {
+        foreach (range(1, 30) as $_) {
+            authLogin('ghost', null)->assertNotFound();
+        }
+
+        authLogin('ghost', null)->assertStatus(429);
     });
 });
 
