@@ -1,6 +1,7 @@
 @extends('layouts.store')
 
 @section('page_title', 'Peças')
+@section('description', 'Peças feitas à mão por encomenda. Preços sob consulta: fale connosco e dizemos-lhe tudo.')
 
 @section('content')
 <section class="section">

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Event;
+use App\Models\Product;
 use App\Models\ProductType;
 use Illuminate\View\View;
 
@@ -24,8 +25,15 @@ class StoreController extends Controller
         ]);
     }
 
+    /** The page is filled by its script; the piece is loaded here for the link preview. */
     public function product(int $product): View
     {
-        return view('store.product', ['productId' => $product]);
+        $piece = Product::with('variants.images')->find($product);
+
+        return view('store.product', [
+            'productId' => $product,
+            'product' => $piece,
+            'photo' => $piece?->variants->flatMap->images->first(),
+        ]);
     }
 }
