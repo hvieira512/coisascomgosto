@@ -81,7 +81,7 @@ class ColorSetController extends Controller
     public function destroy(int $colorSet): ColorSetResource
     {
         $set = $this->find($colorSet);
-        $set->remove();
+        $set->delete();
 
         return new ColorSetResource($set);
     }

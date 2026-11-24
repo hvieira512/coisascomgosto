@@ -53,7 +53,7 @@ class ProductVariantController extends Controller
         $row = ProductVariant::where(['id' => $variant, 'product_id' => $product])->first()
             ?? $this->fail(404, "Variant #{$variant} does not belong to product #{$product}");
         $row->load(['colorSet.colors', 'images']);
-        $row->remove();
+        $row->delete();
 
         return new VariantResource($row);
     }

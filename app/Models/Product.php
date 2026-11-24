@@ -166,16 +166,4 @@ class Product extends Model
                 ->groupBy('material_id')->select('material_id as id', DB::raw('COUNT(*) AS count'))),
         ];
     }
-
-    /** The rows go; the photographs' files stay on disk until the sweep. */
-    public function remove(): void
-    {
-        DB::transaction(function () {
-            ProductImage::withTrashed()->where('product_id', $this->id)->forceDelete();
-            $this->materials()->detach();
-            $this->sizes()->detach();
-            $this->variants()->delete();
-            $this->delete();
-        });
-    }
 }

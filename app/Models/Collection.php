@@ -57,13 +57,4 @@ class Collection extends Model
                 ->select('i.url'),
         ]);
     }
-
-    /** Its colour sets and pieces survive it; they stop being gathered here. */
-    public function remove(): void
-    {
-        DB::transaction(function () {
-            $this->colorSets()->detach();
-            $this->delete();
-        });
-    }
 }

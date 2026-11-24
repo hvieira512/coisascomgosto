@@ -1,10 +1,10 @@
 <?php
 
 /*
- * Every foreign key restates a cascade the models already perform, and two
- * statements of one rule drift unless something compares them. These tests go
- * around the models on purpose: a plain DELETE is the case the constraints exist
- * for — the manual SQL session, the future script.
+ * The foreign keys are the only statement of what a delete takes with it: the
+ * API deletes a row and lets them do the rest. These tests go around the models
+ * on purpose, because a plain DELETE — the manual SQL session, the future
+ * script — must behave the same.
  */
 
 use Illuminate\Database\QueryException;

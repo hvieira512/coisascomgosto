@@ -7,7 +7,6 @@ use App\Http\Resources\ColorResource;
 use App\Models\Color;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 /** The single colours colour sets are built from. */
 class ColorController extends Controller
@@ -48,11 +47,7 @@ class ColorController extends Controller
     public function destroy(int $color): ColorResource
     {
         $row = $this->findOr404(Color::class, $color, 'Colour');
-
-        DB::transaction(function () use ($row) {
-            DB::table('color_set_colors')->where('color_id', $row->id)->delete();
-            $row->delete();
-        });
+        $row->delete();
 
         return new ColorResource($row);
     }

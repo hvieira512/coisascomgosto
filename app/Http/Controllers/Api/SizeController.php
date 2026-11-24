@@ -7,7 +7,6 @@ use App\Http\Resources\SizeResource;
 use App\Models\Size;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 /**
  * The sizes pieces come in. A piece may name one as its default and list the
@@ -53,12 +52,7 @@ class SizeController extends Controller
     public function destroy(int $size): SizeResource
     {
         $row = $this->findOr404(Size::class, $size, 'Size');
-
-        DB::transaction(function () use ($row) {
-            DB::table('product_sizes')->where('size_id', $row->id)->delete();
-            DB::table('products')->where('default_size_id', $row->id)->update(['default_size_id' => null]);
-            $row->delete();
-        });
+        $row->delete();
 
         return new SizeResource($row);
     }
