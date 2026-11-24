@@ -92,7 +92,8 @@ describe('listing', function () {
     it('keeps insertion order by default', function () {
         makeProduct('Sem fotografia');
         $photographed = makeProduct('Com fotografia');
-        $this->postJson("/api/products/{$photographed['id']}/images", ['url' => '/a.jpg']);
+        $variant = makeVariant($photographed);
+        $this->postJson("/api/products/{$photographed['id']}/images", ['url' => '/a.jpg', 'variant_id' => $variant['id']])->assertCreated();
 
         expect(productsNames('/api/products/'))->toBe(['Sem fotografia', 'Com fotografia']);
     });
