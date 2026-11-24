@@ -52,8 +52,10 @@ Artisan::command('app:create-user {username}', function (string $username) {
     $password = (string) $this->secret('Password');
     $repeat = (string) $this->secret('Repeat the password');
 
-    if ($password === '') {
-        $this->fail('The password is empty.');
+    // The account can rewrite the whole catalogue, and the login lockout is
+    // the only other thing standing between it and a guess.
+    if (mb_strlen($password) < 12) {
+        $this->fail('The password is shorter than 12 characters.');
     }
     if ($password !== $repeat) {
         $this->fail('The passwords do not match.');

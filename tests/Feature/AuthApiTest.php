@@ -27,15 +27,15 @@ describe('making an account', function () {
     it('is done from the console, with a hashed password', function () {
         $this->artisan('app:create-user', ['username' => 'alice'])
             ->expectsQuestion('E-mail (used for the account only; nothing is sent)', 'alice@example.com')
-            ->expectsQuestion('Password', 'Passw0rd!')
-            ->expectsQuestion('Repeat the password', 'Passw0rd!')
+            ->expectsQuestion('Password', 'Passw0rd!2026')
+            ->expectsQuestion('Repeat the password', 'Passw0rd!2026')
             ->expectsOutput('Account created: alice')
             ->assertSuccessful();
 
         $user = User::firstWhere('username', 'alice');
         expect($user->email)->toBe('alice@example.com')
-            ->and(Hash::check('Passw0rd!', $user->password))->toBeTrue();
-        authLogin()->assertOk();
+            ->and(Hash::check('Passw0rd!2026', $user->password))->toBeTrue();
+        authLogin(password: 'Passw0rd!2026')->assertOk();
     });
 
     it('refuses what the console is given wrong', function (string $username, string $email, string $password, string $repeat) {
@@ -49,12 +49,14 @@ describe('making an account', function () {
 
         expect(User::count())->toBe(1);
     })->with([
-        'passwords that differ' => ['bea', 'bea@example.com', 'Passw0rd!', 'outra'],
+        'passwords that differ' => ['bea', 'bea@example.com', 'Passw0rd!2026', 'outra'],
         'an empty password' => ['bea', 'bea@example.com', '', ''],
-        'an invalid e-mail' => ['bea', 'no@tld', 'Passw0rd!', 'Passw0rd!'],
-        'a taken username' => ['taken', 'bea@example.com', 'Passw0rd!', 'Passw0rd!'],
-        'a taken e-mail' => ['bea', 'taken@example.com', 'Passw0rd!', 'Passw0rd!'],
-        'a username too long' => [str_repeat('b', 81), 'bea@example.com', 'Passw0rd!', 'Passw0rd!'],
+        // Eleven characters: the account can rewrite the whole catalogue.
+        'a short password' => ['bea', 'bea@example.com', 'Passw0rd!26', 'Passw0rd!26'],
+        'an invalid e-mail' => ['bea', 'no@tld', 'Passw0rd!2026', 'Passw0rd!2026'],
+        'a taken username' => ['taken', 'bea@example.com', 'Passw0rd!2026', 'Passw0rd!2026'],
+        'a taken e-mail' => ['bea', 'taken@example.com', 'Passw0rd!2026', 'Passw0rd!2026'],
+        'a username too long' => [str_repeat('b', 81), 'bea@example.com', 'Passw0rd!2026', 'Passw0rd!2026'],
     ]);
 });
 
