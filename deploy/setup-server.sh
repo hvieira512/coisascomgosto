@@ -61,7 +61,7 @@ if [ ! -f /home/deploy/.ssh/github-deploy ]; then
     cat /home/deploy/.ssh/github-deploy.pub >> /home/deploy/.ssh/authorized_keys
 fi
 
-su deploy -c "cd $DIR && docker compose -f compose.prod.yml up -d --build"
+su deploy -c "cd $DIR && deploy/deploy.sh"
 
 ADDRESS=$(curl -fsS https://api.ipify.org || hostname -I | cut -d' ' -f1)
 cat <<EOF
