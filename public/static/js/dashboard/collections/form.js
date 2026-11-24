@@ -5,6 +5,7 @@ import { PhotoPicker } from "../../core/photo-picker.js";
 import { escapeHtml } from "../../core/html.js";
 import { formDialog, modal } from "../../core/modal.js";
 import { nameTaken } from "../errors.js";
+import { picked, wirePicks } from "../picks.js";
 
 function markup(collection) {
     return `
@@ -69,25 +70,16 @@ function wireColorSets(modalId, collection, colorSets) {
                 : set.name;
             return `
               <button type="button" class="variant-choice${mine ? " is-active" : ""}"
-                      data-color-set-id="${set.id}" aria-pressed="${mine}"
+                      data-pick="${set.id}" aria-pressed="${mine}"
                       title="${escapeHtml(title)}">
                 ${ColorSet.badge(set)}
               </button>`;
         })
         .join("");
 
-    container.onclick = (event) => {
-        const chip = event.target.closest(".variant-choice");
-        if (!chip) return;
+    wirePicks(container);
 
-        const on = chip.getAttribute("aria-pressed") === "true";
-        chip.setAttribute("aria-pressed", String(!on));
-        chip.classList.toggle("is-active", !on);
-    };
-
-    return () =>
-        [...container.querySelectorAll('.variant-choice[aria-pressed="true"]')]
-            .map((chip) => Number(chip.dataset.colorSetId));
+    return () => picked(container);
 }
 
 function wireCover(modalId, collection, after) {
