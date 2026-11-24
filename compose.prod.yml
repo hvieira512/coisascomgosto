@@ -1,12 +1,12 @@
 # Production stack: the same image as development, serving the domain itself.
 #
-#   docker compose -f compose.prod.yml up -d --build
+#   deploy/deploy.sh
 #
 # Only ports 80 and 443 are reachable from outside. FrankenPHP's Caddy fetches
 # and renews the certificate on its own, so nothing sits in front and
 # TRUSTED_PROXIES stays empty. deploy/setup-server.sh writes the .env this
 # reads (SERVER_NAME included), and the deploy job in .github/workflows/
-# checks.yml reruns the command above on every push to main.
+# checks.yml runs the script above on every push to main.
 
 services:
   db:
@@ -36,6 +36,19 @@ services:
     environment:
       MYSQL_HOST: db
       MYSQL_PORT: 3306
+      # The domain, plus the plain-HTTP listener development uses, unpublished
+      # here: the healthcheck reaches PHP through it before the certificate
+      # exists, which on a new server is until the DNS arrives.
+      SERVER_NAME: "${SERVER_NAME:?}, :8000"
+    # The landing page, which also proves the database answers. `up --wait`
+    # holds for this, so a deploy whose container never serves fails instead
+    # of leaving a dead site.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     ports:
       - "80:80"
       - "443:443"

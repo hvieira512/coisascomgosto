@@ -78,9 +78,9 @@ jobs:
           path: tests/Browser/Screenshots
           if-no-files-found: ignore
 
-  # Every push to main that passes goes live: the server pulls main and
-  # rebuilds, so nothing is built or stored here and the only secret is the SSH
-  # key. Skipped until the DEPLOY_HOST variable exists, which
+  # Every push to main that passes goes live: the server pulls main and runs
+  # deploy/deploy.sh, so nothing is built or stored here and the only secret is
+  # the SSH key. Skipped until the DEPLOY_HOST variable exists, which
   # deploy/setup-server.sh tells you to add when the server is ready.
   deploy:
     needs: test
@@ -97,7 +97,4 @@ jobs:
 
       - run: >
           ssh -i ~/.ssh/deploy "${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}"
-          'cd /srv/coisascomgosto
-          && git pull -q --ff-only
-          && docker compose -f compose.prod.yml up -d --build --remove-orphans
-          && docker image prune -f'
+          'cd /srv/coisascomgosto && git pull -q --ff-only && deploy/deploy.sh'

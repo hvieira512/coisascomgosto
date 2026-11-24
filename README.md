@@ -177,6 +177,11 @@ What the production stack does differently, for whoever changes it:
 
 - `APP_ENV=production` and `APP_DEBUG=false`. The entrypoint then runs
   `php artisan optimize`, so config, routes and views are compiled once.
+- **Migrations run in the deploy, not on start.** `deploy/deploy.sh` builds the
+  image, migrates with it, and only then swaps the container, so a migration
+  that fails leaves the old container serving. `up --wait` then holds for the
+  healthcheck — the landing page, fetched over the container's own plain-HTTP
+  port — and fails the job if it never answers.
 - `APP_KEY` and a `JWT_SECRET_KEY` of its own, 32 bytes or more. The app refuses
   to serve on the placeholder.
 - **Volumes on `public/static/img/products` and `public/static/img/collections`.**
@@ -188,6 +193,25 @@ What the production stack does differently, for whoever changes it:
   sits in front, so `TRUSTED_PROXIES` stays empty; put a proxy there and it
   needs that proxy's address, or every visitor shares one storefront-events
   rate limit.
+
+### Rolling back
+
+A push to `main` is what deploys, so the ordinary way back is `git revert` of
+the commit and a push: the deploy job ships it like any other. When the site
+is down and that is too slow, do it on the server:
+
+```bash
+ssh deploy@ADDRESS
+cd /srv/coisascomgosto
+docker compose -f compose.prod.yml logs --tail 50 web      # what went wrong
+git log --oneline -5                                       # the sha to go back to
+git checkout -q SHA && deploy/deploy.sh
+```
+
+The schema stays where the newest migration left it — there is no `down`, see
+"Changing the schema" — so a migration must leave the release before it able to
+run: add first, remove in a later release. Once `main` carries the fix,
+`git checkout -q main`, or the next deploy's pull has no branch to pull into.
 
 ### Running outside Docker
 
