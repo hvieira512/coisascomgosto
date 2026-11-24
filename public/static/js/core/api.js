@@ -26,6 +26,12 @@ export async function request(url, { method = "GET", body, params, fallback, par
 
     const response = await fetch(url, options);
 
+    if (response.status === 401 && window.location.pathname.startsWith("/dashboard")) {
+        // The session has expired; the auth middleware turns the reload into /auth.
+        window.location.reload();
+        return new Promise(() => {});
+    }
+
     if (!response.ok) {
         const payload = await response.json().catch(() => ({}));
         const error = new Error(payload.message || fallback || "Não foi possível concluir.");
