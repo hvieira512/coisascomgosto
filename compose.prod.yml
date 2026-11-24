@@ -12,6 +12,7 @@ services:
   db:
     image: mysql:8.4
     restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
     env_file: .env
     environment:
       # The analytics count days on MySQL's clock, so it keeps the shop's.
@@ -29,6 +30,7 @@ services:
   web:
     build: .
     restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
     depends_on:
       db:
         condition: service_healthy
