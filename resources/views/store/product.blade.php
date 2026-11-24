@@ -1,6 +1,12 @@
 @extends('layouts.store')
 
-@section('page_title', 'Peça')
+@section('page_title', $product->name ?? 'Peça')
+@if ($product?->description)
+@section('description', $product->description)
+@endif
+@if ($photo)
+@section('image', url($photo->url))
+@endif
 
 @section('content')
 <section class="section">
