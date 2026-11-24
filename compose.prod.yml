@@ -13,8 +13,13 @@ services:
     image: mysql:8.4
     restart: unless-stopped
     logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
-    env_file: .env
+    # Only what the image bootstraps itself from, not the whole .env with the
+    # app's secrets in it.
     environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       # The analytics count days on MySQL's clock, so it keeps the shop's.
       TZ: Europe/Lisbon
     volumes:
