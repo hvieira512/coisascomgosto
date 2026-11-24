@@ -42,6 +42,10 @@ services:
       # here: the healthcheck reaches PHP through it before the certificate
       # exists, which on a new server is until the DNS arrives.
       SERVER_NAME: "${SERVER_NAME:?}, :8000"
+      # The source is baked into the image, so opcache keeps the compiled
+      # scripts without checking their mtime on every request. Not in
+      # docker/php.ini: development bind-mounts the source and must see edits.
+      FRANKENPHP_CONFIG: php_ini opcache.validate_timestamps 0
       # The Dockerfile's Cache-Control rule again, since this replaces it, and
       # what a public site should send. No Content-Security-Policy yet: Font
       # Awesome still loads from a CDN, and the policy comes with its vendoring.
