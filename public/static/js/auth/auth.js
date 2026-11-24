@@ -1,13 +1,20 @@
-import { API } from "../core/api.js";
+import { API, request } from "../core/api.js";
 import { Notify } from "../core/notify.js";
 import { escapeHtml } from "../core/html.js";
+import { submitting } from "../core/modal.js";
 
 const submitBtn = document.querySelector("#submitBtn");
 const usernameField = document.querySelector("#usernameField");
 const formHeader = document.querySelector("#form-header");
 const form = document.querySelector("#auth-form");
 
-form.addEventListener("submit", async (e) => {
+const REFUSALS = {
+    401: "Palavra-passe errada.",
+    404: "Não há nenhuma conta com esse nome.",
+    429: "Demasiadas tentativas falhadas. Aguarde uns minutos e tente de novo.",
+};
+
+form.addEventListener("submit", (e) => {
     e.preventDefault();
 
     const mode = submitBtn.dataset.mode || "check";
@@ -15,53 +22,29 @@ form.addEventListener("submit", async (e) => {
     const username = usernameField.value.trim();
     if (!username) return;
 
-    if (mode === "check") {
-        submitBtn.classList.add("is-loading");
-        const res = await fetch(API.auth.login, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username }),
-        });
-        submitBtn.classList.remove("is-loading");
+    const password = mode === "login" ? document.querySelector("#passwordField").value.trim() : "";
+    if (mode === "login" && !password) return;
 
-        switch (res.status) {
-            case 401:
+    return submitting(submitBtn, async () => {
+        try {
+            await request(API.auth.login, {
+                method: "POST",
+                body: mode === "check" ? { username } : { username, password },
+                fallback: "Não foi possível entrar.",
+            });
+        } catch (error) {
+            // Asked with the name alone, a 401 means the account exists.
+            if (error.status === 401 && mode === "check") {
                 submitBtn.dataset.mode = "login";
                 renderLoginForm(username);
-                break;
-            case 404:
-                Notify.error("Não há nenhuma conta com esse nome.");
-                break;
-            case 429:
-                Notify.error((await res.json()).message);
-                break;
-            default:
-                console.error("Unexpected response:", res);
-                break;
-        }
-    }
-
-    if (mode === "login") {
-        const password = document.querySelector("#passwordField")?.value.trim();
-        if (!password) return;
-
-        submitBtn.classList.add("is-loading");
-        const res = await fetch(API.auth.login, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username, password }),
-        });
-        submitBtn.classList.remove("is-loading");
-
-        if (!res.ok) {
-            const data = await res.json();
-            Notify.error(data.message || "Login falhou");
-            return;
+                return;
+            }
+            throw new Error(REFUSALS[error.status] ?? error.message);
         }
 
         Notify.success("Login realizado com sucesso.");
         window.location.href = "/dashboard";
-    }
+    });
 });
 
 function renderLoginForm(username) {
