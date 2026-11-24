@@ -33,7 +33,7 @@ it('says so when the password is wrong', function () {
     $page->fill('#passwordField', 'errada');
     $page->click('#submitBtn');
 
-    $page->assertSee('Invalid login.')->assertPathIs('/auth');
+    $page->assertSee('Palavra-passe errada.')->assertPathIs('/auth');
 });
 
 // Accounts are made from the console; the page used to offer anyone one.
