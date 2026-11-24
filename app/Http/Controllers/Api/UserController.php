@@ -12,12 +12,7 @@ class UserController extends Controller
 {
     public function index(Request $request): array
     {
-        [$page, $limit, $offset] = $this->paging($request);
-
-        return [
-            'users' => UserResource::collection(User::orderBy('id')->offset($offset)->limit($limit)->get())->resolve($request),
-            'pagination' => $this->envelope(User::count(), $page, $limit),
-        ];
+        return $this->pageOf($request, User::query()->orderBy('id'), 'users', UserResource::class, ['username']);
     }
 
     public function show(int $user): UserResource
