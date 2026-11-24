@@ -92,6 +92,7 @@ document.getElementById("color-form").addEventListener("submit", (event) => {
             await request(API.colors.create, {
                 method: "POST",
                 body: { name, hex: document.getElementById("color-hex").value },
+                fallback: "Não foi possível guardar.",
             });
         } catch (error) {
             throw new Error(nameTaken(error, "uma cor"));

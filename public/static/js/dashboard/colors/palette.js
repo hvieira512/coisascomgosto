@@ -53,6 +53,7 @@ export function openColorForm({ color, after }) {
                 return await request(API.colors.update(color.id), {
                     method: "PUT",
                     body: { name, hex: dialog.querySelector("#cf-hex").value },
+                    fallback: "Não foi possível guardar.",
                 });
             } catch (error) {
                 throw new Error(nameTaken(error, "uma cor"));
@@ -75,7 +76,8 @@ export function openDeleteColor({ color, using, after }) {
     confirmDialog({
         id: "deleteColorModal",
         body: `<p>Apagar <strong>${escapeHtml(color.name)}</strong>?</p>${warning}`,
-        onConfirm: () => request(API.colors.delete(color.id), { method: "DELETE" }),
+        onConfirm: () => request(API.colors.delete(color.id),
+                                 { method: "DELETE", fallback: "Não foi possível apagar." }),
         success: "Cor apagada.",
         after,
     });

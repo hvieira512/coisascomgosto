@@ -133,7 +133,8 @@ export function openCollectionForm({ modalId, collection = null, colorSets, afte
                 saved = await request(
                     collection ? API.collections.update(collection.id)
                                : API.collections.create,
-                    { method: collection ? "PUT" : "POST", body: payload }
+                    { method: collection ? "PUT" : "POST", body: payload,
+                      fallback: "Não foi possível guardar." }
                 );
             } catch (error) {
                 throw new Error(nameTaken(error, "uma colecção"));

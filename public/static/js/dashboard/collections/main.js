@@ -87,7 +87,8 @@ function openDelete(id) {
     confirmDialog({
         id: "deleteCollectionModal",
         body: `<p>Apagar <strong>${escapeHtml(collection.name)}</strong>?</p>${detail}`,
-        onConfirm: () => request(API.collections.delete(id), { method: "DELETE" }),
+        onConfirm: () => request(API.collections.delete(id),
+                                 { method: "DELETE", fallback: "Não foi possível apagar." }),
         success: "Colecção apagada.",
         after: loadCollections,
     });
