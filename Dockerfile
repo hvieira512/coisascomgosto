@@ -6,6 +6,9 @@ FROM dunglas/frankenphp:1-php8.4
 # writes into them); pdo_mysql is the database; zip is how Composer unpacks.
 RUN install-php-extensions gd pdo_mysql opcache zip
 
+# The image ships no php.ini at all, so PHP runs on its compiled-in defaults.
+# PHP's own production file, then this project's few settings over it.
+RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY docker/php.ini /usr/local/etc/php/conf.d/app.ini
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

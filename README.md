@@ -182,6 +182,10 @@ What the production stack does differently, for whoever changes it:
   that fails leaves the old container serving. `up --wait` then holds for the
   healthcheck — the landing page, fetched over the container's own plain-HTTP
   port — and fails the job if it never answers.
+- PHP runs on its own `php.ini-production` in both stacks (`Dockerfile`), with
+  `docker/php.ini` over it. Only production also stops opcache checking the
+  scripts' mtime (`FRANKENPHP_CONFIG` in `compose.prod.yml`): the source is
+  baked into the image there, and bind-mounted in development.
 - `APP_KEY` and a `JWT_SECRET_KEY` of its own, 32 bytes or more. The app refuses
   to serve on the placeholder.
 - **Volumes on `public/static/img/products` and `public/static/img/collections`.**
