@@ -16,7 +16,7 @@ use Throwable;
  * Photographs on disk, served as ordinary static files from public/static/img.
  *
  * Nothing here deletes a file except sweep(), reached only from
- * `php artisan app:sweep-uploads`. Removing a photograph in the dashboard marks
+ * `php artisan app:sweep`. Removing a photograph in the dashboard marks
  * its row and deleting a piece removes rows; the files outlive both, because the
  * owners' only copy of a photograph may be the one they uploaded.
  */

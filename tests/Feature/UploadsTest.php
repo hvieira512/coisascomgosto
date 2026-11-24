@@ -298,7 +298,7 @@ describe('the sweep is the only thing that deletes', function () {
         $this->deleteJson("/api/products/{$product['id']}/images/{$made['id']}");
         uploadsAge($made['url'], 400);
 
-        $this->artisan('app:sweep-uploads', ['--days' => 30])->assertSuccessful();
+        $this->artisan('app:sweep', ['--days' => 30])->assertSuccessful();
 
         expect(uploadsPathOf($made['url']))->toBeFile();
     });
@@ -310,10 +310,10 @@ describe('the sweep is the only thing that deletes', function () {
         uploadsAge($made['url'], 400);
 
         // Marked a moment ago, so nothing to purge yet at thirty days.
-        $this->artisan('app:sweep-uploads', ['--days' => 30])->expectsOutputToContain('Rows purged: 0.')->assertSuccessful();
+        $this->artisan('app:sweep', ['--days' => 30])->expectsOutputToContain('Rows purged: 0.')->assertSuccessful();
         expect(uploadsPathOf($made['url']))->toBeFile();
 
-        $this->artisan('app:sweep-uploads', ['--days' => 0])->expectsOutputToContain('Rows purged: 1.')->assertSuccessful();
+        $this->artisan('app:sweep', ['--days' => 0])->expectsOutputToContain('Rows purged: 1.')->assertSuccessful();
         expect(uploadsPathOf($made['url']))->not->toBeFile();
     });
 

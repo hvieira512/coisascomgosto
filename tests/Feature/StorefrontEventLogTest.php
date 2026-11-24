@@ -168,3 +168,25 @@ describe('pieces added', function () {
             ->and(StorefrontEvent::piecesAdded(40))->toBe(1);
     });
 });
+
+// A table that only ever grew: the sweep keeps a year plus the window before it.
+describe('pruning', function () {
+    it('drops events older than 400 days and keeps the rest', function () {
+        DB::table('storefront_events')->insert([
+            ['kind' => 'visit', 'created_at' => DB::raw('NOW() - INTERVAL 401 DAY')],
+            ['kind' => 'visit', 'created_at' => DB::raw('NOW() - INTERVAL 399 DAY')],
+        ]);
+
+        $this->artisan('app:sweep')->expectsOutputToContain('Events pruned: 1.')->assertSuccessful();
+
+        expect(DB::table('storefront_events')->count())->toBe(1);
+    });
+
+    it('prunes nothing on a dry run', function () {
+        DB::table('storefront_events')->insert(['kind' => 'visit', 'created_at' => DB::raw('NOW() - INTERVAL 401 DAY')]);
+
+        $this->artisan('app:sweep', ['--dry-run' => true])->assertSuccessful();
+
+        expect(DB::table('storefront_events')->count())->toBe(1);
+    });
+});
