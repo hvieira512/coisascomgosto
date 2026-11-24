@@ -110,6 +110,7 @@ export const StoreGallery = (function () {
             if (event.key === "Enter" || event.key === " ") openLightbox();
         });
         stage.tabIndex = 0;
+        stage.setAttribute("aria-label", "Fotografias da peça: as setas mudam de fotografia, Enter amplia");
 
         const openLightbox = () => StoreLightbox.open(images, index);
 

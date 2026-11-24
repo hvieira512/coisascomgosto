@@ -16,16 +16,6 @@ export function mountBadges(searchInput) {
         if (badge) remove(badge);
     });
 
-    row.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-
-        const badge = event.target.closest("[data-remove-filter]");
-        if (!badge) return;
-
-        event.preventDefault();
-        remove(badge);
-    });
-
     clearButton.addEventListener("click", () => {
         StoreFilters.clearAll();
         searchInput.value = "";
@@ -42,14 +32,12 @@ export function mountBadges(searchInput) {
                     const groupLabel = StoreFilters.GROUPS[group].label;
                     const valueLabel = StoreFilters.labelFor(group, value);
                     return `
-                      <span class="filter-badge"
-                            data-remove-filter="${group}" data-remove-value="${escapeHtml(value)}"
-                            role="button" tabindex="0"
-                            title="Remover ${escapeHtml(valueLabel)}">
+                      <button type="button" class="filter-badge"
+                              data-remove-filter="${group}" data-remove-value="${escapeHtml(value)}"
+                              title="Remover ${escapeHtml(valueLabel)}">
                         ${escapeHtml(groupLabel)}: ${escapeHtml(valueLabel)}
-                        <button class="btn-close btn-close-white"
-                                aria-label="Remover ${escapeHtml(valueLabel)}"></button>
-                      </span>`;
+                        <span class="btn-close btn-close-white" aria-hidden="true"></span>
+                      </button>`;
                 })
                 .join("");
         },
