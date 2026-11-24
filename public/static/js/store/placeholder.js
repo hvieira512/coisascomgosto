@@ -1,24 +1,28 @@
+import { escapeHtml } from "../core/html.js";
+
 export const ProductPlaceholder = (function () {
     const DEFAULT_COLOR = "#4472C4";
     const DEFAULT_ICON = "fa-gift";
+    const HEX = /^#?([0-9a-f]{6})$/i;
 
     const iconFor = (product) => product.type?.icon || DEFAULT_ICON;
 
-    function luminance(hex) {
-        const match = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
-        if (!match) return 255;
-
-        const value = parseInt(match[1], 16);
-        return 0.299 * ((value >> 16) & 255)
-             + 0.587 * ((value >> 8) & 255)
-             + 0.114 * (value & 255);
+    function channels(hex) {
+        const value = parseInt(HEX.exec(hex)[1], 16);
+        return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
     }
 
+    function luminance(hex) {
+        const [r, g, b] = channels(hex);
+        return 0.299 * r + 0.587 * g + 0.114 * b;
+    }
+
+    // Only a hex the regex accepts is ever written into the style attribute.
     function colorFor(product, colorSet = null) {
         const set = colorSet || (product.variants || [])[0]?.color_set;
         const colors = (set?.colors || [])
-            .map((c) => c.hex)
-            .filter(Boolean);
+            .map((c) => String(c.hex || "").trim())
+            .filter((hex) => HEX.test(hex));
 
         if (!colors.length) return DEFAULT_COLOR;
 
@@ -29,13 +33,7 @@ export const ProductPlaceholder = (function () {
     }
 
     function tint(hex, alpha) {
-        const match = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
-        if (!match) return hex;
-
-        const value = parseInt(match[1], 16);
-        const r = (value >> 16) & 255;
-        const g = (value >> 8) & 255;
-        const b = value & 255;
+        const [r, g, b] = channels(hex);
         return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
@@ -52,9 +50,9 @@ export const ProductPlaceholder = (function () {
                       --ph-wash:${tint(color, 0.1)};
                       --ph-circle:${tint(color, 0.18)}"
                role="img"
-               aria-label="${subject} — sem fotografia">
+               aria-label="${escapeHtml(subject)} — sem fotografia">
             <span class="disc product-placeholder-circle">
-              <i class="fa-solid ${icon}"></i>
+              <i class="fa-solid ${escapeHtml(icon)}"></i>
             </span>
           </div>`;
     }
