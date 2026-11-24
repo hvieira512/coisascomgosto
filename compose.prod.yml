@@ -40,6 +40,18 @@ services:
       # here: the healthcheck reaches PHP through it before the certificate
       # exists, which on a new server is until the DNS arrives.
       SERVER_NAME: "${SERVER_NAME:?}, :8000"
+      # The Dockerfile's Cache-Control rule again, since this replaces it, and
+      # what a public site should send. No Content-Security-Policy yet: Font
+      # Awesome still loads from a CDN, and the policy comes with its vendoring.
+      CADDY_SERVER_EXTRA_DIRECTIVES: |
+        header /static/* Cache-Control "no-cache"
+        header {
+            Strict-Transport-Security "max-age=31536000"
+            X-Content-Type-Options nosniff
+            X-Frame-Options DENY
+            Referrer-Policy strict-origin-when-cross-origin
+            -Server
+        }
     # The landing page, which also proves the database answers. `up --wait`
     # holds for this, so a deploy whose container never serves fails instead
     # of leaving a dead site.
