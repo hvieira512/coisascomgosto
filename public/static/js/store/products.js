@@ -43,7 +43,7 @@ import { Track } from "./track.js";
             loading.catch(() => facetCache.delete(key));
             facetCache.set(key, loading);
         }
-        return facetCache.get(key).catch(() => ({ total: 0 }));
+        return facetCache.get(key);
     }
 
     const badges = mountBadges(searchInput);
@@ -98,7 +98,17 @@ import { Track } from "./track.js";
         collectionGrid.classList.toggle("is-loading", collectionGrid.children.length > 0);
 
         const { type_id, material_id } = StoreFilters.active();
-        const counts = await facets({ type_id, material_id });
+        let counts;
+        try {
+            counts = await facets({ type_id, material_id });
+        } catch (error) {
+            if (token !== drawing) return;
+            collectionGrid.classList.remove("is-loading", "placeholder-glow");
+            collectionGrid.innerHTML = "";
+            emptyNotice.hidden = false;
+            emptyNotice.textContent = "Não foi possível carregar as peças.";
+            return;
+        }
         if (token !== drawing) return;
 
         collectionGrid.classList.remove("is-loading");
@@ -160,9 +170,10 @@ import { Track } from "./track.js";
         badges.render();
 
         const openId = StoreFilters.get("collection_id");
+        // A failed count leaves the sidebar as it was; the grid reports the failure.
         facets(openId ? { collection_id: openId } : {}).then((counts) => {
             if (token === drawing) sidebar.updateCounts(counts);
-        });
+        }).catch(() => {});
 
         return showingCollections() ? loadCollections(token) : loadProducts(token);
     }
@@ -175,10 +186,19 @@ import { Track } from "./track.js";
             tiles.skeleton();
         }
 
-        const [counts, every] = await Promise.all([
-            facets(),
-            list(API.collections.list, "collections", { orEmpty: true }),
-        ]);
+        let counts;
+        let every;
+        try {
+            [counts, every] = await Promise.all([
+                facets(),
+                list(API.collections.list, "collections", { orEmpty: true }),
+            ]);
+        } catch (error) {
+            collectionGrid.hidden = true;
+            emptyNotice.hidden = false;
+            emptyNotice.textContent = "Não foi possível carregar as peças.";
+            return;
+        }
         every.forEach((collection) => StoreFilters.registerLabel("collection_id", collection.id, collection.name));
         collections = every.filter((collection) => (counts.collections?.get(collection.id) ?? 0) > 0);
 
