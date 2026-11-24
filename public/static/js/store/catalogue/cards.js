@@ -24,7 +24,7 @@ export function productCard(product) {
     const image = product.primary_image;
     const media = image
         ? `<img class="object-fit-cover" src="${escapeHtml(image.url)}"
-                alt="${escapeHtml(image.alt || product.name)}" loading="lazy">`
+                alt="${escapeHtml(image.alt || product.name)}" width="720" height="720" loading="lazy">`
         : ProductPlaceholder.markup(product);
 
     return `
