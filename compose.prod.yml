@@ -13,6 +13,9 @@ services:
     image: mysql:8.4
     restart: unless-stopped
     env_file: .env
+    environment:
+      # The analytics count days on MySQL's clock, so it keeps the shop's.
+      TZ: Europe/Lisbon
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:

@@ -17,6 +17,8 @@ services:
       # MySQL's own bootstrap variable names happen to match ours, so the
       # image creates exactly the database and user the app expects.
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      # The analytics count days on MySQL's clock, so it keeps the shop's.
+      TZ: Europe/Lisbon
     ports:
       # Exposed so DataGrip can connect to the same database the app uses.
       - "${MYSQL_PORT:-3306}:3306"
