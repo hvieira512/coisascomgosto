@@ -43,6 +43,23 @@ it('refuses an over-long facet from a visitor with 400', function () {
         ->assertStatus(400);
 });
 
+// The columns are INT; a count past its range was a 500 for anyone to cause.
+it('refuses a result count past the column from a visitor with 400', function () {
+    $this->app['auth']->forgetGuards();
+
+    $this->withHeader('X-Requested-With', 'fetch')
+        ->postJson('/api/storefront-events', ['kind' => 'search', 'term' => 'caixa', 'results' => 2147483648])
+        ->assertStatus(400);
+});
+
+it('refuses an image position past the column', function () {
+    $product = makeProduct();
+    $variant = makeVariant($product);
+
+    $this->postJson("/api/products/{$product['id']}/images", ['url' => '/a.jpg', 'variant_id' => $variant['id'], 'position' => 2147483648])
+        ->assertStatus(400);
+});
+
 it('refuses an over-long alt text on an upload', function () {
     $product = makeProduct();
     $variant = makeVariant($product);
