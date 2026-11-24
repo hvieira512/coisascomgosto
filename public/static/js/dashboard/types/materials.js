@@ -62,7 +62,8 @@ export function mountMaterials() {
 
         return submitting(event.submitter ?? event.target.querySelector("button"), async () => {
             try {
-                await request(API.materials.create, { method: "POST", body: { name } });
+                await request(API.materials.create,
+                              { method: "POST", body: { name }, fallback: "Não foi possível guardar." });
             } catch (error) {
                 throw new Error(nameTaken(error, "um material"));
             }
@@ -86,7 +87,8 @@ export function mountMaterials() {
             if (!name || name.trim() === current) return;
             try {
                 await request(API.materials.update(id),
-                              { method: "PUT", body: { name: name.trim() } });
+                              { method: "PUT", body: { name: name.trim() },
+                                fallback: "Não foi possível guardar." });
                 Notify.success("Material actualizado.");
                 await load();
             } catch (error) {
@@ -104,7 +106,8 @@ export function mountMaterials() {
             });
             if (!ok) return;
             try {
-                await request(API.materials.delete(id), { method: "DELETE" });
+                await request(API.materials.delete(id),
+                              { method: "DELETE", fallback: "Não foi possível apagar." });
                 Notify.success("Material apagado.");
                 await load();
             } catch (error) {

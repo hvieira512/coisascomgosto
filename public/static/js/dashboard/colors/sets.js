@@ -146,7 +146,8 @@ export function openSetForm({ modalId, set = null, colors, collections, after })
             const { id, payload } = read();
             try {
                 return await request(id ? API.colorSets.update(id) : API.colorSets.create,
-                                     { method: id ? "PUT" : "POST", body: payload });
+                                     { method: id ? "PUT" : "POST", body: payload,
+                                       fallback: "Não foi possível guardar." });
             } catch (error) {
                 throw new Error(nameTaken(error, "um conjunto"));
             }
@@ -168,7 +169,8 @@ export function openDeleteSet({ set, pieces, after }) {
     confirmDialog({
         id: "deleteSetModal",
         body: `<p>Apagar <strong>${escapeHtml(set.name)}</strong>?</p>${warning}`,
-        onConfirm: () => request(API.colorSets.delete(set.id), { method: "DELETE" }),
+        onConfirm: () => request(API.colorSets.delete(set.id),
+                                 { method: "DELETE", fallback: "Não foi possível apagar." }),
         success: "Conjunto apagado.",
         after,
     });

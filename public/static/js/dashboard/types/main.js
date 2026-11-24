@@ -161,7 +161,8 @@ function openTypeForm({ modalId, type = null }) {
         onSubmit: async () => {
             const { id, payload } = payloadFrom(modalId);
             return request(id ? API.productTypes.update(id) : API.productTypes.create,
-                           { method: id ? "PUT" : "POST", body: payload });
+                           { method: id ? "PUT" : "POST", body: payload,
+                             fallback: "Não foi possível guardar." });
         },
         success: type ? "Tipo actualizado." : "Tipo criado.",
         after: loadTypes,
@@ -192,7 +193,8 @@ async function openDeleteType(id) {
     confirmDialog({
         id: "deleteTypeModal",
         body: `<p>Apagar <strong>${escapeHtml(type.name)}</strong>?</p>`,
-        onConfirm: () => request(API.productTypes.delete(id), { method: "DELETE" }),
+        onConfirm: () => request(API.productTypes.delete(id),
+                                 { method: "DELETE", fallback: "Não foi possível apagar." }),
         success: "Tipo apagado.",
         after: loadTypes,
     });
