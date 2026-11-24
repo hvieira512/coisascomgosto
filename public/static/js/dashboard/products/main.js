@@ -232,13 +232,13 @@ document.addEventListener("click", (event) => {
     const trigger = event.target.closest("[data-product-action]");
     if (trigger) {
         const { productAction: action, productId: id } = trigger.dataset;
-        if (action === "edit") openEdit(id);
-        if (action === "delete") openDelete(id);
+        if (action === "edit") openEdit(id).catch((e) => Notify.error(e.message));
+        if (action === "delete") openDelete(id).catch((e) => Notify.error(e.message));
         return;
     }
 
     const row = event.target.closest("#product-list tr[data-product-id]");
-    if (row) openEdit(row.dataset.productId);
+    if (row) openEdit(row.dataset.productId).catch((e) => Notify.error(e.message));
 });
 
 document.getElementById("new-product")?.addEventListener("click", openCreate);

@@ -147,12 +147,14 @@ async function submitEventForm(modalId) {
     });
 }
 
-function openEdit({ id, event }) {
+async function openEdit(id) {
+    const event = await getEvent(id);
+
     formDialog({
-        id,
+        id: "editEventModal",
         body: eventForm(event),
         submitLabel: "Guardar alterações",
-        onSubmit: () => submitEventForm(id),
+        onSubmit: () => submitEventForm("editEventModal"),
         success: "Feira actualizada.",
         after: loadEvents,
     });
@@ -189,19 +191,17 @@ async function openDelete(id) {
     });
 }
 
-document.addEventListener("click", async (clicked) => {
+document.addEventListener("click", (clicked) => {
     const trigger = clicked.target.closest("[data-event-action]");
     if (trigger) {
         const { eventAction: action, eventId: id } = trigger.dataset;
-        if (action === "edit") openEdit({ id: "editEventModal", event: await getEvent(id) });
-        if (action === "delete") openDelete(id);
+        if (action === "edit") openEdit(id).catch((e) => Notify.error(e.message));
+        if (action === "delete") openDelete(id).catch((e) => Notify.error(e.message));
         return;
     }
 
     const row = clicked.target.closest("#event-rows tr[data-event-id]");
-    if (row) {
-        openEdit({ id: "editEventModal", event: await getEvent(row.dataset.eventId) });
-    }
+    if (row) openEdit(row.dataset.eventId).catch((e) => Notify.error(e.message));
 });
 
 document.getElementById("new-event")
