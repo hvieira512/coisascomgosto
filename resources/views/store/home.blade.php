@@ -28,7 +28,7 @@
             </div>
 
             <div class="col-lg-6 d-flex justify-content-center py-4">
-                <img class="hero-photo" src="/static/img/hero-lid.jpg"
+                <img class="hero-photo" src="/static/img/hero-lid.jpg" width="720" height="720"
                      alt="Caixa redonda em madeira branca, a tampa pintada com a filigrana de Viana a dourado">
             </div>
         </div>
@@ -54,7 +54,7 @@
                    href="{{ route('store.products', ['type_id' => $type->id, 'all' => 1], false) }}">
                     <div class="ratio" style="--bs-aspect-ratio: 125%">
                         @if ($cover)
-                        <img class="object-fit-cover" src="{{ $cover['url'] }}" alt="{{ $cover['alt'] }}" loading="lazy">
+                        <img class="object-fit-cover" src="{{ $cover['url'] }}" alt="{{ $cover['alt'] }}" width="720" height="720" loading="lazy">
                         @else
                         <span class="d-flex flex-column align-items-center justify-content-center text-center bg-body-secondary border p-3">
                             <span class="font-display fs-4 text-body-secondary">{{ $type->name }}</span>
@@ -93,7 +93,7 @@
     <div class="container">
         <div class="row align-items-center g-5">
             <div class="col-lg-7">
-                <img class="origin-photo w-100 rounded-4 object-fit-cover" src="/static/img/hero.webp"
+                <img class="origin-photo w-100 rounded-4 object-fit-cover" src="/static/img/hero.webp" width="1440" height="1440"
                      alt="Os dois artesãos da Coisas com Gosto na banca da feira"
                      style="aspect-ratio: 4 / 3" loading="lazy">
             </div>

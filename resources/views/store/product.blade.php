@@ -24,7 +24,7 @@
             <div class="col-lg-7">
                 <div class="gallery">
                     <figure class="gallery-stage mb-0" id="gallery-stage">
-                        <img id="stage-image" src="" alt="">
+                        <img id="stage-image" src="" alt="" width="720" height="720">
 
                         <button class="disc stage-arrow stage-arrow-left" data-prev type="button" aria-label="Imagem anterior">
                             <i class="fa-solid fa-chevron-left"></i>
