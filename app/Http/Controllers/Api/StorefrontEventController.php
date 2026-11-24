@@ -54,7 +54,7 @@ class StorefrontEventController extends Controller
             'facet' => ['sometimes', 'string', 'max:20'],
             'facet_label' => ['sometimes', 'string'],
             'term' => ['sometimes', 'string'],
-            'results' => ['sometimes', 'integer:strict'],
+            'results' => ['sometimes', 'integer:strict', 'max:2147483647'],
         ], ['kind.in' => 'kind must be one of: '.implode(', ', StorefrontEvent::KINDS).'.']);
 
         $productId = $data['product_id'] ?? null;

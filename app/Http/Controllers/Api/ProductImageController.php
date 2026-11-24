@@ -20,7 +20,7 @@ class ProductImageController extends Controller
     private const RULES = [
         'url' => ['present', 'string', 'max:500'],
         'alt' => ['sometimes', 'string', 'max:255'],
-        'position' => ['sometimes', 'integer:strict'],
+        'position' => ['sometimes', 'integer:strict', 'max:2147483647'],
         'variant_id' => ['present', 'integer:strict'],
     ];
 
