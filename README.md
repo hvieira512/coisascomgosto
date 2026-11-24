@@ -81,17 +81,18 @@ One command collects the leftovers, and it is the only thing in the project that
 deletes a file:
 
 ```bash
-docker compose exec web php artisan app:sweep-uploads --dry-run   # list, change nothing
-docker compose exec web php artisan app:sweep-uploads             # after 30 days
-docker compose exec web php artisan app:sweep-uploads --days=7
+docker compose exec web php artisan app:sweep --dry-run   # list, change nothing
+docker compose exec web php artisan app:sweep             # after 30 days
+docker compose exec web php artisan app:sweep --days=7
 ```
 
 It purges rows marked longer ago than the window, then removes files no row
 points at — counting a marked photograph and every collection cover as in use.
 Age is read off the file's own mtime rather than any row, since an upload whose
 request failed after the file was written has no row at all and must not be
-collected while a request is still running. Nothing calls it automatically; run
-it by hand or from cron.
+collected while a request is still running. It also prunes storefront events
+older than 400 days: a year, plus the window the dashboard compares against.
+Nothing calls it automatically; run it by hand or from cron.
 
 Putting a photograph back is `ProductImage::withTrashed()->find($id)->restore()`.
 There is no button for it yet: the row is kept so that recovery is possible at
