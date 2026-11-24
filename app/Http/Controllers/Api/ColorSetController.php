@@ -88,12 +88,7 @@ class ColorSetController extends Controller
 
     private function checkReferences(array $data): void
     {
-        foreach ($data['collection_ids'] ?? [] as $id) {
-            if (! Collection::whereKey($id)->exists()) {
-                $this->fail(404, "The collection #{$id} does not exist.");
-            }
-        }
-
+        $this->rejectUnknownIds(Collection::class, $data['collection_ids'] ?? [], 'collection');
         $this->rejectUnknownIds(Color::class, $data['color_ids'], 'colour');
     }
 
