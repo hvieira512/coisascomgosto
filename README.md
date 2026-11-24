@@ -213,6 +213,15 @@ The schema stays where the newest migration left it — there is no `down`, see
 run: add first, remove in a later release. Once `main` carries the fix,
 `git checkout -q main`, or the next deploy's pull has no branch to pull into.
 
+### Knowing it is down
+
+The healthcheck tells Docker, and Docker restarts the container; it tells no
+one when the server itself is gone or the domain stops resolving. For that,
+point a free uptime monitor at `https://coisascomgosto.pt/` from outside.
+UptimeRobot's free plan checks every five minutes and emails on the first
+failure, and needs nothing beyond an account and the address; nothing is
+installed on the server.
+
 ### Running outside Docker
 
 Only MySQL needs the container:
