@@ -64,7 +64,7 @@ class CollectionController extends Controller
     public function destroy(int $collection): CollectionResource
     {
         $row = $this->find($collection);
-        $row->remove();
+        $row->delete();
 
         return new CollectionResource($row);
     }

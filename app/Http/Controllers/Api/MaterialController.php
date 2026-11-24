@@ -7,7 +7,6 @@ use App\Http\Resources\MaterialResource;
 use App\Models\Material;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 /** What a piece is made of. A lookup the owners maintain themselves. */
 class MaterialController extends Controller
@@ -48,11 +47,7 @@ class MaterialController extends Controller
     public function destroy(int $material): MaterialResource
     {
         $row = $this->findOr404(Material::class, $material, 'Material');
-
-        DB::transaction(function () use ($row) {
-            DB::table('product_materials')->where('material_id', $row->id)->delete();
-            $row->delete();
-        });
+        $row->delete();
 
         return new MaterialResource($row);
     }

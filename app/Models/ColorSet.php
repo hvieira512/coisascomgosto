@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\DB;
 
 /**
  * A named combination of colours, named once and shared: it may appear in
@@ -52,21 +51,5 @@ class ColorSet extends Model
             $positions[$id] = ['position' => $position];
         }
         $this->colors()->sync($positions);
-    }
-
-    /**
-     * Deleting a set removes every variant offered in it and their photographs'
-     * rows; the files stay for the sweep.
-     */
-    public function remove(): void
-    {
-        DB::transaction(function () {
-            $variantIds = $this->variants()->pluck('id');
-            ProductImage::withTrashed()->whereIn('variant_id', $variantIds)->forceDelete();
-            ProductVariant::whereKey($variantIds)->delete();
-            $this->colors()->detach();
-            $this->collections()->detach();
-            $this->delete();
-        });
     }
 }

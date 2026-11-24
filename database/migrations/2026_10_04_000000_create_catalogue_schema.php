@@ -13,9 +13,8 @@ use Illuminate\Support\Facades\Schema;
  * database built here and the one already in use must be the same shape, or a
  * foreign key added later works on one and fails on the other.
  *
- * The cascades are written twice: every FOREIGN KEY below states what the models
- * already do on delete, so a DELETE that bypasses them fails or cascades
- * correctly instead of leaving orphans.
+ * The FOREIGN KEYs carry the cascades, so a delete through a model and a plain
+ * DELETE take the same rows with them.
  */
 return new class extends Migration
 {

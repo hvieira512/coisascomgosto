@@ -129,7 +129,7 @@ class ProductController extends Controller
     public function destroy(int $product): ProductResource
     {
         $row = $this->find($product);
-        $row->remove();
+        $row->delete();
 
         return new ProductResource($row);
     }
