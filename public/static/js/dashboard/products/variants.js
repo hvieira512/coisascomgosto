@@ -2,6 +2,7 @@ import { API, request } from "../../core/api.js";
 import { ColorSet } from "../../store/color-set.js";
 import { PhotoPicker } from "../../core/photo-picker.js";
 import { escapeHtml } from "../../core/html.js";
+import { picked, wirePicks } from "../picks.js";
 import { reference } from "./reference.js";
 
 export function variantChoiceStep(colorSets) {
@@ -19,7 +20,7 @@ export function variantChoiceStep(colorSets) {
       <div data-step="variants">
         <div class="d-flex flex-wrap gap-1" id="variant-choices">
           ${colorSets.map((set) => `
-            <button type="button" class="variant-choice" data-color-set-id="${set.id}"
+            <button type="button" class="variant-choice" data-pick="${set.id}"
                     aria-pressed="false">${ColorSet.badge(set)}</button>`).join("")}
         </div>
         <p class="help mt-2 mb-3">
@@ -45,11 +46,7 @@ export function wireVariantChoice(root) {
     const panel = root.querySelector("#variant-photos");
     const rows = root.querySelector("#variant-photo-rows");
 
-    const chosen = () =>
-        [...choices.querySelectorAll('.variant-choice[aria-pressed="true"]')]
-            .map((chip) => Number(chip.dataset.colorSetId));
-
-    const chipOf = (id) => choices.querySelector(`[data-color-set-id="${id}"]`);
+    const chipOf = (id) => choices.querySelector(`[data-pick="${id}"]`);
 
     function rowFor(id) {
         if (trays.has(id)) return trays.get(id).row;
@@ -70,7 +67,7 @@ export function wireVariantChoice(root) {
     }
 
     function drawRows() {
-        const ids = chosen();
+        const ids = picked(choices);
         panel.hidden = ids.length === 0;
 
         [...trays.keys()].forEach((id) => {
@@ -82,18 +79,11 @@ export function wireVariantChoice(root) {
         ids.forEach((id) => rows.appendChild(rowFor(id)));
     }
 
-    choices.addEventListener("click", (event) => {
-        const chip = event.target.closest(".variant-choice");
-        if (!chip) return;
-
-        const on = chip.getAttribute("aria-pressed") === "true";
-        chip.setAttribute("aria-pressed", String(!on));
-        chip.classList.toggle("is-active", !on);
-        drawRows();
-    });
+    wirePicks(choices);
+    choices.addEventListener("click", drawRows);
 
     return () =>
-        chosen().map((id) => ({
+        picked(choices).map((id) => ({
             colorSetId: id,
             files: trays.get(id)?.tray.files() ?? [],
         }));

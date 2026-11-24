@@ -16,7 +16,7 @@ export const pickChip = (id, label, chosen) => `
 
 export function wirePicks(container) {
     container.addEventListener("click", (event) => {
-        const chip = event.target.closest(".pick-chip");
+        const chip = event.target.closest("[data-pick]");
         if (!chip) return;
 
         const on = chip.getAttribute("aria-pressed") !== "true";
@@ -26,5 +26,5 @@ export function wirePicks(container) {
 }
 
 export const picked = (container) =>
-    [...container.querySelectorAll('.pick-chip[aria-pressed="true"]')]
+    [...container.querySelectorAll('[data-pick][aria-pressed="true"]')]
         .map((chip) => Number(chip.dataset.pick));
