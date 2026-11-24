@@ -193,17 +193,23 @@ function markWindow(days) {
     });
 }
 
+let latest = 0;
+
 async function load(days) {
+    // Two period buttons pressed quickly: only the last one pressed may paint.
+    const call = ++latest;
     markWindow(days);
 
     let overview;
     try {
         overview = await request(API.analytics.overview, { params: { days } });
     } catch (error) {
+        if (call !== latest) return;
         Notify.error("Não foi possível carregar o painel.");
         console.error(error);
         return;
     }
+    if (call !== latest) return;
 
     renderCatalogue(overview);
     renderTotals(overview, days);
