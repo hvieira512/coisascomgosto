@@ -9,7 +9,7 @@
 @section('body')
 @include('store.components.navbar')
 
-<main>
+<main id="main">
     @yield('content')
 </main>
 
