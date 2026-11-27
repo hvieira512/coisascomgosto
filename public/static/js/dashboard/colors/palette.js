@@ -25,9 +25,7 @@ export function openColorForm({ color, after }) {
           <form id="color-edit-form">
             <div class="mb-3">
               <label class="form-label fs-7" for="cf-name">Nome</label>
-              <div class="input-group">
-                <input class="form-control" id="cf-name" required value="${escapeHtml(color.name)}">
-              </div>
+              <input class="form-control" id="cf-name" required value="${escapeHtml(color.name)}">
             </div>
             <div>
               <label class="form-label fs-7" for="cf-hex">Cor</label>

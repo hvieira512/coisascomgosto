@@ -37,20 +37,16 @@ export async function productForm(product = null) {
       <div data-step="identity">
         <div class="mb-3">
           <label class="form-label fs-7" for="pf-name">Nome</label>
-          <div class="input-group">
-            <input class="form-control" id="pf-name" name="name" required
-                   value="${escapeHtml(product?.name ?? "")}" placeholder="Caixa Redonda Filigrana">
-          </div>
+          <input class="form-control" id="pf-name" name="name" required
+                 value="${escapeHtml(product?.name ?? "")}" placeholder="Caixa Redonda Filigrana">
         </div>
 
         <div class="mb-3">
           <label class="form-label fs-7" for="pf-type">Tipo</label>
-          <div class="input-group">
-            <select class="form-select" id="pf-type" name="type_id" required>
-              <option value="">Escolher…</option>
-              ${typeOptions(types).map((t) => option(t.id, t.label, product?.type?.id)).join("")}
-            </select>
-          </div>
+          <select class="form-select" id="pf-type" name="type_id" required>
+            <option value="">Escolher…</option>
+            ${typeOptions(types).map((t) => option(t.id, t.label, product?.type?.id)).join("")}
+          </select>
           <p class="help mb-0">A família da peça — Caixa, Moldura, Coração.</p>
         </div>
       </div>
@@ -96,24 +92,20 @@ export function wireProductForm(root) {
 }
 
 export function validateIdentity(root) {
-    const form = root.querySelector("#product-form");
-    if (!form.querySelector('[name="name"]').value.trim()) {
-        throw new Error("O nome é obrigatório.");
-    }
-    if (!form.querySelector('[name="type_id"]').value) {
-        throw new Error("O tipo é obrigatório.");
-    }
+    const data = new FormData(root.querySelector("#product-form"));
+    if (!data.get("name").trim()) throw new Error("O nome é obrigatório.");
+    if (!data.get("type_id")) throw new Error("O tipo é obrigatório.");
 }
 
 export async function submitProductForm(root = document) {
     const form = root.querySelector("#product-form");
     const id = form.dataset.productId;
-    const value = (name) => form.querySelector(`[name="${name}"]`).value.trim();
+    const data = new FormData(form);
 
     const payload = {
-        name: value("name"),
-        description: value("description"),
-        type_id: Number(value("type_id")),
+        name: data.get("name").trim(),
+        description: data.get("description").trim(),
+        type_id: Number(data.get("type_id")),
         // Always sent, empty included: this replaces what the piece was made of,
         // so unpressing every chip has to mean "unclassified" rather than
         // "leave it alone".
