@@ -67,10 +67,13 @@
 
                 <p class="text-body-secondary border-top py-3 mb-0" id="product-description" hidden></p>
 
+                {{-- Below lg only: the material and the type in one line beside the photograph. --}}
+                <p class="fs-7 text-body-secondary d-lg-none mb-0" id="product-line"></p>
+
                 <dl class="spec-list" id="product-meta"></dl>
 
                 @if ($contact->whatsappUrl())
-                <div class="mt-4">
+                <div class="mt-4" id="enquiry-block">
                     <a class="btn btn-dark btn-lg w-100" id="enquiry-link"
                                                           href="{{ $contact->whatsappUrl() }}" target="_blank" rel="noopener">
                         <span class="icon"><i class="fa-brands fa-whatsapp"></i></span>

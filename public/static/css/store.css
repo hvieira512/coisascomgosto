@@ -741,22 +741,91 @@ a.card:hover {
     min-height: 2.75rem;
 }
 
-@media screen and (max-width: 768px) {
-    .gallery {
-        height: auto;
-    }
-
-    .gallery-stage {
-        flex: none;
-        aspect-ratio: 1 / 1;
-    }
-
+/* Below lg the piece opens on one screen: the photograph as a 150px square
+   beside its name, description and material line, the one action right under
+   them, then the colours, the thumbnails, the sizes and the details. The
+   columns and the gallery become display: contents, so their children fall
+   into one grid and the lg+ markup is not touched. */
+@media screen and (max-width: 991.98px) {
     #product-detail {
-        --bs-gutter-x: 1.5rem;
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr);
+        column-gap: 1rem;
+        margin: 0;
     }
 
-    .stage-arrow {
-        opacity: 1;
+    #product-detail > .col-lg-7,
+    #product-detail > .col-lg-5,
+    #product-detail .gallery {
+        display: contents;
+    }
+
+    #gallery-stage {
+        order: 1;
+        grid-row: span 3;
+        width: 150px;
+        height: 150px;
+        aspect-ratio: auto;
+    }
+
+    #product-name,
+    #product-description,
+    #product-line {
+        grid-column: 2;
+    }
+
+    #product-name {
+        order: 2;
+    }
+
+    #product-description {
+        order: 3;
+    }
+
+    #product-line {
+        order: 4;
+    }
+
+    #enquiry-block,
+    #variants-block,
+    #thumb-strip,
+    #sizes-block,
+    #product-meta,
+    #gallery-empty {
+        grid-column: 1 / -1;
+    }
+
+    #enquiry-block {
+        order: 5;
+        margin-bottom: 1.5rem;
+    }
+
+    #variants-block {
+        order: 6;
+    }
+
+    #thumb-strip {
+        order: 7;
+        margin-bottom: 1.5rem;
+    }
+
+    #sizes-block {
+        order: 8;
+    }
+
+    #product-meta {
+        order: 9;
+    }
+
+    #gallery-empty {
+        order: 10;
+    }
+
+    /* No room on a 150px square for the arrows and the count: the thumbnails
+       and a swipe change the photograph, and the cue to enlarge stays. */
+    .stage-arrow,
+    .stage-counter {
+        display: none;
     }
 }
 
