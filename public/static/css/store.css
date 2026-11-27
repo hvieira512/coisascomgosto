@@ -102,16 +102,6 @@ a:hover > .tile-scrim {
     object-position: center 18%;
 }
 
-/* Cards lift slightly on hover, which Bootstrap does not do on its own. */
-.card {
-    transition: border-color .2s ease, transform .2s ease;
-}
-
-a.card:hover {
-    border-color: var(--ccg-blue-300);
-    transform: translateY(-3px);
-}
-
 /* ------------------------------------------------------------------
    A rail: a row that scrolls sideways, dragged with the mouse or walked
    with the arrows drag-rail.js shows when there is somewhere to go.
@@ -263,7 +253,7 @@ a.card:hover {
 }
 
 /* Vertical and centred on mobile: one entry per row, the rule down the middle. */
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 767.98px) {
     .timeline {
         position: relative;
         flex-direction: column;
