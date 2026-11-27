@@ -22,10 +22,13 @@
             <li><span class="dropdown-header dash-user-header">{{ auth()->user()->username }}</span></li>
             <li><hr class="dropdown-divider"></li>
             <li>
-                <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('logout', absolute: false) }}">
-                    <span class="icon"><i class="fa-solid fa-right-from-bracket"></i></span>
-                    <span>Sair</span>
-                </a>
+                <form method="post" action="{{ route('logout', absolute: false) }}">
+                    @csrf
+                    <button class="dropdown-item d-flex align-items-center gap-2" type="submit">
+                        <span class="icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+                        <span>Sair</span>
+                    </button>
+                </form>
             </li>
         </ul>
     </div>
