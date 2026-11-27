@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-lg bg-body border-bottom py-3" aria-label="main navigation">
+<nav class="navbar navbar-expand-lg bg-body border-bottom py-3" aria-label="navegação principal">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2 me-0"
            href="{{ route('store.home', absolute: false) }}">
