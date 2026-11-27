@@ -28,7 +28,7 @@
             </div>
 
             <div class="col-lg-6 d-flex justify-content-center py-4">
-                <img class="hero-photo" src="/static/img/hero-lid.jpg" width="720" height="720"
+                <img class="hero-photo" src="/static/img/hero-lid.jpg"
                      alt="Caixa redonda em madeira branca, a tampa pintada com a filigrana de Viana a dourado">
             </div>
         </div>
@@ -93,7 +93,7 @@
     <div class="container">
         <div class="row align-items-center g-5">
             <div class="col-lg-7">
-                <img class="origin-photo w-100 rounded-4 object-fit-cover" src="/static/img/hero.webp" width="1440" height="1440"
+                <img class="origin-photo w-100 rounded-4 object-fit-cover" src="/static/img/hero.webp"
                      alt="Os dois artesãos da Coisas com Gosto na banca da feira"
                      style="aspect-ratio: 4 / 3" loading="lazy">
             </div>
