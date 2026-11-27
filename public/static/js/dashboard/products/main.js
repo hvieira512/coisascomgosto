@@ -80,7 +80,7 @@ async function openCreate() {
         },
         success: "Peça criada.",
         after: async (id) => {
-            await mountFilters(fetchProducts).then(fetchProducts);
+            await fetchProducts();
             await openEdit(id);
             showVariantsTab();
         },
@@ -124,7 +124,7 @@ async function openEdit(id) {
             await submitProductForm(modal("editProductModal"));
             await close("editProductModal");
             Notify.success("Peça actualizada.");
-            await mountFilters(fetchProducts).then(fetchProducts);
+            await fetchProducts();
         });
 }
 
@@ -140,7 +140,7 @@ function wireEditTabs() {
 }
 
 async function refreshEdit(productId) {
-    await mountFilters(fetchProducts).then(fetchProducts);
+    await fetchProducts();
     await openEdit(productId);
 }
 
@@ -225,7 +225,7 @@ async function openDelete(id) {
         onConfirm: () => request(API.products.delete(id),
                                { method: "DELETE", fallback: "Não foi possível apagar." }),
         success: "Peça apagada.",
-        after: () => mountFilters(fetchProducts).then(fetchProducts),
+        after: () => fetchProducts(),
     });
 }
 
