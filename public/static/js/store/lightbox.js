@@ -1,5 +1,3 @@
-import PhotoSwipe from "../../photoswipe/photoswipe.esm.min.js";
-
 async function measure(image) {
     return new Promise((resolve) => {
         const probe = new Image();
@@ -14,6 +12,8 @@ export const StoreLightbox = {
     async open(images, index = 0) {
         if (!images || images.length === 0) return;
 
+        // Most visits never open a photograph, so the library arrives on the first click.
+        const { default: PhotoSwipe } = await import("../../photoswipe/photoswipe.esm.min.js");
         const sizes = await Promise.all(images.map(measure));
 
         new PhotoSwipe({

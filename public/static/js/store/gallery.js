@@ -1,4 +1,4 @@
-import { ProductPlaceholder } from "./placeholder.js";
+import { ProductPlaceholder } from "../core/placeholder.js";
 import { escapeHtml } from "../core/html.js";
 import { StoreLightbox } from "./lightbox.js";
 

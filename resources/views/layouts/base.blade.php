@@ -29,7 +29,7 @@
 
     <script src="/static/bootstrap/bootstrap.bundle.min.js"></script>
 
-    <script type="module" src="/static/js/store/loader.js"></script>
+    <script type="module" src="/static/js/core/loader.js"></script>
     @yield('scripts')
 </body>
 

@@ -1,4 +1,4 @@
-import { escapeHtml } from "../core/html.js";
+import { escapeHtml } from "./html.js";
 
 export const ColorSet = (function () {
     const FALLBACK = "#4472C4";

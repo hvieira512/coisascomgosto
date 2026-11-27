@@ -1,7 +1,7 @@
 import { API, request } from "../../core/api.js";
-import { ColorSet } from "../../store/color-set.js";
+import { ColorSet } from "../../core/color-set.js";
 import { Notify } from "../../core/notify.js";
-import { ProductPlaceholder } from "../../store/placeholder.js";
+import { ProductPlaceholder } from "../../core/placeholder.js";
 import { escapeHtml } from "../../core/html.js";
 import { plural, rowActions } from "../format.js";
 import { filterParams, isFiltered, photoFilter } from "./filters.js";
