@@ -4,6 +4,7 @@ import { confirmDialog, formDialog, modal } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
 import { nameTaken } from "../errors.js";
 import { picked, pickChip, wirePicks } from "../picks.js";
+import { plural, rowActions } from "../format.js";
 
 export function setRow(set, pieces) {
     const names = set.colors.map((c) => c.name).join(", ");
@@ -17,22 +18,10 @@ export function setRow(set, pieces) {
         }</td>
         <td class="dash-col-photos" data-label="Peças">
           ${pieces
-              ? `<span class="data text-body-secondary">${pieces} ${pieces === 1 ? "peça" : "peças"}</span>`
+              ? `<span class="data text-body-secondary">${plural(pieces, "peça", "peças")}</span>`
               : `<span class="badge rounded-pill chip is-quiet">Sem peças</span>`}
         </td>
-        <td class="dash-col-actions">
-          <span class="dash-row-actions d-flex gap-1">
-            <button class="btn btn-sm btn-ghost" data-set-action="edit"
-                    data-set-id="${set.id}" title="Editar"
-                    aria-label="Editar ${escapeHtml(set.name)}">
-              <span class="icon"><i class="fa-solid fa-pencil"></i></span>
-            </button>
-            <button class="btn btn-sm btn-ghost text-danger" data-set-action="delete"
-                    data-set-id="${set.id}" title="Apagar"
-                    aria-label="Apagar ${escapeHtml(set.name)}">
-              <span class="icon"><i class="fa-solid fa-trash"></i></span>
-            </button>
-          </span>
+        <td class="dash-col-actions">${rowActions("set", set.id, set.name)}
         </td>
       </tr>`;
 }
@@ -160,7 +149,7 @@ export function openSetForm({ modalId, set = null, colors, collections, after })
 export function openDeleteSet({ set, pieces, after }) {
     const warning = pieces
         ? `<p class="text-body-secondary fs-7 mt-2">
-             ${pieces} ${pieces === 1 ? "peça é oferecida" : "peças são oferecidas"}
+             ${plural(pieces, "peça é oferecida", "peças são oferecidas")}
              neste conjunto. ${pieces === 1 ? "Essa oferta" : "Essas ofertas"}
              e as respectivas fotografias também desaparecem.
            </p>`

@@ -2,6 +2,7 @@ import { API, request } from "../../core/api.js";
 import { confirmDialog, formDialog } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
 import { nameTaken } from "../errors.js";
+import { rowActions } from "../format.js";
 
 export const colorList = (colors) =>
     colors.length
@@ -12,18 +13,7 @@ export const colorList = (colors) =>
                     <span class="swatch" style="background:${escapeHtml(color.hex || "#CCCCCC")}"></span>
                     <span data-color-name="${color.id}">${escapeHtml(color.name)}</span>
                   </span>
-                  <span class="dash-row-actions d-flex gap-1">
-                    <button class="btn btn-sm btn-ghost" data-color-action="edit"
-                            data-color-id="${color.id}" title="Editar"
-                            aria-label="Editar ${escapeHtml(color.name)}">
-                      <span class="icon"><i class="fa-solid fa-pencil"></i></span>
-                    </button>
-                    <button class="btn btn-sm btn-ghost text-danger"
-                            data-color-action="delete" data-color-id="${color.id}"
-                            title="Apagar" aria-label="Apagar ${escapeHtml(color.name)}">
-                      <span class="icon"><i class="fa-solid fa-xmark"></i></span>
-                    </button>
-                  </span>
+                  ${rowActions("color", color.id, color.name)}
                 </li>`)
               .join("")}</ul>`
         : `<p class="text-body-secondary fs-7">Ainda não há cores.</p>`;

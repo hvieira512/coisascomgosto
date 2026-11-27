@@ -4,6 +4,7 @@ import { confirmDialog, formDialog, modal } from "../../core/modal.js";
 import { stepDialog } from "../../core/steps.js";
 import { escapeHtml } from "../../core/html.js";
 import { eventDates, stateChip } from "./dates.js";
+import { plural, rowActions } from "../format.js";
 
 async function loadEvents() {
     let events;
@@ -30,26 +31,14 @@ async function loadEvents() {
               </td>
               <td class="fs-7 text-body-secondary">${escapeHtml(event.location ?? "—")}</td>
               <td class="data text-body-secondary">${escapeHtml(eventDates(event))}</td>
-              <td class="dash-col-actions">
-                <span class="dash-row-actions d-flex gap-1">
-                  <button class="btn btn-sm btn-ghost" data-event-action="edit"
-                          data-event-id="${event.id}" title="Editar"
-                          aria-label="Editar ${escapeHtml(event.name)}">
-                    <span class="icon"><i class="fa-solid fa-pencil"></i></span>
-                  </button>
-                  <button class="btn btn-sm btn-ghost text-danger"
-                          data-event-action="delete" data-event-id="${event.id}" title="Apagar"
-                          aria-label="Apagar ${escapeHtml(event.name)}">
-                    <span class="icon"><i class="fa-solid fa-trash"></i></span>
-                  </button>
-                </span>
+              <td class="dash-col-actions">${rowActions("event", event.id, event.name)}
               </td>
             </tr>`).join("")
         : `<tr><td colspan="4" class="text-center text-body-secondary py-5">
              Ainda não há feiras.</td></tr>`;
 
     document.getElementById("event-count").textContent =
-        `${events.length} ${events.length === 1 ? "feira" : "feiras"}`;
+        plural(events.length, "feira", "feiras");
 }
 
 const EVENT_STEPS = ["Quando", "Detalhes"];

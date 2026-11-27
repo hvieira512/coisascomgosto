@@ -2,6 +2,7 @@ import { API, list, request } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
 import { escapeHtml } from "../../core/html.js";
 import { nameTaken } from "../errors.js";
+import { rowActions } from "../format.js";
 import { submitting } from "../../core/modal.js";
 
 export function mountMaterials() {
@@ -31,18 +32,7 @@ export function mountMaterials() {
                       ${pieces.get(m.id)
                           ? `<span class="data text-body-secondary">${pieces.get(m.id)}</span>`
                           : `<span class="badge rounded-pill chip is-quiet">Nenhuma peça</span>`}
-                      <span class="dash-row-actions d-flex gap-1">
-                        <button class="btn btn-sm btn-ghost" data-material-action="rename"
-                                data-material-id="${m.id}" title="Mudar o nome"
-                                aria-label="Mudar o nome de ${escapeHtml(m.name)}">
-                          <span class="icon"><i class="fa-solid fa-pencil"></i></span>
-                        </button>
-                        <button class="btn btn-sm btn-ghost text-danger"
-                                data-material-action="delete" data-material-id="${m.id}"
-                                title="Apagar" aria-label="Apagar ${escapeHtml(m.name)}">
-                          <span class="icon"><i class="fa-solid fa-xmark"></i></span>
-                        </button>
-                      </span>
+                      ${rowActions("material", m.id, m.name)}
                       </span>
                     </li>`)
                   .join("")}</ul>`
@@ -82,7 +72,7 @@ export function mountMaterials() {
             .querySelector(`[data-material-name="${id}"]`)
             .textContent.trim();
 
-        if (action === "rename") {
+        if (action === "edit") {
             const name = await Notify.prompt("Novo nome do material", { value: current });
             if (!name || name.trim() === current) return;
             try {

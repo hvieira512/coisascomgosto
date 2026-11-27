@@ -1,6 +1,7 @@
 import { API, request } from "../core/api.js";
 import { Notify } from "../core/notify.js";
 import { escapeHtml } from "../core/html.js";
+import { plural } from "./format.js";
 
 const WINDOWS = [7, 30, 90];
 const DEFAULT_DAYS = 7;
@@ -108,7 +109,7 @@ function renderMostViewed({ top_products: pieces, window: win }) {
                 <span class="d-flex align-items-center gap-2">
                   <span class="data text-body-secondary">${piece.views}</span>
                   ${piece.enquiries
-                      ? `<span class="badge rounded-pill chip is-ready">${piece.enquiries} ${piece.enquiries === 1 ? "pedido" : "pedidos"}</span>`
+                      ? `<span class="badge rounded-pill chip is-ready">${plural(piece.enquiries, "pedido", "pedidos")}</span>`
                       : `<span class="fs-7 text-body-tertiary">sem pedidos</span>`}
                 </span>
               </li>`)
@@ -165,15 +166,13 @@ function renderTopFilters({ top_filters: filters, window: win }) {
 function renderCatalogue({ catalogue, window: win }) {
     // null when the window reaches back before pieces were dated at all, and 0
     // is nothing to announce.
-    const added = catalogue.added
-        ? ` (${catalogue.added} ${catalogue.added === 1 ? "nova" : "novas"})`
-        : "";
+    const added = catalogue.added ? ` (${plural(catalogue.added, "nova", "novas")})` : "";
 
     const parts = [
-        `${catalogue.products} ${catalogue.products === 1 ? "peça" : "peças"}${added}`,
-        `${catalogue.color_sets} ${catalogue.color_sets === 1 ? "conjunto de cor" : "conjuntos de cor"}`,
-        `${catalogue.collections} ${catalogue.collections === 1 ? "colecção" : "colecções"}`,
-        `${catalogue.colors} ${catalogue.colors === 1 ? "cor" : "cores"}`,
+        plural(catalogue.products, "peça", "peças") + added,
+        plural(catalogue.color_sets, "conjunto de cor", "conjuntos de cor"),
+        plural(catalogue.collections, "colecção", "colecções"),
+        plural(catalogue.colors, "cor", "cores"),
     ];
 
     if (win.counting_since) {

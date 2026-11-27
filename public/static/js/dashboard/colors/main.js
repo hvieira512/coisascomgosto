@@ -1,6 +1,7 @@
 import { API, list, request } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
 import { escapeHtml } from "../../core/html.js";
+import { plural } from "../format.js";
 import { colorList, openColorForm, openDeleteColor } from "./palette.js";
 import { nameTaken } from "../errors.js";
 import { openDeleteSet, openSetForm, setRow } from "./sets.js";
@@ -29,7 +30,6 @@ function matches(set) {
 function renderSets() {
     const filtered = Object.values(filters).some(Boolean);
     const shown = filtered ? sets.filter(matches) : sets;
-    const plural = (n) => `${n} ${n === 1 ? "conjunto" : "conjuntos"}`;
 
     control("set-rows").innerHTML = shown.length
         ? shown.map((set) => setRow(set, set.pieces)).join("")
@@ -38,8 +38,8 @@ function renderSets() {
                         : "Ainda não há conjuntos. Cada peça é oferecida num deles."}</td></tr>`;
 
     control("set-count").textContent = filtered
-        ? `${shown.length} de ${plural(sets.length)}`
-        : plural(sets.length);
+        ? `${shown.length} de ${plural(sets.length, "conjunto", "conjuntos")}`
+        : plural(sets.length, "conjunto", "conjuntos");
     control("set-filter-clear").hidden = !filtered;
 }
 
