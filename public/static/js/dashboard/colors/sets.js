@@ -39,10 +39,8 @@ function setForm(set, colors, collections) {
     <form id="set-form" data-set-id="${set?.id ?? ""}">
       <div class="mb-3">
         <label class="form-label fs-7" for="sf-name">Nome</label>
-        <div class="input-group">
-          <input class="form-control" id="sf-name" name="name" required
-                 value="${escapeHtml(set?.name ?? "")}" placeholder="Branco e Dourado">
-        </div>
+        <input class="form-control" id="sf-name" name="name" required
+               value="${escapeHtml(set?.name ?? "")}" placeholder="Branco e Dourado">
       </div>
 
       <div class="mb-3">
@@ -108,14 +106,14 @@ function wireSetForm(modalId, set, colors) {
     draw();
 
     return () => {
-        const value = (name) => form.querySelector(`[name="${name}"]`).value.trim();
-        if (!value("name")) throw new Error("O nome é obrigatório.");
+        const name = new FormData(form).get("name").trim();
+        if (!name) throw new Error("O nome é obrigatório.");
         if (!chosen.length) throw new Error("Escolha pelo menos uma cor.");
 
         return {
             id: form.dataset.setId,
             payload: {
-                name: value("name"),
+                name,
                 color_ids: chosen,
                 collection_ids: picked(collectionsBox),
             },

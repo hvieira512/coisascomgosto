@@ -14,10 +14,8 @@ function markup(collection) {
         <div class="col-md">
           <div class="mb-3">
             <label class="form-label fs-7" for="cof-name">Nome</label>
-            <div class="input-group">
-              <input class="form-control" id="cof-name" name="name" required
-                     value="${escapeHtml(collection?.name ?? "")}" placeholder="Filigrana">
-            </div>
+            <input class="form-control" id="cof-name" name="name" required
+                   value="${escapeHtml(collection?.name ?? "")}" placeholder="Filigrana">
           </div>
 
           <div>
@@ -111,13 +109,12 @@ export function openCollectionForm({ modalId, collection = null, colorSets, afte
             cover = wireCover(modalId, collection, after);
         },
         onSubmit: async (dialog) => {
-            const form = dialog.querySelector("#collection-form");
-            const value = (name) => form.querySelector(`[name="${name}"]`).value.trim();
+            const payload = Object.fromEntries(
+                [...new FormData(dialog.querySelector("#collection-form"))]
+                    .map(([field, raw]) => [field, raw.trim()]).filter(([, value]) => value)
+            );
 
-            if (!value("name")) throw new Error("O nome é obrigatório.");
-
-            const payload = { name: value("name") };
-            if (value("description")) payload.description = value("description");
+            if (!payload.name) throw new Error("O nome é obrigatório.");
             if (collection?.image_url) payload.image_url = collection.image_url;
 
             let saved;

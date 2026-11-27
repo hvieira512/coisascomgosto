@@ -49,27 +49,21 @@ function eventForm(event = null) {
       <div data-step="when">
         <div class="mb-3">
           <label class="form-label fs-7" for="ef-name">Nome</label>
-          <div class="input-group">
-            <input class="form-control" id="ef-name" name="name" required
-                   value="${escapeHtml(event?.name ?? "")}"
-                   placeholder="Feira de Artesanato da Romaria d'Agonia">
-          </div>
+          <input class="form-control" id="ef-name" name="name" required
+                 value="${escapeHtml(event?.name ?? "")}"
+                 placeholder="Feira de Artesanato da Romaria d'Agonia">
         </div>
 
         <div class="row g-3">
           <div class="col">
             <label class="form-label fs-7" for="ef-starts">Início</label>
-            <div class="input-group">
-              <input class="form-control" id="ef-starts" name="starts_on" type="date" required
-                     value="${escapeHtml(event?.starts_on ?? "")}">
-            </div>
+            <input class="form-control" id="ef-starts" name="starts_on" type="date" required
+                   value="${escapeHtml(event?.starts_on ?? "")}">
           </div>
           <div class="col">
             <label class="form-label fs-7" for="ef-ends">Fim</label>
-            <div class="input-group">
-              <input class="form-control" id="ef-ends" name="ends_on" type="date"
-                     value="${escapeHtml(event?.ends_on ?? "")}">
-            </div>
+            <input class="form-control" id="ef-ends" name="ends_on" type="date"
+                   value="${escapeHtml(event?.ends_on ?? "")}">
             <p class="help mb-0">Deixe vazio se for de um só dia.</p>
           </div>
         </div>
@@ -78,11 +72,9 @@ function eventForm(event = null) {
       <div data-step="details">
         <div class="mb-3">
           <label class="form-label fs-7" for="ef-location">Local</label>
-          <div class="input-group">
-            <input class="form-control" id="ef-location" name="location"
-                   value="${escapeHtml(event?.location ?? "")}"
-                   placeholder="Jardim Público, Viana do Castelo">
-          </div>
+          <input class="form-control" id="ef-location" name="location"
+                 value="${escapeHtml(event?.location ?? "")}"
+                 placeholder="Jardim Público, Viana do Castelo">
         </div>
 
         <div class="mb-3">
@@ -93,22 +85,19 @@ function eventForm(event = null) {
 
         <div>
           <label class="form-label fs-7" for="ef-url">Ligação</label>
-          <div class="input-group">
-            <input class="form-control" id="ef-url" name="url" value="${escapeHtml(event?.url ?? "")}"
-                   placeholder="https://...">
-          </div>
+          <input class="form-control" id="ef-url" name="url" value="${escapeHtml(event?.url ?? "")}"
+                 placeholder="https://...">
         </div>
       </div>
     </form>`;
 }
 
 function validateWhen(root) {
-    const form = root.querySelector("#event-form");
-    const value = (name) => form.querySelector(`[name="${name}"]`).value.trim();
+    const { name, starts_on, ends_on } = Object.fromEntries(new FormData(root.querySelector("#event-form")));
 
-    if (!value("name")) throw new Error("O nome é obrigatório.");
-    if (!value("starts_on")) throw new Error("A data de início é obrigatória.");
-    if (value("ends_on") && value("ends_on") < value("starts_on")) {
+    if (!name.trim()) throw new Error("O nome é obrigatório.");
+    if (!starts_on) throw new Error("A data de início é obrigatória.");
+    if (ends_on && ends_on < starts_on) {
         throw new Error("O fim não pode ser anterior ao início.");
     }
 }
@@ -116,15 +105,12 @@ function validateWhen(root) {
 async function submitEventForm(modalId) {
     const form = modal(modalId).querySelector("#event-form");
     const id = form.dataset.eventId;
-    const value = (name) => form.querySelector(`[name="${name}"]`).value.trim();
+    const payload = Object.fromEntries(
+        [...new FormData(form)].map(([field, raw]) => [field, raw.trim()]).filter(([, value]) => value)
+    );
 
-    const payload = { name: value("name"), starts_on: value("starts_on") };
     if (!payload.name) throw new Error("O nome é obrigatório.");
     if (!payload.starts_on) throw new Error("A data de início é obrigatória.");
-
-    for (const field of ["location", "description", "url", "ends_on"]) {
-        if (value(field)) payload[field] = value(field);
-    }
     if (payload.ends_on && payload.ends_on < payload.starts_on) {
         throw new Error("O fim não pode ser anterior ao início.");
     }

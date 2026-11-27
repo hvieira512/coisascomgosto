@@ -83,10 +83,8 @@ function typeForm(type = null) {
     <form id="type-form" data-type-id="${type?.id ?? ""}">
       <div class="mb-3">
         <label class="form-label fs-7" for="tf-name">Nome</label>
-        <div class="input-group">
-          <input class="form-control" id="tf-name" name="name" required
-                 value="${escapeHtml(type?.name ?? "")}" placeholder="Caixa">
-        </div>
+        <input class="form-control" id="tf-name" name="name" required
+               value="${escapeHtml(type?.name ?? "")}" placeholder="Caixa">
         <p class="help mb-0">
           A família da peça. A forma vai no nome da peça — "Caixa rectangular".
         </p>
@@ -101,12 +99,10 @@ function typeForm(type = null) {
 
       <div>
         <label class="form-label fs-7" for="tf-icon">Ícone</label>
-        <div class="input-group">
-          <select class="form-select" id="tf-icon" name="icon">
-            <option value="">Adivinhar pelo nome</option>
-            ${iconOptions}
-          </select>
-        </div>
+        <select class="form-select" id="tf-icon" name="icon">
+          <option value="">Adivinhar pelo nome</option>
+          ${iconOptions}
+        </select>
         <p class="help mb-0">
           Desenhado nas peças sem fotografia. <span id="tf-icon-preview"></span>
         </p>
@@ -129,13 +125,10 @@ function wireIconPreview(modalId) {
 
 function payloadFrom(modalId) {
     const form = modal(modalId).querySelector("#type-form");
-    const value = (name) => form.querySelector(`[name="${name}"]`).value.trim();
-
-    const payload = { name: value("name") };
+    const payload = Object.fromEntries(
+        [...new FormData(form)].map(([field, raw]) => [field, raw.trim()]).filter(([, value]) => value)
+    );
     if (!payload.name) throw new Error("O nome é obrigatório.");
-
-    if (value("description")) payload.description = value("description");
-    if (value("icon")) payload.icon = value("icon");
 
     return { id: form.dataset.typeId, payload };
 }
