@@ -15,9 +15,9 @@
     <meta name="theme-color" content="#1F3864">
     <link href="/static/img/logo.png" rel="icon" type="image/png">
     <link href="/static/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/fontawesome/css/all.min.css" rel="stylesheet">
     <link href="/static/css/theme.css" rel="stylesheet">
     @yield('styles')
-    <script src="/static/fontawesome/a38dd6e785.js" crossorigin="anonymous"></script>
     @yield('head')
 </head>
 
