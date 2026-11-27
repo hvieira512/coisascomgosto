@@ -6,9 +6,12 @@
         <span class="icon"><i class="fa-solid fa-bars"></i></span>
     </button>
 
+    {{-- Below lg the bar is narrow and the rail is a tap away, so only the page is named. --}}
     <p class="eyebrow dash-where mb-0 text-truncate">
-        <a class="text-decoration-none" href="{{ route('dashboard.home', absolute: false) }}">Painel</a>
-        <span class="opacity-50 mx-1" aria-hidden="true">/</span><b>{{ $where }}</b>
+        <span class="d-none d-lg-inline">
+            <a class="text-decoration-none" href="{{ route('dashboard.home', absolute: false) }}">Painel</a>
+            <span class="opacity-50 mx-1" aria-hidden="true">/</span>
+        </span><b>{{ $where }}</b>
     </p>
 
     <div class="dropdown flex-shrink-0">

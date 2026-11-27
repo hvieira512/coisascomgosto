@@ -170,6 +170,25 @@
     .dash-user-name {
         max-width: 7rem;
     }
+
+    /* Touched, not clicked: the small controls keep their type and get a
+       fingertip's height. */
+    .dashboard-body .btn-sm,
+    .dashboard-body .btn-group-sm > .btn,
+    .dashboard-body .form-control-sm,
+    .dashboard-body .form-select-sm,
+    #sidebarToggle,
+    [data-dropdown-trigger] {
+        min-height: 44px;
+    }
+
+    .dashboard-body .btn-sm,
+    .dashboard-body .btn-group-sm > .btn,
+    #sidebarToggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
 }
 
 /* ----------------------------------------------------------------
