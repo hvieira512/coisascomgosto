@@ -51,6 +51,10 @@ jobs:
 
       - run: composer install --no-interaction --prefer-dist
 
+      # A known vulnerability in a locked package fails the build, before any
+      # test runs.
+      - run: composer audit --no-interaction
+
       # Laravel's own formatter, so a style change never hides inside a diff.
       - run: vendor/bin/pint --test
 
