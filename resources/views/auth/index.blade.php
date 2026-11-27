@@ -7,7 +7,7 @@
 @endsection
 
 @section('body')
-<main class="d-flex flex-column flex-md-row min-vh-100">
+<main id="main" class="d-flex flex-column flex-md-row min-vh-100">
 
     <section class="auth-panel d-flex flex-column justify-content-between p-4 p-md-5" id="auth-container">
         <a class="d-inline-flex align-items-center gap-2 text-body align-self-start"

@@ -132,12 +132,42 @@ a {
     text-decoration: none;
 }
 
-/* Keyboard focus is a visible ring, not Bootstrap's 15% glow. */
+/* Keyboard focus is a visible ring, not Bootstrap's 15% glow. The controls
+   named here switch the outline off themselves and glow instead, so they take
+   it back; inputs keep their glow, which the form rules below set. */
 :focus-visible,
-.btn:focus-visible {
+.btn:focus-visible,
+.nav-link:focus-visible,
+.btn-close:focus-visible,
+.navbar-toggler:focus-visible,
+.page-link:focus-visible {
     outline: 2px solid var(--ccg-blue-500);
-    outline-offset: 2px;
+    outline-offset: 3px;
     box-shadow: none;
+}
+
+/* Zero specificity: the ring is rounded only where nothing has a radius already. */
+:where(:focus-visible) {
+    border-radius: 4px;
+}
+
+/* Off-screen until a keyboard reaches it, then the first thing on the page. */
+.skip-link {
+    position: absolute;
+    top: 0;
+    left: -999px;
+    z-index: 10000;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1rem;
+    background: var(--ccg-white);
+    color: var(--ccg-blue-800);
+    font-weight: 600;
+}
+
+.skip-link:focus {
+    left: 0;
 }
 
 html {

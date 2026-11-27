@@ -22,6 +22,7 @@
 </head>
 
 <body class="@yield('body_class')">
+    <a class="skip-link" href="#main">Saltar para o conteúdo</a>
     @include('components.loader')
 
     @yield('body')
