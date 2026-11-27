@@ -4,7 +4,7 @@ use App\Support\TypeIcons;
 
 /*
  * The tile a piece with no photograph gets: a wash of its first colour with its
- * type's icon, drawn by static/js/store/placeholder.js. The icon is resolved on
+ * type's icon, drawn by static/js/core/placeholder.js. The icon is resolved on
  * the server (App\Support\TypeIcons), which is what most of this covers.
  */
 
@@ -109,7 +109,7 @@ describe('the placeholder module', function () {
 
     it('is no longer a script tag', function (string $page) {
         // Loaded for its side effect, it would hide a missing import.
-        $this->get($page)->assertDontSee('js/store/placeholder.js', false);
+        $this->get($page)->assertDontSee('js/core/placeholder.js', false);
     })->with(['/products', '/dashboard/products']);
 });
 

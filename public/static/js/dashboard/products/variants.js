@@ -1,5 +1,5 @@
 import { API, request } from "../../core/api.js";
-import { ColorSet } from "../../store/color-set.js";
+import { ColorSet } from "../../core/color-set.js";
 import { PhotoPicker } from "../../core/photo-picker.js";
 import { escapeHtml } from "../../core/html.js";
 import { picked, wirePicks } from "../picks.js";

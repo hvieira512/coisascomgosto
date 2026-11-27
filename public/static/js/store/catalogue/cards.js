@@ -1,5 +1,5 @@
-import { ColorSet } from "../color-set.js";
-import { ProductPlaceholder } from "../placeholder.js";
+import { ColorSet } from "../../core/color-set.js";
+import { ProductPlaceholder } from "../../core/placeholder.js";
 import { escapeHtml } from "../../core/html.js";
 
 // Two names fill a card's width, so the third badge and the count share the

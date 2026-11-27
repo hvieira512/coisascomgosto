@@ -1,5 +1,5 @@
 import { API, request } from "../core/api.js";
-import { ColorSet } from "./color-set.js";
+import { ColorSet } from "../core/color-set.js";
 import { StoreGallery } from "./gallery.js";
 import { Track } from "./track.js";
 import { escapeHtml } from "../core/html.js";

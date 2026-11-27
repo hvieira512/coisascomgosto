@@ -1,5 +1,5 @@
 import { API, request } from "../../core/api.js";
-import { ColorSet } from "../../store/color-set.js";
+import { ColorSet } from "../../core/color-set.js";
 import { confirmDialog, formDialog, modal } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
 import { nameTaken } from "../errors.js";

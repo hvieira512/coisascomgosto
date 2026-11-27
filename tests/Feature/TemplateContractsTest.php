@@ -194,7 +194,7 @@ describe('the light colour scheme', function () {
     });
 });
 
-describe('colour set badges (js/store/color-set.js)', function () {
+describe('colour set badges (js/core/color-set.js)', function () {
     it('is imported by every script that draws one', function () {
         $users = $importers = [];
         foreach (templateContractsSources('public/static/js') as $path) {
@@ -216,7 +216,7 @@ describe('colour set badges (js/store/color-set.js)', function () {
         $product = makeProduct('Caixa');
 
         foreach (['/products', "/products/{$product['id']}"] as $page) {
-            $this->get($page)->assertDontSee('js/store/color-set.js', false);
+            $this->get($page)->assertDontSee('js/core/color-set.js', false);
         }
     });
 
@@ -251,8 +251,8 @@ describe('dashboard pages', function () {
         // Rows open straight into the edit modal.
         $response->assertDontSee('id="viewProductModal"', false)
             ->assertSee('type="module" src="/static/js/dashboard/products/main.js"', false)
-            ->assertDontSee('js/store/color-set.js', false)
-            ->assertDontSee('js/store/placeholder.js', false);
+            ->assertDontSee('js/core/color-set.js', false)
+            ->assertDontSee('js/core/placeholder.js', false);
     });
 
     it('has the home page analytics hooks', function () {

@@ -1,4 +1,4 @@
-import { escapeHtml } from "../core/html.js";
+import { escapeHtml } from "./html.js";
 
 export const ProductPlaceholder = (function () {
     const DEFAULT_COLOR = "#4472C4";
