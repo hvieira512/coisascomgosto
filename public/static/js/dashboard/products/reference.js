@@ -4,8 +4,8 @@ let cache = null;
 
 const listOf = (url, key) => list(url, key, { orEmpty: true });
 
-export async function reference({ refresh = false } = {}) {
-    if (cache && !refresh) return cache;
+export async function reference() {
+    if (cache) return cache;
 
     const [materials, types, collections, colorSets, sizes] = await Promise.all([
         listOf(API.materials.list, "materials"),

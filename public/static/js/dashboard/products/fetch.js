@@ -146,7 +146,6 @@ export const fetchProducts = async (page = currentPage) => {
     try {
         const { products, pagination } = await request(API.products.list, {
             params: { ...filterParams(), page, limit: PAGE_SIZE },
-            fallback: "Erro ao buscar peças.",
         });
         if (call !== latest) return;
 
