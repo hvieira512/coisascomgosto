@@ -42,6 +42,9 @@ import { escapeHtml } from "../core/html.js";
         }
         if (product.default_size) rows.push(["Tamanho base", product.default_size.name]);
 
+        document.getElementById("product-line").textContent =
+            [materials.length ? list(materials) : null, product.type?.name].filter(Boolean).join(" · ");
+
         meta.innerHTML = rows
             .map(
                 ([label, value]) => `
