@@ -732,6 +732,38 @@ a.card:hover {
     }
 }
 
+/* Below lg the page is touched: the same controls, 44px tall. */
+@media (max-width: 991.98px) {
+    .variant-option,
+    #size-options .btn,
+    .btn[data-bs-target="#catalogue-filters"],
+    .filter-badge,
+    #store-nav .nav-link,
+    .filters .nav-link,
+    footer a {
+        min-height: 44px;
+    }
+
+    #size-options .btn,
+    .btn[data-bs-target="#catalogue-filters"] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Grid rather than flex: the one child keeps the full width, as a block would. */
+    #store-nav .nav-link,
+    .filters .nav-link,
+    footer nav a {
+        display: grid;
+        align-content: center;
+    }
+
+    #size-options {
+        gap: .75rem;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .card,
     .strip-thumb,
