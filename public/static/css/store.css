@@ -201,14 +201,24 @@ a.card:hover {
     margin-bottom: .35rem;
 }
 
-.timeline-body a {
+.timeline-body a,
+.event-card a {
     color: inherit;
     border-bottom: 1px solid var(--ccg-blue-200);
 }
 
-.timeline-body a:hover {
+.timeline-body a:hover,
+.event-card a:hover {
     color: var(--ccg-blue-700);
     border-bottom-color: currentColor;
+}
+
+/* The one fair's card: the days of the month carry it. */
+.event-days {
+    font-size: clamp(3rem, 6vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -.03em;
+    color: var(--ccg-blue-800);
 }
 
 /* Arrow buttons for visitors who would rather not drag. Shown on hover; always
