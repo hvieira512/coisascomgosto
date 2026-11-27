@@ -33,6 +33,24 @@ h3 {
     max-width: 30rem;
 }
 
+/* One gutter down the page: .section pads the container's own by 1.5rem (3rem
+   from lg), and the bands on a bare container follow it. */
+.navbar,
+.hero,
+footer {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+}
+
+@media screen and (min-width: 992px) {
+    .navbar,
+    .hero,
+    footer {
+        padding-left: 3rem;
+        padding-right: 3rem;
+    }
+}
+
 .navbar .nav-link {
     font-size: .9375rem;
     font-weight: 500;
