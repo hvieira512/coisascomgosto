@@ -64,6 +64,9 @@ fi
 su deploy -c "cd $DIR && deploy/deploy.sh"
 
 ADDRESS=$(curl -fsS https://api.ipify.org || hostname -I | cut -d' ' -f1)
+# The known_hosts line the deploy job pins this server by: what ssh-keyscan
+# would print from outside.
+HOST_KEY="$ADDRESS $(cut -d' ' -f1,2 /etc/ssh/ssh_host_ed25519_key.pub)"
 cat <<EOF
 
 Done. The site is up and answers at https://$DOMAIN as soon as the DNS points
@@ -73,6 +76,7 @@ In GitHub, Settings > Secrets and variables > Actions, add:
 
   Variables   DEPLOY_HOST = $ADDRESS
               DEPLOY_USER = deploy
+              DEPLOY_HOST_KEY = $HOST_KEY
   Secret      DEPLOY_SSH_KEY = everything between the lines below, BEGIN and END included
 
 EOF

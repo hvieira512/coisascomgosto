@@ -93,11 +93,18 @@ jobs:
     concurrency: deploy
 
     steps:
+      # The server is known by the host key pinned in DEPLOY_HOST_KEY. Until
+      # that variable exists the job trusts whatever answers today, and says so.
       - run: |
           install -d -m 700 ~/.ssh
           printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy
           chmod 600 ~/.ssh/deploy
-          ssh-keyscan -H "${{ vars.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
+          if [ -n "${{ vars.DEPLOY_HOST_KEY }}" ]; then
+            printf '%s\n' "${{ vars.DEPLOY_HOST_KEY }}" > ~/.ssh/known_hosts
+          else
+            echo "::warning::DEPLOY_HOST_KEY is not set, so this deploy trusts whatever answers at ${{ vars.DEPLOY_HOST }}. Set it to the line printed by: ssh-keyscan -t ed25519 ${{ vars.DEPLOY_HOST }}"
+            ssh-keyscan -t ed25519 "${{ vars.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
+          fi
 
       - run: >
           ssh -i ~/.ssh/deploy "${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}"
