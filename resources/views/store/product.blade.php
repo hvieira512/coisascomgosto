@@ -12,7 +12,7 @@
 <section class="section">
     <div class="container">
 
-        <nav class="mb-4" aria-label="breadcrumbs">
+        <nav class="mb-4" aria-label="Onde está">
             <ol class="breadcrumb fs-7 mb-0">
                 <li class="breadcrumb-item"><a href="{{ route('store.products', absolute: false) }}">Peças</a></li>
                 <li class="breadcrumb-item active" aria-current="page" id="crumb-name">…</li>
