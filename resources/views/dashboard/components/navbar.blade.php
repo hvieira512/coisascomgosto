@@ -19,7 +19,7 @@
             <span class="icon is-small"><i class="fa-solid fa-angle-down"></i></span>
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
-            <li><h6 class="dropdown-header dash-user-header">{{ auth()->user()->username }}</h6></li>
+            <li><span class="dropdown-header dash-user-header">{{ auth()->user()->username }}</span></li>
             <li><hr class="dropdown-divider"></li>
             <li>
                 <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('logout', absolute: false) }}">
