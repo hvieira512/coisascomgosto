@@ -507,16 +507,14 @@
 /* Rules, not cards. The row's height, one hairline and the photograph carry it,
    and the name is set in the display face so the eye lands on the piece rather
    than on the grid. */
-.dash-table .dash-col-name .fw-medium,
-.dash-table .dash-col-name > p:first-child {
+.dash-table .dash-col-name .fw-medium {
     font-family: var(--font-display);
     font-size: 1.0625rem;
     font-weight: 600;
     letter-spacing: -.01em;
 }
 
-.dash-table tbody tr:hover .dash-col-name .fw-medium,
-.dash-table tbody tr:hover .dash-col-name > p:first-child {
+.dash-table tbody tr:hover .dash-col-name .fw-medium {
     color: var(--ccg-blue-700);
 }
 
@@ -750,7 +748,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .dash-row-actions,
-    .dash-sidebar .nav-link {
+    .dash-rail-link {
         transition: none;
     }
 }
@@ -805,14 +803,6 @@
     --bs-backdrop-bg: rgba(22, 39, 69, .42);
     --bs-backdrop-opacity: 1;
     backdrop-filter: blur(2px);
-}
-
-.dash-thumb {
-    width: 46px;
-    height: 46px;
-    object-fit: cover;
-    border-radius: var(--radius);
-    border: 1px solid var(--ccg-line);
 }
 
 /* ----------------------------------------------------------------
