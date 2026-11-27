@@ -2,12 +2,12 @@
 # Sets up a fresh Ubuntu server to run the shop, start to finish. From your own
 # machine, in the project folder:
 #
-#     ssh root@SERVER sh -s coisascomgosto.pt < deploy/setup-server.sh
+#     ssh root@SERVER sh -s coisascomgosto.pt coisascomgosto.com < deploy/setup-server.sh
 #
 # or, on a provider whose images log you in as a sudo user instead of root
 # (OVH's Ubuntu images: `ubuntu`):
 #
-#     ssh ubuntu@SERVER sudo sh -s coisascomgosto.pt < deploy/setup-server.sh
+#     ssh ubuntu@SERVER sudo sh -s coisascomgosto.pt coisascomgosto.com < deploy/setup-server.sh
 #
 # Installs Docker, makes a `deploy` user for the site and for the deploy job,
 # clones main under /srv, writes a .env with freshly generated secrets, starts
@@ -15,8 +15,11 @@
 # step checks before it acts.
 set -eu
 
-DOMAIN="${1:?usage: setup-server.sh DOMAIN}"
-REPO=https://github.com/hvieira512/flask-coisascomgosto.git
+DOMAIN="${1:?usage: setup-server.sh DOMAIN [MORE_DOMAINS...]}"
+# Every domain given answers, with and without www.
+NAMES=$(for d in "$@"; do printf '%s, www.%s, ' "$d" "$d"; done)
+NAMES=${NAMES%, }
+REPO=https://github.com/hvieira512/coisascomgosto.git
 DIR=/srv/coisascomgosto
 
 export DEBIAN_FRONTEND=noninteractive
@@ -47,7 +50,7 @@ if [ ! -f "$DIR/.env" ]; then
         -e "s|^JWT_SECRET_KEY=.*|JWT_SECRET_KEY=$(secret)|" \
         -e "s|^MYSQL_PASSWORD=.*|MYSQL_PASSWORD=$(secret)|" \
         -e "s|^MYSQL_ROOT_PASSWORD=.*|MYSQL_ROOT_PASSWORD=$(secret)|" \
-        -e "s|^# SERVER_NAME=.*|SERVER_NAME=$DOMAIN, www.$DOMAIN|" \
+        -e "s|^# SERVER_NAME=.*|SERVER_NAME=$NAMES|" \
         "$DIR/.env"
     chown deploy:deploy "$DIR/.env"
     chmod 600 "$DIR/.env"

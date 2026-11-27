@@ -155,11 +155,12 @@ push to `main` that passes the checks goes live on its own, through the
 3. **Set it up**, from your own machine, in the project folder:
 
    ```bash
-   ssh root@ADDRESS sh -s coisascomgosto.pt < deploy/setup-server.sh
+   ssh root@ADDRESS sh -s coisascomgosto.pt coisascomgosto.com < deploy/setup-server.sh
    ```
 
-   On OVH, whose images log you in as `ubuntu`, it is
-   `ssh ubuntu@ADDRESS sudo sh -s coisascomgosto.pt < deploy/setup-server.sh`.
+   Every domain named answers, with and without `www`. On OVH, whose images
+   log you in as `ubuntu`, it is
+   `ssh ubuntu@ADDRESS sudo sh -s coisascomgosto.pt coisascomgosto.com < deploy/setup-server.sh`.
    The script installs Docker, makes a `deploy` user, clones `main` to
    `/srv/coisascomgosto`, writes a `.env` with freshly generated secrets, starts
    the stack and prints a key. The site answers over HTTPS within a minute of
