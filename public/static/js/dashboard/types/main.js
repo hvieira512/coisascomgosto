@@ -1,5 +1,6 @@
 import { API, list, request } from "../../core/api.js";
 import { escapeHtml } from "../../core/html.js";
+import { plural, rowActions } from "../format.js";
 import { bodyOf, confirmDialog, footOf, formDialog, modal, open } from "../../core/modal.js";
 import { Notify } from "../../core/notify.js";
 import { mountMaterials } from "./materials.js";
@@ -43,22 +44,10 @@ function typeRow(type) {
         </td>
         <td class="dash-col-photos" data-label="Peças">
           ${pieces
-              ? `<span class="data text-body-secondary">${pieces} ${pieces === 1 ? "peça" : "peças"}</span>`
+              ? `<span class="data text-body-secondary">${plural(pieces, "peça", "peças")}</span>`
               : `<span class="badge rounded-pill chip is-quiet">Sem peças</span>`}
         </td>
-        <td class="dash-col-actions">
-          <span class="dash-row-actions d-flex gap-1">
-            <button class="btn btn-sm btn-ghost" data-type-action="edit"
-                    data-type-id="${type.id}" title="Editar"
-                    aria-label="Editar ${escapeHtml(type.name)}">
-              <span class="icon"><i class="fa-solid fa-pencil"></i></span>
-            </button>
-            <button class="btn btn-sm btn-ghost text-danger" data-type-action="delete"
-                    data-type-id="${type.id}" title="Apagar"
-                    aria-label="Apagar ${escapeHtml(type.name)}">
-              <span class="icon"><i class="fa-solid fa-trash"></i></span>
-            </button>
-          </span>
+        <td class="dash-col-actions">${rowActions("type", type.id, type.name)}
         </td>
       </tr>`;
 }
@@ -80,8 +69,7 @@ async function loadTypes() {
 
     const pieces = all.reduce((total, type) => total + (type.pieces ?? 0), 0);
     document.getElementById("type-count").textContent =
-        `${all.length} ${all.length === 1 ? "tipo" : "tipos"} · ` +
-        `${pieces} ${pieces === 1 ? "peça" : "peças"}`;
+        `${plural(all.length, "tipo", "tipos")} · ${plural(pieces, "peça", "peças")}`;
 }
 
 const findType = (id) => types.find((type) => type.id === Number(id)) ?? null;
@@ -178,7 +166,7 @@ async function openDeleteType(id) {
     if (pieces) {
         bodyOf("deleteTypeModal").innerHTML = `
             <p><strong>${escapeHtml(type.name)}</strong> ainda tem
-               ${pieces} ${pieces === 1 ? "peça" : "peças"}.</p>
+               ${plural(pieces, "peça", "peças")}.</p>
             <p class="text-body-secondary fs-7 mt-2">
               Cada peça tem de ter um tipo, por isso este não pode ser apagado.
               Mude essas peças para outro tipo primeiro, no separador Produtos.

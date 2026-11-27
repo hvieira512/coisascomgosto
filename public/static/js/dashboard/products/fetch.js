@@ -3,6 +3,7 @@ import { ColorSet } from "../../store/color-set.js";
 import { Notify } from "../../core/notify.js";
 import { ProductPlaceholder } from "../../store/placeholder.js";
 import { escapeHtml } from "../../core/html.js";
+import { plural, rowActions } from "../format.js";
 import { filterParams, isFiltered, photoFilter } from "./filters.js";
 
 const productList = document.getElementById("product-list");
@@ -37,7 +38,7 @@ const photoCell = (product) => {
                   <span>Sem fotografia</span>
                 </span>`;
     }
-    return `<span class="data text-body-secondary">${photos} ${photos === 1 ? "foto" : "fotos"}</span>`;
+    return `<span class="data text-body-secondary">${plural(photos, "foto", "fotos")}</span>`;
 };
 
 const row = (product) => {
@@ -73,24 +74,14 @@ const row = (product) => {
         </td>
         <td>${colours}</td>
         <td class="dash-col-photos" data-label="Fotografias">${photoCell(product)}</td>
-        <td class="dash-col-actions">
-          <span class="dash-row-actions d-flex gap-1">
-            <button class="btn btn-sm btn-ghost" data-product-action="edit"
-                    data-product-id="${product.id}" title="Editar" aria-label="Editar ${escapeHtml(product.name)}">
-              <span class="icon"><i class="fa-solid fa-pencil"></i></span>
-            </button>
-            <button class="btn btn-sm btn-ghost text-danger" data-product-action="delete"
-                    data-product-id="${product.id}" title="Apagar" aria-label="Apagar ${escapeHtml(product.name)}">
-              <span class="icon"><i class="fa-solid fa-trash"></i></span>
-            </button>
-          </span>
+        <td class="dash-col-actions">${rowActions("product", product.id, product.name)}
         </td>`;
 
     return tr;
 };
 
 const renderCount = (total, missing) => {
-    const pieces = `${total} ${total === 1 ? "peça" : "peças"}`;
+    const pieces = plural(total, "peça", "peças");
     document.getElementById("product-count").innerHTML = missing
         ? `${pieces} · <span class="fw-medium"
              style="color: var(--ccg-attention)">${missing} sem fotografia</span>`

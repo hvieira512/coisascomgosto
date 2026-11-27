@@ -2,6 +2,7 @@ import { API, list, request } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
 import { confirmDialog } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
+import { plural, rowActions } from "../format.js";
 import { openCollectionForm } from "./form.js";
 
 let collections = [];
@@ -23,22 +24,10 @@ function collectionRow(collection, pieces) {
         <td class="fs-7 text-body-secondary">${escapeHtml(collection.description ?? "—")}</td>
         <td class="dash-col-photos" data-label="Peças">
           ${pieces
-              ? `<span class="data text-body-secondary">${pieces} ${pieces === 1 ? "peça" : "peças"}</span>`
+              ? `<span class="data text-body-secondary">${plural(pieces, "peça", "peças")}</span>`
               : `<span class="badge rounded-pill chip is-quiet">Sem peças</span>`}
         </td>
-        <td class="dash-col-actions">
-          <span class="dash-row-actions d-flex gap-1">
-            <button class="btn btn-sm btn-ghost" data-collection-action="edit"
-                    data-collection-id="${collection.id}" title="Editar"
-                    aria-label="Editar ${escapeHtml(collection.name)}">
-              <span class="icon"><i class="fa-solid fa-pencil"></i></span>
-            </button>
-            <button class="btn btn-sm btn-ghost text-danger"
-                    data-collection-action="delete" data-collection-id="${collection.id}"
-                    title="Apagar" aria-label="Apagar ${escapeHtml(collection.name)}">
-              <span class="icon"><i class="fa-solid fa-trash"></i></span>
-            </button>
-          </span>
+        <td class="dash-col-actions">${rowActions("collection", collection.id, collection.name)}
         </td>
       </tr>`;
 }
@@ -59,7 +48,7 @@ async function loadCollections() {
              Ainda não há colecções.</td></tr>`;
 
     document.getElementById("collection-count").textContent =
-        `${all.length} ${all.length === 1 ? "colecção" : "colecções"}`;
+        plural(all.length, "colecção", "colecções");
 }
 
 const editing = (collection) =>
@@ -78,7 +67,7 @@ function openDelete(id) {
 
     const detail = pieces
         ? `<p class="text-body-secondary fs-7 mt-2">
-             ${pieces} ${pieces === 1 ? "peça deixa" : "peças deixam"} de pertencer a
+             ${plural(pieces, "peça deixa", "peças deixam")} de pertencer a
              uma colecção. ${pieces === 1 ? "A peça" : "As peças"} e as fotografias
              mantêm-se.
            </p>`

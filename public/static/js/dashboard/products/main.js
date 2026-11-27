@@ -8,6 +8,7 @@ import {
 import { reference } from "./reference.js";
 import { bodyOf, close, confirmDialog, footOf, modal, open, submitting } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
+import { plural } from "../format.js";
 import { fetchProducts } from "./fetch.js";
 import { mountFilters } from "./filters.js";
 import {
@@ -164,7 +165,7 @@ function wireVariantPanel(product) {
 
             const confirmed = await Notify.confirm("Remover esta cor?", {
                 text: photos
-                    ? `${photos} ${photos === 1 ? "fotografia desta cor" : "fotografias desta cor"} também ${photos === 1 ? "desaparece" : "desaparecem"}.`
+                    ? `${plural(photos, "fotografia desta cor", "fotografias desta cor")} também ${photos === 1 ? "desaparece" : "desaparecem"}.`
                     : "",
                 danger: true,
                 confirmText: "Remover",
