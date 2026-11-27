@@ -11,9 +11,10 @@ Route::get('/products/{product}', [StoreController::class, 'product'])->whereNum
 
 Route::view('/auth', 'auth.index')->middleware('guest')->name('login');
 
-Route::get('/logout', function (Request $request) {
+Route::post('/logout', function (Request $request) {
     Auth::logout();
     $request->session()->invalidate();
+    $request->session()->regenerateToken();
 
     return redirect()->route('store.home');
 })->name('logout');

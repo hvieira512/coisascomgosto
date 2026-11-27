@@ -182,6 +182,17 @@ describe('signing out', function () {
     it('is not an error when signed out', function () {
         $this->postJson('/api/auth/logout')->assertOk()->assertJsonPath('message', 'No user logged in');
     });
+
+    // The dashboard's Sair is a form: a GET could be fired by an image tag on
+    // any page the owner opens.
+    it('signs the dashboard out by POST, and by nothing else', function () {
+        signIn();
+
+        $this->post('/logout')->assertRedirect('/');
+        $this->assertGuest();
+
+        $this->get('/logout')->assertMethodNotAllowed();
+    });
 });
 
 describe('me', function () {
