@@ -123,6 +123,7 @@ beat the file, which is how compose overrides `MYSQL_HOST` to `db`.
 | `MYSQL_DATABASE` | `coisascomgosto` | |
 | `MYSQL_ROOT_PASSWORD` | `root` | Bootstraps the MySQL container |
 | `WEB_PORT` | `5000` | Host port |
+| `BACKUP_REMOTE` | — | Production: the rclone remote the nightly backup is copied to. Empty keeps it on the server |
 
 The app reads the same `MYSQL_*` names the MySQL container bootstraps itself
 from, so there is one set of credentials rather than a `DB_*` copy that can drift.
@@ -230,6 +231,29 @@ point a free uptime monitor at `https://coisascomgosto.pt/` from outside.
 UptimeRobot's free plan checks every five minutes and emails on the first
 failure, and needs nothing beyond an account and the address; nothing is
 installed on the server.
+
+### Backups
+
+`deploy/backup.sh` runs every night at 03:30 as `deploy` — a cron that
+`deploy/setup-server.sh` installs — and writes `~/backups/DATE/` on the server:
+a `mysqldump --single-transaction` of the database and a tar of the two
+photograph volumes. Fourteen nights are kept there. Set `BACKUP_REMOTE` in
+`.env` to an rclone remote and path (`b2:coisascomgosto/backups`, after
+`rclone config` as `deploy` on the server) and each night is also copied off
+the server, where it stays until something deletes it there. Unset, the copy
+stays on the server and the log, `~/backups.log`, says so every night.
+
+To put a night back, database and photographs both:
+
+```bash
+ssh deploy@ADDRESS
+cd /srv/coisascomgosto && deploy/restore.sh ~/backups/2026-11-27
+```
+
+A night that is only on the remote comes back first with
+`rclone copy BACKUP_REMOTE/2026-11-27 ~/backups/2026-11-27`. The database is
+replaced by the dump; the photographs are extracted over the ones there, so a
+photograph uploaded since the backup stays.
 
 ### Running outside Docker
 

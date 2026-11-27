@@ -63,6 +63,13 @@ fi
 
 su deploy -c "cd $DIR && deploy/deploy.sh"
 
+# The nightly backup (deploy/backup.sh) as the deploy user, into ~/backups, and
+# rclone for its off-site copy once BACKUP_REMOTE in .env names a remote.
+command -v rclone >/dev/null || { apt-get update -q && apt-get install -y -q rclone; }
+command -v crontab >/dev/null || { apt-get update -q && apt-get install -y -q cron; }
+su deploy -c "crontab -l 2>/dev/null | grep -q deploy/backup.sh \
+    || (crontab -l 2>/dev/null; echo '30 3 * * * $DIR/deploy/backup.sh >> /home/deploy/backups.log 2>&1') | crontab -"
+
 ADDRESS=$(curl -fsS https://api.ipify.org || hostname -I | cut -d' ' -f1)
 # The known_hosts line the deploy job pins this server by: what ssh-keyscan
 # would print from outside.
