@@ -15,7 +15,7 @@ function tile({ id, name, photo, count }) {
            href="/products?collection_id=${id}" data-collection-id="${id}" data-collection-name="${escapeHtml(name)}">
           <span class="ratio d-block" style="--bs-aspect-ratio: 75%">${art}</span>
           <span class="position-absolute top-0 start-0 w-100 h-100 tile-scrim"></span>
-          <span class="position-absolute bottom-0 start-0 end-0 p-3">
+          <span class="tile-caption position-absolute bottom-0 start-0 end-0 p-3">
             <span class="collection-tile-name d-block font-display fs-5 lh-sm">${escapeHtml(name)}</span>
             <span class="fs-7 opacity-75">${pieces(count)}</span>
           </span>

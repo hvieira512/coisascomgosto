@@ -65,7 +65,7 @@
 
                     @if ($cover)
                     <span class="position-absolute top-0 start-0 w-100 h-100 tile-scrim" aria-hidden="true"></span>
-                    <span class="position-absolute bottom-0 start-0 p-3 text-white">
+                    <span class="tile-caption position-absolute bottom-0 start-0 p-3 text-white">
                         <span class="d-block font-display fs-5 lh-sm">{{ $type->name }}</span>
                         <span class="fs-7 opacity-75">
                             {{ $type->pieces }} {{ $type->pieces === 1 ? 'peça' : 'peças' }}
