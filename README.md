@@ -164,8 +164,13 @@ push to `main` that passes the checks goes live on its own, through the
    the stack and prints a key. The site answers over HTTPS within a minute of
    the DNS reaching the server.
 4. **Let GitHub deploy.** In the repository's *Settings › Secrets and variables ›
-   Actions*, add what the script printed: the variables `DEPLOY_HOST` and
-   `DEPLOY_USER`, and the secret `DEPLOY_SSH_KEY`.
+   Actions*, add what the script printed: the variables `DEPLOY_HOST`,
+   `DEPLOY_USER` and `DEPLOY_HOST_KEY`, and the secret `DEPLOY_SSH_KEY`.
+   `DEPLOY_HOST_KEY` is the server's SSH host key as a `known_hosts` line —
+   what `ssh-keyscan -t ed25519 ADDRESS` prints from any machine. Without it
+   the deploy job trusts whatever answers at the address that day, and says so
+   in a warning on every run; with it, a server that is not the one set up here
+   is refused.
 5. **Accounts** are made on the server, as in development:
 
    ```bash
