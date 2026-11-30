@@ -1,45 +1,43 @@
-import { escapeHtml } from "../../core/html.js";
+import { escapeHtml, icon } from "../../core/html.js";
 
 const pieces = (n) => `${n} ${n === 1 ? "peça" : "peças"}`;
 
-// A collection as a door with a photograph, in the grid's own cell. The scrim
-// keeps the name legible whatever the photograph; without one it sits on mist.
-function tile({ id, name, photo, count }) {
-    const art = photo
-        ? `<img class="object-fit-cover" src="${escapeHtml(photo)}" alt="" loading="lazy">`
-        : `<span class="bg-body-secondary"></span>`;
+function tile({ id, name, description, photo, count }) {
+    const art = photo ? `<img src="${escapeHtml(photo)}" alt="" loading="lazy">` : "";
 
     return `
       <div class="col">
-        <a class="collection-tile d-block position-relative overflow-hidden rounded-3 text-decoration-none text-white"
-           href="/products?collection_id=${id}" data-collection-id="${id}" data-collection-name="${escapeHtml(name)}">
-          <span class="ratio d-block" style="--bs-aspect-ratio: 75%">${art}</span>
-          <span class="position-absolute top-0 start-0 w-100 h-100 tile-scrim"></span>
-          <span class="tile-caption position-absolute bottom-0 start-0 end-0 p-3">
-            <span class="collection-tile-name d-block fs-5 lh-sm">${escapeHtml(name)}</span>
-            <span class="fs-7 opacity-75">${pieces(count)}</span>
+        <a class="photo-card collection-tile h-100" href="/products?collection_id=${id}"
+           data-collection-id="${id}" data-collection-name="${escapeHtml(name)}">
+          <span class="photo-card-media">${art}</span>
+          <span class="collection-tile-line">
+            <span class="photo-card-name collection-tile-name">${escapeHtml(name)}</span>
+            <span class="photo-card-sub tabular text-nowrap">${pieces(count)}</span>
           </span>
+          ${description ? `<span class="collection-tile-text">${escapeHtml(description)}</span>` : ""}
         </a>
       </div>`;
 }
 
 // The last tile opens everything, which is how a piece filed under no
 // collection is reached.
-const allTile = (count) => `
+const allTile = (count, photos) => `
       <div class="col">
-        <a class="collection-tile d-block position-relative overflow-hidden rounded-3 text-decoration-none text-white bg-dark"
-           href="/products?all=1" data-collection-all>
-          <span class="ratio d-block" style="--bs-aspect-ratio: 75%"></span>
-          <span class="position-absolute bottom-0 start-0 end-0 p-3">
-            <span class="collection-tile-name d-block fs-5 lh-sm">Todas as peças</span>
-            <span class="fs-7 opacity-75">${pieces(count)}</span>
+        <a class="photo-card photo-card-all collection-tile h-100" href="/products?all=1" data-collection-all>
+          ${photos.length === 6
+              ? `<span class="photo-mosaic photo-mosaic-6 d-none d-lg-grid">${photos.map((url) => `<img src="${escapeHtml(url)}" alt="" loading="lazy">`).join("")}</span>`
+              : ""}
+          <span class="collection-tile-line align-items-center mt-auto">
+            <span class="photo-card-name collection-tile-name">Todas as peças</span>
+            <span class="disc disc-arrow">${icon("arrow-right")}</span>
           </span>
+          <span class="photo-card-sub">${pieces(count)}, de todas as colecções</span>
         </a>
       </div>`;
 
 const skeletonTile = `
       <div class="col">
-        <span class="ratio d-block rounded-3 placeholder" style="--bs-aspect-ratio: 75%"></span>
+        <span class="placeholder placeholder-tile"></span>
       </div>`;
 
 export function mountCollections(onOpen) {
@@ -59,17 +57,18 @@ export function mountCollections(onOpen) {
             root.innerHTML = skeletonTile.repeat(6);
         },
 
-        render(collections, counts, total) {
+        render(collections, counts, total, photos) {
             root.classList.remove("placeholder-glow");
             root.innerHTML = collections
                 .filter((collection) => (counts.get(collection.id) ?? 0) > 0)
                 .map((collection) => tile({
                     id: collection.id,
                     name: collection.name,
+                    description: collection.description,
                     photo: collection.image_url || collection.borrowed_image_url,
                     count: counts.get(collection.id),
                 }))
-                .join("") + (total > 0 ? allTile(total) : "");
+                .join("") + (total > 0 ? allTile(total, photos) : "");
         },
     };
 }
