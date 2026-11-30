@@ -18,7 +18,7 @@ beforeEach(function () {
 function editFirstCollection(string $name)
 {
     $page = visit('/dashboard/collections')->resize(1280, 950);
-    $page->click('#collection-rows tr[data-collection-id]');
+    $page->click('#collection-rows li[data-collection-id] .dash-row-name');
     $page->fill('#editCollectionModal input#cof-name', $name);
     $page->click('#editCollectionModal [data-dialog-submit]');
     $page->assertMissing('#editCollectionModal.show');
@@ -38,6 +38,6 @@ it('keeps the cover through an edit', function () {
 it('still shows the cover in the row afterwards', function () {
     $page = editFirstCollection('Outro nome');
 
-    $page->assertCount('#collection-rows .dash-thumb', 1)
+    $page->assertCount('#collection-rows img.dash-cover', 1)
         ->assertDontSeeIn('#collection-rows', 'Sem capa');
 });

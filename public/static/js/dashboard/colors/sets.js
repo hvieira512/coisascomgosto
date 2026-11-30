@@ -4,30 +4,22 @@ import { confirmDialog, formDialog, modal } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
 import { nameTaken } from "../errors.js";
 import { picked, pickChip, wirePicks } from "../picks.js";
-import { plural, rowActions } from "../format.js";
+import { piecesCell, plural, rowMenu } from "../format.js";
 
 export function setRow(set, pieces) {
-    const names = set.colors.map((c) => c.name).join(", ");
+    const collections = (set.collections ?? []).map((c) => escapeHtml(c.name)).join(" · ");
 
     return `
-      <tr data-set-id="${set.id}">
-        <td class="dash-col-name">${ColorSet.badge(set)}</td>
-        <td class="fs-7 text-body-secondary">${escapeHtml(names || "Sem cores")}</td>
-        <td class="fs-7 text-body-secondary">${
-            (set.collections ?? []).map((c) => escapeHtml(c.name)).join(", ") || "—"
-        }</td>
-        <td class="dash-col-photos" data-label="Peças">
-          ${pieces
-              ? `<span class="data text-body-secondary">${plural(pieces, "peça", "peças")}</span>`
-              : `<span class="badge rounded-pill chip is-quiet">Sem peças</span>`}
-        </td>
-        <td class="dash-col-actions">${rowActions("set", set.id, set.name)}
-        </td>
-      </tr>`;
+      <li class="dash-row" data-set-id="${set.id}">
+        <div class="min-w-0">${ColorSet.badge(set)}</div>
+        <div class="dash-row-cell">${collections || "Em nenhuma colecção"}</div>
+        <div class="dash-row-cell text-body">${piecesCell(pieces)}</div>
+        ${rowMenu("set", set.id, set.name, { deleteLabel: "Apagar conjunto…" })}
+      </li>`;
 }
 
 const colorChip = (color) => `
-  <button type="button" class="badge rounded-pill color-chip" data-color-id="${color.id}">
+  <button type="button" class="color-chip" data-color-id="${color.id}" aria-pressed="false">
     <span class="swatch" style="background:${escapeHtml(color.hex || "#CCCCCC")}"></span>
     <span>${escapeHtml(color.name)}</span>
   </button>`;
@@ -38,34 +30,30 @@ function setForm(set, colors, collections) {
     return `
     <form id="set-form" data-set-id="${set?.id ?? ""}">
       <div class="mb-3">
-        <label class="form-label fs-7" for="sf-name">Nome</label>
+        <label class="form-label" for="sf-name">Nome</label>
         <input class="form-control" id="sf-name" name="name" required
                value="${escapeHtml(set?.name ?? "")}" placeholder="Branco e Dourado">
       </div>
 
-      <div class="mb-3">
-        <label class="form-label fs-7">Cores</label>
-        <div class="d-flex flex-wrap gap-1" id="sf-colors">
+      <fieldset class="mb-3">
+        <legend class="form-label">Cores</legend>
+        <div class="d-flex flex-wrap gap-2" id="sf-colors">
           ${colors.map(colorChip).join("") || `<p class="help">Adicione cores primeiro.</p>`}
         </div>
-        <p class="help mb-0">
-          Pela ordem em que as escolher — a primeira dá o tom ao conjunto.
-        </p>
-      </div>
+        <p class="help mb-0">Pela ordem em que as escolher — a primeira dá o tom ao conjunto.</p>
+      </fieldset>
 
-      <div class="mb-3">
-        <label class="form-label fs-7">Colecções</label>
-        <div class="d-flex flex-wrap gap-1" id="sf-collections">
+      <fieldset class="mb-3">
+        <legend class="form-label">Colecções</legend>
+        <div class="d-flex flex-wrap gap-2" id="sf-collections">
           ${collections.map((c) => pickChip(c.id, c.name, mine.has(c.id))).join("")
             || `<p class="help mb-0">Ainda não há colecções.</p>`}
         </div>
-        <p class="help mb-0">
-          Onde este conjunto aparece. Pode estar em várias, ou em nenhuma.
-        </p>
-      </div>
+        <p class="help mb-0">Onde este conjunto aparece. Pode estar em várias, ou em nenhuma.</p>
+      </fieldset>
 
-      <div>
-        <label class="form-label fs-7">Como vai aparecer na loja</label>
+      <div class="card p-3">
+        <p class="eyebrow mb-2">Como vai aparecer na loja</p>
         <div id="sf-preview"></div>
       </div>
     </form>`;
@@ -78,7 +66,7 @@ function wireSetForm(modalId, set, colors) {
     const collectionsBox = form.querySelector("#sf-collections");
 
     const draw = () => {
-        for (const chip of form.querySelectorAll(".color-chip")) {
+        for (const chip of form.querySelectorAll("#sf-colors .color-chip")) {
             const position = chosen.indexOf(Number(chip.dataset.colorId));
             chip.classList.toggle("is-active", position !== -1);
             chip.setAttribute("aria-pressed", String(position !== -1));
@@ -146,16 +134,17 @@ export function openSetForm({ modalId, set = null, colors, collections, after })
 
 export function openDeleteSet({ set, pieces, after }) {
     const warning = pieces
-        ? `<p class="text-body-secondary fs-7 mt-2">
-             ${plural(pieces, "peça é oferecida", "peças são oferecidas")}
-             neste conjunto. ${pieces === 1 ? "Essa oferta" : "Essas ofertas"}
-             e as respectivas fotografias também desaparecem.
-           </p>`
-        : "";
+        ? `${plural(pieces, "peça é oferecida", "peças são oferecidas")} neste conjunto.
+           ${pieces === 1 ? "Essa oferta" : "Essas ofertas"} e as respectivas fotografias também
+           desaparecem. Não pode ser anulado.`
+        : "Nenhuma peça é oferecida neste conjunto, por isso nada mais muda.";
 
     confirmDialog({
         id: "deleteSetModal",
-        body: `<p>Apagar <strong>${escapeHtml(set.name)}</strong>?</p>${warning}`,
+        title: "Apagar este conjunto?",
+        body: `<div class="dash-confirm-item">${ColorSet.badge(set)}</div>
+               <p class="text-body-secondary mb-0">${warning}</p>`,
+        confirmLabel: "Apagar conjunto",
         onConfirm: () => request(API.colorSets.delete(set.id),
                                  { method: "DELETE", fallback: "Não foi possível apagar." }),
         success: "Conjunto apagado.",

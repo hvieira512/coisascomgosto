@@ -71,7 +71,7 @@ function typeDialogCreate(Webpage $page, string $name): Webpage
     $page->click('#newTypeModal [data-dialog-submit]');
     typeDialogWaitFor($page, "!visible('#newTypeModal')");
 
-    return typeDialogWaitFor($page, "[...document.querySelectorAll('#type-rows tr')].some(r => r.textContent.includes('{$name}'))");
+    return typeDialogWaitFor($page, "[...document.querySelectorAll('#type-rows li[data-type-id]')].some(r => r.textContent.includes('{$name}'))");
 }
 
 function typeDialogIsShown(Webpage $page, string $id): bool
@@ -130,7 +130,7 @@ it('keeps the create and edit dialogs from reading each other\'s fields', functi
     $page = typeDialogVisit();
     typeDialogCreate($page, 'Moldura');
 
-    $page->click('#type-rows tr:has-text("Moldura") >> nth=0');
+    $page->click('#type-rows li[data-type-id]:has-text("Moldura") >> nth=0 >> .dash-row-name');
     typeDialogWaitFor($page, "visible('#editTypeModal')");
     $page->assertValue('#editTypeModal #tf-name', 'Moldura');
 
@@ -161,16 +161,20 @@ it('says so on a failed submit and keeps the dialog open', function () {
 it('runs the action on confirm and not on cancel', function () {
     $page = typeDialogVisit();
     typeDialogCreate($page, 'Bastidor');
-    $delete = '#type-rows tr:has-text("Bastidor") >> nth=0 >> [data-type-action="delete"]';
+    $row = '#type-rows li[data-type-id]:has-text("Bastidor") >> nth=0';
+    $delete = function () use ($page, $row) {
+        $page->click("{$row} >> [data-bs-toggle=\"dropdown\"]");
+        $page->click("{$row} >> .dropdown-menu [data-type-action=\"delete\"]");
+    };
 
-    $page->click($delete);
+    $delete();
     typeDialogWaitFor($page, "visible('#deleteTypeModal')");
     typeDialogShown($page, 'deleteTypeModal');
     $page->click('#deleteTypeModal [data-bs-dismiss="modal"] >> nth=-1');
     typeDialogWaitFor($page, "!visible('#deleteTypeModal')");
     expect($this->getJson('/api/product-types/')->json('pagination.total'))->toBe(1, 'cancel must delete nothing');
 
-    $page->click($delete);
+    $delete();
     typeDialogWaitFor($page, "visible('#deleteTypeModal')");
     typeDialogShown($page, 'deleteTypeModal');
     $page->assertAttributeContains('#deleteTypeModal [data-dialog-confirm]', 'class', 'btn-danger');
@@ -178,4 +182,19 @@ it('runs the action on confirm and not on cancel', function () {
     typeDialogWaitFor($page, "!visible('#deleteTypeModal')");
 
     expect($this->getJson('/api/product-types/')->json('pagination.total'))->toBe(0);
+});
+
+// The drawing is chosen by looking at it, not by its name.
+it('picks the drawing from drawn choices and saves it', function () {
+    $page = typeDialogVisit();
+    typeDialogOpenNew($page);
+    $page->fill('#newTypeModal #tf-name', 'Garrafeira');
+
+    expect($page->script("() => document.querySelectorAll('#newTypeModal .dash-icon-choices use').length"))->toBeGreaterThan(10);
+    $page->click('#newTypeModal label[title="Garrafa"]');
+    $page->assertSeeIn('#newTypeModal #tf-icon-label', 'Garrafa');
+    $page->click('#newTypeModal [data-dialog-submit]');
+    typeDialogWaitFor($page, "!visible('#newTypeModal')");
+
+    expect($this->getJson('/api/product-types/')->json('product_types.0.icon'))->toBe('bottle-wine');
 });

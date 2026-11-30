@@ -1,6 +1,6 @@
 import { API, request } from "../core/api.js";
 import { Notify } from "../core/notify.js";
-import { escapeHtml } from "../core/html.js";
+import { escapeHtml, icon } from "../core/html.js";
 import { submitting } from "../core/modal.js";
 
 const FIELDS = [
@@ -21,31 +21,43 @@ const socialHandle = (url) => {
     return handle || url;
 };
 
+// "939320334" as it is read aloud: 939 320 334.
+const spaced = (number) => String(number).replace(/\D/g, "").replace(/(\d{3})(?=\d)/g, "$1 ");
+
 function renderPreview() {
     const address = field("address").value.trim();
+    const maps = field("maps_url").value.trim();
     const rows = [
-        ["WhatsApp", field("whatsapp").value],
-        ["E-mail", field("email").value],
-        ["Instagram", socialHandle(field("instagram_url").value)],
-        ["Facebook", socialHandle(field("facebook_url").value)],
-    ].filter(([, value]) => String(value ?? "").trim());
+        ["message-circle", "WhatsApp", spaced(field("whatsapp").value)],
+        ["mail", "E-mail", field("email").value],
+        ["at-sign", "Instagram", socialHandle(field("instagram_url").value)],
+        ["at-sign", "Facebook", socialHandle(field("facebook_url").value)],
+    ].filter(([, , value]) => String(value ?? "").trim());
 
-    document.getElementById("contact-preview").innerHTML = address || rows.length
-        ? `<div class="bg-body text-body rounded-3 p-4" data-bs-theme="dark">
-             <p class="eyebrow">Contactos</p>
-             <p class="fs-4 fw-semibold mb-2">Onde nos encontra</p>
-             ${address ? `<p class="fs-6 mb-3">${escapeHtml(address)}</p>` : ""}
-             <dl class="mb-0 fs-7">${rows.map(([label, value]) => `
-               <div class="row gx-2 border-top py-2">
-                 <dt class="col-4 fw-semibold text-uppercase text-body-secondary">${escapeHtml(label)}</dt>
-                 <dd class="col-8 mb-0">${escapeHtml(String(value).trim())}</dd>
-               </div>`).join("")}</dl>
-           </div>`
-        : `<p class="text-body-secondary fs-7">Sem contactos preenchidos.</p>`;
+    document.getElementById("contact-preview").innerHTML = `
+        <p class="d-flex align-items-center gap-2 fw-bold text-primary mb-1">
+          <img src="/static/img/logo.png" alt="" width="32" height="32" class="rounded-circle">Coisas com Gosto</p>
+        <p class="fs-7 text-body-secondary">Viana do Castelo · feito à mão</p>
+        ${address ? `<p class="mb-1">${escapeHtml(address)}</p>` : ""}
+        ${address && /^https?:\/\//i.test(maps) ? `<p class="mb-3"><a class="fw-bold fs-7" href="${escapeHtml(maps)}" target="_blank"
+            rel="noopener">Ver no mapa ${icon("external-link", "icon-sm")}</a></p>` : ""}
+        ${rows.map(([name, label, value]) => `
+          <div class="dash-preview-row">
+            <span class="disc disc-md disc-calm">${icon(name)}</span>
+            <span class="min-w-0"><small>${label}</small>
+              <span class="d-block fw-medium text-break">${escapeHtml(String(value).trim())}</span></span>
+          </div>`).join("")}
+        ${address || rows.length ? "" : `<p class="text-body-secondary fs-7 mb-0">Sem contactos preenchidos.</p>`}`;
 
     const number = field("whatsapp").value;
-    document.getElementById("cf-whatsapp-preview").textContent =
-        number ? `Abre ${whatsappUrl(number)}` : "Só dígitos; o link wa.me é gerado.";
+    document.getElementById("cf-whatsapp-preview").innerHTML = number
+        ? `Abre <a href="${whatsappUrl(number)}" target="_blank" rel="noopener">${whatsappUrl(number).replace("https://", "")}</a>`
+        : "Só dígitos; o link wa.me é gerado.";
+
+    const dirty = FIELDS.some((name) => field(name).value.trim() !== (saved[name] ?? ""));
+    document.getElementById("contact-reset").disabled = !dirty;
+    document.getElementById("contact-state").textContent =
+        dirty ? "Alterações por guardar" : "Sem alterações por guardar";
 }
 
 function fill(contact) {

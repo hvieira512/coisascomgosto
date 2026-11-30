@@ -2,8 +2,8 @@ import { API, list, request } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
 import { escapeHtml } from "../../core/html.js";
 import { nameTaken } from "../errors.js";
-import { rowActions } from "../format.js";
-import { submitting } from "../../core/modal.js";
+import { piecesCell, rowMenu } from "../format.js";
+import { confirmDialog, submitting } from "../../core/modal.js";
 
 export function mountMaterials() {
     const rows = document.getElementById("material-rows");
@@ -24,19 +24,15 @@ export function mountMaterials() {
         );
 
         rows.innerHTML = materials.length
-            ? `<ul class="list-group list-group-flush">${materials
+            ? `<ul class="dash-panel-rows">${materials
                   .map((m) => `
-                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
-                      <span data-material-name="${m.id}">${escapeHtml(m.name)}</span>
-                      <span class="d-flex align-items-center gap-2">
-                      ${pieces.get(m.id)
-                          ? `<span class="data text-body-secondary">${pieces.get(m.id)}</span>`
-                          : `<span class="badge rounded-pill chip is-quiet">Nenhuma peça</span>`}
-                      ${rowActions("material", m.id, m.name)}
-                      </span>
+                    <li>
+                      <span class="flex-grow-1 fw-medium" data-material-name="${m.id}">${escapeHtml(m.name)}</span>
+                      <span class="fs-7 text-body-secondary">${piecesCell(pieces.get(m.id) ?? 0)}</span>
+                      ${rowMenu("material", m.id, m.name, { editLabel: "Mudar o nome", pencil: false })}
                     </li>`)
                   .join("")}</ul>`
-            : `<p class="text-body-secondary fs-7">Ainda não há materiais.</p>`;
+            : `<p class="text-body-secondary fs-7 mt-2">Ainda não há materiais.</p>`;
 
         const spare = materials.filter((m) => !pieces.get(m.id)).length;
         count.textContent = spare
@@ -88,21 +84,17 @@ export function mountMaterials() {
         }
 
         if (action === "delete") {
-            const ok = await Notify.confirm(`Apagar "${current}"?`, {
-                text: "As peças feitas dele deixam de o ter. As que também sejam "
-                    + "feitas de outro material ficam com esse.",
-                danger: true,
-                confirmText: "Apagar",
+            confirmDialog({
+                id: "deleteMaterialModal",
+                title: "Apagar este material?",
+                body: `<p class="mb-0">Apagar <strong>${escapeHtml(current)}</strong>. As peças feitas
+                         dele deixam de o ter; as que também sejam feitas de outro material ficam com esse.</p>`,
+                confirmLabel: "Apagar material",
+                onConfirm: () => request(API.materials.delete(id),
+                                         { method: "DELETE", fallback: "Não foi possível apagar." }),
+                success: "Material apagado.",
+                after: load,
             });
-            if (!ok) return;
-            try {
-                await request(API.materials.delete(id),
-                              { method: "DELETE", fallback: "Não foi possível apagar." });
-                Notify.success("Material apagado.");
-                await load();
-            } catch (error) {
-                Notify.error(error.message);
-            }
         }
     });
 

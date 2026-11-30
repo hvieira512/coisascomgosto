@@ -1,7 +1,7 @@
 import { API, list, request } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
 import { escapeHtml } from "../../core/html.js";
-import { plural } from "../format.js";
+import { emptyState, onRowClick, plural } from "../format.js";
 import { colorList, openColorForm, openDeleteColor } from "./palette.js";
 import { nameTaken } from "../errors.js";
 import { openDeleteSet, openSetForm, setRow } from "./sets.js";
@@ -33,13 +33,23 @@ function renderSets() {
 
     control("set-rows").innerHTML = shown.length
         ? shown.map((set) => setRow(set, set.pieces)).join("")
-        : `<tr><td colspan="5" class="text-center text-body-secondary py-5">
-             ${filtered ? "Nenhum conjunto corresponde aos filtros."
-                        : "Ainda não há conjuntos. Cada peça é oferecida num deles."}</td></tr>`;
+        : filtered
+            ? emptyState({
+                icon: "filter-x",
+                title: "Nenhum conjunto corresponde aos filtros",
+                text: "Tire um filtro ou procure por outra palavra.",
+                action: `<button class="btn btn-secondary" type="button" data-clear-filters>Limpar filtros</button>`,
+            })
+            : emptyState({
+                icon: "palette",
+                title: "Ainda sem conjuntos",
+                text: "Cada peça é oferecida num deles. Junte cores e crie o primeiro com «Novo conjunto».",
+            });
 
     control("set-count").textContent = filtered
         ? `${shown.length} de ${plural(sets.length, "conjunto", "conjuntos")}`
-        : plural(sets.length, "conjunto", "conjuntos");
+        : `${plural(sets.length, "conjunto", "conjuntos")} · ${plural(colors.length, "cor", "cores")}. `
+          + "Um conjunto é a combinação em que uma peça se faz.";
     control("set-filter-clear").hidden = !filtered;
 }
 
@@ -63,23 +73,25 @@ control("set-filter-q").addEventListener("input", (event) => {
     });
 });
 
-control("set-filter-clear").addEventListener("click", () => {
+const clearFilters = () => {
     Object.keys(filters).forEach((key) => { filters[key] = ""; });
     ["set-filter-q", "set-filter-collection", "set-filter-pieces"].forEach((id) => {
         control(id).value = "";
     });
     renderSets();
-});
+};
+control("set-filter-clear").addEventListener("click", clearFilters);
 
 async function loadColors() {
     colors = await list(API.colors.list, "colors",
                         { fallback: "Erro ao carregar as cores." });
 
-    document.getElementById("color-rows").innerHTML = colorList(colors);
+    document.getElementById("color-rows").innerHTML = colorList(colors, sets);
     document.getElementById("color-count").textContent = String(colors.length);
+    renderSets();
 }
 
-const reloadBoth = async () => { await loadColors(); await loadSets(); };
+const reloadBoth = async () => { await loadSets(); await loadColors(); };
 
 document.getElementById("color-form").addEventListener("submit", (event) => {
     event.preventDefault();
@@ -122,35 +134,28 @@ document.getElementById("color-rows").addEventListener("click", (event) => {
     }
 });
 
-document.getElementById("set-rows").addEventListener("click", (event) => {
-    const trigger = event.target.closest("[data-set-action]");
-    const editing = (set) =>
-        openSetForm({ modalId: "editSetModal", set, colors, collections, after: loadSets });
+onRowClick(control("set-rows"), "set", {
+    edit: (id) => openSetForm({ modalId: "editSetModal", set: findSet(id), colors, collections, after: reloadBoth }),
+    delete: (id) => {
+        const set = findSet(id);
+        if (set) openDeleteSet({ set, pieces: set.pieces, after: reloadBoth });
+    },
+});
 
-    if (trigger) {
-        const { setAction: action, setId: id } = trigger.dataset;
-
-        if (action === "edit") editing(findSet(id));
-        if (action === "delete") {
-            const set = findSet(id);
-            if (set) openDeleteSet({ set, pieces: set.pieces, after: loadSets });
-        }
-        return;
-    }
-
-    const row = event.target.closest("tr[data-set-id]");
-    if (row) editing(findSet(row.dataset.setId));
+control("set-rows").addEventListener("click", (event) => {
+    if (event.target.closest("[data-clear-filters]")) clearFilters();
 });
 
 document.getElementById("new-set").addEventListener("click", () =>
-    openSetForm({ modalId: "newSetModal", colors, collections, after: loadSets })
+    openSetForm({ modalId: "newSetModal", colors, collections, after: reloadBoth })
 );
 
-loadColors()
+// The sets first: the colour panel flags a colour no set uses.
+loadSets()
+    .then(loadColors)
     .then(async () => {
         collections = await list(API.collections.list, "collections", { orEmpty: true });
         control("set-filter-collection").insertAdjacentHTML("beforeend",
             collections.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join(""));
     })
-    .then(loadSets)
     .catch((error) => Notify.error(error.message));

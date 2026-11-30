@@ -53,12 +53,23 @@ describe('the login page (js/auth/auth.js)', function () {
 describe('the dashboard chrome', function () {
     beforeEach(fn () => signIn());
 
-    it('makes the sidebar an offcanvas the burger opens', function () {
+    it('marks the current section in the rail and ends it with the store and the account', function () {
+        $html = $this->get('/dashboard/colors')->assertOk()->getContent();
+        $rail = substr($html, strpos($html, 'class="dash-rail'), strpos($html, '</aside>') - strpos($html, 'class="dash-rail'));
+
+        expect($rail)->toMatch('#class="nav-link\s+active\s*"\s+href="/dashboard/colors"\s+aria-current="page"#')
+            ->toContain('Ver a loja')
+            ->toContain('Sessão iniciada')
+            ->toContain('action="/logout"')
+            ->toContain('aria-label="Sair"');
+    });
+
+    it('puts the sections without a tab in a sheet the "Mais" tab opens', function () {
         // Bootstrap's offcanvas brings its own backdrop, so there is no #overlay.
         $this->get('/dashboard/home')
-            ->assertSee('id="sidebar"', false)
-            ->assertSee('id="sidebarToggle"', false)
-            ->assertSee('data-bs-target="#sidebar"', false)
+            ->assertSee('id="moreSheet"', false)
+            ->assertSee('id="moreToggle"', false)
+            ->assertSee('data-bs-target="#moreSheet"', false)
             ->assertDontSee('id="overlay"', false);
     });
 
@@ -91,12 +102,10 @@ describe('the dashboard chrome', function () {
         $this->get('/dashboard/products')->assertSee('Ver a loja');
     });
 
-    it('sticks the bar over the work rather than over the rail', function () {
-        $this->get('/dashboard/products')->assertDontSee('fixed-top', false);
-
+    it('leaves the work room for the tab bar at its foot', function () {
         $css = templateContractsRead('public/static/css/dashboard.css');
-        expect($css)->toContain('--dash-navbar-height:')
-            ->not->toContain('padding-top: var(--dash-navbar-height)');
+        expect($css)->toContain('--dash-tabbar-height:')
+            ->toContain('calc(var(--dash-tabbar-height)');
     });
 });
 
@@ -264,7 +273,7 @@ describe('dashboard pages', function () {
         'types' => ['/dashboard/types',
             ['type-rows', 'type-count', 'new-type', 'material-rows', 'material-count', 'material-form', 'material-name',
                 'newTypeModal', 'editTypeModal', 'deleteTypeModal'],
-            'js/dashboard/types/main.js', '>Tipos<'],
+            'js/dashboard/types/main.js', 'Tipos e materiais'],
         'events' => ['/dashboard/events',
             ['event-rows', 'event-count', 'new-event', 'newEventModal', 'editEventModal', 'deleteEventModal'],
             'js/dashboard/events/main.js', 'Feiras'],
@@ -272,7 +281,7 @@ describe('dashboard pages', function () {
             ['set-rows', 'set-count', 'new-set', 'color-rows', 'color-count', 'color-form', 'color-name', 'color-hex',
                 'set-filter-q', 'set-filter-collection', 'set-filter-pieces', 'set-filter-clear',
                 'newSetModal', 'editSetModal', 'deleteSetModal', 'editColorModal', 'deleteColorModal'],
-            'js/dashboard/colors/main.js', '>Cores<'],
+            'js/dashboard/colors/main.js', 'Cores e conjuntos'],
         'collections' => ['/dashboard/collections',
             ['collection-rows', 'collection-count', 'new-collection', 'newCollectionModal', 'editCollectionModal', 'deleteCollectionModal'],
             'js/dashboard/collections/main.js', 'Colecções'],
@@ -282,7 +291,9 @@ describe('dashboard pages', function () {
 describe('the stepped create forms', function () {
     it('declare their groups', function () {
         expect(templateContractsRead('public/static/js/dashboard/products/form.js'))
-            ->toContain('data-step="identity"')->toContain('data-step="details"')
+            ->toContain('data-step="identity"')
+            ->and(templateContractsRead('public/static/js/dashboard/products/variants.js'))
+            ->toContain('data-step="variants"')
             ->and(templateContractsRead('public/static/js/dashboard/events/main.js'))
             ->toContain('data-step="when"')->toContain('data-step="details"');
     });
@@ -382,11 +393,10 @@ it('carries no template syntax from another language in the markup builders', fu
     expect($offenders)->toBe([]);
 });
 
-it('reveals row actions on any row, not only a table', function () {
-    // Scoped to .dash-table, the materials list kept its buttons at opacity 0.
+it('never hides row actions behind a hover', function () {
+    // A hover reveal left the materials list's buttons at opacity 0, and a phone has no hover.
     expect(templateContractsRead('public/static/css/dashboard.css'))
-        ->toContain(':is(tr, li):hover .dash-row-actions')
-        ->not->toContain('.dash-table tbody tr:hover .dash-row-actions');
+        ->not->toMatch('/\.dash-row-actions\s*\{[^}]*opacity/');
 });
 
 it('offers the full materials panel on the types page', function () {

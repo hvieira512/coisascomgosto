@@ -46,14 +46,7 @@ function homeView(array $piece, int $daysAgo = 0): void
     homeRecord('view', $daysAgo, ['product_id' => $piece['product']['id']]);
 }
 
-describe('what is gone', function () {
-    it('no longer lists pieces without photographs', function () {
-        $page = homeOpen();
-
-        $page->assertCount('#missing-photos', 0);
-        expect($page->content())->not->toContain('sem fotografia');
-    });
-
+describe('the catalogue', function () {
     it('no longer shows events', function () {
         $page = homeOpen();
 
@@ -61,20 +54,56 @@ describe('what is gone', function () {
         expect($page->content())->not->toContain('Próximos eventos');
     });
 
-    it('makes the four counters one line', function () {
+    it('counts the catalogue in four cards, each a way to its page', function () {
+        makeProduct('Caixa Redonda');
+        makeCollection('Filigrana');
         $page = homeOpen();
+        waitUntil($page, "document.querySelector('[data-stat=products] b').textContent === '1'");
 
-        expect(homeText($page, '#catalogue-line'))->toContain('peças')->toContain('colecções');
-        $page->assertCount('#stat-cards', 0);
+        expect(homeText($page, '#catalogue-line'))->toContain('peça')->toContain('colecção')
+            ->and($page->attribute('[data-stat=products]', 'href'))->toBe('/dashboard/products')
+            ->and($page->attribute('[data-stat=collections]', 'href'))->toBe('/dashboard/collections');
     });
+});
 
-    it('costs one request', function () {
+// "Por fazer" lists real gaps, each linked to where it is fixed.
+describe('what is left to do', function () {
+    it('says nothing when nothing is missing', function () {
         $page = homeOpen();
         usleep(400_000);
 
-        $calls = $page->script("performance.getEntriesByType('resource').map(e => e.name).filter(u => u.includes('/api/'))");
-        expect($calls)->toHaveCount(1)
-            ->and($calls[0])->toContain('analytics/overview');
+        $page->assertMissing('#todo');
+    });
+
+    it('names the one piece without a photograph and links to the filtered list', function () {
+        makeProduct('Caixa de Garrafa');
+        $page = homeOpen();
+        waitUntil($page, "!document.getElementById('todo').hidden");
+
+        expect(homeText($page, '#todo'))->toContain('Caixa de Garrafa ainda não tem fotografia')
+            ->and($page->attribute('#todo a', 'href'))->toBe('/dashboard/products?fotos=none');
+    });
+
+    it('counts several and adds the collections without a cover', function () {
+        makeProduct('Caixa de Garrafa');
+        makeProduct('Moldura Oval');
+        makeCollection('Filigrana');
+        makeCollection('Bordados');
+        $page = homeOpen();
+        waitUntil($page, "!document.getElementById('todo').hidden");
+
+        expect(homeText($page, '#todo'))->toContain('2 peças ainda não têm fotografia')
+            ->toContain('Filigrana e Bordados também estão sem capa')
+            ->and($page->script("[...document.querySelectorAll('#todo a')].map(a => a.getAttribute('href'))"))
+            ->toBe(['/dashboard/products?fotos=none', '/dashboard/collections']);
+    });
+
+    it('speaks of covers alone when every piece is photographed', function () {
+        makeCollection('Lenços');
+        $page = homeOpen();
+        waitUntil($page, "!document.getElementById('todo').hidden");
+
+        expect(homeText($page, '#todo'))->toContain('Lenços ainda não tem capa');
     });
 });
 
@@ -100,8 +129,8 @@ describe('before anything is recorded', function () {
         }
     });
 
-    it('leaves the start date out of the catalogue line', function () {
-        expect(homeText(homeOpen(), '#catalogue-line'))->not->toContain('a contar desde');
+    it('leaves the start date out of the window line', function () {
+        expect(homeText(homeOpen(), '#window-line'))->not->toContain('a contar desde');
     });
 
     it('claims no change on any figure', function () {
@@ -117,7 +146,7 @@ describe('with something recorded', function () {
 
         $page = homeOpen(7);
 
-        expect(homeText($page, '[data-figure=views] .data'))->toBe('1');
+        expect(homeText($page, '[data-figure=views] .dash-figure-value'))->toBe('1');
         $page->assertNoJavaScriptErrors();
     });
 
@@ -126,7 +155,7 @@ describe('with something recorded', function () {
         homeView($piece);
         homeView($piece, 40);
 
-        expect(homeText(homeOpen(90), '[data-figure=views] .data'))->toBe('2');
+        expect(homeText(homeOpen(90), '[data-figure=views] .dash-figure-value'))->toBe('2');
     });
 
     it('shows a rise against the previous window', function () {
@@ -172,7 +201,7 @@ describe('with something recorded', function () {
 
         // The name is percent-encoded, so assert on what the products page made
         // of it rather than on the query string.
-        $page->page()->waitForSelector('#product-list tr[data-product-id] >> nth=0');
+        $page->page()->waitForSelector('#product-list li[data-product-id] >> nth=0');
         waitUntil($page, "location.pathname === '/dashboard/products' && location.search.startsWith('?q=')");
         expect($page->value('#filter-q'))->toBe('Caixa Redonda');
     });
@@ -223,10 +252,19 @@ describe('the figures say what they count', function () {
         }
     });
 
-    it('explains an opening and a request', function () {
+    it('explains a visit, an opening and a request, one short definition each', function () {
+        homeView(homePiece());
+        $page = homeOpen();
+
+        expect(homeText($page, '#totals .dash-defs'))->toContain('abrir a loja')->toContain('Pedir informações')
+            ->and($page->script("[...document.querySelectorAll('#totals .dash-defs dt')].map(e => e.textContent)"))
+            ->toBe(['Visita', 'Abertura', 'Pedido']);
+    });
+
+    it('says since when it counts, under the title', function () {
         homeView(homePiece());
 
-        expect(homeText(homeOpen(), '#totals > .help'))->toContain('abrir a loja')->toContain('Pedir informações');
+        expect(homeText(homeOpen(), '#window-line'))->toContain('Últimos 7 dias · a contar desde');
     });
 
     it('tells a visit from an opening', function () {
@@ -237,13 +275,13 @@ describe('the figures say what they count', function () {
 
         $page = homeOpen();
 
-        expect(homeText($page, '[data-figure=visits] .data'))->toBe('3')
-            ->and(homeText($page, '[data-figure=views] .data'))->toBe('1');
+        expect(homeText($page, '[data-figure=visits] .dash-figure-value'))->toBe('3')
+            ->and(homeText($page, '[data-figure=views] .dash-figure-value'))->toBe('1');
     });
 });
 
-// A line is only worth drawing when there is a shape to see; a flat rule would
-// read as "we measured this and it was nothing".
+// A line where there is a shape to see; a figure that stayed at zero draws its
+// baseline dashed, so the row does not look unfinished.
 describe('the sparklines', function () {
     it('draws a line for a figure with data', function () {
         $piece = homePiece();
@@ -260,11 +298,12 @@ describe('the sparklines', function () {
         homeOpen()->assertCount('#totals svg', 0);
     });
 
-    it('draws nothing for a figure that stayed at zero', function () {
+    it('draws a dashed baseline for a figure that stayed at zero', function () {
         homeView(homePiece());
 
         homeOpen()
             ->assertCount('[data-figure=searches] svg', 0)
+            ->assertCount('[data-figure=searches] .dash-figure-flat', 1)
             ->assertCount('[data-figure=views] svg', 1);
     });
 
@@ -319,8 +358,13 @@ describe('the window selector', function () {
         expect(homeText($page, '[data-days][aria-pressed=true]'))->toBe('90 dias');
     });
 
-    it('says which period in the heading', function () {
-        expect(mb_strtolower(homeText(homeOpen(30), '#totals > .eyebrow')))->toContain('neste mês');
+    it('says which period under the heading', function () {
+        expect(homeText(homeOpen(30), '#window-line'))->toContain('Últimos 30 dias');
+    });
+
+    // The toggle sits inside the card whose figures it changes.
+    it('lives in the analytics card', function () {
+        expect(homeOpen()->script("!!document.querySelector('#totals').closest('.card').querySelector('[data-days]')"))->toBeTrue();
     });
 
     it('falls back to a week for an invented window', function () {

@@ -53,13 +53,6 @@ class AppServiceProvider extends ServiceProvider
 
         JsonResource::withoutWrapping();
 
-        // What the dashboard's rail says beside each section: four numbers on the
-        // chrome of every page, so one query for all of them.
-        View::composer('dashboard.components.sidebar', fn ($view) => $view->with('counts', DB::selectOne(
-            'SELECT (SELECT COUNT(*) FROM products) AS pieces, (SELECT COUNT(*) FROM color_sets) AS color_sets, '
-            .'(SELECT COUNT(*) FROM collections) AS collections, (SELECT COUNT(*) FROM events) AS events'
-        )));
-
         // The shop's own details, for the footer and the enquiry button.
         // The one failure swallowed is the table not existing yet, between a clone
         // and the first migration: the person setting the project up should see a

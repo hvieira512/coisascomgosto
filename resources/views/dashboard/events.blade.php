@@ -6,27 +6,22 @@
 @include('dashboard.components.page-head', ['eyebrow' => 'Oficina', 'title' => 'Feiras',
     'countId' => 'event-count', 'buttonId' => 'new-event', 'buttonLabel' => 'Nova feira'])
 
-<div>
-    <div class="dash-table-wrap">
-        <table class="table dash-table is-wide table-hover" id="event-table">
-            <thead>
-                <tr>
-                    <th class="dash-col-name">Feira</th>
-                    <th>Local</th>
-                    <th>Datas</th>
-                    <th class="dash-col-actions"><span class="visually-hidden">Acções</span></th>
-                </tr>
-            </thead>
-            <tbody id="event-rows"><x-skeleton :cols="4"/></tbody>
-        </table>
-    </div>
+<div id="event-rows">
+    <ul class="dash-rows">@include('dashboard.components.rows-skeleton', ['rows' => 2])</ul>
 </div>
 
-<p class="help mt-3 mb-0">O que aparece em «Onde já estivemos», na página inicial da loja.</p>
+<section class="card mt-4 col-xl-7" id="event-store" aria-labelledby="event-store-title" hidden>
+    <div class="card-body">
+        <h2 class="h3 mb-1" id="event-store-title">Na loja</h2>
+        <p class="fs-7 text-body-secondary">Com uma feira, a loja mostra-a em cartão. A partir de
+            duas, em linha do tempo que se arrasta.</p>
+        <div class="dash-empty-inset" id="event-store-preview"></div>
+    </div>
+</section>
 
-@include('dashboard.components.modal', ['id' => 'newEventModal', 'title' => 'Nova feira'])
-@include('dashboard.components.modal', ['id' => 'editEventModal', 'title' => 'Editar feira'])
-@include('dashboard.components.modal', ['id' => 'deleteEventModal', 'title' => 'Apagar feira'])
+@include('dashboard.components.modal', ['id' => 'newEventModal', 'title' => 'Nova feira', 'size' => ''])
+@include('dashboard.components.modal', ['id' => 'editEventModal', 'title' => 'Editar feira', 'size' => ''])
+@include('dashboard.components.modal', ['id' => 'deleteEventModal', 'title' => 'Apagar esta feira?', 'size' => ''])
 @endsection
 
 @section('page_scripts')

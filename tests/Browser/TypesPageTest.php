@@ -8,7 +8,7 @@
 
 beforeEach(fn () => signIn());
 
-function typesPageOpen(string $path = '/dashboard/types', string $ready = '#type-rows tr')
+function typesPageOpen(string $path = '/dashboard/types', string $ready = '#type-rows li[data-type-id]')
 {
     $page = visit($path)->resize(1440, 1000);
     $page->assertPresent($ready);
@@ -18,7 +18,7 @@ function typesPageOpen(string $path = '/dashboard/types', string $ready = '#type
 
 function typesPageEditProduct(array $product)
 {
-    $row = "#product-list tr[data-product-id=\"{$product['id']}\"]";
+    $row = "#product-list li[data-product-id=\"{$product['id']}\"]";
     $page = typesPageOpen('/dashboard/products', $row);
     $page->click($row);
     $page->assertPresent('#pf-materials');
@@ -34,11 +34,11 @@ describe('the types ledger', function () {
         $this->postJson("/api/products/{$product['id']}/images", ['variant_id' => $variant['id'], 'url' => '/static/img/caixa.jpg'])
             ->assertCreated();
 
-        $row = "#type-rows tr[data-type-id=\"{$box['id']}\"]";
+        $row = "#type-rows li[data-type-id=\"{$box['id']}\"]";
         $page = typesPageOpen(ready: $row);
 
-        $page->assertSeeIn($row, '1 peça')
-            ->assertAttribute("{$row} img.dash-thumb", 'src', '/static/img/caixa.jpg')
+        $page->assertSeeIn("{$row} .dash-row-cell", '1 peça')
+            ->assertAttribute("{$row} img.dash-row-thumb", 'src', '/static/img/caixa.jpg')
             ->assertNoJavaScriptErrors();
     });
 
@@ -46,17 +46,19 @@ describe('the types ledger', function () {
         $heart = makeProductType('Coracao', icon: 'heart');
         makeProduct('Coração de Viana', typeId: $heart['id']);
 
-        $row = "#type-rows tr[data-type-id=\"{$heart['id']}\"]";
+        $row = "#type-rows li[data-type-id=\"{$heart['id']}\"]";
         typesPageOpen(ready: $row)
-            ->assertCount("{$row} img.dash-thumb", 0)
+            ->assertCount("{$row} img.dash-row-thumb", 0)
             ->assertPresent("{$row} .dash-type-icon use[href$='#heart']");
     });
 
-    it('names the icon in the drawing column', function () {
-        // The name is what the form asks for.
+    // It used to print the icon's class name, which means nothing to the owners.
+    it('draws the icon in the drawing column instead of naming it', function () {
         makeProductType('Caixa', icon: 'bottle-wine');
 
-        expect(typesPageOpen()->text('#type-rows tr'))->toContain('bottle-wine');
+        $page = typesPageOpen();
+        expect($page->text('#type-rows > li'))->not->toContain('bottle-wine');
+        $page->assertPresent("#type-rows > li .dash-type-icon use[href$='#bottle-wine']");
     });
 
     it('counts types and pieces in the head', function () {
@@ -71,7 +73,7 @@ describe('the types ledger', function () {
     it('says so when a type has no pieces', function () {
         makeProductType('Tabuleiro');
 
-        expect(typesPageOpen()->text('#type-rows tr'))->toContain('Sem peças');
+        expect(typesPageOpen()->text('#type-rows > li'))->toContain('Sem peças');
     });
 });
 
@@ -83,13 +85,16 @@ describe('a type that still has pieces', function () {
         makeProduct('Caixa Redonda', typeId: $box['id']);
         makeProduct('Moldura Oval', typeId: $frame['id']);
 
-        $row = "#type-rows tr[data-type-id=\"{$box['id']}\"]";
+        $row = "#type-rows li[data-type-id=\"{$box['id']}\"]";
         $page = typesPageOpen(ready: $row);
-        $page->hover($row)->click("{$row} [data-type-action=\"delete\"]");
+        $page->click("{$row} [data-bs-toggle=\"dropdown\"]");
+        $page->assertSeeIn("{$row} .dropdown-menu", 'tem 1 peça');
+        $page->click("{$row} .dropdown-menu [data-type-action=\"delete\"]");
+        $page->assertSeeIn('#deleteTypeModal', 'Caixa ainda tem 1 peça');
         $page->click('#deleteTypeModal a[href^="/dashboard/products"]');
 
         $page->assertPathIs('/dashboard/products')
-            ->assertPresent('#product-list tr[data-product-id]')
+            ->assertPresent('#product-list li[data-product-id]')
             ->assertValue('#filter-type', (string) $box['id'])
             ->assertSee('Caixa Redonda')
             ->assertDontSee('Moldura Oval')
@@ -106,7 +111,7 @@ describe('the materials panel', function () {
 
         typesPageOpen(ready: '#material-rows li')
             ->assertSeeIn('#material-rows li:has-text("Madeira")', '2')
-            ->assertSeeIn('#material-rows li:has-text("Tecido")', 'Nenhuma peça')
+            ->assertSeeIn('#material-rows li:has-text("Tecido")', 'Sem peças')
             ->assertNoJavaScriptErrors();
     });
 
@@ -128,11 +133,10 @@ describe('what a piece is made of', function () {
         $paste = makeMaterial('Pasta de modelar');
         $product = makeProduct('Manel e Maria', materialIds: [$wood['id']]);
 
-        $page = typesPageEditProduct($product)
-            ->assertCount('#pf-materials .pick-chip', 2)
-            ->assertAttribute("#pf-materials [data-pick=\"{$wood['id']}\"]", 'aria-pressed', 'true');
+        $page = typesPageEditProduct($product)->assertCount('#pf-materials .choice-chip', 2);
+        expect($page->script("() => document.querySelector('#pf-materials input[value=\"{$wood['id']}\"]').checked"))->toBeTrue();
 
-        $page->click("#pf-materials [data-pick=\"{$paste['id']}\"]");
+        $page->click('#pf-materials .choice-chip:has-text("Pasta de modelar")');
         $page->click('#edit-submit');
         $page->assertMissing('#editProductModal.show');
 
@@ -146,7 +150,7 @@ describe('what a piece is made of', function () {
         $product = makeProduct('Vinho', materialIds: [$wood['id']]);
 
         $page = typesPageEditProduct($product);
-        $page->click("#pf-materials [data-pick=\"{$wood['id']}\"]");
+        $page->click('#pf-materials .choice-chip:has-text("Madeira")');
         $page->click('#edit-submit');
         $page->assertMissing('#editProductModal.show');
 

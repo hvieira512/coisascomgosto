@@ -2,15 +2,69 @@ import { escapeHtml, icon } from "../core/html.js";
 
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-/** The edit and delete buttons that end a row; the page dispatches on data-<kind>-action. */
-export const rowActions = (kind, id, name) => `
-          <span class="dash-row-actions d-flex gap-1">
-            <button class="btn btn-sm btn-ghost" data-${kind}-action="edit"
-                    data-${kind}-id="${id}" title="Editar" aria-label="Editar ${escapeHtml(name)}">
-              ${icon("pencil")}
-            </button>
-            <button class="btn btn-sm btn-ghost text-danger" data-${kind}-action="delete"
-                    data-${kind}-id="${id}" title="Apagar" aria-label="Apagar ${escapeHtml(name)}">
-              ${icon("trash-2")}
-            </button>
-          </span>`;
+/** "N peças", or a quiet pill when there are none. */
+export const piecesCell = (pieces) => pieces
+    ? plural(pieces, "peça", "peças")
+    : `<span class="badge rounded-pill badge-quiet">Sem peças</span>`;
+
+/**
+ * What ends a row: a pencil from lg, and a "⋯" menu holding Editar, Ver na loja
+ * and Apagar — Apagar is only ever reached through the menu. The page dispatches
+ * on data-<kind>-action. With `go`, a phone gets a chevron instead (the row opens
+ * the editor, which has Apagar).
+ */
+export function rowMenu(kind, id, name, {
+    editLabel = "Editar", view = "", deleteLabel = "Apagar…", deleteNote = "", pencil = true, go = false,
+} = {}) {
+    const attrs = (action) => `data-${kind}-action="${action}" data-${kind}-id="${id}"`;
+    const label = escapeHtml(name);
+
+    return `
+      <div class="dash-row-actions${go ? " dash-row-wide" : ""}">
+        ${pencil ? `
+        <button class="btn btn-icon btn-ghost d-none d-lg-inline-flex" type="button" ${attrs("edit")}
+                title="${editLabel}" aria-label="${editLabel} ${label}">${icon("pencil")}</button>` : ""}
+        <div class="dropdown">
+          <button class="btn btn-icon btn-ghost" type="button" data-bs-toggle="dropdown"
+                  aria-expanded="false" aria-label="Mais acções: ${label}">${icon("ellipsis-vertical")}</button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><button class="dropdown-item" type="button" ${attrs("edit")}>${icon("pencil")}${editLabel}</button></li>
+            ${view ? `<li><a class="dropdown-item" href="${escapeHtml(view)}" target="_blank" rel="noopener">${icon("external-link")}Ver na loja</a></li>` : ""}
+            <li><hr class="dropdown-divider"></li>
+            <li><button class="dropdown-item text-danger" type="button" ${attrs("delete")}>${icon("trash-2")}
+              <span>${deleteLabel}${deleteNote ? `<span class="d-block fs-8 text-body-secondary">${escapeHtml(deleteNote)}</span>` : ""}</span>
+            </button></li>
+          </ul>
+        </div>
+      </div>
+      ${go ? `<span class="dash-row-go" aria-hidden="true">${icon("chevron-right")}</span>` : ""}`;
+}
+
+/**
+ * Routes a click inside a list: a menu or row action to `actions[action](id)`,
+ * anywhere else on a row to `actions.edit(id)`. The menu's own toggle and links
+ * are left alone.
+ */
+export function onRowClick(list, kind, actions) {
+    const key = kind.replace(/-(\w)/g, (_, c) => c.toUpperCase());
+    list.addEventListener("click", (event) => {
+        const trigger = event.target.closest(`[data-${kind}-action]`);
+        if (trigger) {
+            actions[trigger.dataset[`${key}Action`]]?.(trigger.dataset[`${key}Id`]);
+            return;
+        }
+        if (event.target.closest(".dropdown, a, button")) return;
+
+        const row = event.target.closest(`[data-${kind}-id]`);
+        if (row) actions.edit(row.dataset[`${key}Id`]);
+    });
+}
+
+/** The empty or no-match state that takes a list's place. */
+export const emptyState = ({ icon: name, title, text, action = "" }) => `
+    <li class="card empty-state">
+      <span class="disc disc-lg disc-calm">${icon(name, "icon-lg")}</span>
+      <h2>${title}</h2>
+      <p>${text}</p>
+      ${action}
+    </li>`;

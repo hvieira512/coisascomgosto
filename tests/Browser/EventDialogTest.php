@@ -48,7 +48,7 @@ it('edits in one form and saves the event it opened', function () {
     $page->keys(':focus', 'Escape');
     waitUntil($page, '!'.eventDialogVisible('#newEventModal'));
 
-    $page->click('#event-rows tr[data-event-id]');
+    $page->click('#event-rows li[data-event-id] .dash-row-name');
     waitUntil($page, eventDialogVisible('#editEventModal [name="name"]'));
     $page->assertCount('#editEventModal [data-step-label]', 0);
 

@@ -1,10 +1,44 @@
 import { API, list, request } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
-import { confirmDialog, formDialog, modal } from "../../core/modal.js";
+import { confirmDialog, confirmItem, formDialog, modal } from "../../core/modal.js";
 import { stepDialog } from "../../core/steps.js";
-import { escapeHtml } from "../../core/html.js";
-import { eventDates, stateChip } from "./dates.js";
-import { plural, rowActions } from "../format.js";
+import { escapeHtml, icon } from "../../core/html.js";
+import { dateParts, stateChip } from "./dates.js";
+import { emptyState, onRowClick, plural, rowMenu } from "../format.js";
+
+function eventRow(event) {
+    const { days, month } = dateParts(event);
+    const link = event.url
+        ? `<a href="${escapeHtml(event.url)}" target="_blank" rel="noopener">Ligação da feira</a>`
+        : "";
+
+    return `
+      <li class="dash-row" data-event-id="${event.id}">
+        <span class="dash-date"><b>${days}</b><span>${month}</span></span>
+        <div class="min-w-0">
+          <span class="dash-row-name">${escapeHtml(event.name)}</span>
+          ${event.location
+              ? `<span class="dash-row-sub">${icon("map-pin", "icon-sm")} ${escapeHtml(event.location)}</span>` : ""}
+          ${event.description || link
+              ? `<span class="dash-row-sub dash-row-wide">${[escapeHtml(event.description ?? ""), link]
+                    .filter(Boolean).join(" · ")}</span>` : ""}
+        </div>
+        <div>${stateChip(event)}</div>
+        ${rowMenu("event", event.id, event.name, { deleteLabel: "Apagar feira…" })}
+      </li>`;
+}
+
+function renderStore(events) {
+    const latest = events[0];
+    document.getElementById("event-store").hidden = !latest;
+    if (!latest) return;
+
+    const { days, month } = dateParts(latest, { long: true });
+    document.getElementById("event-store-preview").innerHTML = `
+        <b class="fs-2 text-primary tabular lh-1">${days}</b>
+        <span><span class="d-block fs-8">${month}</span>
+              <span class="d-block fw-bold text-body">${escapeHtml(latest.name)}</span></span>`;
+}
 
 async function loadEvents() {
     let events;
@@ -15,30 +49,25 @@ async function loadEvents() {
         return;
     }
 
-    const rows = document.getElementById("event-rows");
+    const years = new Map();
+    events.forEach((event) => {
+        const year = dateParts(event).year;
+        years.set(year, [...(years.get(year) ?? []), event]);
+    });
 
-    rows.innerHTML = events.length
-        ? events.map((event) => `
-            <tr data-event-id="${event.id}">
-              <td class="dash-col-name">
-                <p class="fw-medium mb-0">
-                  ${escapeHtml(event.name)}
-                  ${stateChip(event, { extraClass: "ms-2" })}
-                </p>
-                ${event.description
-                    ? `<p class="fs-7 text-body-secondary mb-0">${escapeHtml(event.description)}</p>`
-                    : ""}
-              </td>
-              <td class="fs-7 text-body-secondary">${escapeHtml(event.location ?? "—")}</td>
-              <td class="data text-body-secondary">${escapeHtml(eventDates(event))}</td>
-              <td class="dash-col-actions">${rowActions("event", event.id, event.name)}
-              </td>
-            </tr>`).join("")
-        : `<tr><td colspan="4" class="text-center text-body-secondary py-5">
-             Ainda não há feiras.</td></tr>`;
+    document.getElementById("event-rows").innerHTML = events.length
+        ? [...years].map(([year, those]) => `
+            <h2 class="eyebrow mt-3">${year}</h2>
+            <ul class="dash-rows" style="--dash-cols: var(--event-cols)">${those.map(eventRow).join("")}</ul>`).join("")
+        : `<ul class="dash-rows">${emptyState({
+            icon: "calendar",
+            title: "Ainda sem feiras",
+            text: "Junte a primeira com «Nova feira». Aparece em «Onde já estivemos», na página inicial da loja.",
+        })}</ul>`;
 
+    renderStore(events);
     document.getElementById("event-count").textContent =
-        plural(events.length, "feira", "feiras");
+        `${plural(events.length, "feira", "feiras")} · Aparecem em «Onde já estivemos», na página inicial da loja.`;
 }
 
 const EVENT_STEPS = ["Quando", "Detalhes"];
@@ -154,11 +183,16 @@ const getEvent = (id) =>
 async function openDelete(id) {
     const event = await getEvent(id);
 
+    const { days, month } = dateParts(event);
+
     confirmDialog({
         id: "deleteEventModal",
-        body: `<p>Apagar <strong>${escapeHtml(event.name)}</strong>?</p>
-               <p class="text-body-secondary fs-7 mt-2">
-                 Deixa de aparecer no percurso da página inicial.</p>`,
+        title: "Apagar esta feira?",
+        body: `${confirmItem(`<span class="dash-date"><b>${days}</b><span>${month}</span></span>`,
+                             escapeHtml(event.name), escapeHtml(event.location ?? ""))}
+               <p class="text-body-secondary mb-0">Deixa de aparecer em «Onde já estivemos», na
+                 página inicial da loja.</p>`,
+        confirmLabel: "Apagar feira",
         onConfirm: () => request(API.events.delete(id),
                                 { method: "DELETE", fallback: "Não foi possível apagar." }),
         success: "Feira apagada.",
@@ -166,17 +200,11 @@ async function openDelete(id) {
     });
 }
 
-document.addEventListener("click", (clicked) => {
-    const trigger = clicked.target.closest("[data-event-action]");
-    if (trigger) {
-        const { eventAction: action, eventId: id } = trigger.dataset;
-        if (action === "edit") openEdit(id).catch((e) => Notify.error(e.message));
-        if (action === "delete") openDelete(id).catch((e) => Notify.error(e.message));
-        return;
-    }
+const failed = (e) => Notify.error(e.message);
 
-    const row = clicked.target.closest("#event-rows tr[data-event-id]");
-    if (row) openEdit(row.dataset.eventId).catch((e) => Notify.error(e.message));
+onRowClick(document.getElementById("event-rows"), "event", {
+    edit: (id) => openEdit(id).catch(failed),
+    delete: (id) => openDelete(id).catch(failed),
 });
 
 document.getElementById("new-event")
