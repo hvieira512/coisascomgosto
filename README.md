@@ -527,7 +527,9 @@ like any other wrong type: omit it instead.
   full replacement, so an omitted field is cleared. The WhatsApp number *is* the
   phone number; `whatsapp_url` is derived from it by stripping every non-digit.
 - **Events**: `starts_on`/`ends_on` are ISO dates and `ends_on` is omitted for a
-  one-day event. The timeline renders the range in Portuguese
+  one-day event. The landing page lists an event under "Próximos eventos"
+  through its last day in Lisbon, then under "Onde já estivemos" (the last
+  six). It renders the range in Portuguese
   (`App\Support\Format::eventDates`), collapsing shared parts — `12 - 20 de
   Agosto de 2025`, but `28 de Julho - 3 de Agosto de 2025`.
 - **`/storefront-events`** is the one public write outside `/auth`. It answers
@@ -543,7 +545,7 @@ catalogue has a single source of truth.
 
 | Page | Route | What it does |
 |---|---|---|
-| Landing | `/` | Hero, story, product families, events timeline and contacts |
+| Landing | `/` | Hero, story, product families, upcoming and past events, and contacts |
 | Catalog | `/products` | Filter sidebar + product grid |
 | Product | `/products/<id>` | Image previewer + thumbnails + details |
 | Not found | any unmatched path | Custom 404 keeping the site chrome |
