@@ -17,7 +17,6 @@
 @endsection
 
 @section('scripts')
-<script type="module" src="/static/js/store/timeline.js"></script>
 <script type="module" src="/static/js/store/visit.js"></script>
 @yield('page_scripts')
 @endsection

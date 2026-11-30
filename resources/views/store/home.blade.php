@@ -131,8 +131,8 @@
     </ol>
 </section>
 
-@if ($events->isNotEmpty())
-@include('store.components.timeline')
+@if ($upcoming->isNotEmpty() || $past->isNotEmpty())
+@include('store.components.events')
 @endif
 
 @endsection
