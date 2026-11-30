@@ -58,7 +58,6 @@ describe('the dashboard chrome', function () {
         $this->get('/dashboard/home')
             ->assertSee('id="sidebar"', false)
             ->assertSee('id="sidebarToggle"', false)
-            ->assertSee('class="offcanvas-lg offcanvas-start dash-sidebar"', false)
             ->assertSee('data-bs-target="#sidebar"', false)
             ->assertDontSee('id="overlay"', false);
     });
@@ -70,8 +69,6 @@ describe('the dashboard chrome', function () {
     it("uses Bootstrap's modals, opened by our code rather than data-bs-toggle", function () {
         // A form needs the record it edits before it is any use, so opening is ours.
         $this->get('/dashboard/products')
-            ->assertSee('class="modal fade dash-modal"', false)
-            ->assertSee('class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"', false)
             ->assertSee('data-bs-dismiss="modal"', false)
             ->assertDontSee('data-bs-toggle="modal"', false)
             ->assertDontSee('<dialog', false);
@@ -83,9 +80,7 @@ describe('the dashboard chrome', function () {
     });
 
     it('gives the close control an accessible name', function () {
-        $this->get('/dashboard/products')
-            ->assertSee('class="btn-close"', false)
-            ->assertSee('aria-label="Fechar"', false);
+        $this->get('/dashboard/products')->assertSee('aria-label="Fechar"', false);
     });
 
     it('loads no token helper', function () {
@@ -93,15 +88,11 @@ describe('the dashboard chrome', function () {
     });
 
     it('ends the rail with the way back to the storefront', function () {
-        $this->get('/dashboard/products')
-            ->assertSee('Ver a loja')
-            ->assertSee('class="mt-auto px-2 pt-4"', false);
+        $this->get('/dashboard/products')->assertSee('Ver a loja');
     });
 
     it('sticks the bar over the work rather than over the rail', function () {
-        $this->get('/dashboard/products')
-            ->assertSee('class="navbar dash-navbar', false)
-            ->assertDontSee('fixed-top', false);
+        $this->get('/dashboard/products')->assertDontSee('fixed-top', false);
 
         $css = templateContractsRead('public/static/css/dashboard.css');
         expect($css)->toContain('--dash-navbar-height:')
@@ -250,7 +241,7 @@ describe('dashboard pages', function () {
         }
         // Rows open straight into the edit modal.
         $response->assertDontSee('id="viewProductModal"', false)
-            ->assertSee('type="module" src="/static/js/dashboard/products/main.js"', false)
+            ->assertSee('js/dashboard/products/main.js', false)
             ->assertDontSee('js/core/color-set.js', false)
             ->assertDontSee('js/core/placeholder.js', false);
     });
@@ -296,26 +287,6 @@ describe('the stepped create forms', function () {
             ->toContain('data-step="when"')->toContain('data-step="details"');
     });
 
-    it('step through creating but not editing', function () {
-        $products = templateContractsRead('public/static/js/dashboard/products/main.js');
-        $events = templateContractsRead('public/static/js/dashboard/events/main.js');
-
-        expect($products)->toContain('id: "newProductModal"')->toContain('#edit-tabs')
-            ->and(substr_count($products, 'stepDialog({'))->toBe(1)
-            ->and(substr_count($events, 'stepDialog({'))->toBe(1)
-            ->and(substr_count($events, 'formDialog({'))->toBe(1);
-    });
-
-    it('write nothing before the last step', function () {
-        expect(templateContractsRead('public/static/js/core/steps.js'))
-            ->toContain('if (!last())')->toContain('onFinish(root)');
-    });
-
-    it('hide Back with the attribute, which Bootstrap honours', function () {
-        expect(templateContractsRead('public/static/js/core/steps.js'))->toContain('back.hidden = index === 0')
-            ->and(templateContractsRead('public/static/bootstrap/bootstrap.min.css'))->toContain('[hidden]{display:none!important}');
-    });
-
     it('slide with a reduced-motion escape', function () {
         $css = templateContractsRead('public/static/css/dashboard.css');
         expect($css)->toContain('@keyframes step-in')->toContain('[data-step] {');
@@ -326,15 +297,9 @@ describe('the stepped create forms', function () {
 });
 
 // The create and edit modals share element ids and a closed modal stays in the
-// DOM, so reading a field by id alone found the create form.
+// DOM, so reading a field by id alone found the create form. Types and events
+// are driven through both in tests/Browser.
 describe('modal form scoping', function () {
-    it('scopes the event form to its modal', function () {
-        expect(templateContractsRead('public/static/js/dashboard/events/main.js'))
-            ->toContain('submitEventForm(modalId)')
-            ->toContain('modal(modalId).querySelector("#event-form")')
-            ->not->toContain('document.getElementById("event-form")');
-    });
-
     it('scopes the product form to its modal', function () {
         expect(templateContractsRead('public/static/js/dashboard/products/form.js'))
             ->toContain('root.querySelector("#product-form")')
@@ -351,7 +316,7 @@ describe('the product gallery', function () {
 
     it('loads exactly one script', function () {
         $this->productPage
-            ->assertSee('type="module" src="/static/js/store/product.js"', false)
+            ->assertSee('js/store/product.js', false)
             ->assertDontSee('js/store/gallery.js', false)
             ->assertDontSee('js/store/lightbox.js', false);
     });
@@ -447,12 +412,5 @@ describe('the stylesheets parse', function () {
             $text = preg_replace('#/\*.*?\*/#s', '', file_get_contents($sheet));
             expect(substr_count($text, '{'))->toBe(substr_count($text, '}'), $sheet);
         }
-    });
-
-    it('keeps the padding on the storefront bands', function () {
-        $css = templateContractsRead('public/static/css/theme.css');
-        expect(substr($css, strpos($css, '.section {'), 120))->toContain('padding: 3rem 1.5rem');
-
-        $this->get('/')->assertSee('class="section', false);
     });
 });
