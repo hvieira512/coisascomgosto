@@ -34,7 +34,7 @@ class ProductImageController extends Controller
             ->when($variantId !== null, fn ($q) => $q->where('variant_id', $variantId))
             ->orderBy('position')->orderBy('id')->get();
 
-        return ImageResource::collection($images)->resolve();
+        return ['images' => ImageResource::collection($images)->resolve()];
     }
 
     /** Attach a photograph already served from somewhere, by its URL. */

@@ -79,7 +79,7 @@ describe('listing them', function () {
             imagesAdd($piece, $url, ['position' => $position]);
         }
 
-        expect($this->getJson("/api/products/{$piece['product']['id']}/images")->json('*.url'))->toBe(['/a.jpg', '/b.jpg', '/c.jpg']);
+        expect($this->getJson("/api/products/{$piece['product']['id']}/images")->json('images.*.url'))->toBe(['/a.jpg', '/b.jpg', '/c.jpg']);
     });
 
     it('shows them on their colour', function () {
@@ -95,7 +95,7 @@ describe('listing them', function () {
         $other = makeVariant($piece['product'], makeColorSet('Preto e Dourado', [makeColor('Preto')['id']]));
         $this->postJson("/api/products/{$piece['product']['id']}/images", ['url' => '/black-gold.jpg', 'variant_id' => $other['id']]);
 
-        expect($this->getJson("/api/products/{$piece['product']['id']}/images?variant_id={$other['id']}")->json('*.url'))->toBe(['/black-gold.jpg']);
+        expect($this->getJson("/api/products/{$piece['product']['id']}/images?variant_id={$other['id']}")->json('images.*.url'))->toBe(['/black-gold.jpg']);
     });
 });
 
@@ -134,7 +134,7 @@ describe('changing and removing', function () {
         $made = imagesAdd($piece, '/x.jpg')->json();
 
         $this->deleteJson("/api/products/{$piece['product']['id']}/images/{$made['id']}")->assertOk();
-        $this->getJson("/api/products/{$piece['product']['id']}/images")->assertExactJson([]);
+        $this->getJson("/api/products/{$piece['product']['id']}/images")->assertExactJson(['images' => []]);
     });
 
     it('keeps another product\'s photograph out of reach', function () {
@@ -161,6 +161,6 @@ describe('changing and removing', function () {
 
         $this->deleteJson("/api/products/{$piece['product']['id']}/variants/{$piece['variant']['id']}");
 
-        $this->getJson("/api/products/{$piece['product']['id']}/images")->assertExactJson([]);
+        $this->getJson("/api/products/{$piece['product']['id']}/images")->assertExactJson(['images' => []]);
     });
 });
