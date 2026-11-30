@@ -1,5 +1,4 @@
-/* Storefront — only what Bootstrap does not provide.
- * If something here could be a Bootstrap class, it is a bug. Delete it. */
+/* Storefront — only what Bootstrap and theme.css do not provide. */
 
 body {
     display: flex;
@@ -11,94 +10,694 @@ main {
     flex: 1 0 auto;
 }
 
-/* Headings carry the display serif down to h3 — the families, the pieces and
-   the fairs are all h3. h4 and below stay on the UI sans, beside badges and
-   buttons. */
+/* One column down every page: 1200px of content, a 20px gutter on a phone and
+   32px from lg. */
+.container {
+    --bs-gutter-x: 2.5rem;
+    max-width: none;
+}
+
+@media (min-width: 992px) {
+    .container {
+        --bs-gutter-x: 4rem;
+        max-width: 1264px;
+    }
+}
+
 h1,
 h2,
 h3 {
-    font-weight: 600;
-    letter-spacing: -.015em;
     text-wrap: balance;
 }
 
 .store-display {
-    font-size: clamp(2.5rem, 4.6vw, 3.75rem);
+    font-size: 2.5rem;
+    line-height: 1.1;
     letter-spacing: -.025em;
-    line-height: 1.05;
+    margin-bottom: 0;
+}
+
+.store-heading {
+    font-size: 1.75rem;
+    line-height: 1.143;
+    margin-bottom: 0;
+}
+
+.store-title {
+    font-size: 1.75rem;
+    line-height: 1.143;
+    margin-bottom: 0;
+}
+
+@media (min-width: 992px) {
+    .store-display {
+        font-size: 3.5rem;
+        line-height: 1.07;
+    }
+
+    .store-heading,
+    .store-title {
+        font-size: 2.5rem;
+        line-height: 1.15;
+        letter-spacing: -.015em;
+    }
+}
+
+/* On the storefront the label over a heading is the accent blue. */
+.eyebrow-accent {
+    color: var(--ccg-accent);
+}
+
+@media (min-width: 992px) {
+    .eyebrow-accent {
+        font-size: .9375rem;
+    }
+}
+
+.lead-text {
+    font-size: 1.0625rem;
+    line-height: 1.53;
+    color: var(--ccg-ink-muted);
+}
+
+.lead-text-sm {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--ccg-ink-muted);
+}
+
+.prose {
+    font-size: 1.0625rem;
+    line-height: 1.53;
+}
+
+@media (min-width: 992px) {
+    .lead-text {
+        font-size: 1.1875rem;
+        line-height: 1.47;
+    }
+
+    .lead-text-sm {
+        font-size: 1.0625rem;
+        line-height: 1.53;
+    }
 }
 
 .measure-narrow {
     max-width: 30rem;
 }
 
-/* One gutter down the page: .section pads the container's own by 1.5rem (3rem
-   from lg), and the bands on a bare container follow it. */
-.navbar,
-.hero,
-footer {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+.measure-wide {
+    max-width: 40rem;
 }
 
-@media screen and (min-width: 992px) {
-    .navbar,
-    .hero,
-    footer {
-        padding-left: 3rem;
-        padding-right: 3rem;
+/* A band of the landing page: the space below it, the container its sides. */
+.store-band {
+    padding-bottom: 3.5rem;
+}
+
+@media (min-width: 992px) {
+    .store-band {
+        padding-bottom: 6rem;
+    }
+
+    .store-band-last {
+        padding-bottom: 7rem;
     }
 }
 
-.navbar .nav-link {
+.store-logo {
+    border-radius: 50%;
+    background: var(--ccg-surface);
+    object-fit: contain;
+}
+
+/* ------------------------------------------------------------------
+   The navbar and the footer
+   ------------------------------------------------------------------ */
+
+.store-nav {
+    --bs-navbar-padding-y: .625rem;
+}
+
+.store-nav .navbar-brand {
+    color: var(--ccg-heading);
+}
+
+.store-nav .store-logo {
+    width: 36px;
+    height: 36px;
+}
+
+.store-wordmark {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+
+.store-nav {
+    --bs-navbar-color: var(--ccg-ink);
+    --bs-navbar-hover-color: var(--ccg-primary);
+    --bs-navbar-active-color: #FFFFFF;
+    --bs-navbar-nav-link-padding-x: 1.125rem;
+}
+
+.store-nav .nav-link {
     font-size: .9375rem;
+}
+
+@media (min-width: 992px) {
+    .store-nav {
+        min-height: 88px;
+    }
+
+    .store-nav .store-logo {
+        width: 40px;
+        height: 40px;
+    }
+
+    .store-wordmark {
+        font-size: 1.125rem;
+    }
+}
+
+.store-footer {
+    background: var(--ccg-surface);
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    padding-top: 2rem;
+}
+
+.store-footer-brand {
+    color: var(--ccg-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+
+.store-footer-brand .store-logo {
+    width: 44px;
+    height: 44px;
+}
+
+.store-footer-address {
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.store-footer-map {
+    min-height: 44px;
+    font-size: .9375rem;
+}
+
+/* Rows sit on the canvas here, the footer being the white card. */
+.store-footer .list-row {
+    min-height: 68px;
+    padding: .75rem;
+    background: var(--ccg-canvas);
+}
+
+.store-footer .list-row:hover {
+    background: #F1EFE8;
+}
+
+.store-footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    padding: 1rem 0 1.5rem;
+    border-top: 1px solid var(--ccg-line);
+    font-size: .875rem;
+    line-height: 1.43;
+    color: var(--ccg-ink-muted);
+}
+
+.store-footer-legal a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ccg-ink-muted);
+}
+
+.store-footer-legal a:hover {
+    color: var(--ccg-heading);
+}
+
+.store-footer-legal.is-compact {
+    border-top: 0;
+    padding-top: 0;
+}
+
+@media (min-width: 992px) {
+    .store-footer {
+        padding-top: 3.5rem;
+    }
+
+    .store-footer-brand {
+        font-size: 1.375rem;
+    }
+
+    .store-footer-brand .store-logo {
+        width: 48px;
+        height: 48px;
+    }
+
+    .store-footer-address {
+        font-size: 1.0625rem;
+        line-height: 1.53;
+    }
+
+    .store-footer-legal {
+        margin-top: 1rem;
+        padding: 1.25rem 0 2rem;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Photographs and the cards around them
+   ------------------------------------------------------------------ */
+
+/* A white pill laid on a photograph, naming what is in it. */
+.photo-pill-wrap {
+    position: absolute;
+    left: .75rem;
+    right: .75rem;
+    bottom: .75rem;
+}
+
+.photo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 36px;
+    max-width: 100%;
+    padding: 0 .875rem 0 .5rem;
+    border-radius: 999px;
+    background: var(--ccg-surface);
+    color: var(--ccg-ink);
+    font-size: .8125rem;
     font-weight: 500;
 }
 
-.navbar .nav-link[aria-current] {
+a.photo-pill:hover {
+    color: var(--ccg-heading);
+}
+
+@media (min-width: 992px) {
+    .photo-pill-wrap {
+        left: 1rem;
+        right: 1rem;
+        bottom: 1rem;
+    }
+
+    .photo-pill {
+        min-height: 40px;
+        padding-right: 1rem;
+        font-size: .875rem;
+    }
+
+    .photo-pill .swatch {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+/* A white card whose photograph sits inset, with its name underneath. */
+.photo-card {
+    display: flex;
+    flex-direction: column;
+    padding: .5rem .5rem .875rem;
+    background: var(--ccg-surface);
+    border-radius: var(--radius-card);
     color: var(--ccg-ink);
-    font-weight: 600;
-    border-bottom-color: var(--ccg-accent);
 }
 
-/* The hero: the lid of the round box, cropped to its circle. */
-.hero-photo {
-    width: min(100%, 26rem);
-    aspect-ratio: 1 / 1;
-    border-radius: 50%;
+.photo-card-media {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-control);
+    aspect-ratio: 4 / 5;
+    background: var(--ccg-surface-muted);
+}
+
+.photo-card-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    object-position: 50% 52%;
+    transition: transform .3s ease;
 }
 
-/* The butterfly on the error pages. */
-.error-mark {
-    width: 6rem;
-    height: 6rem;
+.photo-card:hover .photo-card-media img {
+    transform: scale(1.03);
+}
+
+.photo-card-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 1rem;
+    font-size: .875rem;
+    color: var(--ccg-ink-muted);
+    text-align: center;
+}
+
+.photo-card-name {
+    display: block;
+    margin: .625rem .25rem 0;
+    font-size: 1rem;
+    line-height: 1.375;
+    font-weight: 700;
+    color: var(--ccg-heading);
+}
+
+.photo-card:hover .photo-card-name {
     color: var(--ccg-accent);
 }
 
-/* Makes a name legible over a photograph. card-img-overlay positions it and
-   nothing in Bootstrap tints it. */
-.tile-scrim {
-    background: linear-gradient(to top,
-        rgba(28, 36, 48, .92) 0%,
-        rgba(28, 36, 48, .72) 28%,
-        rgba(28, 36, 48, .2) 55%,
-        transparent 75%);
-    transition: opacity .35s ease;
+.photo-card-sub {
+    display: block;
+    margin: 0 .25rem;
+    font-size: .8125rem;
+    line-height: 1.385;
+    color: var(--ccg-ink-muted);
 }
 
-a:hover > .tile-scrim {
-    opacity: .8;
+/* The way into everything: calm, with a navy arrow disc. */
+.photo-card-all {
+    min-height: 100%;
+    padding: 1rem;
+    background: var(--ccg-calm);
+    color: var(--ccg-heading);
 }
 
-.tile-caption {
-    text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+.photo-card-all .photo-card-name,
+.photo-card-all .photo-card-sub {
+    margin-left: 0;
+    margin-right: 0;
 }
 
-/* The owners' portrait beside the Origem copy: faces sit high in the frame. */
+.photo-card-all:hover .photo-card-name {
+    color: var(--ccg-heading);
+}
+
+.disc-arrow {
+    width: 44px;
+    height: 44px;
+    background: var(--ccg-primary);
+    color: #FFFFFF;
+}
+
+.photo-mosaic {
+    grid-template-columns: 1fr 1fr;
+    gap: .5rem;
+    align-content: start;
+}
+
+.photo-mosaic img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-control);
+}
+
+@media (min-width: 992px) {
+    .photo-card {
+        padding: .625rem .625rem 1rem;
+    }
+
+    .photo-card-name {
+        margin: .875rem .375rem 0;
+        font-size: 1.125rem;
+        line-height: 1.33;
+    }
+
+    .photo-card-sub {
+        margin: .125rem .375rem 0;
+        font-size: .875rem;
+        line-height: 1.43;
+    }
+
+    .photo-card-all {
+        padding: 1.5rem;
+    }
+
+    .photo-card-all .photo-card-name {
+        margin-top: 1.125rem;
+    }
+
+    .disc-arrow {
+        width: 40px;
+        height: 40px;
+        margin-top: 1.125rem;
+    }
+}
+
+/* ------------------------------------------------------------------
+   The landing page
+   ------------------------------------------------------------------ */
+
+/* Phone: the words, the photograph, then the two ways in. From lg the
+   photograph takes the right half beside both. */
+.hero {
+    display: grid;
+    gap: 1.5rem;
+    padding-top: 1.25rem;
+    padding-bottom: 3.5rem;
+}
+
+.hero-text .eyebrow {
+    margin-bottom: .75rem;
+}
+
+.hero-text .lead-text {
+    margin-top: 1rem;
+}
+
+.hero-figure {
+    position: relative;
+}
+
+.hero-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 24px;
+}
+
+.hero-actions {
+    display: flex;
+    flex-direction: column;
+    gap: .625rem;
+    margin-top: -.25rem;
+}
+
+@media (min-width: 992px) {
+    .hero {
+        grid-template-columns: 1.05fr .95fr;
+        grid-template-areas: "text figure" "actions figure";
+        grid-template-rows: auto 1fr;
+        column-gap: 4rem;
+        row-gap: 2rem;
+        align-items: center;
+        padding-top: 2.5rem;
+        padding-bottom: 6rem;
+    }
+
+    .hero-text {
+        grid-area: text;
+        align-self: end;
+    }
+
+    .hero-text .eyebrow {
+        margin-bottom: 1rem;
+    }
+
+    .hero-text .lead-text {
+        margin-top: 1.25rem;
+    }
+
+    .hero-figure {
+        grid-area: figure;
+    }
+
+    .hero-photo {
+        aspect-ratio: 5 / 4;
+        border-radius: var(--radius-sheet);
+    }
+
+    .hero-actions {
+        grid-area: actions;
+        align-self: start;
+        flex-direction: row;
+        gap: .75rem;
+        margin-top: 0;
+    }
+}
+
+/* The owners at their stall, in a white card beside the story. */
+.origin-card {
+    padding: .5rem .5rem 1.5rem;
+    background: var(--ccg-surface);
+    border-radius: 24px;
+}
+
 .origin-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    /* Faces sit high in the frame. */
     object-position: center 18%;
+    border-radius: 18px;
+}
+
+.origin-text {
+    padding: 1.25rem .75rem 0;
+}
+
+@media (min-width: 992px) {
+    .origin-card {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 3.5rem;
+        align-items: center;
+        padding: 1rem;
+        border-radius: var(--radius-sheet);
+    }
+
+    .origin-photo {
+        border-radius: 20px;
+    }
+
+    .origin-text {
+        padding: 0 2.5rem 0 0;
+    }
+}
+
+/* A step of the craft: icon disc, then the words; side by side on a phone. */
+.craft-step {
+    flex-direction: row;
+    gap: .875rem;
+    padding: 1rem;
+}
+
+.craft-step-disc {
+    width: 44px;
+    height: 44px;
+}
+
+.craft-step h3 {
+    font-size: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .craft-step {
+        flex-direction: column;
+        gap: 1.25rem;
+        padding: 1.5rem;
+    }
+
+    .craft-step-disc {
+        width: 52px;
+        height: 52px;
+    }
+}
+
+/* The one fair: its days in a calm block, then what and where. */
+.event-card {
+    padding: 1rem;
+}
+
+.event-date {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .625rem;
+    align-self: flex-start;
+    margin-bottom: .875rem;
+    padding: .625rem .875rem;
+    border-radius: var(--radius-control);
+    background: var(--ccg-calm);
+    color: var(--ccg-heading);
+}
+
+.event-days {
+    font-size: 1.75rem;
+    line-height: 1.143;
+    font-weight: 700;
+    letter-spacing: -.02em;
+}
+
+.event-month {
+    font-size: .875rem;
+    line-height: 1.43;
+    font-weight: 500;
+}
+
+.event-name {
+    font-size: 1.125rem;
+    line-height: 1.33;
+    margin-bottom: .5rem;
+}
+
+.event-name a {
+    color: var(--ccg-heading);
+    text-decoration: underline;
+    text-decoration-color: #B9C6DE;
+    text-underline-offset: 4px;
+}
+
+.event-name a:hover {
+    text-decoration-color: currentColor;
+}
+
+.event-place {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    margin-bottom: .5rem;
+    font-size: .875rem;
+    line-height: 1.43;
+    font-weight: 500;
+    color: var(--ccg-ink-muted);
+}
+
+@media (min-width: 992px) {
+    .event-card {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 1.75rem;
+        align-items: start;
+        padding: 1.75rem;
+    }
+
+    .event-date {
+        flex-direction: column;
+        align-items: center;
+        gap: .125rem;
+        width: 120px;
+        margin: 0;
+        padding: 1.125rem 0 1rem;
+        border-radius: var(--radius-card);
+        text-align: center;
+    }
+
+    .event-days {
+        font-size: 2.5rem;
+        line-height: 1.15;
+    }
+
+    .event-name {
+        font-size: 1.25rem;
+        line-height: 1.3;
+    }
 }
 
 /* ------------------------------------------------------------------
@@ -182,32 +781,10 @@ a:hover > .tile-scrim {
 }
 
 .timeline-date {
-    font-size: .75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .06em;
+    font-size: .875rem;
+    font-weight: 500;
     color: var(--ccg-accent);
-    margin-bottom: .35rem;
-}
-
-.timeline-body a,
-.event-card a {
-    color: inherit;
-    border-bottom: 1px solid var(--ccg-calm-hover);
-}
-
-.timeline-body a:hover,
-.event-card a:hover {
-    color: var(--ccg-primary);
-    border-bottom-color: currentColor;
-}
-
-/* The one fair's card: the days of the month carry it. */
-.event-days {
-    font-size: clamp(3rem, 6vw, 4.5rem);
-    line-height: 1;
-    letter-spacing: -.03em;
-    color: var(--ccg-primary);
+    margin-bottom: .375rem;
 }
 
 /* Arrow buttons for visitors who would rather not drag. Shown on hover; always
@@ -217,21 +794,8 @@ a:hover > .tile-scrim {
     top: 50%;
     z-index: 2;
     transform: translateY(-50%);
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--ccg-line);
-    background: var(--ccg-surface);
-    color: var(--ccg-ink);
-    font-size: .95rem;
-    line-height: 1;
-    cursor: pointer;
     opacity: 0;
-    transition: background-color .15s ease, border-color .15s ease, opacity .15s ease;
-}
-
-.rail-arrow:hover {
-    border-color: var(--ccg-accent);
-    color: var(--ccg-accent);
+    transition: opacity .15s ease;
 }
 
 .rail-arrow[hidden] {

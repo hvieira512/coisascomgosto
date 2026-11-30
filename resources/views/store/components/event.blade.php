@@ -1,4 +1,4 @@
-<h3 class="h6 mb-1">
+<h3 class="event-name">
     @if ($event->url)
     <a href="{{ $event->url }}" target="_blank" rel="noopener">{{ $event->name }}</a>
     @else
@@ -7,9 +7,9 @@
 </h3>
 
 @if ($event->location)
-<p class="fs-7 text-body-secondary mb-2">{{ $event->location }}</p>
+<p class="event-place"><x-icon name="map-pin" class="icon-sm"/>{{ $event->location }}</p>
 @endif
 
 @if ($event->description)
-<p class="fs-7 text-body-secondary">{{ $event->description }}</p>
+<p class="mb-0">{{ $event->description }}</p>
 @endif
