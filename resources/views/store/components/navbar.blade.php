@@ -4,7 +4,7 @@
            href="{{ route('store.home', absolute: false) }}">
             <img src="/static/img/logo.png"
                  alt="" width="32" height="32" class="rounded-circle">
-            <span class="font-display fs-5 fw-semibold text-body">Coisas com Gosto</span>
+            <span class="fs-5 fw-semibold text-body">Coisas com Gosto</span>
         </a>
 
         <button class="navbar-toggler border-0 shadow-none" type="button"

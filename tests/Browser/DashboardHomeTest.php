@@ -189,7 +189,6 @@ describe('with something recorded', function () {
         homeRecord('search', fields: ['term' => 'tabuleiro de queijos', 'results' => 0]);
         $page = homeOpen();
 
-        // The eyebrow labels are uppercased in CSS.
         expect(mb_strtolower(homeText($page, '#totals')))->toContain('procuras')
             ->and($page->content())->not->toContain('tabuleiro');
     });

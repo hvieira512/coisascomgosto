@@ -143,8 +143,7 @@ describe('the landing page', function () {
         $contacts = contactsSection();
 
         expect($contacts)->not->toContain('card')
-            ->not->toContain('contact-icon')
-            ->toContain('font-display');
+            ->not->toContain('contact-icon');
     });
 
     it('closes on the one dark band, the footer', function () {
@@ -206,7 +205,7 @@ describe('the landing page', function () {
     });
 
     it('shows the logo in the navbar', function () {
-        $this->get('/')->assertSee('img/logo.png', false)->assertSee('navbar-brand', false)->assertSee('font-display', false);
+        $this->get('/')->assertSee('img/logo.png', false)->assertSee('navbar-brand', false);
     });
 
     it('renders the contact details', function () {

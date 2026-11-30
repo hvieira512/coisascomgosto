@@ -16,7 +16,7 @@ function tile({ id, name, photo, count }) {
           <span class="ratio d-block" style="--bs-aspect-ratio: 75%">${art}</span>
           <span class="position-absolute top-0 start-0 w-100 h-100 tile-scrim"></span>
           <span class="tile-caption position-absolute bottom-0 start-0 end-0 p-3">
-            <span class="collection-tile-name d-block font-display fs-5 lh-sm">${escapeHtml(name)}</span>
+            <span class="collection-tile-name d-block fs-5 lh-sm">${escapeHtml(name)}</span>
             <span class="fs-7 opacity-75">${pieces(count)}</span>
           </span>
         </a>
@@ -31,7 +31,7 @@ const allTile = (count) => `
            href="/products?all=1" data-collection-all>
           <span class="ratio d-block" style="--bs-aspect-ratio: 75%"></span>
           <span class="position-absolute bottom-0 start-0 end-0 p-3">
-            <span class="collection-tile-name d-block font-display fs-5 lh-sm">Todas as peças</span>
+            <span class="collection-tile-name d-block fs-5 lh-sm">Todas as peças</span>
             <span class="fs-7 opacity-75">${pieces(count)}</span>
           </span>
         </a>

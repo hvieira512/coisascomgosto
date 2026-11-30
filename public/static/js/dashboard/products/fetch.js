@@ -2,7 +2,7 @@ import { API, request } from "../../core/api.js";
 import { ColorSet } from "../../core/color-set.js";
 import { Notify } from "../../core/notify.js";
 import { ProductPlaceholder } from "../../core/placeholder.js";
-import { escapeHtml } from "../../core/html.js";
+import { escapeHtml, icon } from "../../core/html.js";
 import { plural, rowActions } from "../format.js";
 import { filterParams, isFiltered, photoFilter } from "./filters.js";
 
@@ -14,9 +14,7 @@ const renderEmptyMessage = () => {
     productList.innerHTML = `
         <tr>
           <td colspan="${COLUMNS}" class="text-center py-5">
-            <span class="text-body-tertiary">
-              <i class="fa-solid ${filtered ? "fa-filter-circle-xmark" : "fa-box-open"} fa-2x"></i>
-            </span>
+            <span class="text-body-tertiary">${icon(filtered ? "filter-x" : "package-open", "icon-xl")}</span>
             <p class="mt-3 text-body-secondary">
               ${filtered
                   ? "Nenhuma peça corresponde aos filtros."
@@ -34,7 +32,7 @@ const photoCell = (product) => {
     const photos = photoCount(product);
     if (photos === 0) {
         return `<span class="badge rounded-pill chip is-attention d-inline-flex align-items-center gap-1">
-                  <span class="icon is-small"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                  ${icon("triangle-alert", "icon-sm")}
                   <span>Sem fotografia</span>
                 </span>`;
     }
@@ -84,7 +82,7 @@ const renderCount = (total, missing) => {
     const pieces = plural(total, "peça", "peças");
     document.getElementById("product-count").innerHTML = missing
         ? `${pieces} · <span class="fw-medium"
-             style="color: var(--ccg-attention)">${missing} sem fotografia</span>`
+             style="color: var(--ccg-warning)">${missing} sem fotografia</span>`
         : pieces;
 };
 

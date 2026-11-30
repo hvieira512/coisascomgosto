@@ -111,8 +111,8 @@ async function openEdit(id) {
         </div>`;
 
     footOf("editProductModal").innerHTML = `
-        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Fechar</button>
-        <button class="btn btn-dark" id="edit-submit">Guardar alterações</button>`;
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+        <button class="btn btn-primary" id="edit-submit">Guardar alterações</button>`;
 
     open("editProductModal");
     wireProductForm(modal("editProductModal"));

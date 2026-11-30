@@ -13,13 +13,13 @@
         <a class="d-inline-flex align-items-center gap-2 text-body align-self-start"
            href="{{ route('store.home', absolute: false) }}">
             <img src="/static/img/logo.png" alt="" width="32" height="32" class="rounded-circle">
-            <span class="font-display fs-5 fw-semibold">Coisas com Gosto</span>
+            <span class="fs-5 fw-semibold">Coisas com Gosto</span>
         </a>
 
         <form id="auth-form" class="auth-form w-100 mx-auto py-5">
             <div id="form-header" class="mb-4">
                 <p class="eyebrow">Área reservada</p>
-                <h1 class="h2 font-display mb-2">Entrar no painel</h1>
+                <h1 class="h2 mb-2">Entrar no painel</h1>
                 <p class="text-body-secondary mb-0">Primeiro o nome de utilizador, depois a palavra-passe.</p>
             </div>
 
@@ -30,9 +30,9 @@
             </div>
 
             <div class="d-grid mt-4">
-                <button type="submit" id="submitBtn" class="btn btn-dark btn-lg">
+                <button type="submit" id="submitBtn" class="btn btn-primary btn-lg">
                     <span>Continuar</span>
-                    <span class="icon"><i class="fa-solid fa-arrow-right"></i></span>
+                    <x-icon name="arrow-right"/>
                 </button>
             </div>
 

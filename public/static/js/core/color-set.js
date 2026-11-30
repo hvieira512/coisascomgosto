@@ -1,10 +1,9 @@
 import { escapeHtml } from "./html.js";
 
 export const ColorSet = (function () {
-    const FALLBACK = "#4472C4";
-    const MIN_CONTRAST = 4.5;
+    const MIN_CONTRAST = 7;
     const GROUND = [255, 255, 255];
-    const WASH_ALPHA = 0.14;
+    const WASH_ALPHA = 0.16;
 
     function rgb(hex) {
         const match = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
@@ -29,12 +28,6 @@ export const ColorSet = (function () {
     const over = (channels, alpha, ground) =>
         channels.map((c, i) => c * alpha + ground[i] * (1 - alpha));
 
-    function inkFor(colours) {
-        return colours.reduce((darkest, c) =>
-            relativeLuminance(c) < relativeLuminance(darkest) ? c : darkest
-        );
-    }
-
     function readable(channels, wash) {
         let current = channels;
         for (let i = 0; i < 40 && contrast(current, wash) < MIN_CONTRAST; i += 1) {
@@ -43,20 +36,22 @@ export const ColorSet = (function () {
         return current;
     }
 
+    // The colour a set is known by: its first that is not near-white, so
+    // white-and-gold reads as gold. A set led by black or grey gets the
+    // neutral wash.
+    const isNeutral = ([r, g, b]) => Math.max(r, g, b) - Math.min(r, g, b) < 40;
+
     function style(colorSet) {
         const colours = (colorSet.colors || [])
             .map((c) => rgb(c.hex))
             .filter(Boolean);
-        const identity = colours[0] || rgb(FALLBACK);
-        const ink = colours.length ? inkFor(colours) : rgb(FALLBACK);
+        const identity = colours.find((c) => !(isNeutral(c) && relativeLuminance(c) > 0.8));
+        if (!identity || isNeutral(identity)) return "--cs-bg:#E9E7E1;--cs-fg:#1D2A3A";
 
-        const [r, g, b] = identity;
-        const [br, bg, bb] = ink;
         const wash = over(identity, WASH_ALPHA, GROUND);
-        const [tr, tg, tb] = readable(ink, wash);
+        const [tr, tg, tb] = readable(identity, wash);
 
-        return `--cs-bg:rgba(${r},${g},${b},.14);` +
-               `--cs-border:rgba(${br},${bg},${bb},.32);` +
+        return `--cs-bg:rgb(${wash.map(Math.round).join(",")});` +
                `--cs-fg:rgb(${tr},${tg},${tb})`;
     }
 

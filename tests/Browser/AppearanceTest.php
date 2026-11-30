@@ -121,15 +121,13 @@ it('looks the way it did', function (string $name, string $label) {
         'deviceScaleFactor' => 1,
         'reducedMotion' => 'reduce',
     ]);
-    // The pages render their content from the API, the loader stays over them
-    // until the last photograph is in, and Font Awesome's kit registers its
-    // faces late and only then fetches the one in use. A fixed pause caught
-    // text under the fading loader, drawn a shade differently, and buttons
-    // without their icons; this waits for the page to settle, then for the fades.
-    $settled = "!document.getElementById('page-loader')"
-        ." && !document.querySelector('.placeholder')"
+    // The pages render their content from the API over skeletons, and the
+    // font swaps in when it arrives. A fixed pause caught pulsing blocks and
+    // text in the fallback face; this waits for the page to settle, then for
+    // the fades.
+    $settled = "!document.querySelector('.placeholder')"
         .' && [...document.images].every((image) => image.complete)'
-        .' && [...document.fonts].some((face) => /Font Awesome/.test(face.family))'
+        ." && document.fonts.check('16px \"DM Sans\"')"
         ." && document.fonts.status === 'loaded'";
     waitUntil($page, $settled);
     $page->wait(0.5);

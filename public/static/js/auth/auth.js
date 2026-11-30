@@ -50,7 +50,7 @@ form.addEventListener("submit", (e) => {
 function renderLoginForm(username) {
     formHeader.innerHTML = `
         <p class="eyebrow">Área reservada</p>
-        <h1 class="h2 font-display mb-2">Olá, ${escapeHtml(username)}!</h1>
+        <h1 class="h2 mb-2">Olá, ${escapeHtml(username)}!</h1>
         <p class="text-body-secondary mb-0">Introduza a sua palavra-passe para entrar.</p>
     `;
     appendPasswordField();

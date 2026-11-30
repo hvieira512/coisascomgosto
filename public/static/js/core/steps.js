@@ -15,9 +15,9 @@ export function stepDialog({
         ${body}`;
 
     footOf(id).innerHTML = `
-        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-        <button class="btn btn-outline-secondary" data-step-back>Voltar</button>
-        <button class="btn btn-dark" data-step-next></button>`;
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-secondary" data-step-back>Voltar</button>
+        <button class="btn btn-primary" data-step-next></button>`;
 
     const root = modal(id);
     const panels = [...root.querySelectorAll("[data-step]")];

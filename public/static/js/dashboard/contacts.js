@@ -33,8 +33,8 @@ function renderPreview() {
     document.getElementById("contact-preview").innerHTML = address || rows.length
         ? `<div class="bg-body text-body rounded-3 p-4" data-bs-theme="dark">
              <p class="eyebrow">Contactos</p>
-             <p class="font-display fs-4 fw-semibold mb-2">Onde nos encontra</p>
-             ${address ? `<p class="font-display fs-6 mb-3">${escapeHtml(address)}</p>` : ""}
+             <p class="fs-4 fw-semibold mb-2">Onde nos encontra</p>
+             ${address ? `<p class="fs-6 mb-3">${escapeHtml(address)}</p>` : ""}
              <dl class="mb-0 fs-7">${rows.map(([label, value]) => `
                <div class="row gx-2 border-top py-2">
                  <dt class="col-4 fw-semibold text-uppercase text-body-secondary">${escapeHtml(label)}</dt>

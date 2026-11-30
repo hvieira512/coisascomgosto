@@ -43,7 +43,7 @@
     display: grid;
     grid-template-columns: var(--dash-sidebar-width) 1fr;
     min-height: 100vh;
-    background: var(--ccg-white);
+    background: var(--ccg-surface);
 }
 
 @media screen and (max-width: 991.98px) {
@@ -53,7 +53,7 @@
 }
 
 /* Bootstrap's display sizes are fixed steps; a page title that answers the
-   viewport needs a clamp, which no utility expresses. The face is .font-display. */
+   viewport needs a clamp, which no utility expresses. */
 .dash-title {
     font-size: clamp(1.625rem, 3vw, 2.25rem);
     letter-spacing: -.015em;
@@ -73,7 +73,7 @@
 /* !important because Bootstrap forces an .offcanvas-lg transparent above its
    breakpoint, and the rail is a white surface. */
 .dash-sidebar {
-    background: var(--ccg-white) !important;
+    background: var(--ccg-surface) !important;
     border-right: 1px solid var(--ccg-line);
 }
 
@@ -94,13 +94,13 @@
 }
 
 .dash-brand {
-    color: var(--ccg-blue-900);
+    color: var(--ccg-primary-hover);
 }
 
 /* The one flourish the wordmark gets, and the whole of the accent's budget on
    the chrome. */
 .dash-brand span {
-    color: var(--ccg-blue-500);
+    color: var(--ccg-accent);
 }
 
 .dash-rail-link {
@@ -110,25 +110,25 @@
 }
 
 .dash-rail-link:hover {
-    color: var(--ccg-blue-800);
-    background: var(--ccg-blue-50);
+    color: var(--ccg-primary);
+    background: var(--ccg-calm);
 }
 
 /* A rule and a wash rather than a filled pill: the page you are on is stated
    twice, quietly, in the colour that carries navigation everywhere else. */
 .dash-rail-link[aria-current] {
-    color: var(--ccg-blue-800);
-    background: var(--ccg-blue-50);
-    border-left-color: var(--ccg-blue-500);
+    color: var(--ccg-primary);
+    background: var(--ccg-calm);
+    border-left-color: var(--ccg-accent);
     font-weight: 600;
 }
 
 .dash-rail-link .count {
-    color: var(--ccg-ink-faint);
+    color: var(--ccg-ink-muted);
 }
 
 .dash-rail-link[aria-current] .count {
-    color: var(--ccg-blue-600);
+    color: var(--ccg-accent);
 }
 
 .dash-navbar {
@@ -137,7 +137,7 @@
     z-index: 1020;
     height: var(--dash-navbar-height);
     min-height: var(--dash-navbar-height);
-    background: var(--ccg-white);
+    background: var(--ccg-surface);
     border-bottom: 1px solid var(--ccg-line);
 }
 
@@ -147,11 +147,11 @@
 }
 
 .dash-where a {
-    color: var(--ccg-ink-soft);
+    color: var(--ccg-ink-muted);
 }
 
 .dash-where a:hover {
-    color: var(--ccg-blue-600);
+    color: var(--ccg-accent);
 }
 
 .dash-user-dot {
@@ -159,7 +159,7 @@
     height: 1.5rem;
     place-items: center;
     border-radius: 50%;
-    background: var(--ccg-blue-500);
+    background: var(--ccg-accent);
     color: #FFFFFF;
     font-size: .6875rem;
     font-weight: 600;
@@ -199,14 +199,14 @@
    floating above anything. */
 .dash-panel {
     border: 1px solid var(--ccg-line);
-    background: var(--ccg-white);
+    background: var(--ccg-surface);
     border-radius: 6px;
 }
 
 /* Bootstrap has no colour for the accent, and a sparkline drawn in currentColor
    would otherwise be ink. The grid, the hairlines and the padding are utilities. */
 .dash-figure svg {
-    color: var(--ccg-blue-700);
+    color: var(--ccg-primary);
 }
 
 /* The action that changes the catalogue is the one solid thing on the page, in
@@ -223,17 +223,16 @@
     --bs-btn-color: var(--ccg-ink);
     --bs-btn-border-color: var(--ccg-line);
     --bs-btn-hover-bg: transparent;
-    --bs-btn-hover-color: var(--ccg-blue-700);
-    --bs-btn-hover-border-color: var(--ccg-blue-400);
+    --bs-btn-hover-color: var(--ccg-primary);
+    --bs-btn-hover-border-color: var(--ccg-accent);
     --bs-btn-active-bg: transparent;
-    --bs-btn-active-color: var(--ccg-blue-700);
+    --bs-btn-active-color: var(--ccg-primary);
     font-weight: 400;
 }
 
 /* Counts, dates and ids: a column of figures should line up, and should not be
    mistaken for prose. */
 .data {
-    font-family: var(--font-data);
     font-variant-numeric: tabular-nums;
     font-size: .8125rem;
     /* A date broken across two lines stops being one value. */
@@ -250,18 +249,18 @@
 }
 
 .chip.is-attention {
-    background-color: var(--ccg-attention-wash);
-    color: var(--ccg-attention);
+    background-color: var(--ccg-warning-soft);
+    color: var(--ccg-warning);
 }
 
 .chip.is-ready {
-    background-color: var(--ccg-ready-wash);
-    color: var(--ccg-ready);
+    background-color: var(--ccg-success-soft);
+    color: var(--ccg-success);
 }
 
 .chip.is-quiet {
-    background-color: var(--ccg-mist);
-    color: var(--ccg-ink-soft);
+    background-color: var(--ccg-canvas);
+    color: var(--ccg-ink-muted);
 }
 
 /* A step group sliding in, in the direction of travel: --step-from is set by
@@ -296,7 +295,7 @@
     gap: .35rem;
     padding: .35rem .6rem;
     border: 0;
-    background-color: var(--ccg-mist);
+    background-color: var(--ccg-canvas);
     color: var(--ccg-ink);
     font-size: .75rem;
     cursor: pointer;
@@ -314,9 +313,9 @@
 
 .color-chip.is-active,
 .pick-chip.is-active {
-    background-color: var(--ccg-blue-50);
-    color: var(--ccg-blue-800);
-    box-shadow: inset 0 0 0 1px var(--ccg-blue-400);
+    background-color: var(--ccg-calm);
+    color: var(--ccg-primary);
+    box-shadow: inset 0 0 0 1px var(--ccg-accent);
 }
 
 /* ----------------------------------------------------------------
@@ -332,8 +331,8 @@
     aspect-ratio: 4 / 3;
     padding: .4rem;
     border: 1px dashed var(--ccg-line);
-    border-radius: var(--radius);
-    background: var(--ccg-mist);
+    border-radius: var(--radius-control);
+    background: var(--ccg-canvas);
     cursor: pointer;
     overflow: hidden;
     text-align: center;
@@ -346,12 +345,12 @@
 .photo-slot:hover,
 .photo-slot:focus-within,
 .photo-slot.is-over {
-    border-color: var(--ccg-blue-400);
-    background: var(--ccg-blue-50);
+    border-color: var(--ccg-accent);
+    background: var(--ccg-calm);
 }
 
 .photo-slot.is-over {
-    border-color: var(--ccg-blue-400);
+    border-color: var(--ccg-accent);
 }
 
 /* Hidden but still focusable. display: none would take it out of the tab order and
@@ -374,13 +373,13 @@
 .photo-slot-icon {
     font-size: 1.5rem;
     line-height: 1;
-    color: var(--ccg-ink-faint);
+    color: var(--ccg-ink-muted);
 }
 
 .photo-slot-hint {
     font-size: .68rem;
     line-height: 1.25;
-    color: var(--ccg-ink-soft);
+    color: var(--ccg-ink-muted);
 }
 
 /* A variant's slots are small. The camera says enough on its own there, and the
@@ -395,7 +394,7 @@
     padding: 0;
     border-style: solid;
     border-color: var(--ccg-line);
-    background: var(--ccg-mist);
+    background: var(--ccg-canvas);
 }
 
 .photo-slot.is-filled img {
@@ -471,7 +470,7 @@
 }
 
 .variant-choice.is-active {
-    border-color: var(--ccg-blue-400);
+    border-color: var(--ccg-accent);
 }
 
 /* <input type="color"> only ever needs to be the swatch. Bootstrap's
@@ -497,8 +496,8 @@
 }
 
 .dash-table {
-    --bs-table-hover-bg: var(--ccg-blue-50);
-    --bs-table-border-color: var(--ccg-line-soft);
+    --bs-table-hover-bg: var(--ccg-calm);
+    --bs-table-border-color: var(--ccg-line);
     --bs-table-bg: transparent;
     font-size: .875rem;
     margin-bottom: 0;
@@ -508,14 +507,13 @@
    and the name is set in the display face so the eye lands on the piece rather
    than on the grid. */
 .dash-table .dash-col-name .fw-medium {
-    font-family: var(--font-display);
     font-size: 1.0625rem;
     font-weight: 600;
     letter-spacing: -.01em;
 }
 
 .dash-table tbody tr:hover .dash-col-name .fw-medium {
-    color: var(--ccg-blue-700);
+    color: var(--ccg-primary);
 }
 
 .dash-table > :not(caption) > * > * {
@@ -537,10 +535,10 @@
     position: sticky;
     top: var(--dash-navbar-height);
     z-index: 2;
-    background: var(--ccg-white);
+    background: var(--ccg-surface);
     font-size: .75rem;
     font-weight: 600;
-    color: var(--ccg-ink-faint);
+    color: var(--ccg-ink-muted);
     white-space: nowrap;
 }
 
@@ -573,7 +571,7 @@
     flex: none;
     border-radius: 4px;
     border: 0;
-    background: var(--ccg-mist);
+    background: var(--ccg-canvas);
 }
 
 /* The tile's glyph is sized in cqw with a 1rem floor, which a 42px thumbnail has
@@ -645,8 +643,8 @@
         align-items: center;
         gap: .35rem .625rem;
         padding: .75rem;
-        border: 1px solid var(--ccg-line-soft);
-        border-radius: var(--radius);
+        border: 1px solid var(--ccg-line);
+        border-radius: var(--radius-control);
     }
 
     .dash-table > tbody > tr + tr {
@@ -716,7 +714,7 @@
        fact about the piece. */
     .dash-table > tbody > tr > .dash-col-photos::before {
         content: attr(data-label);
-        color: var(--ccg-ink-faint);
+        color: var(--ccg-ink-muted);
         font-size: .6875rem;
         text-transform: uppercase;
         letter-spacing: .08em;
@@ -762,13 +760,13 @@
    and the palette. */
 .dash-modal {
     --bs-modal-color: var(--ccg-ink);
-    --bs-modal-bg: var(--ccg-white);
+    --bs-modal-bg: var(--ccg-surface);
     --bs-modal-border-width: 0;
-    --bs-modal-border-radius: var(--radius-lg);
-    --bs-modal-inner-border-radius: var(--radius-lg);
+    --bs-modal-border-radius: var(--radius-card);
+    --bs-modal-inner-border-radius: var(--radius-card);
     --bs-modal-header-border-color: var(--dash-border);
     --bs-modal-footer-border-color: var(--dash-border);
-    --bs-modal-footer-bg: var(--ccg-mist);
+    --bs-modal-footer-bg: var(--ccg-canvas);
     --bs-modal-footer-gap: .5rem;
     /* Compact head and foot: on a form the words "Editar produto" should not have
        more room than the fields under them. */
@@ -785,7 +783,6 @@
 }
 
 .dash-modal .modal-title {
-    font-family: var(--font-display);
     font-size: 1.125rem;
     font-weight: 600;
     letter-spacing: -.01em;
@@ -812,8 +809,8 @@
 .dash-type-icon {
     width: 34px;
     height: 34px;
-    background: var(--ccg-mist);
-    color: var(--ccg-ink-soft);
+    background: var(--ccg-canvas);
+    color: var(--ccg-ink-muted);
     font-size: .8rem;
 }
 
@@ -829,7 +826,7 @@
    .eyebrow reads as a second heading. */
 .step-progress {
     height: .35rem;
-    --bs-progress-bar-bg: var(--ccg-blue-500);
+    --bs-progress-bar-bg: var(--ccg-accent);
 }
 
 /* The signed-in name at the head of its own menu. Bootstrap's dropdown-header is

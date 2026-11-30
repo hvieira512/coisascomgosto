@@ -14,29 +14,29 @@
 <aside class="offcanvas-lg offcanvas-start dash-sidebar" id="sidebar" tabindex="-1"
        aria-label="Secções do painel">
     <div class="offcanvas-header">
-        <span class="offcanvas-title font-display">Secções</span>
+        <span class="offcanvas-title">Secções</span>
         <button class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebar"
                 aria-label="Fechar"></button>
     </div>
 
     <div class="offcanvas-body d-flex flex-column py-4 px-0">
-        <a class="dash-brand font-display fs-6 px-4 pb-3 text-decoration-none"
+        <a class="dash-brand fs-6 px-4 pb-3 text-decoration-none"
            href="{{ route('dashboard.home', absolute: false) }}">Coisas com Gosto<span>.</span></a>
 
         {{-- From lg the bar is gone, so the account lives here. --}}
         <div class="dropdown d-none d-lg-block px-3 pb-3">
-            <button class="btn btn-outline-secondary btn-sm w-100 d-flex align-items-center gap-2 text-start"
+            <button class="btn btn-secondary btn-sm w-100 d-flex align-items-center gap-2 text-start"
                     data-bs-toggle="dropdown" aria-expanded="false" data-account-menu>
                 <span class="dash-user-dot data d-grid flex-shrink-0" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->username, 0, 1)) }}</span>
                 <span class="text-truncate flex-grow-1">{{ auth()->user()->username }}</span>
-                <span class="icon is-small"><i class="fa-solid fa-angle-down"></i></span>
+                <x-icon name="chevron-down" class="icon-sm"/>
             </button>
             <ul class="dropdown-menu w-100">
                 <li>
                     <form method="post" action="{{ route('logout', absolute: false) }}">
                         @csrf
                         <button class="dropdown-item d-flex align-items-center gap-2" type="submit">
-                            <span class="icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+                            <x-icon name="log-out"/>
                             <span>Sair</span>
                         </button>
                     </form>
