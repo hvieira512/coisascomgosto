@@ -125,7 +125,10 @@ it('looks the way it did', function (string $name, string $label) {
     // font swaps in when it arrives. A fixed pause caught pulsing blocks and
     // text in the fallback face; this waits for the page to settle, then for
     // the fades.
-    $settled = "!document.querySelector('.placeholder')"
+    // A full-page shot shows images a lazy loader would only fetch on scroll,
+    // so each poll turns the lazy ones the page has rendered so far eager.
+    $settled = "(document.querySelectorAll('img[loading=lazy]').forEach((image) => { image.loading = 'eager'; }), true)"
+        ." && !document.querySelector('.placeholder')"
         .' && [...document.images].every((image) => image.complete)'
         ." && document.fonts.check('16px \"DM Sans\"')"
         ." && document.fonts.status === 'loaded'";
