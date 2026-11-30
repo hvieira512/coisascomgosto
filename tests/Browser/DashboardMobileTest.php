@@ -1,10 +1,9 @@
 <?php
 
 /*
- * The dashboard's chrome at phone width. Everything here was reported by the
- * owners on a phone: the user's dropdown drawn outside the bar, the burger
- * stranded mid-bar, and a modal whose body pushed past the dialog so the page
- * scrolled behind it instead.
+ * The dashboard at phone width: a tab bar at the foot with the four sections
+ * used most and "Mais" for the rest, rows that are cards, and dialogs that rise
+ * from the bottom edge as sheets.
  */
 
 const MOBILE_WIDTH = 390;
@@ -13,177 +12,117 @@ beforeEach(function () {
     signIn(makeUser('phone'));
     $product = makeProduct('Caixa Redonda');
 
-    // Real colour names, because that is what a card has to fit: on one line the
-    // chips truncated to "Branco …", which names no colour.
+    // Real colour names, because that is what a card has to fit.
     foreach (['Branco e Dourado', 'Preto e Dourado', 'Vermelho e Branco'] as $name) {
         makeVariant($product, makeColorSet($name, [makeColor("Cor {$name}")['id']]));
     }
 });
 
 // The browser is not up yet in beforeEach, so each test opens the page itself.
-function mobilePhone()
+function mobilePhone(string $path = '/dashboard/products')
 {
-    $page = visit('/dashboard/products')->resize(MOBILE_WIDTH, 780);
-    $page->page()->waitForSelector('#product-list tr[data-product-id] >> nth=0');
+    $page = visit($path)->resize(MOBILE_WIDTH, 780);
+    $page->page()->waitForSelector('.dash-tabbar');
+    if ($path === '/dashboard/products') {
+        $page->page()->waitForSelector('#product-list li[data-product-id] >> nth=0');
+    }
 
     return $page;
 }
 
 function mobileOpenEditor($page): void
 {
-    $page->script("document.querySelector('#product-list tr[data-product-id]').click()");
+    $page->script("document.querySelector('#product-list li[data-product-id] .dash-row-name').click()");
     $page->page()->waitForSelector('#editProductModal', ['state' => 'visible']);
 }
 
-describe('the navbar', function () {
-    // Bootstrap's navbar is a row at every width; under Bulma the user's control
-    // was drawn under the 52px bar rather than in it.
-    it('keeps everything inside the bar', function () {
+describe('the tab bar', function () {
+    it('sits at the foot with four sections and Mais', function () {
         $page = mobilePhone();
         $state = $page->script(<<<'JS'
             () => {
-                const bar = document.querySelector('.dash-navbar').getBoundingClientRect();
-                const user = document.querySelector('[data-dropdown-trigger]').getBoundingClientRect();
-                const burger = document.getElementById('sidebarToggle').getBoundingClientRect();
+                const bar = document.querySelector('.dash-tabbar');
+                const box = bar.getBoundingClientRect();
                 return {
-                    barBottom: Math.round(bar.bottom),
-                    userBottom: Math.round(user.bottom),
-                    burgerBottom: Math.round(burger.bottom),
+                    bottom: Math.round(box.bottom),
+                    viewport: window.innerHeight,
+                    labels: [...bar.querySelectorAll('.dash-tab')].map(t => t.textContent.trim()),
+                    rail: getComputedStyle(document.querySelector('.dash-rail')).display,
                 };
             }
             JS);
 
-        expect($state['userBottom'])->toBeLessThanOrEqual($state['barBottom'] + 1)
-            ->and($state['burgerBottom'])->toBeLessThanOrEqual($state['barBottom'] + 1);
+        expect($state['bottom'])->toBe($state['viewport'])
+            ->and($state['labels'])->toBe(['Início', 'Peças', 'Cores', 'Colecções', 'Mais'])
+            ->and($state['rail'])->toBe('none');
         $page->assertNoJavaScriptErrors();
     });
 
-    // It used to hide the username below 992px, so on a phone the dashboard never
-    // said whose it was.
-    it('says who is signed in', function () {
+    it('marks the page you are on', function () {
         $page = mobilePhone();
-        $state = $page->script(<<<'JS'
+
+        expect(trim($page->text('.dash-tabbar [aria-current="page"]')))->toBe('Peças');
+    });
+
+    it('keeps every tab a fingertip tall', function () {
+        $heights = mobilePhone()->script("[...document.querySelectorAll('.dash-tab')].map(t => t.getBoundingClientRect().height)");
+
+        foreach ($heights as $height) {
+            expect($height)->toBeGreaterThanOrEqual(44);
+        }
+    });
+
+    it('marks Mais on a page that lives in it', function () {
+        $page = mobilePhone('/dashboard/events');
+
+        $page->assertAttributeContains('#moreToggle', 'class', 'active');
+    });
+
+    it('opens the rest and the account in a sheet from Mais', function () {
+        $page = mobilePhone();
+        $page->click('#moreToggle');
+        $page->page()->waitForSelector('#moreSheet.show');
+        waitUntil($page, "Math.round(document.getElementById('moreSheet').getBoundingClientRect().bottom) <= window.innerHeight");
+
+        $page->assertSeeIn('#moreSheet', 'Tipos e materiais')
+            ->assertSeeIn('#moreSheet', 'Feiras')
+            ->assertSeeIn('#moreSheet', 'Contactos')
+            ->assertSeeIn('#moreSheet', 'Ver a loja')
+            ->assertSeeIn('#moreSheet .dash-account', 'phone')
+            ->assertPresent('#moreSheet form[action="/logout"] button')
+            ->assertCount('.offcanvas-backdrop', 1);
+    });
+
+    it('opens the same sheet from the account disc in the head', function () {
+        $page = mobilePhone();
+        $page->click('.dash-head-account');
+        $page->page()->waitForSelector('#moreSheet.show');
+
+        $page->assertSeeIn('#moreSheet .dash-account', 'phone');
+    });
+
+    it('does not cover the last row', function () {
+        $page = mobilePhone();
+        $page->script('window.scrollTo(0, document.body.scrollHeight)');
+
+        $covered = $page->script(<<<'JS'
             () => {
-                const name = document.querySelector('.dash-user-name');
-                return {
-                    text: name.textContent.trim(),
-                    width: Math.round(name.getBoundingClientRect().width),
-                    display: getComputedStyle(name).display,
-                };
+                const last = [...document.querySelectorAll('#product-list > li')].at(-1).getBoundingClientRect();
+                return last.bottom > document.querySelector('.dash-tabbar').getBoundingClientRect().top + 1;
             }
             JS);
 
-        expect($state['text'])->toBe('phone')
-            ->and($state['width'])->toBeGreaterThan(0)
-            ->and($state['display'])->not->toBe('none');
-    });
-
-    // The bar truncates a long name, so the dropdown is where it is readable.
-    it('carries the name in full in the menu', function () {
-        $page = mobilePhone();
-        $page->click('[data-dropdown-trigger]');
-        $page->page()->waitForSelector('.dropdown-menu.show');
-
-        expect(trim($page->text('.dropdown-menu.show .dropdown-header')))->toBe('phone');
-    });
-
-    // A fixed-height .navbar wraps by default, and what did not fit dropped onto a
-    // second line the bar then clipped.
-    it('lets a long name give way instead of breaking the bar', function () {
-        $page = mobilePhone();
-        $page->script("document.querySelector('.dash-user-name').textContent = 'mariajoaodecarvalhoesilva'");
-        $state = $page->script(<<<'JS'
-            () => {
-                const name = document.querySelector('.dash-user-name');
-                const burger = document.getElementById('sidebarToggle').getBoundingClientRect();
-                const where = document.querySelector('.dash-where').getBoundingClientRect();
-                return {
-                    truncated: name.scrollWidth > name.clientWidth + 1,
-                    burgerLeft: Math.round(burger.left),
-                    onOneLine: burger.top < where.bottom
-                        && where.top < burger.bottom
-                        && where.left >= burger.right - 1,
-                };
-            }
-            JS);
-
-        expect($state['truncated'])->toBeTrue('the name should ellipsize, not push')
-            ->and($state['burgerLeft'])->toBeLessThan(24)
-            ->and($state['onOneLine'])->toBeTrue('the bar wrapped onto a second line');
-    });
-
-    // The rail is an offcanvas-start drawer, so its control sits on the edge it
-    // comes from; the user's menu keeps the right.
-    it('puts the burger against the left edge', function () {
-        $page = mobilePhone();
-        $state = $page->script(<<<'JS'
-            () => ({
-                burgerLeft: Math.round(document.getElementById('sidebarToggle').getBoundingClientRect().left),
-                userRight: Math.round(document.querySelector('[data-dropdown-trigger]').getBoundingClientRect().right),
-                viewport: window.innerWidth,
-            })
-            JS);
-
-        expect($state['burgerLeft'])->toBeLessThan(24)
-            ->and($state['viewport'] - $state['userRight'])->toBeLessThan(24);
-    });
-
-    // It used to be clipped out of existence by the fixed bar's own overflow: a box,
-    // opacity 1, and absent from elementsFromPoint.
-    it('opens the dropdown below the bar and on top', function () {
-        $page = mobilePhone();
-        $page->click('[data-dropdown-trigger]');
-        $page->page()->waitForSelector('.dropdown-menu.show');
-
-        $state = $page->script(<<<'JS'
-            () => {
-                const menu = document.querySelector('.dropdown-menu.show');
-                const box = menu.getBoundingClientRect();
-                const bar = document.querySelector('.dash-navbar').getBoundingClientRect();
-                const trigger = document.querySelector('[data-dropdown-trigger]').getBoundingClientRect();
-                const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-                return {
-                    hasSize: box.height > 0,
-                    belowTheTrigger: box.top >= trigger.bottom - 2,
-                    insideTheBarsWidth: box.top < bar.bottom + 24,
-                    withinViewport: box.right <= window.innerWidth && box.left >= 0,
-                    isOnTop: menu.contains(top),
-                };
-            }
-            JS);
-
-        expect($state['hasSize'])->toBeTrue('the dropdown has no box')
-            ->and($state['isOnTop'])->toBeTrue('something is painted over the dropdown')
-            ->and($state['belowTheTrigger'])->toBeTrue()
-            ->and($state['insideTheBarsWidth'])->toBeTrue()
-            ->and($state['withinViewport'])->toBeTrue();
-    });
-
-    // The offcanvas brings its own backdrop, so there is no #overlay of ours.
-    it('opens the sidebar from the burger', function () {
-        $page = mobilePhone();
-        $page->click('#sidebarToggle');
-        $page->page()->waitForSelector('#sidebar.show');
-        // The class lands before the slide-in runs, so the box is still off-screen.
-        waitUntil($page, "document.getElementById('sidebar').getBoundingClientRect().x >= -1");
-
-        $page->assertCount('.offcanvas-backdrop', 1)
-            ->assertCount('#sidebar [aria-current]', 1);
+        expect($covered)->toBeFalse();
     });
 });
 
-// It was a 56rem table in a wrapper that scrolled sideways, and the only way to
-// reach Apagar on a phone was to drag the table and hope. The markup is still a
-// table, so this is CSS, and every dashboard listing becomes cards from it.
 describe('a record is a card', function () {
-    // A header row above one column of cards labels nothing; it was also sticky,
-    // pinned on top of the first piece.
     it('drops the column header', function () {
-        expect(mobilePhone()->script("getComputedStyle(document.querySelector('.dash-table thead')).display"))->toBe('none');
+        expect(mobilePhone()->script("getComputedStyle(document.querySelector('.dash-rows-head')).display"))->toBe('none');
     });
 
     // The honest test is trying to move it: documentElement.scrollWidth counts
-    // descendant scrollports and reported 524px on a page that cannot move.
+    // descendant scrollports.
     it('does not scroll the page sideways', function () {
         $page = mobilePhone();
         $page->script('window.scrollTo(300, 0)');
@@ -191,100 +130,89 @@ describe('a record is a card', function () {
         expect($page->script('window.scrollX'))->toBe(0);
     });
 
-    it('leaves the records wrapper nothing to scroll', function () {
-        $overflow = mobilePhone()->script(<<<'JS'
+    it('leads to the editor with a chevron, Apagar being inside it', function () {
+        $page = mobilePhone();
+        $state = $page->script(<<<'JS'
             () => {
-                const wrap = document.querySelector('.dash-table-wrap');
-                return wrap.scrollWidth - wrap.clientWidth;
-            }
-            JS);
-
-        expect($overflow)->toBeLessThanOrEqual(1);
-    });
-
-    it('keeps every action on screen', function () {
-        $offscreen = mobilePhone()->script(<<<'JS'
-            () => [...document.querySelectorAll('#product-list tr [data-product-action]')]
-                .filter(button => {
-                    const box = button.getBoundingClientRect();
-                    return box.right > window.innerWidth + 1 || box.left < 0 || box.width === 0;
-                }).length
-            JS);
-
-        expect($offscreen)->toBe(0);
-    });
-
-    // Revealed on hover on a real screen. `@media (hover: none)` describes the
-    // device, not the width: a narrow laptop window still reports a mouse.
-    it('shows the actions without a hover', function () {
-        expect(mobilePhone()->script("getComputedStyle(document.querySelector('#product-list tr .dash-row-actions')).opacity"))->toBe('1');
-    });
-
-    it('is a card and not a row', function () {
-        $shape = mobilePhone()->script(<<<'JS'
-            () => {
-                const row = document.querySelector('#product-list tr');
-                const style = getComputedStyle(row);
-                const box = row.getBoundingClientRect();
+                const row = document.querySelector('#product-list li[data-product-id]');
                 return {
-                    display: style.display,
-                    borderWidth: parseFloat(style.borderTopWidth),
-                    radius: parseFloat(style.borderTopLeftRadius),
-                    width: Math.round(box.width),
+                    go: getComputedStyle(row.querySelector('.dash-row-go')).display,
+                    menu: getComputedStyle(row.querySelector('.dash-row-actions')).display,
+                    width: Math.round(row.getBoundingClientRect().width),
                 };
             }
             JS);
 
-        expect($shape['display'])->toBe('flex')
-            ->and($shape['borderWidth'])->toBeGreaterThanOrEqual(1)
-            ->and($shape['radius'])->toBeGreaterThan(0)
-            ->and($shape['width'])->toBeLessThanOrEqual(MOBILE_WIDTH);
+        expect($state['go'])->not->toBe('none')
+            ->and($state['menu'])->toBe('none')
+            ->and($state['width'])->toBeLessThanOrEqual(MOBILE_WIDTH);
     });
 
-    // On one line three chips came out "Branco …", "Preto …", "Preto …".
-    it('does not truncate the colour names to nothing', function () {
+    it('does not truncate the colour name it shows', function () {
         $page = mobilePhone();
-        $page->page()->waitForSelector('#product-list .color-set-name >> nth=0');
 
-        $clipped = $page->script("[...document.querySelectorAll('#product-list .color-set-name')].filter(el => el.scrollWidth > el.clientWidth + 1).length");
+        $clipped = $page->script("[...document.querySelectorAll('#product-list .color-set-name')].filter(el => el.checkVisibility() && el.scrollWidth > el.clientWidth + 1).length");
 
         expect($clipped)->toBe(0);
     });
 
-    it('still opens the editor on a tap', function () {
+    it('opens the editor on a tap', function () {
         $page = mobilePhone();
-        $page->click('#product-list tr[data-product-id] >> nth=0');
+        $page->click('#product-list li[data-product-id] >> nth=0');
 
         $page->page()->waitForSelector('#editProductModal.show');
         $page->assertVisible('#editProductModal');
     });
 });
 
-describe('the modal scrolls its own body', function () {
-    // The max-height was on the <dialog>, which capped nothing inside it: the
-    // colours panel came out 1028px tall in a 732px dialog.
-    it('scrolls a tall panel inside the dialog', function () {
+describe('a dialog is a bottom sheet', function () {
+    it('rises from the bottom edge with rounded top corners', function () {
+        $page = mobilePhone();
+        mobileOpenEditor($page);
+        waitUntil($page, "document.getElementById('editProductModal').contains(document.activeElement)");
+
+        $state = $page->script(<<<'JS'
+            () => {
+                const content = document.querySelector('#editProductModal .modal-content');
+                const box = content.getBoundingClientRect();
+                const style = getComputedStyle(content);
+                return {
+                    bottom: Math.round(box.bottom),
+                    width: Math.round(box.width),
+                    viewport: window.innerHeight,
+                    topRadius: parseFloat(style.borderTopLeftRadius),
+                    bottomRadius: parseFloat(style.borderBottomLeftRadius),
+                };
+            }
+            JS);
+
+        expect($state['bottom'])->toBe($state['viewport'])
+            ->and($state['width'])->toBe(MOBILE_WIDTH)
+            ->and($state['topRadius'])->toBeGreaterThanOrEqual(24)
+            ->and($state['bottomRadius'])->toEqual(0);
+    });
+
+    // The max-height used to be on the wrong box and the colours panel came out
+    // taller than the dialog.
+    it('scrolls a tall panel inside the sheet', function () {
         $page = mobilePhone();
         mobileOpenEditor($page);
         $page->click('#edit-tabs li[data-tab="variants"] .nav-link');
 
         $state = $page->script(<<<'JS'
             () => {
-                const dialog = document.getElementById('editProductModal');
-                const body = dialog.querySelector('.modal-body');
+                const content = document.querySelector('#editProductModal .modal-content');
+                const body = content.querySelector('.modal-body');
                 return {
-                    bodyWithinDialog: body.getBoundingClientRect().height <= dialog.getBoundingClientRect().height,
+                    fits: content.getBoundingClientRect().height <= window.innerHeight,
                     bodyOverflow: getComputedStyle(body).overflowY,
-                    // Bootstrap locks the scroll on <body>, not on <html>.
                     pageLocked: getComputedStyle(document.body).overflow,
-                    modalOpen: document.body.classList.contains('modal-open'),
                 };
             }
             JS);
 
-        expect($state['bodyWithinDialog'])->toBeTrue('the body is taller than the dialog holding it')
+        expect($state['fits'])->toBeTrue('the sheet is taller than the screen')
             ->and($state['bodyOverflow'])->toBe('auto')
-            ->and($state['modalOpen'])->toBeTrue()
             ->and($state['pageLocked'])->toBe('hidden');
     });
 
@@ -295,7 +223,6 @@ describe('the modal scrolls its own body', function () {
         waitUntil($page, "document.getElementById('editProductModal').contains(document.activeElement)");
         $page->keys(':focus', 'Escape');
         $page->page()->waitForSelector('#editProductModal', ['state' => 'hidden']);
-        // The lock lifts once the backdrop has faded, after the modal is hidden.
         waitUntil($page, "!document.body.classList.contains('modal-open')");
 
         expect($page->script('getComputedStyle(document.body).overflow'))->not->toBe('hidden');

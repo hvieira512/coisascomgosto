@@ -124,8 +124,8 @@ describe('choosing a collection\'s colour sets', function () {
         $this->putJson("/api/collections/{$bordados['id']}/color-sets", ['color_set_ids' => [$theirs['id']]])->assertOk();
 
         $this->page = visit('/dashboard/collections')->resize(1280, 900);
-        collectionDialogWaitFor($this->page, "visible('#collection-rows tr')");
-        $this->page->click('#collection-rows tr:has-text("Filigrana") >> nth=0');
+        collectionDialogWaitFor($this->page, "visible('#collection-rows li[data-collection-id]')");
+        $this->page->click('#collection-rows li[data-collection-id]:has-text("Filigrana") >> nth=0 >> .dash-row-name');
         collectionDialogWaitFor($this->page, "visible('#editCollectionModal') && document.querySelector('#editCollectionModal #cof-sets .variant-choice')");
     });
 
@@ -176,14 +176,18 @@ describe('choosing a collection\'s colour sets', function () {
             ->and($style['padding'])->toBeGreaterThanOrEqual(2);
     });
 
-    it('does not move the chip when choosing', function () {
+    // Chosen grows a tick beside the pill, as drawn; the row's height must not jump.
+    it('marks a chosen chip with a tick without changing its height', function () {
         // The dialog scales in over .18s; a box measured too early is a transformed one.
         collectionDialogWaitFor($this->page, "document.getElementById('editCollectionModal').getAnimations().length === 0");
 
-        $measure = "() => { const c = [...document.querySelectorAll('#editCollectionModal .variant-choice')].find(c => c.textContent.includes('Preto e Branco')); const b = c.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; }";
-        $before = $this->page->script($measure);
+        $measure = "() => { const c = [...document.querySelectorAll('#editCollectionModal .variant-choice')].find(c => c.textContent.includes('Preto e Branco')); return [Math.round(c.getBoundingClientRect().height), getComputedStyle(c.querySelector('.icon')).display]; }";
+        [$height, $tick] = $this->page->script($measure);
         $this->page->click(collectionDialogChip('Preto e Branco'));
 
-        expect($this->page->script($measure))->toBe($before);
+        [$heightAfter, $tickAfter] = $this->page->script($measure);
+        expect($tick)->toBe('none')
+            ->and($tickAfter)->not->toBe('none')
+            ->and($heightAfter)->toBe($height);
     });
 });

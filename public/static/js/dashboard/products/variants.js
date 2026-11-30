@@ -2,39 +2,30 @@ import { API, request } from "../../core/api.js";
 import { ColorSet } from "../../core/color-set.js";
 import { PhotoPicker } from "../../core/photo-picker.js";
 import { escapeHtml, icon } from "../../core/html.js";
+import { plural } from "../format.js";
 import { picked, wirePicks } from "../picks.js";
 import { reference } from "./reference.js";
 
+/** Nova peça's second step: the colour sets as toggles, all optional. */
 export function variantChoiceStep(colorSets) {
     if (!colorSets.length) {
         return `
           <div data-step="variants">
-            <p class="text-body-secondary fs-7">
-              Ainda não há conjuntos de cores. Crie-os em Cores e depois associe-os
-              a esta peça.
-            </p>
+            <p class="text-body-secondary mb-3" data-step-summary></p>
+            <p class="text-body-secondary">Ainda não há conjuntos de cores. Crie-os em
+              <a href="/dashboard/colors">Cores</a> e junte-os depois a esta peça.</p>
           </div>`;
     }
 
     return `
       <div data-step="variants">
-        <div class="d-flex flex-wrap gap-1" id="variant-choices">
+        <p class="text-body-secondary mb-3" data-step-summary></p>
+        <div class="d-flex flex-wrap gap-2" id="variant-choices">
           ${colorSets.map((set) => `
             <button type="button" class="variant-choice" data-pick="${set.id}"
-                    aria-pressed="false">${ColorSet.badge(set)}</button>`).join("")}
+                    aria-pressed="false">${ColorSet.badge(set)}${icon("check")}</button>`).join("")}
         </div>
-        <p class="help mt-2 mb-3">
-          Em que cores a peça se faz. Opcional — pode associá-las mais tarde.
-        </p>
-
-        <div id="variant-photos" hidden>
-          <label class="form-label fs-7">Fotografias destas cores</label>
-          <ul class="list-group list-group-flush mb-2" id="variant-photo-rows"></ul>
-          <p class="help">
-            Quantas quiser por cor, se já as tirou. As restantes podem entrar depois,
-            no separador Fotografias.
-          </p>
-        </div>
+        <p class="help mt-3 mb-0" id="variant-chosen" aria-live="polite">Opcional — pode juntá-los mais tarde.</p>
       </div>`;
 }
 
@@ -42,51 +33,15 @@ export function wireVariantChoice(root) {
     const choices = root.querySelector("#variant-choices");
     if (!choices) return () => [];
 
-    const trays = new Map();
-    const panel = root.querySelector("#variant-photos");
-    const rows = root.querySelector("#variant-photo-rows");
-
-    const chipOf = (id) => choices.querySelector(`[data-pick="${id}"]`);
-
-    function rowFor(id) {
-        if (trays.has(id)) return trays.get(id).row;
-
-        const row = document.createElement("li");
-        row.className = "list-group-item px-0 d-flex flex-column align-items-stretch";
-        row.dataset.photoFor = String(id);
-        row.innerHTML = `
-            <span class="d-flex align-items-center gap-1 mb-2">${chipOf(id).innerHTML}</span>
-            <div data-photo-tray></div>`;
-
-        const tray = PhotoPicker.mount(row.querySelector("[data-photo-tray]"), {
-            multiple: true,
-            hint: "Arraste, escolha ou tire",
-        });
-        trays.set(id, { row, tray });
-        return row;
-    }
-
-    function drawRows() {
-        const ids = picked(choices);
-        panel.hidden = ids.length === 0;
-
-        [...trays.keys()].forEach((id) => {
-            if (ids.includes(id)) return;
-            trays.get(id).row.remove();
-            trays.delete(id);
-        });
-
-        ids.forEach((id) => rows.appendChild(rowFor(id)));
-    }
-
     wirePicks(choices);
-    choices.addEventListener("click", drawRows);
+    choices.addEventListener("click", () => {
+        const n = picked(choices).length;
+        root.querySelector("#variant-chosen").textContent = n
+            ? `${plural(n, "escolhido", "escolhidos")}. Opcional — pode juntá-los mais tarde.`
+            : "Opcional — pode juntá-los mais tarde.";
+    });
 
-    return () =>
-        picked(choices).map((id) => ({
-            colorSetId: id,
-            files: trays.get(id)?.tray.files() ?? [],
-        }));
+    return () => picked(choices);
 }
 
 export function wireVariantPhotos(product, { onUpload, onRemove }) {
@@ -107,48 +62,59 @@ export function wireVariantPhotos(product, { onUpload, onRemove }) {
     });
 }
 
+const photoState = (variant) => {
+    const n = (variant.images ?? []).length;
+    return n
+        ? `<span class="fs-7 text-body-secondary">${plural(n, "fotografia", "fotografias")}</span>`
+        : `<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">${icon("image-off")}Sem fotografia</span>`;
+};
+
+/** The editor's "Cores e fotografias": a card per colour set, its photographs, and a way to add another set. */
 export async function variantsPanel(product) {
     const { colorSets } = await reference();
     const used = new Set(product.variants.map((v) => v.color_set.id));
     const available = colorSets.filter((cs) => !used.has(cs.id));
 
-    const rows = product.variants.length
+    const cards = product.variants.length
         ? product.variants.map((v) => `
-            <li class="list-group-item px-0 d-flex flex-column align-items-stretch"
-                data-variant-block="${v.id}">
-              <span class="d-flex align-items-center gap-1 mb-2">
-                ${ColorSet.badge(v.color_set, "me-auto")}
-                <button class="btn btn-sm btn-ghost text-danger"
-                        data-remove-variant="${v.id}" title="Remover esta cor"
-                        aria-label="Remover ${escapeHtml(v.color_set.name)}">
-                  ${icon("x")}
+            <div class="variant-card" data-variant-block="${v.id}">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                ${ColorSet.badge(v.color_set)}
+                ${photoState(v)}
+                <button class="btn btn-sm btn-ghost ms-auto" type="button" data-remove-variant="${v.id}">
+                  ${icon("x")}Tirar ${escapeHtml(v.color_set.name)}
                 </button>
-              </span>
+              </div>
               <div data-variant-photos="${v.id}"></div>
-            </li>`).join("")
-        : `<li class="text-body-secondary fs-7">
-             Sem cores associadas. Escolha uma abaixo — as fotografias são de uma cor.
-           </li>`;
+            </div>`).join("")
+        : `<p class="text-body-secondary">Ainda sem cores. Junte uma abaixo — as fotografias são de uma cor.</p>`;
 
     return `
-      <ul class="list-group list-group-flush mb-3" id="variant-rows">${rows}</ul>
-      <div class="input-group input-group-sm">
-        <select class="form-select" id="variant-picker"${available.length ? "" : " disabled"}>
-          ${available.length
-              ? available.map((cs) => `<option value="${cs.id}">${escapeHtml(cs.name)}</option>`).join("")
-              : `<option>Todos os conjuntos já estão associados</option>`}
-        </select>
-        <button class="btn btn-primary" id="add-variant"${available.length ? "" : " disabled"}>
-          Adicionar
-        </button>
+      <p class="text-body-secondary fs-7">Cada conjunto de cor tem as suas fotografias. A primeira de
+        cada um é a que a loja mostra quando esse conjunto é escolhido.</p>
+      <div id="variant-rows">${cards}</div>
+      <div class="variant-add">
+        <label class="form-label" for="variant-picker">Juntar outro conjunto de cor</label>
+        <div class="d-flex flex-wrap gap-2">
+          <select class="form-select flex-grow-1 w-auto" id="variant-picker"${available.length ? "" : " disabled"}>
+            ${available.length
+                ? `<option value="">Escolha um conjunto…</option>`
+                  + available.map((cs) => `<option value="${cs.id}">${escapeHtml(cs.name)}</option>`).join("")
+                : `<option>Todos os conjuntos já estão nesta peça</option>`}
+          </select>
+          <button class="btn btn-secondary" type="button" id="add-variant"${available.length ? "" : " disabled"}>
+            ${icon("plus")}Juntar
+          </button>
+        </div>
       </div>`;
 }
 
 export async function addVariant(productId, colorSetId) {
+    if (!colorSetId) throw new Error("Escolha um conjunto.");
     await request(API.products.variants(productId), {
         method: "POST",
         body: { color_set_id: Number(colorSetId) },
-        fallback: "Não foi possível adicionar a cor.",
+        fallback: "Não foi possível juntar o conjunto.",
     });
 }
 
@@ -165,6 +131,6 @@ export async function addVariants(productId, colorSetIds) {
 export async function removeVariant(productId, variantId) {
     await request(API.products.variant(productId, variantId), {
         method: "DELETE",
-        fallback: "Não foi possível remover a cor.",
+        fallback: "Não foi possível tirar o conjunto.",
     });
 }

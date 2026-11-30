@@ -1,29 +1,25 @@
-import { bodyOf, close, footOf, modal, open, submitting } from "./modal.js";
+import { bodyOf, close, footOf, head, modal, open, submitting } from "./modal.js";
 import { Notify } from "./notify.js";
+import { escapeHtml, icon } from "./html.js";
 
+/** Several [data-step] groups in one dialog; nothing is sent before the last. `headings` retitles the dialog per step. */
 export function stepDialog({
-    id, body, titles, validate = [], finishLabel, onFinish, success, after, afterRender,
+    id, body, titles, headings = [], validate = [], finishLabel, onFinish, onShow,
+    success, after, afterRender,
 }) {
-    bodyOf(id).innerHTML = `
-        <div class="mb-4">
-          <p class="eyebrow mb-2" data-step-label></p>
-          <div class="progress step-progress" data-step-progress role="progressbar"
-               aria-label="Progresso" aria-valuemin="1" aria-valuemax="${titles.length}">
-            <div class="progress-bar" data-step-progress-bar></div>
-          </div>
-        </div>
-        ${body}`;
+    head(id);
+    bodyOf(id).innerHTML = body;
 
     footOf(id).innerHTML = `
-        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-link me-auto" data-bs-dismiss="modal">Cancelar</button>
         <button class="btn btn-secondary" data-step-back>Voltar</button>
         <button class="btn btn-primary" data-step-next></button>`;
 
     const root = modal(id);
     const panels = [...root.querySelectorAll("[data-step]")];
-    const label = root.querySelector("[data-step-label]");
-    const progress = root.querySelector("[data-step-progress]");
-    const progressBar = root.querySelector("[data-step-progress-bar]");
+    const eyebrow = root.querySelector("[data-modal-eyebrow]");
+    const title = root.querySelector("[data-modal-title]");
+    const original = title.textContent;
     const back = root.querySelector("[data-step-back]");
     const next = root.querySelector("[data-step-next]");
 
@@ -35,14 +31,19 @@ export function stepDialog({
         panels[index].style.setProperty("--step-from", from === "left" ? "-1.5rem" : "1.5rem");
         panels.forEach((panel, i) => { panel.hidden = i !== index; });
 
-        label.textContent = `Passo ${index + 1} de ${panels.length} · ${titles[index]}`;
-        progress.setAttribute("aria-valuenow", String(index + 1));
-        progressBar.style.width = `${((index + 1) / panels.length) * 100}%`;
+        const dashes = panels.map((_, i) => `<span${i <= index ? ' class="is-done"' : ""}></span>`).join("");
+        eyebrow.hidden = false;
+        eyebrow.innerHTML = `
+            <span class="step-dashes" data-step-progress role="progressbar" aria-label="Progresso"
+                  aria-valuemin="1" aria-valuemax="${panels.length}" aria-valuenow="${index + 1}">${dashes}</span>
+            <span data-step-label>Passo ${index + 1} de ${panels.length} · ${escapeHtml(titles[index])}</span>`;
+        title.textContent = headings[index] ?? original;
         back.hidden = index === 0;
-        next.textContent = last() ? finishLabel : "Continuar";
+        next.innerHTML = last() ? escapeHtml(finishLabel) : `Continuar${icon("arrow-right")}`;
+        onShow?.(index, root);
 
         if (focus) {
-            panels[index].querySelector(":is(input, textarea, select)")?.focus();
+            panels[index].querySelector(":is(input, textarea, select, button)")?.focus();
         }
     }
 

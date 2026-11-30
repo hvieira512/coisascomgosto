@@ -2,7 +2,7 @@ import { API, request } from "../../core/api.js";
 import { ColorSet } from "../../core/color-set.js";
 import { Notify } from "../../core/notify.js";
 import { PhotoPicker } from "../../core/photo-picker.js";
-import { escapeHtml } from "../../core/html.js";
+import { escapeHtml, icon } from "../../core/html.js";
 import { formDialog, modal } from "../../core/modal.js";
 import { nameTaken } from "../errors.js";
 import { picked, wirePicks } from "../picks.js";
@@ -67,11 +67,9 @@ function wireColorSets(modalId, collection, colorSets) {
                 ? `${set.name} — também em ${others.join(", ")}`
                 : set.name;
             return `
-              <button type="button" class="variant-choice${mine ? " is-active" : ""}"
+              <button type="button" class="variant-choice"
                       data-pick="${set.id}" aria-pressed="${mine}"
-                      title="${escapeHtml(title)}">
-                ${ColorSet.badge(set)}
-              </button>`;
+                      title="${escapeHtml(title)}">${ColorSet.badge(set)}${icon("check")}</button>`;
         })
         .join("");
 
