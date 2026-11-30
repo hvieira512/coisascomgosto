@@ -4,8 +4,8 @@
         ['E-mail', 'mail', $contact->email, $contact->email ? 'mailto:'.$contact->email : null, false],
     ], fn ($way) => $way[3]);
     $follow = array_filter([
-        ['Instagram', 'at-sign', \App\Support\Format::socialHandle($contact->instagram_url), $contact->instagram_url, true],
-        ['Facebook', 'at-sign', \App\Support\Format::socialHandle($contact->facebook_url), $contact->facebook_url, true],
+        ['Instagram', 'brand-instagram', \App\Support\Format::socialHandle($contact->instagram_url), $contact->instagram_url, true],
+        ['Facebook', 'brand-facebook', \App\Support\Format::socialHandle($contact->facebook_url), $contact->facebook_url, true],
     ], fn ($way) => $way[3]);
     $legal = [
         ['Início', route('store.home', absolute: false)],
