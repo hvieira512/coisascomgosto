@@ -285,9 +285,11 @@ vendor/bin/pest tests/Feature                 # without a browser
 
 `phpunit.xml` points the suite at `coisascomgosto_test`, and `tests/TestCase.php`
 refuses any database whose name does not end in `_test`, because the first test
-runs `migrate:fresh`. Every test starts from the schema's own rows: tables are
-truncated rather than rolled back, so ids start at 1 and the browser tests'
-server sees what the test wrote. `docker/mysql/01-grant-test-schema.sql` gives the
+runs `migrate:fresh`. Every test starts from the schema's own rows. Feature tests
+roll back a transaction, which is fast but leaves AUTO_INCREMENT climbing, so no
+test may assume an id. Browser tests truncate instead (`tests/BrowserTestCase.php`),
+because their server answers from another process and only sees committed rows.
+`docker/mysql/01-grant-test-schema.sql` gives the
 application account rights over `*_test` schemas so the suite needs no root
 credentials; it runs automatically when the MySQL volume is first created.
 
