@@ -145,8 +145,11 @@ through `compose.prod.yml`. Everything below is done once. After that, every
 push to `main` that passes the checks goes live on its own, through the
 `deploy` job in `.github/workflows/checks.yml`.
 
-1. **A server.** Any Ubuntu 24.04 machine with 2 GB of memory or more; an OVH
-   VPS-1 or a Hetzner CX23 does. Create it with your SSH public key
+1. **A server.** Any Ubuntu 24.04 or Debian 13 machine with 2 GB of memory or
+   more. The shop runs on a netcup VPS Lite 1 (Debian 13, 62.83.136.160), DNS
+   at amen; `Host coisascomgosto` in `~/.ssh/config` makes it `ssh coisascomgosto`.
+   netcup's own firewall blocks outgoing mail (SMTP) until its "netcup Mail
+   Block" policy is deleted in the Server Control Panel. Create it with your SSH public key
    (`~/.ssh/id_ed25519.pub`), and have backups on: they cover the database and
    the photographs together. In its firewall allow inbound TCP 22, 80 and 443,
    and UDP 443.
@@ -163,7 +166,8 @@ push to `main` that passes the checks goes live on its own, through the
    `ssh ubuntu@ADDRESS sudo sh -s coisascomgosto.pt coisascomgosto.com < deploy/setup-server.sh`.
    The script installs Docker, makes a `deploy` user, clones `main` to
    `/srv/coisascomgosto`, writes a `.env` with freshly generated secrets, starts
-   the stack and prints a key. The site answers over HTTPS within a minute of
+   the stack and prints a key. It also turns on automatic security updates,
+   sets the clock to Lisbon, and turns SSH passwords off once a key is in. The site answers over HTTPS within a minute of
    the DNS reaching the server.
 4. **Let GitHub deploy.** In the repository's *Settings › Secrets and variables ›
    Actions*, add what the script printed: the variables `DEPLOY_HOST`,
