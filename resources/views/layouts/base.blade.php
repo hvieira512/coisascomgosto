@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'CoisasComGosto')</title>
-@php($description = $__env->yieldContent('description', 'Peças que guardam a nossa terra: madeira e tecido trabalhados um a um, com os motivos que atravessam gerações no Alto Minho.'))
+@php($description = $__env->yieldContent('description', 'Artesanato com alma minhota: madeira e tecido trabalhados um a um, com os motivos que atravessam gerações no Alto Minho.'))
     <meta name="description" content="{!! $description !!}">
     <meta property="og:title" content="@yield('title', 'CoisasComGosto')">
     <meta property="og:description" content="{!! $description !!}">

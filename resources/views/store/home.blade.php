@@ -6,7 +6,7 @@
 <header class="container hero">
     <div class="hero-text">
         <p class="eyebrow eyebrow-accent">Viana do Castelo · feito à mão</p>
-        <h1 class="store-display">Peças que guardam<br class="d-none d-lg-inline"> a nossa terra.</h1>
+        <h1 class="store-display">Artesanato com<br> alma minhota</h1>
         <p class="lead-text measure-narrow mb-0">
             Madeira e tecido trabalhados um a um, com os motivos que
             atravessam gerações no Alto Minho.
