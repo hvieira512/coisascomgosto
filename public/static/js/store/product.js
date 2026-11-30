@@ -2,7 +2,7 @@ import { API, request } from "../core/api.js";
 import { ColorSet } from "../core/color-set.js";
 import { StoreGallery } from "./gallery.js";
 import { Track } from "./track.js";
-import { escapeHtml } from "../core/html.js";
+import { escapeHtml, icon } from "../core/html.js";
 
 (function () {
     const root = document.getElementById("product-detail");
@@ -10,10 +10,9 @@ import { escapeHtml } from "../core/html.js";
     const productId = root.dataset.productId;
 
     let gallery;
+    const chosen = { variant: null, size: null };
 
-    function imagesFor(product, variant) {
-        return variant ? variant.images || [] : [];
-    }
+    const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
     // "Madeira e pasta de modelar", and with three "a, b e c" — a string of
     // "e"s reads as a list nobody finished writing.
@@ -21,53 +20,75 @@ import { escapeHtml } from "../core/html.js";
         ? `${names.slice(0, -1).join(", ")} e ${names.at(-1)}`
         : names.join(" e ");
 
+    const links = (items, href) => {
+        const anchors = items.map((item) => `<a href="${href(item)}">${escapeHtml(item.name)}</a>`);
+        return anchors.length > 2
+            ? `${anchors.slice(0, -1).join(", ")} e ${anchors.at(-1)}`
+            : anchors.join(" e ");
+    };
+
+    function renderSummary(product) {
+        const materials = (product.materials ?? []).map((m) => m.name);
+        const sizes = product.sizes?.length ?? 0;
+        const sets = product.variants?.length ?? 0;
+
+        document.getElementById("product-summary").textContent = [
+            materials.length ? list(materials) : null,
+            sizes ? count(sizes, "tamanho", "tamanhos") : null,
+            sets ? count(sets, "conjunto de cores", "conjuntos de cores") : null,
+            "Preço sob consulta",
+        ].filter(Boolean).join(" · ");
+    }
+
     function renderMeta(product) {
-        const meta = document.getElementById("product-meta");
         const rows = [];
 
-        const materials = (product.materials ?? []).map((m) => m.name);
+        const materials = (product.materials ?? []).map((m) => escapeHtml(m.name));
         if (materials.length) {
-            rows.push([
-                materials.length === 1 ? "Material" : "Materiais",
-                list(materials),
-            ]);
+            rows.push([materials.length === 1 ? "Material" : "Materiais", list(materials)]);
         }
-        if (product.type) rows.push(["Tipo", product.type.name]);
-        const collections = (product.collections ?? []).map((c) => c.name);
+        if (product.type) {
+            rows.push(["Tipo", links([product.type], (t) => `/products?type_id=${t.id}&all=1`)]);
+        }
+        const collections = product.collections ?? [];
         if (collections.length) {
             rows.push([
                 collections.length === 1 ? "Colecção" : "Colecções",
-                list(collections),
+                links(collections, (c) => `/products?collection_id=${c.id}`),
             ]);
         }
-        if (product.default_size) rows.push(["Tamanho base", product.default_size.name]);
+        if (product.default_size) rows.push(["Tamanho base", escapeHtml(product.default_size.name)]);
 
-        document.getElementById("product-line").textContent =
-            [materials.length ? list(materials) : null, product.type?.name].filter(Boolean).join(" · ");
-
-        meta.innerHTML = rows
-            .map(
-                ([label, value]) => `
+        document.getElementById("product-meta").innerHTML = rows
+            .map(([label, value]) => `
                 <div class="spec-row">
                   <dt>${escapeHtml(label)}</dt>
-                  <dd class="mb-0">${escapeHtml(value)}</dd>
-                </div>`
-            )
+                  <dd class="mb-0">${value}</dd>
+                </div>`)
             .join("");
     }
 
-    let chosen = { variant: null, size: null };
-
+    // The message says what is chosen, and the note under the button says
+    // what the message will carry, so neither promises more than the other.
     function renderEnquiry(product) {
         const link = document.getElementById("enquiry-link");
         if (!link) return;
 
+        const colour = chosen.variant?.color_set?.name;
+        const size = chosen.size?.name;
+
         const parts = [`Olá! Gostaria de saber mais sobre "${product.name}"`];
-        if (chosen.variant) parts.push(`em ${chosen.variant.color_set.name}`);
-        if (chosen.size) parts.push(`tamanho ${chosen.size.name}`);
+        if (colour) parts.push(`em ${colour}`);
+        if (size) parts.push(`tamanho ${size}`);
 
         const base = link.getAttribute("href").split("?")[0];
         link.href = `${base}?text=${encodeURIComponent(`${parts.join(", ")}.`)}`;
+
+        const note = document.getElementById("enquiry-note");
+        const carried = ["a peça", colour ? "a cor" : null, size ? "o tamanho" : null].filter(Boolean);
+        note.innerHTML = `
+            <span class="d-none d-lg-inline">Abre o WhatsApp com ${list(carried)} já ${size ? "escritos" : carried.length > 1 ? "escritas" : "escrita"}.</span>
+            <span class="d-lg-none">${escapeHtml([product.name, colour, size].filter(Boolean).join(" · "))}</span>`;
     }
 
     function wireEnquiryTracking(product) {
@@ -87,38 +108,20 @@ import { escapeHtml } from "../core/html.js";
         const block = document.getElementById("sizes-block");
         const options = document.getElementById("size-options");
 
-        if (!product.sizes || product.sizes.length === 0) {
-            block.hidden = true;
-            return;
-        }
+        if (!product.sizes?.length) return;
 
         block.hidden = false;
         options.innerHTML = product.sizes
-            .map((size) => `
-                <button class="btn btn-secondary" type="button"
-                        data-size="${escapeHtml(size.name)}"
-                        aria-pressed="false">${escapeHtml(size.name)}</button>`)
+            .map((size, position) => `
+                <label class="segment">
+                  <input class="visually-hidden" type="radio" name="size" value="${position}"
+                         data-size="${escapeHtml(size.name)}">
+                  ${escapeHtml(size.name)}
+                </label>`)
             .join("");
 
-        options.addEventListener("click", (event) => {
-            const button = event.target.closest("[data-size]");
-            if (!button) return;
-
-            const already = button.getAttribute("aria-pressed") === "true";
-            options.querySelectorAll("[data-size]").forEach((option) => {
-                option.classList.remove("btn-primary");
-                option.classList.add("btn-secondary");
-                option.setAttribute("aria-pressed", "false");
-            });
-            if (!already) {
-                button.classList.remove("btn-secondary");
-                button.classList.add("btn-primary");
-                button.setAttribute("aria-pressed", "true");
-            }
-
-            chosen.size = already
-                ? null
-                : product.sizes.find((s) => s.name === button.dataset.size) ?? null;
+        options.addEventListener("change", (event) => {
+            chosen.size = product.sizes[Number(event.target.value)] ?? null;
             renderEnquiry(product);
         });
     }
@@ -127,47 +130,38 @@ import { escapeHtml } from "../core/html.js";
         const block = document.getElementById("variants-block");
         const options = document.getElementById("variant-options");
 
-        if (!product.variants || product.variants.length === 0) {
-            block.hidden = true;
-            return;
-        }
+        if (!product.variants?.length) return;
 
         block.hidden = false;
         options.innerHTML = product.variants
             .map((variant, position) => `
-              <button class="variant-option" type="button"
-                      data-variant-index="${position}"
-                      aria-pressed="${position === activeIndex}"
-                      title="${escapeHtml(variant.color_set?.name ?? "")}">
-                ${ColorSet.dots(variant.color_set)}
-              </button>`)
+              <label class="variant-option" title="${escapeHtml(variant.color_set?.name ?? "")}"
+                     style="${ColorSet.style(variant.color_set ?? {})}">
+                <input class="visually-hidden" type="radio" name="color-set" value="${position}"
+                       ${position === activeIndex ? "checked" : ""}>
+                ${ColorSet.dots(variant.color_set ?? {})}
+                <span>${escapeHtml(variant.color_set?.name ?? "")}</span>
+                ${icon("check", "variant-check")}
+              </label>`)
             .join("");
         nameChosen(product, activeIndex);
 
-        options.addEventListener("click", (event) => {
-            const button = event.target.closest("[data-variant-index]");
-            if (button) selectVariant(product, Number(button.dataset.variantIndex));
-        });
+        options.addEventListener("change", (event) => selectVariant(product, Number(event.target.value)));
     }
 
     function nameChosen(product, index) {
-        const target = document.getElementById("variant-chosen");
-        if (target) target.textContent = product.variants?.[index]?.color_set?.name ?? "";
+        const name = product.variants?.[index]?.color_set?.name;
+        document.getElementById("variant-chosen").textContent = name ? `· ${name}` : "";
     }
 
     function selectVariant(product, index) {
         const variant = product.variants?.[index];
         if (!variant) return;
 
-        document.querySelectorAll("#variant-options [data-variant-index]").forEach((option) => {
-            const isChosen = Number(option.dataset.variantIndex) === index;
-            option.setAttribute("aria-pressed", String(isChosen));
-        });
         nameChosen(product, index);
-
         chosen.variant = variant;
         renderEnquiry(product);
-        gallery.render(imagesFor(product, variant), variant);
+        gallery.render(variant.images || [], variant);
     }
 
     (async function init() {
@@ -177,6 +171,7 @@ import { escapeHtml } from "../core/html.js";
         } catch (error) {
             root.hidden = true;
             errorNotice.hidden = false;
+            document.getElementById("crumb-name").textContent = "";
             return;
         }
 
@@ -184,6 +179,7 @@ import { escapeHtml } from "../core/html.js";
         document.title = `${product.name} · Coisas com Gosto`;
         document.getElementById("crumb-name").textContent = product.name;
         document.getElementById("product-name").textContent = product.name;
+        document.getElementById("product-type").textContent = product.type?.name ?? "";
         const description = document.getElementById("product-description");
         description.textContent = product.description || "";
         description.hidden = !product.description;
@@ -199,11 +195,12 @@ import { escapeHtml } from "../core/html.js";
         Track.view(product.id);
         wireEnquiryTracking(product);
 
+        renderSummary(product);
         renderMeta(product);
         renderVariants(product, activeIndex);
         renderSizes(product);
         renderEnquiry(product);
 
-        gallery.render(imagesFor(product, variants[activeIndex]), variants[activeIndex]);
+        gallery.render(variants[activeIndex]?.images || [], variants[activeIndex]);
     })();
 })();

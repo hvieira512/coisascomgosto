@@ -1309,140 +1309,227 @@ a.photo-pill:hover {
 }
 
 /* ------------------------------------------------------------------
-   The piece
+   The piece. From lg: the gallery (7) beside one white card of facts (5).
+   Below lg the photograph leads full width, the choices and the details are
+   two cards, and the request button stays pinned to the foot of the screen.
    ------------------------------------------------------------------ */
 
-.spec-list {
+.product-page {
+    padding: .25rem 0 0;
+}
+
+.product-crumb {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .75rem;
+    font-size: .875rem;
+    font-weight: 500;
+    color: var(--ccg-ink-muted);
+}
+
+.product-layout {
+    display: flex;
+    flex-direction: column;
+}
+
+.product-info {
+    display: contents;
+}
+
+#product-type {
+    margin-top: 1.25rem;
+}
+
+#product-type:empty {
+    display: none;
+}
+
+.product-summary {
+    margin: .5rem 0 0;
+    font-size: .875rem;
+    line-height: 1.43;
+    color: var(--ccg-ink-muted);
+}
+
+.product-choices,
+.product-details {
+    padding: 1rem;
+    background: var(--ccg-surface);
+    border-radius: var(--radius-card);
+}
+
+.product-choices {
+    margin-top: 1.25rem;
+}
+
+.product-choices:not(:has(fieldset:not([hidden]))) {
+    display: none;
+}
+
+.product-choices fieldset + fieldset {
+    margin-top: 1.25rem;
+}
+
+.product-choices fieldset[hidden] + fieldset {
+    margin-top: 0;
+}
+
+.product-details {
+    margin-top: .75rem;
+}
+
+.product-details:not(:has(.spec-row, #product-description:not([hidden]))) {
+    display: none;
+}
+
+.product-handmade {
+    margin: 1rem .25rem 0;
+    font-size: .875rem;
+    line-height: 1.43;
+    color: var(--ccg-ink-muted);
+}
+
+/* Pinned to the foot of the screen for as long as the piece is on it. */
+.product-enquiry {
+    order: 10;
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    margin: 1.25rem calc(var(--bs-gutter-x) * -.5) 0;
+    padding: .75rem calc(var(--bs-gutter-x) * .5) 1.25rem;
+    background: var(--ccg-canvas);
     border-top: 1px solid var(--ccg-line);
+}
+
+.product-enquiry-note {
+    margin: .5rem 0 0;
+    font-size: .75rem;
+    line-height: 1.33;
+    color: var(--ccg-ink-muted);
+    text-align: center;
 }
 
 .spec-row {
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    padding: .7rem 0;
+    padding: .75rem 0;
     border-bottom: 1px solid var(--ccg-line);
     font-size: .9375rem;
+    line-height: 1.47;
+}
+
+.spec-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+#product-description:not([hidden]) + .spec-list {
+    margin-top: .75rem !important;
 }
 
 .spec-row dt {
+    font-weight: 400;
     color: var(--ccg-ink-muted);
 }
 
 .spec-row dd {
-    color: var(--ccg-primary-hover);
     font-weight: 500;
     text-align: right;
 }
 
-/* Stage above, thumbnails below; from lg the thumbnails run down the left of
-   the stage. row-reverse rather than reordering the markup — the stage stays
-   first in the DOM, where the gallery script and the keyboard expect it. */
-.gallery {
-    display: flex;
-    flex-direction: column;
-    gap: .75rem;
-}
-
-@media screen and (min-width: 992px) {
-    .gallery {
-        flex-direction: row-reverse;
-        align-items: flex-start;
-        gap: .625rem;
-    }
-
-    .thumb-strip {
-        flex: none;
-        flex-direction: column;
-        align-items: flex-start;
-        overflow-x: visible;
-        overflow-y: auto;
-        gap: .75rem;
-        max-height: 34rem;
-    }
-
-    .strip-track {
-        flex-direction: column;
-    }
-}
-
-.thumb-strip {
-    display: flex;
-    align-items: flex-end;
-    gap: 1rem;
-    overflow-x: auto;
-    scroll-behavior: smooth;
-    scrollbar-width: none;
-    padding-bottom: .2rem;
-}
-
-.thumb-strip::-webkit-scrollbar {
-    display: none;
-}
-
-.thumb-strip[hidden] {
-    display: none;
-}
-
-.strip-group {
-    display: flex;
-    flex-direction: column;
-    gap: .3rem;
-}
-
-.strip-track {
-    display: flex;
+/* A colour set to choose: Hugo's named pill, 44px, a radio underneath. */
+.variant-option {
+    display: inline-flex;
+    align-items: center;
     gap: .5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.strip-track li {
-    flex: 0 0 auto;
-}
-
-.strip-thumb {
-    width: 72px;
-    height: 72px;
-    padding: 0;
-    border: 2px solid var(--ccg-line);
-    border-radius: var(--radius-control);
-    background: var(--ccg-canvas);
+    min-height: 44px;
+    padding: 0 .75rem 0 .5rem;
+    border-radius: 999px;
+    background: var(--cs-bg, var(--ccg-surface-muted));
+    color: var(--cs-fg, var(--ccg-ink));
+    font-size: .875rem;
+    font-weight: 500;
     cursor: pointer;
-    overflow: hidden;
+}
+
+.variant-option .swatch {
+    width: 20px;
+    height: 20px;
+}
+
+.variant-option .swatch + .swatch {
+    margin-left: -7px;
+}
+
+.variant-option:hover {
+    box-shadow: inset 0 0 0 1.5px var(--ccg-accent);
+}
+
+.variant-option:has(:checked) {
+    box-shadow: inset 0 0 0 2px var(--ccg-primary);
+}
+
+.variant-check {
+    display: none;
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.25;
+    color: var(--ccg-primary);
+}
+
+.variant-option:has(:checked) .variant-check {
     display: block;
-    transition: border-color .15s ease, opacity .15s ease;
-    opacity: .75;
 }
 
-.strip-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+.variant-option:has(:focus-visible),
+.segment:has(:focus-visible) {
+    outline: 2px solid var(--ccg-accent);
+    outline-offset: 2px;
 }
 
-.strip-thumb:hover {
-    opacity: 1;
+/* Sizes as a segmented control: one track, the chosen size a white pill. */
+.segmented {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 24px;
+    background: var(--ccg-surface-muted);
 }
 
-.strip-thumb.is-active {
-    border-color: var(--ccg-accent);
-    opacity: 1;
+.segment {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 5rem;
+    min-height: 44px;
+    padding: 0 .75rem;
+    border-radius: 999px;
+    font-size: .9375rem;
+    font-weight: 500;
+    cursor: pointer;
 }
 
-/* Its own shape, not the panel's: a 4:5 stage and the facts beside it come out
-   the same height on their own. */
+.segment:hover {
+    color: var(--ccg-primary);
+}
+
+.segment:has(:checked) {
+    background: var(--ccg-surface);
+    color: var(--ccg-heading);
+    font-weight: 700;
+}
+
+/* The gallery: a square stage, the thumbnails under it. */
 .gallery-stage {
     position: relative;
-    flex: 1 1 auto;
-    min-width: 0;
-    aspect-ratio: 4 / 5;
-    background: var(--ccg-canvas);
-    border: 1px solid var(--ccg-line);
-    border-radius: var(--radius-card);
+    aspect-ratio: 1;
     overflow: hidden;
+    background: var(--ccg-surface);
+    border-radius: 20px;
 }
 
 .gallery-stage img,
@@ -1458,237 +1545,252 @@ a.photo-pill:hover {
     display: none;
 }
 
-/* Arrows are revealed on hover but stay reachable by keyboard. */
 .stage-arrow {
     position: absolute;
     top: 50%;
-    transform: translateY(-50%);
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--ccg-line);
-    background: rgba(255, 255, 255, .94);
-    color: var(--ccg-primary);
-    font-size: .9rem;
-    line-height: 1;
-    cursor: pointer;
-    opacity: 0;
-    transition: opacity .15s ease, background-color .15s ease;
-}
-
-.gallery-stage:hover .stage-arrow,
-.stage-arrow:focus-visible {
-    opacity: 1;
-}
-
-.stage-arrow:hover {
-    background: #fff;
+    margin-top: -22px;
+    --bs-btn-bg: var(--ccg-surface);
+    --bs-btn-border-color: var(--ccg-surface);
+    display: none;
 }
 
 .stage-arrow[disabled] {
-    opacity: 0 !important;
-    pointer-events: none;
+    display: none !important;
 }
 
 .stage-arrow-left {
-    left: .75rem;
+    left: 1rem;
 }
 
 .stage-arrow-right {
-    right: .75rem;
+    right: 1rem;
 }
 
 .stage-counter,
 .stage-zoom {
     position: absolute;
-    bottom: .75rem;
-    background: rgba(255, 255, 255, .94);
+    display: inline-flex;
+    align-items: center;
     border-radius: 999px;
-    padding: .15rem .6rem;
-    font-size: .75rem;
-    color: var(--ccg-ink-muted);
+    background: var(--ccg-surface);
 }
 
 .stage-counter {
     right: .75rem;
+    bottom: .75rem;
+    height: 28px;
+    padding: 0 .625rem;
+    font-size: .8125rem;
+    font-weight: 500;
 }
 
-/* Part of the photograph's furniture, not a control: the whole stage is the target. */
-.stage-zoom {
-    left: .75rem;
-    display: inline-flex;
-    align-items: center;
-    gap: .3rem;
-    pointer-events: none;
-}
-
+.stage-counter[hidden],
 .stage-zoom[hidden] {
     display: none;
 }
 
-/* A colourway is a control here: the overlapping circles inside the 44px hit
-   area a fingertip needs. */
-.variant-option {
-    display: inline-flex;
-    align-items: center;
+/* Furniture on the photograph, not a control: the whole stage opens the
+   lightbox. A round icon on a phone, a labelled pill from lg. */
+.stage-zoom {
+    top: .75rem;
+    right: .75rem;
     justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border: 1px solid var(--ccg-line);
-    border-radius: 50%;
-    background: var(--ccg-surface);
-    cursor: pointer;
-    transition: transform .18s ease;
+    width: 44px;
+    height: 44px;
+    color: var(--ccg-primary);
+    pointer-events: none;
 }
 
-.variant-option:hover {
-    transform: scale(1.08);
+.stage-zoom-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
 }
 
-.variant-option[aria-pressed="true"] {
-    border-color: var(--ccg-ink);
-    outline: 1px solid var(--ccg-ink);
-    outline-offset: 2px;
+.thumb-strip {
+    margin-top: .625rem;
 }
 
-#size-options {
+.thumb-strip[hidden] {
+    display: none;
+}
+
+.strip-track {
     display: flex;
-    flex-wrap: wrap;
     gap: .5rem;
+    margin: 0;
+    padding: 2px 4px 4px;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
-#size-options .btn {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
+.strip-track::-webkit-scrollbar {
+    display: none;
 }
 
-/* Below lg the piece opens on one screen: the photograph as a 150px square
-   beside its name, description and material line, the one action right under
-   them, then the colours, the thumbnails, the sizes and the details. The
-   columns and the gallery become display: contents, so their children fall
-   into one grid and the lg+ markup is not touched. */
-@media screen and (max-width: 991.98px) {
-    #product-detail {
+.strip-track li {
+    flex: 0 0 64px;
+}
+
+.strip-thumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    overflow: hidden;
+    background: none;
+    cursor: pointer;
+}
+
+.strip-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.strip-thumb.is-active {
+    box-shadow: 0 0 0 2px var(--ccg-canvas), 0 0 0 4px var(--ccg-primary);
+}
+
+@media (min-width: 992px) {
+    .product-page {
+        padding: 1rem 0 7rem;
+    }
+
+    .product-crumb {
+        margin-bottom: 1.25rem;
+    }
+
+    .product-layout {
         display: grid;
-        grid-template-columns: 150px minmax(0, 1fr);
-        column-gap: 1rem;
-        margin: 0;
+        grid-template-columns: 7fr 5fr;
+        gap: 2rem;
+        align-items: start;
     }
 
-    #product-detail > .col-lg-7,
-    #product-detail > .col-lg-5,
-    #product-detail .gallery {
-        display: contents;
+    .product-info {
+        display: block;
+        padding: 1.75rem;
+        background: var(--ccg-surface);
+        border-radius: var(--radius-card);
     }
 
-    #gallery-stage {
-        order: 1;
-        grid-row: span 3;
-        width: 150px;
-        height: 150px;
-        aspect-ratio: auto;
+    #product-type {
+        margin-top: 0;
     }
 
-    #product-name,
-    #product-description,
-    #product-line {
-        grid-column: 2;
+    .product-summary {
+        margin-top: .625rem;
+        font-size: .9375rem;
+        line-height: 1.47;
     }
 
-    #product-name {
-        order: 2;
+    .product-choices,
+    .product-details {
+        padding: 0;
+        border-radius: 0;
     }
 
-    #product-description {
-        order: 3;
+    .product-choices {
+        margin-top: 1.75rem;
     }
 
-    #product-line {
-        order: 4;
+    .product-choices fieldset + fieldset {
+        margin-top: 1.5rem;
     }
 
-    #enquiry-block,
-    #variants-block,
-    #thumb-strip,
-    #sizes-block,
-    #product-meta,
-    #gallery-empty {
-        grid-column: 1 / -1;
+    .product-enquiry {
+        position: static;
+        margin: 1.75rem 0 0;
+        padding: 0;
+        border: 0;
+        background: none;
     }
 
-    #enquiry-block {
-        order: 5;
-        margin-bottom: 1.5rem;
+    .product-enquiry-note {
+        margin-top: .625rem;
+        font-size: .8125rem;
+        line-height: 1.38;
     }
 
-    #variants-block {
-        order: 6;
+    .product-details {
+        margin-top: 1.75rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--ccg-line);
     }
 
-    #thumb-strip {
-        order: 7;
-        margin-bottom: 1.5rem;
+    .product-details #product-description {
+        font-size: 1.0625rem;
     }
 
-    #sizes-block {
-        order: 8;
+    #product-description:not([hidden]) + .spec-list {
+        margin-top: 1.25rem !important;
     }
 
-    #product-meta {
-        order: 9;
-    }
-
-    #gallery-empty {
-        order: 10;
-    }
-
-    /* No room on a 150px square for the arrows and the count: the thumbnails
-       and a swipe change the photograph, and the cue to enlarge stays. */
-    .stage-arrow,
-    .stage-counter {
-        display: none;
-    }
-}
-
-/* Below lg the page is touched: the same controls, 44px tall. */
-@media (max-width: 991.98px) {
-    .variant-option,
-    #size-options .btn,
-    .btn[data-bs-target="#catalogue-filters"],
-    .filter-badge,
-    #store-nav .nav-link,
-    .filters .nav-link,
-    footer a {
-        min-height: 44px;
-    }
-
-    #size-options .btn,
-    .btn[data-bs-target="#catalogue-filters"] {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    /* Grid rather than flex: the one child keeps the full width, as a block would. */
-    #store-nav .nav-link,
-    .filters .nav-link,
-    footer nav a {
-        display: grid;
-        align-content: center;
-    }
-
-    #size-options {
+    .product-handmade {
+        display: flex;
         gap: .75rem;
+        margin: 1rem 0 0;
+        padding: .875rem 1rem;
+        border-radius: var(--radius-control);
+        background: var(--ccg-canvas);
+    }
+
+    .product-handmade .icon {
+        color: var(--ccg-ink-muted);
+    }
+
+    .stage-arrow {
+        display: inline-flex;
+    }
+
+    .stage-counter {
+        right: 1rem;
+        bottom: 1rem;
+        height: 32px;
+        padding: 0 .75rem;
+    }
+
+    .stage-zoom {
+        top: auto;
+        right: auto;
+        left: 1rem;
+        bottom: 1rem;
+        gap: .5rem;
+        width: auto;
+        padding: 0 1rem 0 .75rem;
+        font-size: .875rem;
+        font-weight: 700;
+    }
+
+    .stage-zoom-label {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip: auto;
+    }
+
+    .thumb-strip {
+        margin-top: .75rem;
+    }
+
+    .strip-track {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: .625rem;
+        overflow: visible;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .card,
-    .strip-thumb,
-    .variant-option,
-    .collection-tile img,
-    .tile-scrim {
-        animation: none;
+    .photo-card-media img {
         transition: none;
     }
 }
