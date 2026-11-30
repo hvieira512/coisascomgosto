@@ -1,5 +1,5 @@
 #!/bin/sh
-# Sets up a fresh Ubuntu server to run the shop, start to finish. From your own
+# Sets up a fresh Ubuntu or Debian server to run the shop, start to finish. From your own
 # machine, in the project folder:
 #
 #     ssh root@SERVER sh -s coisascomgosto.pt coisascomgosto.com < deploy/setup-server.sh
@@ -23,7 +23,14 @@ REPO=https://github.com/hvieira512/coisascomgosto.git
 DIR=/srv/coisascomgosto
 
 export DEBIAN_FRONTEND=noninteractive
-command -v git >/dev/null || { apt-get update -q && apt-get install -y -q git; }
+# Minimal images (netcup's Debian) come without git or curl.
+for tool in git curl; do
+    command -v $tool >/dev/null || { apt-get update -q && apt-get install -y -q $tool; }
+done
+# Security updates install themselves, and the clock is the shop's, so the
+# nightly backup runs at 03:30 in Portugal.
+apt-get update -q >/dev/null && apt-get install -y -q unattended-upgrades >/dev/null
+timedatectl set-timezone Europe/Lisbon
 # Docker from Docker's own script: Ubuntu's package lags behind.
 command -v docker >/dev/null || curl -fsSL https://get.docker.com | sh
 
@@ -35,6 +42,14 @@ id deploy >/dev/null 2>&1 || useradd --create-home --shell /bin/bash --groups do
 install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
 [ -f /home/deploy/.ssh/authorized_keys ] \
     || install -m 600 -o deploy -g deploy "$KEYS" /home/deploy/.ssh/authorized_keys
+
+# Keys only from here on, once there is a key to get in with: the provider's
+# root password usually sits in an inbox.
+if [ -s "$KEYS" ]; then
+    printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\n' \
+        > /etc/ssh/sshd_config.d/00-keys-only.conf
+    sshd -t && systemctl reload ssh
+fi
 
 [ -d "$DIR" ] || { install -d -o deploy -g deploy "$DIR" && su deploy -c "git clone -q $REPO $DIR"; }
 
