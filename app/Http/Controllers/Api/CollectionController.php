@@ -74,7 +74,7 @@ class CollectionController extends Controller
     {
         $row = $this->find($collection);
 
-        return ColorSetResource::collection($row->colorSets()->withDetail()->limit(100)->get())->resolve();
+        return ['color_sets' => ColorSetResource::collection($row->colorSets()->withDetail()->get())->resolve()];
     }
 
     /**
@@ -96,16 +96,19 @@ class CollectionController extends Controller
     }
 
     /** Upload the photograph that stands for this collection. */
-    public function storeCover(Request $request, int $collection): JsonResponse
+    public function storeCover(Request $request, int $collection): CollectionResource|JsonResponse
     {
         $row = $this->find($collection);
+        $replacing = $row->image_url !== null;
         $url = Uploads::save($request->file('file'), Uploads::COLLECTIONS);
 
         // The file it replaces is left for the sweep. A cover pointed at one of
         // the pieces' own photographs cannot take that photograph with it.
         $row->update(['image_url' => $url]);
 
-        return (new CollectionResource($this->find($row->id)))->response()->setStatusCode(201);
+        $resource = new CollectionResource($this->find($row->id));
+
+        return $replacing ? $resource : $resource->response()->setStatusCode(201);
     }
 
     public function destroyCover(int $collection): CollectionResource

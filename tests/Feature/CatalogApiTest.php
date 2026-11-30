@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\ColorSet;
 use Illuminate\Http\UploadedFile;
 
 beforeEach(fn () => signIn());
@@ -87,20 +88,20 @@ describe('the colour sets a collection gathers', function () {
             'blue' => makeColorSet('Azul e Branco', [$white['id']]),
         ];
         $this->gather = fn (int $collectionId, array $ids) => $this->putJson("/api/collections/{$collectionId}/color-sets", ['color_set_ids' => $ids]);
-        $this->gathered = fn (int $collectionId) => $this->getJson("/api/collections/{$collectionId}/color-sets")->json('*.name');
+        $this->gathered = fn (int $collectionId) => $this->getJson("/api/collections/{$collectionId}/color-sets")->json('color_sets.*.name');
     });
 
     it('starts with none', function () {
         $collection = makeCollection('Filigrana');
 
-        $this->getJson("/api/collections/{$collection['id']}/color-sets")->assertExactJson([]);
+        $this->getJson("/api/collections/{$collection['id']}/color-sets")->assertExactJson(['color_sets' => []]);
     });
 
     it('can be assigned', function () {
         $collection = makeCollection('Filigrana');
 
         $response = ($this->gather)($collection['id'], [$this->sets['gold']['id'], $this->sets['black']['id']])->assertOk();
-        expect(collect($response->json('*.name'))->sort()->values()->all())->toBe(['Branco e Dourado', 'Preto e Branco']);
+        expect(collect($response->json('color_sets.*.name'))->sort()->values()->all())->toBe(['Branco e Dourado', 'Preto e Branco']);
     });
 
     it('names the collection on the colour set', function () {
@@ -119,11 +120,19 @@ describe('the colour sets a collection gathers', function () {
             ->and($this->getJson("/api/color-sets/{$this->sets['black']['id']}")->json('collections'))->toBe([]);
     });
 
+    it('lists every one, past a hundred', function () {
+        $collection = makeCollection('Filigrana');
+        $ids = collect(range(1, 101))->map(fn ($n) => ColorSet::create(['name' => "Conjunto {$n}"])->id)->all();
+
+        ($this->gather)($collection['id'], $ids)->assertJsonCount(101, 'color_sets');
+        $this->getJson("/api/collections/{$collection['id']}/color-sets")->assertJsonCount(101, 'color_sets');
+    });
+
     it('is emptied by an empty list', function () {
         $collection = makeCollection('Filigrana');
         ($this->gather)($collection['id'], [$this->sets['gold']['id']]);
 
-        expect(($this->gather)($collection['id'], [])->json())->toBe([]);
+        expect(($this->gather)($collection['id'], [])->json())->toBe(['color_sets' => []]);
     });
 
     // The whole point of the join: "Branco e Dourado" is Filigrana's and
@@ -219,8 +228,8 @@ describe('a collection cover', function () {
     // nothing points at it.
     it('keeps the file it replaced', function () {
         $collection = makeCollection('Filigrana');
-        $first = ($this->upload)($collection['id'])->json('image_url');
-        $second = ($this->upload)($collection['id'], 'outra.jpg')->json('image_url');
+        $first = ($this->upload)($collection['id'])->assertCreated()->json('image_url');
+        $second = ($this->upload)($collection['id'], 'outra.jpg')->assertOk()->json('image_url');
 
         expect($first)->not->toBe($second)
             ->and(($this->stored)($first))->toBeTrue()

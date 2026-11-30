@@ -18,7 +18,7 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return ['created_at' => 'datetime'];
+        return ['created_at' => 'datetime', 'token_version' => 'integer'];
     }
 
     /**

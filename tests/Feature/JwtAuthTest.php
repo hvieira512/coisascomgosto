@@ -141,6 +141,59 @@ describe('refreshing', function () {
     });
 });
 
+describe('signing out', function () {
+    it('revokes every token issued before, by the API with a bearer token', function (string $sentWith) {
+        $pair = jwtTokens();
+
+        $this->postJson('/api/auth/logout', [], jwtBearer($pair[$sentWith]))->assertJsonPath('message', 'Successfully logged out');
+
+        $this->postJson('/api/auth/refresh', [], jwtBearer($pair['refresh_token']))->assertUnauthorized();
+        $this->getJson('/api/users/', jwtBearer($pair['access_token']))->assertUnauthorized();
+    })->with(['access_token', 'refresh_token']);
+
+    it('revokes every token issued before, from the dashboard', function () {
+        $pair = tokens();
+
+        $this->post('/logout')->assertRedirect('/');
+
+        $this->postJson('/api/auth/refresh', [], jwtBearer($pair['refresh_token']))->assertUnauthorized();
+        $this->getJson('/api/users/', jwtBearer($pair['access_token']))->assertUnauthorized();
+    });
+
+    it('leaves tokens issued afterwards working', function () {
+        $old = tokens();
+        $this->postJson('/api/auth/logout')->assertOk();
+
+        $new = $this->postJson('/api/auth/login', ['username' => 'apiclient', 'password' => 'Passw0rd!'])->json();
+        auth()->logout();
+
+        $this->postJson('/api/auth/refresh', [], jwtBearer($old['refresh_token']))->assertUnauthorized();
+        $this->postJson('/api/auth/refresh', [], jwtBearer($new['refresh_token']))->assertOk();
+        $this->getJson('/api/users/', jwtBearer($new['access_token']))->assertOk();
+    });
+
+    it('leaves other accounts signed in', function () {
+        $alice = jwtTokens('alice');
+        $bob = jwtTokens('bob');
+
+        $this->postJson('/api/auth/logout', [], jwtBearer($alice['access_token']))->assertOk();
+
+        $this->postJson('/api/auth/refresh', [], jwtBearer($bob['refresh_token']))->assertOk();
+    });
+
+    // Tokens issued before the version claim existed carry none.
+    it('accepts a token without a version until the first sign-out', function () {
+        $pair = jwtTokens();
+        $claims = (array) Jwt::decode($pair['refresh_token'], 'refresh');
+        unset($claims['ver']);
+        $legacy = FirebaseJwt::encode($claims, config('jwt.secret'), 'HS256');
+
+        $this->postJson('/api/auth/refresh', [], jwtBearer($legacy))->assertOk();
+        $this->postJson('/api/auth/logout', [], jwtBearer($pair['access_token']))->assertOk();
+        $this->postJson('/api/auth/refresh', [], jwtBearer($legacy))->assertUnauthorized();
+    });
+});
+
 describe('me', function () {
     it('returns the token owner', function () {
         $access = jwtTokens()['access_token'];

@@ -13,7 +13,7 @@ class ProductSizeController extends Controller
 {
     public function index(int $product): array
     {
-        return SizeResource::collection($this->findOr404(Product::class, $product, 'Product')->sizes)->resolve();
+        return ['sizes' => SizeResource::collection($this->findOr404(Product::class, $product, 'Product')->sizes)->resolve()];
     }
 
     /** Replace them all. An empty list means only the default size. */
@@ -28,6 +28,6 @@ class ProductSizeController extends Controller
 
         $row->sizes()->sync(array_unique($data['size_ids']));
 
-        return SizeResource::collection($row->sizes()->get())->resolve();
+        return ['sizes' => SizeResource::collection($row->sizes()->get())->resolve()];
     }
 }
