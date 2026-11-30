@@ -12,6 +12,7 @@ Route::get('/products/{product}', [StoreController::class, 'product'])->whereNum
 Route::view('/auth', 'auth.index')->middleware('guest')->name('login');
 
 Route::post('/logout', function (Request $request) {
+    Auth::user()?->increment('token_version');
     Auth::logout();
     $request->session()->invalidate();
     $request->session()->regenerateToken();

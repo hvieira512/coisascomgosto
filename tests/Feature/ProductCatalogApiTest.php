@@ -223,7 +223,7 @@ describe('sizes', function () {
     it('starts with none', function () {
         $product = makeProduct('Caixa');
 
-        $this->getJson("/api/products/{$product['id']}/sizes")->assertExactJson([]);
+        $this->getJson("/api/products/{$product['id']}/sizes")->assertExactJson(['sizes' => []]);
     });
 
     it('can be assigned', function () {
@@ -233,7 +233,7 @@ describe('sizes', function () {
         $response = $this->putJson("/api/products/{$product['id']}/sizes", [
             'size_ids' => [$sizes['Pequeno']['id'], $sizes['Médio']['id'], $sizes['Grande']['id']],
         ])->assertOk();
-        expect(array_column($response->json(), 'name'))->toBe(['Pequeno', 'Médio', 'Grande']);
+        expect(array_column($response->json('sizes'), 'name'))->toBe(['Pequeno', 'Médio', 'Grande']);
     });
 
     it('come back in display order', function () {
@@ -241,7 +241,7 @@ describe('sizes', function () {
         $product = makeProduct('Caixa');
         $this->putJson("/api/products/{$product['id']}/sizes", ['size_ids' => [$sizes['Grande']['id'], $sizes['Pequeno']['id']]]);
 
-        expect(array_column($this->getJson("/api/products/{$product['id']}/sizes")->json(), 'name'))->toBe(['Pequeno', 'Grande']);
+        expect(array_column($this->getJson("/api/products/{$product['id']}/sizes")->json('sizes'), 'name'))->toBe(['Pequeno', 'Grande']);
     });
 
     it('appear on the product', function () {
@@ -258,7 +258,7 @@ describe('sizes', function () {
         $this->putJson("/api/products/{$product['id']}/sizes", ['size_ids' => [$sizes['Pequeno']['id'], $sizes['Médio']['id']]]);
 
         $response = $this->putJson("/api/products/{$product['id']}/sizes", ['size_ids' => [$sizes['Grande']['id']]]);
-        expect(array_column($response->json(), 'name'))->toBe(['Grande']);
+        expect(array_column($response->json('sizes'), 'name'))->toBe(['Grande']);
     });
 
     it('are cleared by an empty list', function () {
@@ -266,7 +266,7 @@ describe('sizes', function () {
         $product = makeProduct('Caixa');
         $this->putJson("/api/products/{$product['id']}/sizes", ['size_ids' => [$sizes['Pequeno']['id']]]);
 
-        $this->putJson("/api/products/{$product['id']}/sizes", ['size_ids' => []])->assertExactJson([]);
+        $this->putJson("/api/products/{$product['id']}/sizes", ['size_ids' => []])->assertExactJson(['sizes' => []]);
     });
 
     it('answer 404 for an unknown size', function () {
@@ -289,7 +289,7 @@ describe('sizes', function () {
 
         $this->deleteJson("/api/sizes/{$sizes['Pequeno']['id']}");
 
-        expect(array_column($this->getJson("/api/products/{$product['id']}/sizes")->json(), 'name'))->toBe(['Médio']);
+        expect(array_column($this->getJson("/api/products/{$product['id']}/sizes")->json('sizes'), 'name'))->toBe(['Médio']);
     });
 
     it('clear the default when it is deleted', function () {

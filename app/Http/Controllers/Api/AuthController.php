@@ -90,12 +90,7 @@ class AuthController extends Controller
             $this->fail(401, 'Missing Authorization Header');
         }
 
-        $claims = Jwt::decode($token, 'refresh');
-        if ($claims === null) {
-            $this->fail(401, 'Invalid or expired refresh token');
-        }
-
-        $user = User::find((int) $claims->sub) ?? $this->fail(401, 'The account for this token no longer exists.');
+        $user = Jwt::user($token, 'refresh') ?? $this->fail(401, 'Invalid, expired or revoked refresh token');
 
         return response()->json([
             'access_token' => Jwt::issue($user, 'access'),
@@ -117,12 +112,16 @@ class AuthController extends Controller
     }
 
     /**
-     * Ends the browser's session. Tokens are stateless and stay valid until
-     * they expire; the client discards them.
+     * Ends the browser's session and revokes every access and refresh token
+     * the account was issued until now, on every device. Send the session
+     * cookie, or a valid access or refresh token in the Authorization header.
      */
     public function logout(Request $request): JsonResponse
     {
-        $wasSignedIn = Auth::check();
+        $token = $request->bearerToken();
+        $user = Auth::user() ?? ($token === null ? null : Jwt::user($token, 'access') ?? Jwt::user($token, 'refresh'));
+        $user?->increment('token_version');
+        $wasSignedIn = $user !== null;
         Auth::logout();
         $request->session()->invalidate();
 

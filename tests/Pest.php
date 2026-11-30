@@ -2,12 +2,15 @@
 
 use App\Models\ProductType;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Pest\Browser\Playwright\Playwright;
+use Tests\BrowserTestCase;
 use Tests\TestCase;
 
-pest()->extend(TestCase::class)->in('Feature', 'Browser');
+pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
+pest()->extend(BrowserTestCase::class)->in('Browser');
 
 /*
  * How long a browser test waits for the page to do something. Five seconds

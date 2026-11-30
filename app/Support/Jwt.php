@@ -12,7 +12,9 @@ use Throwable;
  * The API's bearer tokens: a short-lived access token and a long-lived refresh
  * token, HS256 over JWT_SECRET_KEY. The claims are the ones flask-jwt-extended
  * wrote — `sub` as a string id, `type` access or refresh, `username` — so a
- * token issued before the move to Laravel is still accepted after it.
+ * token issued before the move to Laravel is still accepted after it. `ver` is
+ * the account's token_version at issue: signing out bumps it, which revokes
+ * every token issued before.
  */
 class Jwt
 {
@@ -32,6 +34,7 @@ class Jwt
             'nbf' => $now,
             'exp' => $now + $lifetime,
             'username' => $user->username,
+            'ver' => $user->token_version,
         ], self::key(), 'HS256');
     }
 
@@ -45,6 +48,15 @@ class Jwt
         }
 
         return ($claims->type ?? null) === $type ? $claims : null;
+    }
+
+    /** The account a valid token of this type belongs to, unless it has signed out since. */
+    public static function user(string $token, string $type): ?User
+    {
+        $claims = self::decode($token, $type);
+        $user = $claims ? User::find((int) $claims->sub) : null;
+
+        return $user && ($claims->ver ?? 0) === $user->token_version ? $user : null;
     }
 
     private static function key(): string
