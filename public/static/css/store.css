@@ -874,60 +874,129 @@ a.photo-pill:hover {
 }
 
 /* ------------------------------------------------------------------
-   The catalogue: one page, two states (#catalogue[data-view]). The
-   collections open under the "Já sabe o que procura?" card; a collection's
-   pieces sit beside the filters as a sidebar. Below lg the filters are a
-   bottom sheet behind the Filtros button.
+   The catalogue: always the pieces. From lg the filters are a sticky
+   sidebar beside them; below lg a bottom sheet behind the Filtros button.
+   The pieces show as a grid of cards or a list of rows.
    ------------------------------------------------------------------ */
 
 .catalogue {
     padding: .5rem 0 3.5rem;
 }
 
-[data-view="collections"] [data-only="pieces"],
-[data-view="pieces"] [data-only="collections"] {
-    display: none !important;
-}
-
 .catalogue-head {
-    margin-bottom: 1rem;
+    margin-bottom: 1.25rem;
 }
 
-.back-pill {
+/* A grid column's min-width is auto, so a wide child would grow it and
+   scroll the whole catalogue sideways. */
+.catalogue-main {
+    min-width: 0;
+}
+
+.catalogue-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .75rem;
+    margin-bottom: .75rem;
+}
+
+#filters-open {
+    margin-right: auto;
+}
+
+.result-count {
+    order: 3;
+    flex-basis: 100%;
+    margin: 0;
+    font-size: .875rem;
+    line-height: 1.43;
+    font-weight: 500;
+    color: var(--ccg-ink-muted);
+}
+
+.view-toggle .btn {
     display: inline-flex;
     align-items: center;
-    gap: .25rem;
-    min-height: 36px;
-    padding: 0 .875rem 0 .5rem;
-    border-radius: 999px;
+    gap: .375rem;
+    min-height: 44px;
+    padding: 0 .75rem;
+    border: 1px solid var(--ccg-line);
     background: var(--ccg-surface);
+    color: var(--ccg-ink-muted);
     font-size: .875rem;
     font-weight: 500;
 }
 
-/* Hit area 44px, the pill itself 36. */
-.back-pill::after {
+.view-toggle .btn:hover {
+    color: var(--ccg-primary);
+}
+
+.view-toggle .btn-check:checked + .btn {
+    border-color: var(--ccg-calm);
+    background: var(--ccg-calm);
+    color: var(--ccg-primary);
+}
+
+.view-toggle .btn-check:focus-visible + .btn {
+    outline: 2px solid var(--ccg-accent);
+    outline-offset: 2px;
+    box-shadow: none;
+    z-index: 2;
+}
+
+/* The icons say it on a phone; the words stay for the screen reader. */
+@media (max-width: 991.98px) {
+    .view-toggle .btn span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+}
+
+.active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: 0 0 1rem;
+}
+
+.filter-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    min-height: 36px;
+    padding: 0 .625rem 0 .875rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ccg-calm);
+    color: var(--ccg-primary);
+    font-size: .875rem;
+    font-weight: 500;
+}
+
+/* Hit area 44px, the chip itself 36. */
+.filter-chip::after {
     content: "";
     position: absolute;
     inset: -4px 0;
 }
 
-.back-pill {
-    position: relative;
+.filter-chip:hover {
+    background: var(--ccg-calm-hover);
 }
 
-.result-count {
-    margin: .25rem 0 0;
-    font-size: .875rem;
-    line-height: 1.43;
-    font-weight: 500;
+.filter-chip:focus-visible {
+    outline: 2px solid var(--ccg-accent);
+    outline-offset: 2px;
+}
+
+.filter-chip-group {
+    font-weight: 400;
     color: var(--ccg-ink-muted);
-    white-space: nowrap;
-}
-
-/* Beside the heading in the collections, as "· 14 peças". */
-[data-view="collections"] .result-count {
-    display: none;
 }
 
 /* The sheet takes focus when it opens; the ring around all of it says nothing. */
@@ -935,59 +1004,138 @@ a.photo-pill:hover {
     outline: 0;
 }
 
-/* On a phone the way into everything leads with its arrow, as on the landing page. */
-@media (max-width: 991.98px) {
-    .photo-card-all .collection-tile-line {
-        flex-direction: column-reverse;
-        align-items: flex-start !important;
-        row-gap: .5rem;
-    }
+.filters .placeholder {
+    background-color: var(--ccg-surface-muted);
 }
 
-.collections-title,
+.filters-head {
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    margin-bottom: .75rem;
+}
+
 .filters-title {
+    margin: 0;
     font-size: 1.25rem;
     line-height: 1.3;
-    margin-bottom: .25rem;
 }
 
-/* A grid column's min-width is auto, so a wide scrolling child would grow it
-   and scroll the whole catalogue sideways. */
-.catalogue-main {
-    min-width: 0;
-}
-
-/* While the next grid is on its way, the one on screen dims rather than vanishes. */
-.catalogue-main .is-loading {
-    opacity: .5;
-    transition: opacity .15s ease;
-}
-
-.filters-body fieldset {
-    min-width: 0;
-}
-
-.filter-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .5rem;
+.filters-clear {
+    padding: 0 .25rem;
+    font-size: .875rem;
+    font-weight: 500;
 }
 
 .filters-search {
-    margin-bottom: 1.5rem;
+    margin-bottom: .75rem;
 }
 
-.filter-entry:has(:focus-visible) {
+.filter-group {
+    border-top: 1px solid var(--ccg-line);
+}
+
+.filter-group-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 52px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ccg-heading);
+    font-size: .9375rem;
+    font-weight: 700;
+}
+
+.filter-group-toggle .icon {
+    color: var(--ccg-ink-muted);
+    transition: transform .2s ease;
+}
+
+.filter-group-toggle[aria-expanded="false"] .icon {
+    transform: rotate(-90deg);
+}
+
+.filter-group-toggle:focus-visible {
     outline: 2px solid var(--ccg-accent);
     outline-offset: 2px;
+    border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .filter-group-toggle .icon {
+        transition: none;
+    }
+}
+
+.filter-options {
+    padding-bottom: .75rem;
+}
+
+.filter-entry,
+.filter-entry-skeleton {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 44px;
+    margin: 0 -.5rem;
+    padding: 0 .5rem;
+    border-radius: var(--radius-control);
+}
+
+.filter-entry-skeleton {
+    justify-content: space-between;
+}
+
+.filter-entry {
+    color: var(--ccg-ink);
+    font-size: .9375rem;
+    cursor: pointer;
+}
+
+.filter-entry:hover {
+    background: var(--ccg-canvas);
+}
+
+.filter-entry .form-check-input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+}
+
+.filter-entry:has(:checked) {
+    color: var(--ccg-heading);
+    font-weight: 500;
+}
+
+/* The box is small; the ring goes round the whole row. */
+.filter-entry:has(:focus-visible) {
+    outline: 2px solid var(--ccg-accent);
+    outline-offset: -2px;
 }
 
 .filter-entry .form-check-input:focus-visible {
     outline: 0;
+    box-shadow: none;
 }
 
-.filter-entry:has(:checked) {
-    box-shadow: inset 0 0 0 1.5px var(--ccg-accent);
+.filter-name {
+    flex: 1;
+    min-width: 0;
+}
+
+.filter-count {
+    font-size: .8125rem;
+    color: var(--ccg-ink-muted);
+}
+
+.filter-unavailable {
+    margin: 0;
+    font-size: .875rem;
+    color: var(--ccg-ink-muted);
 }
 
 .filters-foot {
@@ -998,9 +1146,78 @@ a.photo-pill:hover {
     border-top: 1px solid var(--ccg-line);
 }
 
-.filters-intro,
-.filters-head {
-    display: none;
+/* A row per piece: thumbnail, name, what it is, its colourways. */
+.product-row {
+    gap: .875rem;
+}
+
+.product-row .list-row-thumb {
+    width: 64px;
+    height: 64px;
+    overflow: hidden;
+}
+
+.product-row .product-placeholder {
+    height: 100%;
+}
+
+.product-row .list-row-title {
+    font-weight: 700;
+    color: var(--ccg-heading);
+}
+
+.product-row:hover .list-row-title {
+    color: var(--ccg-accent);
+}
+
+.product-row .list-row-sub {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.product-row > .icon:last-child {
+    flex: none;
+}
+
+.product-row-sets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .375rem;
+    margin-top: .5rem;
+}
+
+@media (max-width: 991.98px) {
+    .product-row-sets {
+        flex-wrap: nowrap;
+    }
+
+    .product-row-sets .color-set-badge {
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    .product-row-sets .color-set-badge:not(:first-child) {
+        display: none;
+    }
+}
+
+/* Skeletons wear the real classes; only the blocks differ. */
+.product-skeleton .placeholder {
+    background-color: var(--ccg-surface-muted);
+}
+
+.product-skeleton .photo-card-media.placeholder,
+.product-skeleton .list-row-thumb.placeholder {
+    display: block;
+    min-height: 0;
+}
+
+.skeleton-pill {
+    width: 8.5rem;
+    height: 28px;
+    border-radius: 999px;
 }
 
 @media (min-width: 992px) {
@@ -1008,49 +1225,22 @@ a.photo-pill:hover {
         padding: 1.5rem 0 7rem;
     }
 
-    [data-view="collections"] .catalogue-head {
-        margin-bottom: 1.75rem;
-    }
-
-    [data-view="pieces"] .catalogue-head {
-        margin-bottom: 1.5rem;
-    }
-
-    .result-count {
-        margin: 0 0 .25rem;
-        font-size: .9375rem;
-    }
-
-    .collections-title {
-        font-size: 1.75rem;
-        line-height: 1.143;
+    .catalogue-head {
+        margin-bottom: 2rem;
     }
 
     .catalogue-body {
-        display: grid;
-        gap: 2.5rem;
-    }
-
-    /* The filters run from the top; the heading sits over the grid. */
-    [data-view="pieces"] > .container {
         display: grid;
         grid-template-columns: 280px minmax(0, 1fr);
         column-gap: 2rem;
         align-items: start;
     }
 
-    [data-view="pieces"] .catalogue-body {
-        display: contents;
-    }
-
-    [data-view="pieces"] .catalogue-head,
-    [data-view="pieces"] .catalogue-main {
-        grid-column: 2;
-    }
-
-    [data-view="pieces"] .filters {
-        grid-column: 1;
-        grid-row: 1 / span 2;
+    /* products.js pins the sidebar only while it fits the screen; a taller
+       one scrolls with the page, so nothing in it is out of reach. */
+    .filters.is-pinned {
+        position: sticky;
+        top: 1.5rem;
     }
 
     .offcanvas-lg.offcanvas-bottom {
@@ -1066,141 +1256,39 @@ a.photo-pill:hover {
     /* Bootstrap clears an inline offcanvas's background with !important. */
     .filters .offcanvas-body {
         display: block;
-        padding: 1.5rem;
+        padding: 1.25rem 1.25rem .5rem;
         background-color: var(--ccg-surface) !important;
         border-radius: var(--radius-card);
     }
 
-    /* The collections: search on the left, the chips on the right. */
-    [data-view="collections"] .filters-body {
-        display: grid;
-        grid-template-columns: minmax(0, 22rem) 1fr;
-        grid-template-areas: "intro facets" "search facets";
-        grid-template-rows: auto 1fr;
-        column-gap: 2rem;
-        align-items: start;
-    }
-
-    [data-view="collections"] .filters-intro {
-        display: block;
-        grid-area: intro;
+    .catalogue-toolbar {
         margin-bottom: 1rem;
     }
 
-    [data-view="collections"] .filters-search {
-        grid-area: search;
-        margin: 0;
+    .result-count {
+        order: 0;
+        flex-basis: auto;
+        margin-right: auto;
+        font-size: .9375rem;
     }
 
-    [data-view="collections"] .filters-search .form-label {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
+    .product-row {
+        gap: 1.25rem;
+        padding: .75rem 1.25rem .75rem .75rem;
     }
 
-    [data-view="collections"] .filters-facets {
-        grid-area: facets;
+    .product-row .list-row-thumb {
+        width: 96px;
+        height: 96px;
     }
 
-    [data-view="collections"] .filters-facets fieldset:first-child {
-        margin-bottom: 1rem !important;
+    .product-row .list-row-title {
+        font-size: 1.0625rem;
     }
 
-    /* The pieces: a sticky sidebar of checkbox rows. */
-    [data-view="pieces"] .filters {
-        position: sticky;
-        top: 1.5rem;
+    .product-row .list-row-sub {
+        font-size: .875rem;
     }
-
-    [data-view="pieces"] .filters .offcanvas-body {
-        padding: 1.25rem;
-    }
-
-    [data-view="pieces"] .filters-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 1rem;
-    }
-
-    [data-view="pieces"] .filters-facets fieldset:first-child {
-        margin-bottom: 1.25rem !important;
-    }
-
-    [data-view="pieces"] .filters-facets .form-label {
-        margin-bottom: .375rem;
-    }
-
-    [data-view="pieces"] .filter-options {
-        display: block;
-    }
-
-    [data-view="pieces"] .filter-entry {
-        display: flex;
-        gap: .75rem;
-        margin: 0 -.5rem;
-        padding: 0 .5rem;
-        border: 0;
-        border-radius: var(--radius-control);
-        background: transparent;
-        font-size: 1rem;
-        font-weight: 400;
-        box-shadow: none;
-    }
-
-    [data-view="pieces"] .filter-entry:hover:not(:has(:disabled)) {
-        background: var(--ccg-canvas);
-    }
-
-    [data-view="pieces"] .filter-entry .form-check-input {
-        width: 20px;
-        height: 20px;
-    }
-
-    [data-view="pieces"] .filter-entry .filter-name {
-        flex: 1;
-    }
-}
-
-.title-count {
-    font-size: 1.25rem;
-    font-weight: 500;
-    color: var(--ccg-ink-muted);
-    letter-spacing: 0;
-}
-
-/* A collection: its photograph at 4:3, the name and count, its description. */
-.collection-tile .photo-card-media {
-    aspect-ratio: 4 / 3;
-}
-
-.collection-tile-line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    column-gap: .75rem;
-}
-
-.collection-tile-line .photo-card-sub {
-    margin-left: .25rem;
-}
-
-.collection-tile-text {
-    display: none;
-}
-
-.photo-mosaic-6 {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    aspect-ratio: 4 / 3;
-    align-content: center;
-}
-
-.photo-mosaic-6 img {
-    border-radius: 10px;
 }
 
 /* A piece: a square photograph, name, type, one colourway and how many more. */
@@ -1232,49 +1320,6 @@ a.photo-pill:hover {
 }
 
 @media (min-width: 992px) {
-    .collection-tile:not(.photo-card-all) {
-        padding-bottom: 1.25rem;
-    }
-
-    .collection-tile-line {
-        margin: 1rem .625rem 0;
-    }
-
-    .collection-tile .photo-card-name,
-    .collection-tile-line .photo-card-sub {
-        margin: 0;
-    }
-
-    .collection-tile .collection-tile-name {
-        font-size: 1.25rem;
-        line-height: 1.3;
-    }
-
-    .collection-tile-text {
-        display: block;
-        margin: .375rem .625rem 0;
-        font-size: .9375rem;
-        line-height: 1.47;
-        color: var(--ccg-ink-muted);
-    }
-
-    .photo-card-all.collection-tile {
-        padding: .625rem .625rem 1.25rem;
-    }
-
-    .photo-card-all .collection-tile-line {
-        margin-top: 1rem;
-    }
-
-    .photo-card-all .disc-arrow {
-        margin-top: 0;
-    }
-
-    .photo-card-all > .photo-card-sub {
-        margin: 0 .625rem;
-        font-size: .9375rem;
-    }
-
     .product-card {
         padding: .5rem .5rem 1rem;
     }
@@ -1313,6 +1358,26 @@ a.photo-pill:hover {
    Below lg the photograph leads full width, the choices and the details are
    two cards, and the request button stays pinned to the foot of the screen.
    ------------------------------------------------------------------ */
+
+.back-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    min-height: 36px;
+    padding: 0 .875rem 0 .5rem;
+    border-radius: 999px;
+    background: var(--ccg-surface);
+    font-size: .875rem;
+    font-weight: 500;
+}
+
+/* Hit area 44px, the pill itself 36. */
+.back-pill::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+}
 
 .product-page {
     padding: .25rem 0 0;
