@@ -1,10 +1,10 @@
 <?php
 
 /*
- * Filtering the catalogue without a mouse. The sidebar entries were <a>s with
- * no href — not focusable, not announced — while the badges that remove the same
- * filters were buttons: a keyboard user could undo a filter they could never
- * apply. They add up, so they are checkboxes (aria-checked), not toggle buttons.
+ * Filtering the catalogue without a mouse. The entries were once <a>s with no
+ * href, then role="checkbox" stand-ins; now they are real checkboxes inside
+ * chips, so the keyboard and the screen reader get them for free. They add up,
+ * so checkboxes, not radios or toggle buttons.
  */
 
 beforeEach(fn () => signIn());
@@ -15,12 +15,17 @@ function keyboardWaitForCards($page, int $count): void
     waitUntil($page, "document.querySelectorAll('#product-grid .product-card').length === {$count}");
 }
 
-function keyboardEntry(string $name): string
+function keyboardBox(string $name): string
 {
-    return ".filter-entry:has-text(\"{$name}\") >> nth=0";
+    return ".filter-entry:has-text(\"{$name}\") input >> nth=0";
 }
 
-/** Two types with pieces, so there is more than one thing to tick. */
+function keyboardChecked($page, string $name): bool
+{
+    return $page->script("[...document.querySelectorAll('.filter-entry')].find(e => e.textContent.includes('{$name}')).querySelector('input').checked");
+}
+
+/** Two types with pieces and no collections, so the page opens on the pieces. */
 function keyboardCatalogue()
 {
     $box = makeProductType('Caixa');
@@ -30,20 +35,17 @@ function keyboardCatalogue()
     makeProduct('Moldura Oval', typeId: $frame['id']);
 
     $page = visit('/products')->resize(1280, 900);
-    waitUntil($page, "document.querySelector('.filter-entry') !== null");
+    waitUntil($page, "document.querySelector('.filter-entry input') !== null");
 
     return $page;
 }
 
-/**
- * Tab from the search box until a filter entry has focus. Real key presses
- * rather than .focus(): only keyboard interaction makes :focus-visible match.
- */
+/** Real key presses rather than .focus(): only keyboard interaction makes :focus-visible match. */
 function keyboardFocusByTab($page, int $limit = 40): void
 {
     $page->keys('#filter-search', 'Tab');
     for ($i = 0; $i < $limit; $i++) {
-        if ($page->script("document.activeElement?.classList.contains('filter-entry')")) {
+        if ($page->script("document.activeElement?.matches('.filter-entry input')")) {
             return;
         }
         $page->keys(':focus', 'Tab');
@@ -51,54 +53,38 @@ function keyboardFocusByTab($page, int $limit = 40): void
     test()->fail("{$limit} tabs from the search box and no filter was reached");
 }
 
-describe('the entries are reachable', function () {
-    it('makes every entry with pieces focusable', function () {
-        $tabindexes = keyboardCatalogue()->script("[...document.querySelectorAll('.filter-entry:not(.is-empty)')].map(el => el.getAttribute('tabindex'))");
+describe('the entries are checkboxes', function () {
+    it('makes every entry a real checkbox, live when it has pieces', function () {
+        $page = keyboardCatalogue();
 
-        expect($tabindexes)->not->toBeEmpty('no filter entries rendered')
-            ->and(array_unique($tabindexes))->toBe(['0']);
+        expect($page->script("[...document.querySelectorAll('.filter-entry input')].map(i => i.type + ':' + i.disabled)"))
+            ->not->toBeEmpty()
+            ->each->toBe('checkbox:false');
     });
 
     // Listed, as part of the workshop's vocabulary, but ticking it could only empty the grid.
-    it('skips an entry with nothing behind it', function () {
+    it('disables an entry with nothing behind it', function () {
         makeProductType('Tipo vazio');
         makeProduct('Uma peça');
 
         $page = visit('/products');
-        waitUntil($page, "document.querySelector('.filter-entry') !== null");
+        waitUntil($page, "document.querySelector('.filter-entry input') !== null");
 
-        $page->assertAttribute('.filter-entry.is-empty >> nth=0', 'tabindex', '-1')
-            ->assertAttribute('.filter-entry.is-empty >> nth=0', 'aria-disabled', 'true');
+        expect($page->script("[...document.querySelectorAll('.filter-entry')].find(e => e.textContent.includes('Tipo vazio')).querySelector('input').disabled"))->toBeTrue();
     });
 
-    it('is reached by pressing Tab, not merely focusable', function () {
+    it('is reached by pressing Tab', function () {
         $page = keyboardCatalogue();
 
         keyboardFocusByTab($page);
 
-        expect($page->script("document.activeElement.getAttribute('role')"))->toBe('checkbox');
-    });
-});
-
-describe('it announces itself as a checkbox', function () {
-    it('carries the role and state', function () {
-        keyboardCatalogue()
-            ->assertAttribute('.filter-entry >> nth=0', 'role', 'checkbox')
-            ->assertAttribute('.filter-entry >> nth=0', 'aria-checked', 'false');
+        expect($page->script('document.activeElement.type'))->toBe('checkbox');
     });
 
-    it('updates the state when ticked', function () {
+    it('names each box by its label', function () {
         $page = keyboardCatalogue();
 
-        $page->click(keyboardEntry('Caixa'));
-        waitUntil($page, "document.querySelector('.filter-entry.is-active') !== null");
-
-        $page->assertAttribute(keyboardEntry('Caixa'), 'aria-checked', 'true');
-    });
-
-    // aria-pressed would say "one of these, on or off"; these add up.
-    it('is not a toggle button', function () {
-        keyboardCatalogue()->assertCount('.filter-entry[aria-pressed]', 0);
+        expect($page->script("[...document.querySelectorAll('.filter-entry input')].every(i => i.labels.length === 1 && i.labels[0].textContent.trim() !== '')"))->toBeTrue();
     });
 });
 
@@ -107,40 +93,29 @@ describe('the keyboard does what the mouse does', function () {
         $page = keyboardCatalogue();
         keyboardWaitForCards($page, 3);
 
-        $page->keys(keyboardEntry('Caixa'), 'Space');
+        $page->keys(keyboardBox('Caixa'), 'Space');
         keyboardWaitForCards($page, 2);
 
-        $page->assertAttribute(keyboardEntry('Caixa'), 'aria-checked', 'true')
-            ->assertNoJavaScriptErrors();
+        expect(keyboardChecked($page, 'Caixa'))->toBeTrue();
+        $page->assertNoJavaScriptErrors();
     });
 
     it('unticks it with Space again', function () {
         $page = keyboardCatalogue();
-        $page->keys(keyboardEntry('Caixa'), 'Space');
-        waitUntil($page, "document.querySelector('.filter-entry.is-active') !== null");
+        $page->keys(keyboardBox('Caixa'), 'Space');
+        keyboardWaitForCards($page, 2);
 
         $page->keys(':focus', 'Space');
         keyboardWaitForCards($page, 3);
 
-        $page->assertAttribute(keyboardEntry('Caixa'), 'aria-checked', 'false');
+        expect(keyboardChecked($page, 'Caixa'))->toBeFalse();
     });
 
-    // Not required of a checkbox, but it is what a keyboard user tries on something that looks like a link.
-    it('ticks with Enter too', function () {
-        $page = keyboardCatalogue();
-
-        $page->keys(keyboardEntry('Moldura'), 'Enter');
-        keyboardWaitForCards($page, 1);
-
-        $page->assertAttribute(keyboardEntry('Moldura'), 'aria-checked', 'true');
-    });
-
-    // Space's default is a page-down, which would take the sidebar out from under its user.
     it('does not scroll the page on Space', function () {
         $page = keyboardCatalogue();
 
-        $page->keys(keyboardEntry('Caixa'), 'Space');
-        waitUntil($page, "document.querySelector('.filter-entry.is-active') !== null");
+        $page->keys(keyboardBox('Caixa'), 'Space');
+        keyboardWaitForCards($page, 2);
 
         expect($page->script('window.scrollY'))->toBe(0);
     });
@@ -148,23 +123,21 @@ describe('the keyboard does what the mouse does', function () {
     it('lets two be ticked at once', function () {
         $page = keyboardCatalogue();
 
-        $page->keys(keyboardEntry('Caixa'), 'Space');
-        waitUntil($page, "document.querySelector('.filter-entry.is-active') !== null");
-        $page->keys(keyboardEntry('Moldura'), 'Space');
-        waitUntil($page, "document.querySelectorAll('.filter-entry.is-active').length === 2");
+        $page->keys(keyboardBox('Caixa'), 'Space');
+        keyboardWaitForCards($page, 2);
+        $page->keys(keyboardBox('Moldura'), 'Space');
         keyboardWaitForCards($page, 3);
 
-        $page->assertAttribute(keyboardEntry('Caixa'), 'aria-checked', 'true')
-            ->assertAttribute(keyboardEntry('Moldura'), 'aria-checked', 'true');
+        expect(keyboardChecked($page, 'Caixa'))->toBeTrue()
+            ->and(keyboardChecked($page, 'Moldura'))->toBeTrue();
     });
 
-    // getComputedStyle takes a pseudo-element, not a pseudo-class, so the ring is read off the focused element.
+    // The box itself is small; the ring goes round the whole chip.
     it('shows a focused entry visibly focused', function () {
         $page = keyboardCatalogue();
 
         keyboardFocusByTab($page);
 
-        expect($page->script('getComputedStyle(document.activeElement).boxShadow'))
-            ->not->toBeEmpty()->not->toBe('none');
+        expect($page->script("getComputedStyle(document.activeElement.closest('.filter-entry')).outlineStyle"))->toBe('solid');
     });
 });

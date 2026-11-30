@@ -183,9 +183,9 @@ describe('an enquiry', function () {
 
     it('carries the size too', function () {
         $page = visit("/products/{$this->piece['id']}");
-        waitUntil($page, "document.querySelector('#size-options button') !== null");
+        waitUntil($page, "document.querySelector('#size-options .segment') !== null");
 
-        $page->click('#size-options button >> nth=0');
+        $page->click('#size-options .segment >> nth=0');
         trackingAsk($page);
 
         $row = trackingOnly($page, 'enquiry');
@@ -209,7 +209,7 @@ describe('an enquiry', function () {
         waitUntil($page, "document.querySelector('.variant-option') !== null");
 
         $page->click('.variant-option[title="Branco e Dourado"]');
-        $page->click('#size-options button >> nth=0');
+        $page->click('#size-options .segment >> nth=0');
 
         expect(urldecode($page->attribute('#enquiry-link', 'href')))
             ->toContain('Branco e Dourado')

@@ -244,11 +244,6 @@ h3 {
     color: var(--ccg-heading);
 }
 
-.store-footer-legal.is-compact {
-    border-top: 0;
-    padding-top: 0;
-}
-
 @media (min-width: 992px) {
     .store-footer {
         padding-top: 3.5rem;
@@ -1851,14 +1846,4 @@ a.photo-pill:hover {
     .error-card {
         padding: 2.5rem 2rem;
     }
-}
-
-/* The error pages' footer is one line. */
-.store-footer:has(.is-compact) {
-    padding-top: 0;
-}
-
-.store-footer-legal.is-compact {
-    margin-top: 0;
-    padding: 1.25rem 0;
 }

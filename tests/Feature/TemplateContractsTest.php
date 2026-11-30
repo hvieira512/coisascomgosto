@@ -35,12 +35,12 @@ function templateContractsRead(string $path): string
 }
 
 describe('the login page (js/auth/auth.js)', function () {
-    it('has the hooks auth.js renders into', function () {
+    it('has the hooks auth.js reads', function () {
         $this->get('/auth')->assertOk()
-            ->assertSee('id="form-header"', false)
-            ->assertSee('id="auth-container"', false)
             ->assertSee('id="auth-form"', false)
             ->assertSee('id="usernameField"', false)
+            ->assertSee('id="passwordField"', false)
+            ->assertSee('id="revealPassword"', false)
             ->assertSee('id="submitBtn"', false)
             ->assertSee('js/auth/auth.js', false);
     });
@@ -103,7 +103,7 @@ describe('the dashboard chrome', function () {
 describe('the storefront (js/store/*.js)', function () {
     it('has the catalogue hooks', function () {
         $response = $this->get('/products');
-        foreach (['product-grid', 'collection-grid', 'grid-crumbs', 'active-filters', 'filter-groups', 'filter-search', 'clear-filters', 'pagination'] as $id) {
+        foreach (['catalogue', 'catalogue-title', 'catalogue-lead', 'product-grid', 'collection-grid', 'grid-crumbs', 'filter-groups', 'filter-search', 'clear-filters', 'filters-chosen', 'filters-show', 'result-count', 'pagination'] as $id) {
             $response->assertSee("id=\"{$id}\"", false);
         }
     });
@@ -113,7 +113,7 @@ describe('the storefront (js/store/*.js)', function () {
         $product = makeProduct('Caixa');
 
         $response = $this->get("/products/{$product['id']}");
-        foreach (['gallery-stage', 'stage-image', 'thumb-strip', 'stage-counter', 'stage-zoom', 'variant-options', 'size-options'] as $id) {
+        foreach (['gallery-stage', 'stage-image', 'thumb-strip', 'stage-counter', 'stage-zoom', 'variant-options', 'size-options', 'product-type', 'product-summary', 'enquiry-note'] as $id) {
             $response->assertSee("id=\"{$id}\"", false);
         }
     });

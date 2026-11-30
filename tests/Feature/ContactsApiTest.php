@@ -146,18 +146,24 @@ describe('the landing page', function () {
             ->not->toContain('contact-icon');
     });
 
-    it('closes on the one dark band, the footer', function () {
+    // One canvas down the page: no navy band, no darker beige band; what stands
+    // out does so as a white card.
+    it('closes on the white footer, with no band of another colour', function () {
         $html = $this->get('/')->getContent();
         preg_match('/<footer[^>]*>/', $html, $tag);
 
-        expect(substr_count($html, 'data-bs-theme="dark"'))->toBe(1)
-            ->and($tag[0])->toContain('data-bs-theme="dark"');
+        expect($html)->not->toContain('data-bs-theme="dark"')
+            ->not->toContain('bg-body-secondary')
+            ->and($tag[0])->toContain('store-footer');
     });
 
+    // The 4:5 frame is the tile's own, so a missing photograph keeps the row level.
     it('keeps every family tile on one baseline', function () {
         makeProductType('Caixa');
+        makeProductType('Moldura');
 
-        $this->get('/')->assertSee('--bs-aspect-ratio: 125%', false);
+        $html = $this->get('/')->getContent();
+        expect(substr_count($html, 'class="photo-card-media"'))->toBe(2);
     });
 
     it('shows the contact values, not just the labels', function () {
@@ -173,14 +179,24 @@ describe('the landing page', function () {
             ->not->toContain('https://www.instagram.com');
     });
 
-    // The icons carry the labels for the eye; the spans carry them for a screen reader.
+    // Each row names its way over the value, for the eye and a screen reader alike.
     it('names every way to reach the shop', function () {
         $footer = contactsSection();
 
         foreach (['E-mail', 'WhatsApp', 'Facebook', 'Instagram'] as $label) {
-            expect($footer)->toContain("<span class=\"visually-hidden\">{$label}:</span>");
+            expect($footer)->toContain("<span class=\"list-row-sub\">{$label}</span>");
         }
         expect(contactsVisibleText($footer))->toContain('Fale connosco')->toContain('Siga-nos')->toContain('Viana do Castelo');
+    });
+
+    // Both drew the same at-sign once, so the two networks looked alike.
+    it('marks Instagram and Facebook with their own brand icons', function () {
+        $footer = contactsSection();
+
+        expect($footer)->toContain('lucide.svg#brand-instagram')->toContain('lucide.svg#brand-facebook')
+            ->not->toContain('lucide.svg#at-sign')
+            ->and(file_get_contents(public_path('static/icons/lucide.svg')))
+            ->toContain('<symbol id="brand-instagram"')->toContain('<symbol id="brand-facebook"');
     });
 
     it('links the address to the map', function () {
