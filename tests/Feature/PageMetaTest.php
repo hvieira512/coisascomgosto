@@ -1,0 +1,53 @@
+<?php
+
+/*
+ * What a link to a page carries: the line under a search result and the card
+ * a chat or a social feed draws for it.
+ */
+
+it('describes the home page with the shop line and the lid', function () {
+    $this->get('/')->assertOk()
+        ->assertSee('<meta name="description" content="Peças que guardam a nossa terra', false)
+        ->assertSee('<meta property="og:title" content="Início · Coisas com Gosto">', false)
+        ->assertSee('<meta property="og:description" content="Peças que guardam a nossa terra', false)
+        ->assertSee('<meta property="og:image" content="http://localhost/static/img/hero-lid.jpg">', false)
+        ->assertSee('<meta property="og:type" content="website">', false)
+        ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
+        ->assertSee('<meta name="theme-color" content="#1F3864">', false);
+});
+
+it('describes the catalogue in its own words', function () {
+    $this->get('/products')->assertOk()
+        ->assertSee('<meta name="description" content="Peças feitas à mão por encomenda.', false)
+        ->assertSee('<meta property="og:title" content="Peças · Coisas com Gosto">', false)
+        ->assertSee('<meta property="og:image" content="http://localhost/static/img/hero-lid.jpg">', false);
+});
+
+it('describes a piece by its name, its description and its first photograph', function () {
+    signIn();
+    $product = makeProduct('Caixa Redonda', 'Caixa redonda com a filigrana na tampa.');
+    $variant = makeVariant($product);
+    $image = $this->post("/api/products/{$product['id']}/images/upload", ['variant_id' => $variant['id'], 'file' => photo()], ['Accept' => 'application/json'])
+        ->assertCreated()->json();
+
+    $this->get("/products/{$product['id']}")->assertOk()
+        ->assertSee('<title>Caixa Redonda · Coisas com Gosto</title>', false)
+        ->assertSee('<meta property="og:title" content="Caixa Redonda · Coisas com Gosto">', false)
+        ->assertSee('<meta name="description" content="Caixa redonda com a filigrana na tampa.">', false)
+        ->assertSee('<meta property="og:image" content="http://localhost'.$image['url'].'">', false);
+});
+
+it('falls back to the shop line and the lid for a piece without either', function () {
+    signIn();
+    $product = makeProduct('Caixa Muda', '');
+
+    $this->get("/products/{$product['id']}")->assertOk()
+        ->assertSee('<meta name="description" content="Peças que guardam a nossa terra', false)
+        ->assertSee('<meta property="og:image" content="http://localhost/static/img/hero-lid.jpg">', false);
+});
+
+it('keeps the page for a piece that does not exist', function () {
+    $this->get('/products/9999')->assertOk()
+        ->assertSee('<title>Peça · Coisas com Gosto</title>', false)
+        ->assertSee('id="detail-error"', false);
+});
