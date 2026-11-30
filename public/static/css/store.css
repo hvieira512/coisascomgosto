@@ -443,7 +443,11 @@ a.photo-pill:hover {
     }
 
     .photo-card-all .photo-card-name {
-        margin-top: 1.125rem;
+        margin: 1.125rem 0 0;
+    }
+
+    .photo-card-all .photo-card-sub {
+        margin: .125rem 0 0;
     }
 
     .disc-arrow {
