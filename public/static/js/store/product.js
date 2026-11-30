@@ -95,7 +95,7 @@ import { escapeHtml } from "../core/html.js";
         block.hidden = false;
         options.innerHTML = product.sizes
             .map((size) => `
-                <button class="btn btn-light" type="button"
+                <button class="btn btn-secondary" type="button"
                         data-size="${escapeHtml(size.name)}"
                         aria-pressed="false">${escapeHtml(size.name)}</button>`)
             .join("");
@@ -106,13 +106,13 @@ import { escapeHtml } from "../core/html.js";
 
             const already = button.getAttribute("aria-pressed") === "true";
             options.querySelectorAll("[data-size]").forEach((option) => {
-                option.classList.remove("btn-dark");
-                option.classList.add("btn-light");
+                option.classList.remove("btn-primary");
+                option.classList.add("btn-secondary");
                 option.setAttribute("aria-pressed", "false");
             });
             if (!already) {
-                button.classList.remove("btn-light");
-                button.classList.add("btn-dark");
+                button.classList.remove("btn-secondary");
+                button.classList.add("btn-primary");
                 button.setAttribute("aria-pressed", "true");
             }
 
@@ -180,6 +180,7 @@ import { escapeHtml } from "../core/html.js";
             return;
         }
 
+        root.querySelector("[data-skeleton]").remove();
         document.title = `${product.name} · Coisas com Gosto`;
         document.getElementById("crumb-name").textContent = product.name;
         document.getElementById("product-name").textContent = product.name;

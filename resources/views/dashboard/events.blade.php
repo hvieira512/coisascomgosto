@@ -17,7 +17,7 @@
                     <th class="dash-col-actions"><span class="visually-hidden">Acções</span></th>
                 </tr>
             </thead>
-            <tbody id="event-rows"></tbody>
+            <tbody id="event-rows"><x-skeleton :cols="4"/></tbody>
         </table>
     </div>
 </div>

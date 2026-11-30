@@ -52,7 +52,7 @@
             </div>
 
             <div class="d-flex gap-2 mt-4">
-                <button class="btn btn-dark" id="contact-save" type="submit">Guardar</button>
+                <button class="btn btn-primary" id="contact-save" type="submit">Guardar</button>
                 <button class="btn btn-ghost" id="contact-reset" type="button">Repor</button>
             </div>
         </form>

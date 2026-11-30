@@ -4,7 +4,7 @@ import { mountBadges } from "./catalogue/badges.js";
 import { mountCollections } from "./catalogue/collections.js";
 import { mountPagination } from "./catalogue/pagination.js";
 import { mountSidebar } from "./catalogue/sidebar.js";
-import { productCard } from "./catalogue/cards.js";
+import { cardSkeleton, productCard } from "./catalogue/cards.js";
 import { Track } from "./track.js";
 
 (function () {
@@ -184,6 +184,8 @@ import { Track } from "./track.js";
         if (!StoreFilters.get("collection_id") && !StoreFilters.get("all") && !StoreFilters.get("q")) {
             collectionGrid.hidden = false;
             tiles.skeleton();
+        } else {
+            grid.innerHTML = cardSkeleton.repeat(6);
         }
 
         let counts;

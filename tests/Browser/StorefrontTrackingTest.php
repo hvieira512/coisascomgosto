@@ -27,14 +27,12 @@ beforeEach(function () {
 });
 
 /**
- * The Caixa entry itself, and the loader gone from over it. Waiting for any
- * entry let the click land while the types were still arriving, or on the
- * loader, which under a full suite outlasted the click's five seconds.
+ * The Caixa entry itself. Waiting for any entry let the click land while the
+ * types were still arriving.
  */
 function trackingWaitForCaixa($page): void
 {
-    waitUntil($page, "!document.getElementById('page-loader')"
-        ." && [...document.querySelectorAll('.filter-entry')].some(e => e.textContent.includes('Caixa'))");
+    waitUntil($page, "[...document.querySelectorAll('.filter-entry')].some(e => e.textContent.includes('Caixa'))");
 }
 
 /**
