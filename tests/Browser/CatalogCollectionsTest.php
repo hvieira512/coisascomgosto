@@ -251,7 +251,7 @@ describe('on a phone', function () {
     it('keeps the filters in a bottom sheet behind the Filtros button', function () {
         $page = collectionsOpen("/products?collection_id={$this->ids['filigree']['id']}", 390, 780);
         collectionsWaitForCards($page, 2);
-        $page->assertNotVisible('#filter-search');
+        expect($page->script("document.getElementById('filter-search').checkVisibility({ visibilityProperty: true })"))->toBeFalse();
 
         $page->click('#filters-open');
         waitUntil($page, "document.getElementById('catalogue-filters').classList.contains('show')");
