@@ -3,91 +3,114 @@
 @section('page_title', 'Peças')
 @section('description', 'Peças feitas à mão por encomenda. Preços sob consulta: fale connosco e dizemos-lhe tudo.')
 
+@php($lead = 'Peças feitas à mão por encomenda. Preços sob consulta: fale connosco e dizemos-lhe tudo.')
+
 @section('content')
-<section class="section">
+{{-- One page, two states: the collections first, then a collection's pieces
+     (or all of them) in the same place. catalogue.js sets data-view. --}}
+<section class="section catalogue" id="catalogue" data-view="collections" data-lead="{{ $lead }}">
     <div class="container">
-        <header class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
-            <div>
-                <p class="eyebrow">Catálogo</p>
-                <h1 class="display-6 mb-2">Tudo o que fazemos</h1>
-                <p class="text-body-secondary mb-0">
-                    Peças feitas à mão por encomenda. Preços sob consulta: fale connosco e dizemos-lhe tudo.
-                </p>
+        <header class="catalogue-head">
+            <nav id="grid-crumbs" class="mb-2 mb-lg-3" aria-label="Onde está" hidden>
+                <a class="back-pill" href="{{ route('store.products', absolute: false) }}" data-crumb-collections>
+                    <x-icon name="chevron-left" class="icon-sm"/>Colecções
+                </a>
+            </nav>
+
+            <p class="eyebrow eyebrow-accent" data-only="collections">Catálogo</p>
+
+            <div class="d-lg-flex align-items-end justify-content-between gap-4">
+                <div>
+                    <h1 class="store-title" id="catalogue-title">Tudo o que fazemos</h1>
+                    <p class="lead-text-sm measure-wide mt-2 mb-0" id="catalogue-lead">{{ $lead }}</p>
+                </div>
+                <p id="result-count" class="result-count tabular" role="status"></p>
             </div>
 
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <div id="active-filters" class="d-flex flex-wrap gap-1" hidden></div>
-                <span id="result-count" class="fs-7 tabular text-body-secondary"></span>
-                <button class="btn btn-secondary d-lg-none" type="button"
-                        data-bs-toggle="offcanvas" data-bs-target="#catalogue-filters"
-                        aria-controls="catalogue-filters">
-                    <x-icon name="sliders-horizontal"/>
-                    <span>Filtros</span>
-                </button>
-            </div>
+            <button class="btn btn-secondary bg-white w-100 mt-3 d-lg-none" type="button" id="filters-open"
+                    data-bs-toggle="offcanvas" data-bs-target="#catalogue-filters"
+                    aria-controls="catalogue-filters">
+                <x-icon name="sliders-horizontal"/>
+                <span>Filtros</span>
+                <span class="badge rounded-pill text-bg-primary" id="filters-chosen" hidden></span>
+            </button>
         </header>
 
-        <div class="row g-4 g-lg-5">
-
-            <aside class="col-lg-3 filters">
-                <div class="offcanvas-lg offcanvas-start" id="catalogue-filters" tabindex="-1"
+        <div class="catalogue-body">
+            <aside class="filters">
+                <div class="offcanvas-lg offcanvas-bottom" id="catalogue-filters" tabindex="-1"
                      aria-labelledby="catalogue-filters-title">
-                    <div class="offcanvas-header border-bottom">
-                        <h2 class="offcanvas-title fs-6" id="catalogue-filters-title">Filtros</h2>
+                    <div class="offcanvas-header d-lg-none">
+                        <h2 class="offcanvas-title" id="catalogue-filters-title">Filtros</h2>
                         <button class="btn-close" type="button" data-bs-dismiss="offcanvas"
-                                data-bs-target="#catalogue-filters" aria-label="Fechar"></button>
+                                data-bs-target="#catalogue-filters" aria-label="Fechar filtros"></button>
                     </div>
 
-                    <div class="offcanvas-body flex-column d-lg-block">
-                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
-                            <h2 class="fs-7 fw-semibold text-body-secondary mb-0 d-none d-lg-block">Filtros</h2>
-                            <button id="clear-filters" class="btn btn-sm btn-link p-0 fs-7 ms-auto" type="button" hidden>
+                    <div class="offcanvas-body filters-body">
+                        <div class="filters-intro" data-only="collections">
+                            <h2 class="filters-title">Já sabe o que procura?</h2>
+                            <p class="fs-7 text-body-secondary mb-0">
+                                Procure ou escolha um tipo ou material: vê logo as peças, sem passar pelas colecções.
+                            </p>
+                        </div>
+
+                        <div class="filters-head" data-only="pieces">
+                            <h2 class="filters-title mb-0">Filtros</h2>
+                            <button id="clear-filters" class="btn btn-link fs-7 px-1" type="button" data-clear-filters disabled>
                                 Limpar tudo
                             </button>
                         </div>
 
-                        <div class="mb-4">
-                            <label class="visually-hidden" for="filter-search">Pesquisar</label>
-                            <input id="filter-search"
-                                   class="form-control form-control-sm border-0 border-bottom rounded-0 px-0 bg-transparent"
-                                   type="search" placeholder="Procurar uma peça" autocomplete="off">
+                        <div class="filters-search">
+                            <label class="form-label" for="filter-search">Procurar</label>
+                            <div class="field-icon">
+                                <x-icon name="search"/>
+                                <input id="filter-search" class="form-control" type="search"
+                                       placeholder="Procurar uma peça" autocomplete="off">
+                            </div>
                         </div>
 
-                        <nav id="filter-groups">
-                            <p class="filter-group-label">Tipo</p>
-                            <ul class="nav flex-column" data-filter-group="type_id" data-endpoint="/api/product-types/" data-collection-key="product_types" data-facet="types"></ul>
+                        <div class="filters-facets" id="filter-groups">
+                            <fieldset class="mb-4">
+                                <legend class="form-label">Tipo</legend>
+                                <div class="filter-options" data-filter-group="type_id" data-endpoint="/api/product-types/" data-collection-key="product_types" data-facet="types"></div>
+                            </fieldset>
 
-                            <p class="filter-group-label">Material</p>
-                            <ul class="nav flex-column" data-filter-group="material_id" data-endpoint="/api/materials/" data-collection-key="materials" data-facet="materials"></ul>
-                        </nav>
+                            <fieldset class="mb-0">
+                                <legend class="form-label">Material</legend>
+                                <div class="filter-options" data-filter-group="material_id" data-endpoint="/api/materials/" data-collection-key="materials" data-facet="materials"></div>
+                            </fieldset>
+                        </div>
+                    </div>
+
+                    <div class="filters-foot d-lg-none">
+                        <button class="btn btn-link" type="button" data-clear-filters disabled>Limpar tudo</button>
+                        <button class="btn btn-primary flex-fill" type="button" data-bs-dismiss="offcanvas"
+                                data-bs-target="#catalogue-filters" id="filters-show">Ver as peças</button>
                     </div>
                 </div>
             </aside>
 
-            <section class="col-lg-9 catalogue-main">
-                <nav id="grid-crumbs" class="mb-3" aria-label="Onde está" hidden>
-                    <ol class="breadcrumb fs-7 mb-0">
-                        <li class="breadcrumb-item">
-                            <a href="{{ route('store.products', absolute: false) }}" data-crumb-collections>
-                                <x-icon name="chevron-left" class="icon-sm me-1"/>Colecções
-                            </a>
-                        </li>
-                        <li class="breadcrumb-item active" aria-current="page" data-crumb-here></li>
-                    </ol>
-                </nav>
+            <div class="catalogue-main">
+                <header class="mb-3 mb-lg-4" data-only="collections" id="collections-head">
+                    <h2 class="collections-title">Ou comece por uma colecção</h2>
+                    <p class="lead-text-sm mb-0">Peças agrupadas pelo motivo que as une.</p>
+                </header>
 
-                <div id="collection-grid" class="row row-cols-2 row-cols-lg-3 g-4" hidden></div>
+                <div id="collection-grid" class="row row-cols-2 row-cols-lg-3 g-2 g-lg-3" hidden></div>
 
-                <div id="product-grid" class="row row-cols-2 row-cols-lg-3 g-4"></div>
+                <div id="product-grid" class="row row-cols-2 row-cols-lg-3 g-2 g-lg-3"></div>
 
-                <div id="grid-empty" class="alert alert-light text-center" hidden>
-                    Nenhuma peça corresponde aos filtros escolhidos.
+                <div id="grid-empty" class="card empty-state" hidden>
+                    <span class="disc disc-lg disc-calm"><x-icon name="search-x"/></span>
+                    <h2 class="h3" data-empty-message>Nenhuma peça corresponde aos filtros escolhidos.</h2>
+                    <p class="mb-0">Tire um filtro ou procure por outra palavra.</p>
                 </div>
 
-                <nav id="pagination" class="mt-4 d-flex justify-content-center" aria-label="Paginação" hidden>
+                <nav id="pagination" class="mt-4 mt-lg-5 d-flex justify-content-center" aria-label="Páginas" hidden>
                     <ul class="pagination mb-0" id="page-list"></ul>
                 </nav>
-            </section>
+            </div>
         </div>
     </div>
 </section>

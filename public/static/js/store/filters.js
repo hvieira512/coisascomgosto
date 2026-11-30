@@ -90,13 +90,10 @@ export const StoreFilters = (function () {
         notify({ push });
     }
 
-    function toggle(group, value, label) {
-        if (!(group in GROUPS)) return;
-
-        if (!isMultiple(group)) {
-            set(group, isSelected(group, value) ? null : value, label);
-            return;
-        }
+    // `open` also opens every piece, a step Back undoes: a tick from the
+    // collections goes straight to the pieces it chose.
+    function toggle(group, value, label, { open = false } = {}) {
+        if (!isMultiple(group)) return;
 
         const wanted = String(value);
         const current = state[group] ?? [];
@@ -106,22 +103,10 @@ export const StoreFilters = (function () {
 
         if (next.length) state[group] = next;
         else delete state[group];
+        if (open) state.all = "1";
 
         if (label) labels[`${group}:${wanted}`] = label;
-        notify();
-    }
-
-    function clear(group, value = null) {
-        if (value === null || !isMultiple(group)) {
-            delete state[group];
-            notify();
-            return;
-        }
-
-        const next = (state[group] ?? []).filter((v) => v !== String(value));
-        if (next.length) state[group] = next;
-        else delete state[group];
-        notify();
+        notify({ push: open });
     }
 
     function clearAll() {
@@ -167,7 +152,6 @@ export const StoreFilters = (function () {
         isSelected,
         set,
         toggle,
-        clear,
         clearAll,
         leave,
         reload,

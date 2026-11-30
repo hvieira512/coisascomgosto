@@ -2,45 +2,31 @@ import { ColorSet } from "../../core/color-set.js";
 import { ProductPlaceholder } from "../../core/placeholder.js";
 import { escapeHtml } from "../../core/html.js";
 
-// Two names fill a card's width, so the third badge and the count share the
-// second line rather than leaving a lone "+3" under a full row.
-const MAX_BADGES = 3;
-
+// One colourway named, the rest counted: a row of three pills wrapped to two
+// lines and pushed the cards out of step.
 function renderColourways(product) {
     const sets = product.variants.map((variant) => variant.color_set).filter(Boolean);
     if (!sets.length) return "";
 
-    const shown = sets.slice(0, MAX_BADGES).map((set) => ColorSet.badge(set)).join("");
-    const rest = sets.length - MAX_BADGES;
-    const more = rest > 0 ? `<span class="color-set-more">+${rest}</span>` : "";
+    const rest = sets.length - 1;
+    const more = rest > 0 ? `<span class="color-set-count">+${rest} ${rest === 1 ? "cor" : "cores"}</span>` : "";
 
-    return `<span class="d-flex flex-wrap align-items-center gap-1 lh-1">${shown}${more}</span>`;
+    return `<span class="product-card-sets">${ColorSet.badge(sets[0])}${more}</span>`;
 }
 
-// align-content-start on the card: a grid item is stretched to its row's height
-// and spreads the extra into its implicit rows, so a piece whose name takes two
-// lines made every photograph in that row taller.
 export function productCard(product) {
     const image = product.primary_image;
     const media = image
-        ? `<img class="object-fit-cover" src="${escapeHtml(image.url)}"
+        ? `<img src="${escapeHtml(image.url)}"
                 alt="${escapeHtml(image.alt || product.name)}" width="720" height="720" loading="lazy">`
         : ProductPlaceholder.markup(product);
 
     return `
       <div class="col">
-        <a class="d-grid align-content-start gap-2 h-100 text-decoration-none text-body product-card"
-           href="/products/${product.id}">
-          <span class="ratio d-block" style="--bs-aspect-ratio: 125%">${media}</span>
-
-          <span class="d-flex align-items-baseline justify-content-between gap-2
-                       border-top pt-2 product-card-line">
-            <span class="h6 mb-0">${escapeHtml(product.name)}</span>
-            ${product.type?.name
-                ? `<span class="fs-7 fw-semibold text-body-tertiary text-nowrap">${escapeHtml(product.type.name)}</span>`
-                : ""}
-          </span>
-
+        <a class="photo-card product-card h-100" href="/products/${product.id}">
+          <span class="photo-card-media">${media}</span>
+          <span class="photo-card-name product-card-line">${escapeHtml(product.name)}</span>
+          ${product.type?.name ? `<span class="photo-card-sub product-card-type">${escapeHtml(product.type.name)}</span>` : ""}
           ${renderColourways(product)}
         </a>
       </div>`;

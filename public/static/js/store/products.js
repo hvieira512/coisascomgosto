@@ -1,29 +1,36 @@
 import { API, list, request } from "../core/api.js";
 import { StoreFilters } from "./filters.js";
-import { mountBadges } from "./catalogue/badges.js";
 import { mountCollections } from "./catalogue/collections.js";
+import { mountFacets } from "./catalogue/facets.js";
 import { mountPagination } from "./catalogue/pagination.js";
-import { mountSidebar } from "./catalogue/sidebar.js";
 import { cardSkeleton, productCard } from "./catalogue/cards.js";
 import { Track } from "./track.js";
 
 (function () {
-    const main = document.querySelector(".catalogue-main");
+    const root = document.getElementById("catalogue");
+    const main = root.querySelector(".catalogue-main");
     const grid = document.getElementById("product-grid");
     const collectionGrid = document.getElementById("collection-grid");
     const crumbs = document.getElementById("grid-crumbs");
-    const crumbHere = crumbs.querySelector("[data-crumb-here]");
+    const title = document.getElementById("catalogue-title");
+    const lead = document.getElementById("catalogue-lead");
     const emptyNotice = document.getElementById("grid-empty");
+    const emptyMessage = emptyNotice.querySelector("[data-empty-message]");
     const resultCount = document.getElementById("result-count");
     const searchInput = document.getElementById("filter-search");
+    const chosenBadge = document.getElementById("filters-chosen");
+    const showButton = document.getElementById("filters-show");
+    const clearButtons = root.querySelectorAll("[data-clear-filters]");
 
     const pieces = (n) => (n === 1 ? "1 peça" : `${n} peças`);
 
     let page = 1;
     let reported = null;
-    let sidebar;
+    let facetPanel;
     // The collections with pieces at all. With none, the page is the pieces alone.
     let collections = [];
+    // Photographs for the "Todas as peças" tile.
+    let mosaic = [];
     // Filters change faster than the API answers; only the latest draw may paint.
     let drawing = 0;
 
@@ -46,11 +53,25 @@ import { Track } from "./track.js";
         return facetCache.get(key);
     }
 
-    const badges = mountBadges(searchInput);
+    function fail() {
+        emptyNotice.hidden = false;
+        emptyMessage.textContent = "Não foi possível carregar as peças.";
+    }
+
+    function found(total, status = pieces(total)) {
+        emptyNotice.hidden = total > 0;
+        emptyMessage.textContent = "Nenhuma peça corresponde aos filtros escolhidos.";
+        resultCount.textContent = status;
+        if (root.dataset.view === "collections") {
+            title.innerHTML = `Tudo o que fazemos <span class="title-count tabular">· ${pieces(total)}</span>`;
+        }
+        showButton.textContent = total > 0 ? `Ver ${pieces(total)}` : "Nenhuma peça";
+    }
+
     const pagination = mountPagination((wanted) => {
         page = wanted;
         loadProducts();
-        grid.scrollIntoView({ block: "start" });
+        main.scrollIntoView({ block: "start" });
     });
 
     const tiles = mountCollections((id, name) => {
@@ -60,7 +81,7 @@ import { Track } from "./track.js";
         } else {
             StoreFilters.set("all", "1", null, { push: true });
         }
-        if (main.getBoundingClientRect().top < 0) main.scrollIntoView({ block: "start" });
+        if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start" });
     });
 
     crumbs.addEventListener("click", (event) => {
@@ -71,6 +92,11 @@ import { Track } from "./track.js";
         searchInput.value = "";
         StoreFilters.leave();
     });
+
+    clearButtons.forEach((button) => button.addEventListener("click", () => {
+        StoreFilters.clearAll();
+        searchInput.value = "";
+    }));
 
     window.addEventListener("popstate", () => {
         StoreFilters.reload();
@@ -90,11 +116,22 @@ import { Track } from "./track.js";
         collections.length > 0
         && !StoreFilters.get("collection_id") && !StoreFilters.get("all") && !StoreFilters.get("q");
 
+    function setView(view) {
+        root.dataset.view = view;
+        collectionGrid.hidden = view !== "collections";
+        grid.hidden = view === "collections";
+        crumbs.hidden = view === "collections" || collections.length === 0;
+
+        const open = collections.find((c) => String(c.id) === StoreFilters.get("collection_id"));
+        title.textContent = view === "collections"
+            ? "Tudo o que fazemos"
+            : open?.name ?? (StoreFilters.get("collection_id") ? StoreFilters.labelFor("collection_id", StoreFilters.get("collection_id")) : "Todas as peças");
+        lead.textContent = (view === "pieces" && open?.description) || root.dataset.lead;
+    }
+
     async function loadCollections(token) {
-        grid.hidden = true;
-        crumbs.hidden = true;
+        setView("collections");
         pagination.render(1, 1);
-        collectionGrid.hidden = false;
         collectionGrid.classList.toggle("is-loading", collectionGrid.children.length > 0);
 
         const { type_id, material_id } = StoreFilters.active();
@@ -105,27 +142,18 @@ import { Track } from "./track.js";
             if (token !== drawing) return;
             collectionGrid.classList.remove("is-loading", "placeholder-glow");
             collectionGrid.innerHTML = "";
-            emptyNotice.hidden = false;
-            emptyNotice.textContent = "Não foi possível carregar as peças.";
+            fail();
             return;
         }
         if (token !== drawing) return;
 
         collectionGrid.classList.remove("is-loading");
-        tiles.render(collections, counts.collections ?? new Map(), counts.total);
-
-        emptyNotice.hidden = counts.total > 0;
-        emptyNotice.textContent = "Nenhuma peça corresponde aos filtros escolhidos.";
-        resultCount.textContent = pieces(counts.total);
+        tiles.render(collections, counts.collections ?? new Map(), counts.total, mosaic);
+        found(counts.total);
     }
 
     async function loadProducts(token = drawing) {
-        collectionGrid.hidden = true;
-        grid.hidden = false;
-
-        const openId = StoreFilters.get("collection_id");
-        crumbs.hidden = collections.length === 0;
-        crumbHere.textContent = openId ? StoreFilters.labelFor("collection_id", openId) : "Todas as peças";
+        setView("pieces");
 
         // `all` only says which grid is on screen; the API would not know it.
         const { all, ...filters } = StoreFilters.active();
@@ -140,8 +168,7 @@ import { Track } from "./track.js";
             if (token !== drawing) return;
             grid.classList.remove("is-loading");
             grid.innerHTML = "";
-            emptyNotice.hidden = false;
-            emptyNotice.textContent = "Não foi possível carregar as peças.";
+            fail();
             return;
         }
         if (token !== drawing) return;
@@ -150,11 +177,8 @@ import { Track } from "./track.js";
         const products = payload.products || [];
         grid.innerHTML = products.map(productCard).join("");
 
-        emptyNotice.hidden = products.length > 0;
-        emptyNotice.textContent = "Nenhuma peça corresponde aos filtros escolhidos.";
-
         const { total, pages } = payload.pagination;
-        resultCount.textContent = pieces(total);
+        found(total, pages > 1 ? `${pieces(total)} · página ${page} de ${pages}` : pieces(total));
         pagination.render(page, pages || 1);
 
         const term = StoreFilters.get("q");
@@ -166,13 +190,17 @@ import { Track } from "./track.js";
 
     function draw() {
         const token = ++drawing;
-        sidebar.sync();
-        badges.render();
+        facetPanel.sync();
+
+        const chosen = StoreFilters.selections().length;
+        chosenBadge.hidden = chosen === 0;
+        chosenBadge.textContent = chosen;
+        clearButtons.forEach((button) => { button.disabled = chosen === 0; });
 
         const openId = StoreFilters.get("collection_id");
-        // A failed count leaves the sidebar as it was; the grid reports the failure.
+        // A failed count leaves the panel as it was; the grid reports the failure.
         facets(openId ? { collection_id: openId } : {}).then((counts) => {
-            if (token === drawing) sidebar.updateCounts(counts);
+            if (token === drawing) facetPanel.updateCounts(counts);
         }).catch(() => {});
 
         return showingCollections() ? loadCollections(token) : loadProducts(token);
@@ -185,26 +213,32 @@ import { Track } from "./track.js";
             collectionGrid.hidden = false;
             tiles.skeleton();
         } else {
+            root.dataset.view = "pieces";
             grid.innerHTML = cardSkeleton.repeat(6);
         }
 
         let counts;
         let every;
+        let photographed;
         try {
-            [counts, every] = await Promise.all([
+            [counts, every, photographed] = await Promise.all([
                 facets(),
                 list(API.collections.list, "collections", { orEmpty: true }),
+                request(API.products.list, { params: { limit: 6, photographed_first: 1 }, partial: true }).catch(() => ({})),
             ]);
         } catch (error) {
             collectionGrid.hidden = true;
-            emptyNotice.hidden = false;
-            emptyNotice.textContent = "Não foi possível carregar as peças.";
+            fail();
             return;
         }
         every.forEach((collection) => StoreFilters.registerLabel("collection_id", collection.id, collection.name));
         collections = every.filter((collection) => (counts.collections?.get(collection.id) ?? 0) > 0);
+        mosaic = (photographed.products ?? []).map((p) => p.primary_image?.url).filter(Boolean);
 
-        sidebar = await mountSidebar(counts);
+        // From the collections a tick goes straight to the pieces it picks.
+        facetPanel = await mountFacets(counts, (group, value, label) => {
+            StoreFilters.toggle(group, value, label, { open: showingCollections() });
+        });
 
         StoreFilters.onChange(() => {
             page = 1;
