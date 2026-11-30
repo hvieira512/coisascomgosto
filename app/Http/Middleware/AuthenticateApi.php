@@ -47,12 +47,12 @@ class AuthenticateApi
             return response()->json(['message' => 'Missing Authorization Header'], 401);
         }
 
-        $claims = Jwt::decode($token, 'access');
-        if ($claims === null) {
-            return response()->json(['message' => 'Invalid or expired access token'], 401);
+        $user = Jwt::user($token, 'access');
+        if ($user === null) {
+            return response()->json(['message' => 'Invalid, expired or revoked access token'], 401);
         }
 
-        $request->attributes->set('user_id', (int) $claims->sub);
+        $request->attributes->set('user_id', $user->id);
 
         return $next($request);
     }
