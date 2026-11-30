@@ -7,7 +7,7 @@
     ];
     $more = [
         ['Tipos e materiais', 'dashboard.types', 'shapes'],
-        ['Feiras', 'dashboard.events', 'calendar'],
+        ['Eventos', 'dashboard.events', 'calendar'],
         ['Contactos', 'dashboard.contacts', 'contact-round'],
     ];
     $inMore = collect($more)->contains(fn ($link) => request()->routeIs($link[1]));

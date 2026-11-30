@@ -85,7 +85,7 @@ describe('the tab bar', function () {
         waitUntil($page, "Math.round(document.getElementById('moreSheet').getBoundingClientRect().bottom) <= window.innerHeight");
 
         $page->assertSeeIn('#moreSheet', 'Tipos e materiais')
-            ->assertSeeIn('#moreSheet', 'Feiras')
+            ->assertSeeIn('#moreSheet', 'Eventos')
             ->assertSeeIn('#moreSheet', 'Contactos')
             ->assertSeeIn('#moreSheet', 'Ver a loja')
             ->assertSeeIn('#moreSheet .dash-account', 'phone')
