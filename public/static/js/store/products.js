@@ -6,7 +6,8 @@ import { mountPagination } from "./catalogue/pagination.js";
 import { cardSkeleton, productCard, productRow, rowSkeleton } from "./catalogue/cards.js";
 import { Track } from "./track.js";
 
-const LIMIT = 9;
+// Fills whole rows of two (phone, lg) and of three (xl).
+const LIMIT = 12;
 const VIEW_KEY = "ccg-catalogue-view";
 // A quick answer paints straight over the results on screen; only a slow one
 // earns a skeleton, or every tick would flash.
