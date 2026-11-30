@@ -9,7 +9,7 @@ import { emptyState, onRowClick, plural, rowMenu } from "../format.js";
 function eventRow(event) {
     const { days, month } = dateParts(event);
     const link = event.url
-        ? `<a href="${escapeHtml(event.url)}" target="_blank" rel="noopener">Ligação da feira</a>`
+        ? `<a href="${escapeHtml(event.url)}" target="_blank" rel="noopener">Ligação do evento</a>`
         : "";
 
     return `
@@ -24,7 +24,7 @@ function eventRow(event) {
                     .filter(Boolean).join(" · ")}</span>` : ""}
         </div>
         <div>${stateChip(event)}</div>
-        ${rowMenu("event", event.id, event.name, { deleteLabel: "Apagar feira…" })}
+        ${rowMenu("event", event.id, event.name, { deleteLabel: "Apagar evento…" })}
       </li>`;
 }
 
@@ -43,7 +43,7 @@ function renderStore(events) {
 async function loadEvents() {
     let events;
     try {
-        events = await list(API.events.list, "events", { fallback: "Erro ao buscar feiras." });
+        events = await list(API.events.list, "events", { fallback: "Erro ao buscar eventos." });
     } catch (error) {
         Notify.error(error.message);
         return;
@@ -61,13 +61,13 @@ async function loadEvents() {
             <ul class="dash-rows" style="--dash-cols: var(--event-cols)">${those.map(eventRow).join("")}</ul>`).join("")
         : `<ul class="dash-rows">${emptyState({
             icon: "calendar",
-            title: "Ainda sem feiras",
-            text: "Junte a primeira com «Nova feira». Aparece em «Onde já estivemos», na página inicial da loja.",
+            title: "Ainda sem eventos",
+            text: "Junte o primeiro com «Novo evento». Aparece na página inicial da loja.",
         })}</ul>`;
 
     renderStore(events);
     document.getElementById("event-count").textContent =
-        `${plural(events.length, "feira", "feiras")} · Aparecem em «Onde já estivemos», na página inicial da loja.`;
+        `${plural(events.length, "evento", "eventos")} · Aparecem na página inicial da loja.`;
 }
 
 const EVENT_STEPS = ["Quando", "Detalhes"];
@@ -159,7 +159,7 @@ async function openEdit(id) {
         body: eventForm(event),
         submitLabel: "Guardar alterações",
         onSubmit: () => submitEventForm("editEventModal"),
-        success: "Feira actualizada.",
+        success: "Evento actualizado.",
         after: loadEvents,
     });
 }
@@ -170,15 +170,15 @@ function openCreate(id) {
         body: eventForm(),
         titles: EVENT_STEPS,
         validate: [validateWhen, validateWhen],
-        finishLabel: "Criar feira",
+        finishLabel: "Criar evento",
         onFinish: () => submitEventForm(id),
-        success: "Feira criada.",
+        success: "Evento criado.",
         after: loadEvents,
     });
 }
 
 const getEvent = (id) =>
-    request(API.events.get(id), { fallback: "Feira não encontrada." });
+    request(API.events.get(id), { fallback: "Evento não encontrado." });
 
 async function openDelete(id) {
     const event = await getEvent(id);
@@ -187,15 +187,15 @@ async function openDelete(id) {
 
     confirmDialog({
         id: "deleteEventModal",
-        title: "Apagar esta feira?",
+        title: "Apagar este evento?",
         body: `${confirmItem(`<span class="dash-date"><b>${days}</b><span>${month}</span></span>`,
                              escapeHtml(event.name), escapeHtml(event.location ?? ""))}
-               <p class="text-body-secondary mb-0">Deixa de aparecer em «Onde já estivemos», na
+               <p class="text-body-secondary mb-0">Deixa de aparecer na
                  página inicial da loja.</p>`,
-        confirmLabel: "Apagar feira",
+        confirmLabel: "Apagar evento",
         onConfirm: () => request(API.events.delete(id),
                                 { method: "DELETE", fallback: "Não foi possível apagar." }),
-        success: "Feira apagada.",
+        success: "Evento apagado.",
         after: loadEvents,
     });
 }

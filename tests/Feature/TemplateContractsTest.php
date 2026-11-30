@@ -276,7 +276,7 @@ describe('dashboard pages', function () {
             'js/dashboard/types/main.js', 'Tipos e materiais'],
         'events' => ['/dashboard/events',
             ['event-rows', 'event-count', 'new-event', 'newEventModal', 'editEventModal', 'deleteEventModal'],
-            'js/dashboard/events/main.js', 'Feiras'],
+            'js/dashboard/events/main.js', 'Eventos'],
         'colours' => ['/dashboard/colors',
             ['set-rows', 'set-count', 'new-set', 'color-rows', 'color-count', 'color-form', 'color-name', 'color-hex',
                 'set-filter-q', 'set-filter-collection', 'set-filter-pieces', 'set-filter-clear',

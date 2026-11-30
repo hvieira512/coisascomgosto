@@ -8,7 +8,7 @@
             ['Colecções', 'dashboard.collections', 'layers'],
         ],
         'Oficina' => [
-            ['Feiras', 'dashboard.events', 'calendar'],
+            ['Eventos', 'dashboard.events', 'calendar'],
             ['Contactos', 'dashboard.contacts', 'contact-round'],
         ],
     ];
