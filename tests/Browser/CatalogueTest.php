@@ -1,0 +1,330 @@
+<?php
+
+/*
+ * The catalogue is always the pieces. From lg the filters are a sidebar
+ * (search, Colecção, Tipo, Material) beside them; below lg a bottom sheet
+ * behind the Filtros button. Applied filters show as removable chips, the
+ * pieces as a grid or a list, and the state lives in the query string.
+ *
+ * Every test visits in its own body: a visit() from beforeEach runs before the
+ * browser plugin has connected.
+ */
+
+beforeEach(function () {
+    signIn();
+
+    $wood = makeMaterial('Madeira');
+    $cloth = makeMaterial('Tecido');
+    $box = makeProductType('Caixa');
+    $frame = makeProductType('Moldura');
+    $filigree = makeCollection('Filigrana');
+    $embroidery = makeCollection('Bordados');
+
+    putInCollection(makeProduct('Caixa Redonda', typeId: $box['id'], materialIds: [$wood['id']]), $filigree);
+    putInCollection(makeProduct('Caixa de Joias', typeId: $box['id'], materialIds: [$wood['id']]), $filigree);
+    putInCollection(makeProduct('Bastidor', typeId: $frame['id'], materialIds: [$cloth['id']]), $embroidery);
+    makeProduct('Peça sem colecção', typeId: $box['id'], materialIds: [$wood['id']]);
+
+    $this->ids = compact('wood', 'cloth', 'box', 'frame', 'filigree', 'embroidery');
+});
+
+function catalogueOpen(string $path = '/products', int $width = 1280, int $height = 900)
+{
+    $page = visit($path)->resize($width, $height);
+    waitUntil($page, "document.querySelector('#product-results .product-card, #product-results .product-row') !== null || !document.getElementById('grid-empty').hidden");
+    waitUntil($page, "document.querySelector('.filter-entry:not([hidden]) input') !== null");
+
+    return $page;
+}
+
+function catalogueWaitFor($page, int $count): void
+{
+    waitUntil($page, "!document.getElementById('product-results').hasAttribute('aria-busy') && document.querySelectorAll('#product-results .product-card, #product-results .product-row').length === {$count}");
+}
+
+function catalogueOption(string $group, string $name): string
+{
+    return "[data-group=\"{$group}\"] .filter-entry:has-text(\"{$name}\") >> nth=0";
+}
+
+function catalogueNames($page): array
+{
+    return $page->script("[...document.querySelectorAll('#product-results .product-card-line')].map(e => e.textContent.trim()).sort()");
+}
+
+function catalogueChips($page): array
+{
+    return $page->script("[...document.querySelectorAll('#active-filters .filter-chip')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())");
+}
+
+describe('the pieces', function () {
+    it('lists every piece straight away, those in no collection too', function () {
+        $page = catalogueOpen();
+        catalogueWaitFor($page, 4);
+
+        expect(catalogueNames($page))->toBe(['Bastidor', 'Caixa Redonda', 'Caixa de Joias', 'Peça sem colecção']);
+        $page->assertSeeIn('#result-count', '4 peças')
+            ->assertSee('Tudo o que fazemos')
+            ->assertNoJavaScriptErrors();
+    });
+
+    it('offers the collections, types and materials with their counts', function () {
+        $page = catalogueOpen();
+
+        $count = fn (string $group, string $name) => $page->script("[...document.querySelectorAll('[data-group=\"{$group}\"] .filter-entry')].find(e => e.textContent.includes('{$name}')).querySelector('.filter-count').textContent");
+        expect($count('collection_id', 'Filigrana'))->toBe('2')
+            ->and($count('type_id', 'Caixa'))->toBe('3')
+            ->and($count('material_id', 'Tecido'))->toBe('1');
+    });
+
+    it('hides an option with nothing behind it', function () {
+        makeProductType('Tipo vazio');
+        $page = catalogueOpen();
+
+        expect($page->script("[...document.querySelectorAll('.filter-entry')].find(e => e.textContent.includes('Tipo vazio')).hidden"))->toBeTrue();
+    });
+});
+
+describe('the sidebar', function () {
+    it('filters by collection', function () {
+        $page = catalogueOpen();
+        $page->click(catalogueOption('collection_id', 'Filigrana'));
+        catalogueWaitFor($page, 2);
+
+        expect($page->url())->toContain("collection_id={$this->ids['filigree']['id']}")
+            ->and(catalogueNames($page))->toBe(['Caixa Redonda', 'Caixa de Joias']);
+    });
+
+    it('filters by type', function () {
+        $page = catalogueOpen();
+        $page->click(catalogueOption('type_id', 'Moldura'));
+        catalogueWaitFor($page, 1);
+
+        expect(catalogueNames($page))->toBe(['Bastidor']);
+    });
+
+    it('filters by material', function () {
+        $page = catalogueOpen();
+        $page->click(catalogueOption('material_id', 'Madeira'));
+        catalogueWaitFor($page, 3);
+
+        expect($page->url())->toContain("material_id={$this->ids['wood']['id']}");
+    });
+
+    // Within a group the choices add up; between groups they narrow.
+    it('adds options of one group and narrows across groups', function () {
+        $page = catalogueOpen();
+        $page->click(catalogueOption('collection_id', 'Filigrana'));
+        catalogueWaitFor($page, 2);
+        $page->click(catalogueOption('collection_id', 'Bordados'));
+        catalogueWaitFor($page, 3);
+        $page->click(catalogueOption('type_id', 'Moldura'));
+        catalogueWaitFor($page, 1);
+
+        expect(catalogueNames($page))->toBe(['Bastidor']);
+    });
+
+    it('searches', function () {
+        $page = catalogueOpen();
+        $page->type('#filter-search', 'Joias');
+        catalogueWaitFor($page, 1);
+
+        expect(catalogueNames($page))->toBe(['Caixa de Joias'])
+            ->and($page->url())->toContain('q=Joias');
+    });
+
+    it('takes a filter back with the browser', function () {
+        $page = catalogueOpen();
+        $page->click(catalogueOption('type_id', 'Moldura'));
+        catalogueWaitFor($page, 1);
+
+        $page->script('history.back()');
+        catalogueWaitFor($page, 4);
+
+        expect($page->url())->not->toContain('type_id');
+    });
+});
+
+describe('the chips', function () {
+    it('shows each filter as a chip, named', function () {
+        $page = catalogueOpen("/products?type_id={$this->ids['box']['id']}&collection_id={$this->ids['filigree']['id']}");
+        waitUntil($page, "document.querySelectorAll('#active-filters .filter-chip').length === 2 && !document.getElementById('active-filters').textContent.includes('#')");
+
+        expect(catalogueChips($page))->toBe(['Colecção Filigrana', 'Tipo Caixa']);
+    });
+
+    it('takes a filter off from its chip', function () {
+        $page = catalogueOpen("/products?type_id={$this->ids['frame']['id']}&material_id={$this->ids['cloth']['id']}");
+        catalogueWaitFor($page, 1);
+
+        $page->click('#active-filters .filter-chip:has-text("Moldura")');
+        waitUntil($page, "document.querySelectorAll('#active-filters .filter-chip').length === 1");
+
+        expect($page->url())->not->toContain('type_id')
+            ->and($page->script("[...document.querySelectorAll('.filter-entry')].find(e => e.textContent.includes('Moldura')).querySelector('input').checked"))->toBeFalse();
+    });
+
+    it('clears every filter at once', function () {
+        $page = catalogueOpen("/products?type_id={$this->ids['box']['id']}&q=Caixa");
+        catalogueWaitFor($page, 3);
+
+        $page->click('#clear-filters');
+        catalogueWaitFor($page, 4);
+
+        expect($page->script("document.getElementById('active-filters').hidden"))->toBeTrue()
+            ->and($page->script("document.getElementById('filter-search').value"))->toBe('')
+            ->and($page->script("document.getElementById('clear-filters').hidden"))->toBeTrue();
+    });
+});
+
+describe('grid or list', function () {
+    it('opens as a grid, three across', function () {
+        $page = catalogueOpen('/products', 1440, 900);
+        catalogueWaitFor($page, 4);
+
+        $tops = $page->script("[...document.querySelectorAll('#product-results .product-card')].slice(0, 3).map(el => Math.round(el.getBoundingClientRect().top))");
+        expect(count(array_unique($tops)))->toBe(1)
+            ->and($page->script("document.getElementById('view-grid').checked"))->toBeTrue();
+    });
+
+    it('switches to a list of rows and remembers it', function () {
+        $page = catalogueOpen();
+        catalogueWaitFor($page, 4);
+
+        $page->click('label[for="view-list"]');
+        waitUntil($page, "document.querySelectorAll('#product-results .product-row').length === 4");
+        expect($page->script("[...document.querySelectorAll('.product-row .list-row-sub')].map(e => e.textContent).sort()[0]"))->toBe('Caixa · Madeira')
+            ->and($page->script("localStorage.getItem('ccg-catalogue-view')"))->toBe('list');
+
+        $page->refresh();
+        waitUntil($page, "document.querySelectorAll('#product-results .product-row').length === 4");
+        expect($page->script("document.getElementById('view-list').checked"))->toBeTrue();
+    });
+
+    it('goes back to the grid', function () {
+        $page = catalogueOpen();
+        catalogueWaitFor($page, 4);
+        $page->click('label[for="view-list"]');
+        waitUntil($page, "document.querySelectorAll('#product-results .product-row').length === 4");
+
+        $page->click('label[for="view-grid"]');
+        waitUntil($page, "document.querySelectorAll('#product-results .product-card').length === 4");
+        expect($page->script("localStorage.getItem('ccg-catalogue-view')"))->toBe('grid');
+    });
+});
+
+describe('while the pieces load', function () {
+    // Holds every product listing back, so the skeleton has time to show.
+    function catalogueSlowDown($page, int $ms = 1500): void
+    {
+        $page->script(<<<JS
+            const real = window.fetch;
+            window.fetch = (url, options) => String(url).includes('/api/products/?')
+                ? new Promise((done) => setTimeout(() => done(real(url, options)), {$ms}))
+                : real(url, options);
+        JS);
+    }
+
+    it('shows card skeletons in the grid, then the cards', function () {
+        $page = catalogueOpen();
+        catalogueWaitFor($page, 4);
+        catalogueSlowDown($page);
+
+        $page->click(catalogueOption('type_id', 'Moldura'));
+        waitUntil($page, "document.querySelectorAll('#product-results .product-card.product-skeleton').length > 0");
+
+        catalogueWaitFor($page, 1);
+        expect($page->script("document.querySelectorAll('.product-skeleton').length"))->toBe(0);
+    });
+
+    it('shows row skeletons in the list', function () {
+        $page = catalogueOpen();
+        catalogueWaitFor($page, 4);
+        $page->click('label[for="view-list"]');
+        waitUntil($page, "document.querySelectorAll('#product-results .product-row').length === 4");
+        catalogueSlowDown($page);
+
+        $page->click(catalogueOption('type_id', 'Moldura'));
+        waitUntil($page, "document.querySelectorAll('#product-results .product-row.product-skeleton').length === 4");
+
+        catalogueWaitFor($page, 1);
+        expect($page->script("document.querySelectorAll('.product-skeleton').length"))->toBe(0);
+    });
+});
+
+describe('old links', function () {
+    it('opens on a collection from its link', function () {
+        $page = catalogueOpen("/products?collection_id={$this->ids['filigree']['id']}");
+        catalogueWaitFor($page, 2);
+
+        expect($page->script("[...document.querySelectorAll('.filter-entry')].find(e => e.textContent.includes('Filigrana')).querySelector('input').checked"))->toBeTrue();
+    });
+
+    it('opens on a type, as the landing page tiles link', function () {
+        $page = catalogueOpen("/products?type_id={$this->ids['frame']['id']}");
+        catalogueWaitFor($page, 1);
+
+        expect(catalogueNames($page))->toBe(['Bastidor']);
+    });
+
+    it('opens on a material and a search', function () {
+        $page = catalogueOpen("/products?material_id={$this->ids['wood']['id']}&q=Joias");
+        catalogueWaitFor($page, 1);
+
+        expect($page->script("document.getElementById('filter-search').value"))->toBe('Joias');
+    });
+
+    it('ignores the old all=1', function () {
+        $page = catalogueOpen('/products?all=1');
+        catalogueWaitFor($page, 4);
+
+        expect($page->script("document.getElementById('active-filters').hidden"))->toBeTrue();
+    });
+});
+
+describe('on a phone', function () {
+    it('lays the pieces two across, without scrolling sideways', function () {
+        $page = catalogueOpen('/products', 390, 780);
+        catalogueWaitFor($page, 4);
+        $tops = $page->script("[...document.querySelectorAll('#product-results .product-card')].slice(0, 2).map(el => Math.round(el.getBoundingClientRect().top))");
+
+        expect(count(array_unique($tops)))->toBe(1)
+            ->and($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse('the catalogue must not scroll sideways');
+    });
+
+    it('keeps the filters in a bottom sheet behind the Filtros button', function () {
+        $page = catalogueOpen('/products', 390, 780);
+        catalogueWaitFor($page, 4);
+        expect($page->script("document.getElementById('filter-search').checkVisibility({ visibilityProperty: true })"))->toBeFalse();
+
+        $page->click('#filters-open');
+        waitUntil($page, "document.getElementById('catalogue-filters').classList.contains('show')");
+
+        $page->assertVisible('#filter-search')->assertSeeIn('#filters-show', 'Ver 4 peças');
+    });
+
+    it('counts the pieces it will show, and closes on "Ver N peças"', function () {
+        $page = catalogueOpen('/products', 390, 780);
+        catalogueWaitFor($page, 4);
+        $page->click('#filters-open');
+        waitUntil($page, "document.getElementById('catalogue-filters').classList.contains('show')");
+
+        $page->click(catalogueOption('collection_id', 'Filigrana'));
+        waitUntil($page, "document.getElementById('filters-show').textContent.trim() === 'Ver 2 peças' && document.getElementById('filters-chosen').textContent === '1'");
+
+        $page->click('#filters-show');
+        waitUntil($page, "!document.getElementById('catalogue-filters').classList.contains('show')");
+        $page->assertVisible('#filters-chosen')->assertSeeIn('#filters-chosen', '1');
+    });
+
+    it('clears everything from the sheet', function () {
+        $page = catalogueOpen("/products?type_id={$this->ids['box']['id']}", 390, 780);
+        catalogueWaitFor($page, 3);
+        $page->click('#filters-open');
+        waitUntil($page, "document.getElementById('catalogue-filters').classList.contains('show')");
+
+        $page->click('.filters-foot [data-clear-filters]');
+        waitUntil($page, "document.getElementById('filters-chosen').hidden === true");
+        catalogueWaitFor($page, 4);
+    });
+});

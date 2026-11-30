@@ -2,9 +2,9 @@
 
 /*
  * Filtering the catalogue without a mouse. The entries were once <a>s with no
- * href, then role="checkbox" stand-ins; now they are real checkboxes inside
- * chips, so the keyboard and the screen reader get them for free. They add up,
- * so checkboxes, not radios or toggle buttons.
+ * href, then role="checkbox" stand-ins; now they are real checkboxes in the
+ * sidebar's rows, so the keyboard and the screen reader get them for free. They
+ * add up, so checkboxes, not radios or toggle buttons.
  */
 
 beforeEach(fn () => signIn());
@@ -12,7 +12,7 @@ beforeEach(fn () => signIn());
 /** The grid is refetched when a filter changes, so counting straight after a keypress counts the old grid. */
 function keyboardWaitForCards($page, int $count): void
 {
-    waitUntil($page, "document.querySelectorAll('#product-grid .product-card').length === {$count}");
+    waitUntil($page, "document.querySelectorAll('#product-results .product-card').length === {$count}");
 }
 
 function keyboardBox(string $name): string
@@ -25,7 +25,7 @@ function keyboardChecked($page, string $name): bool
     return $page->script("[...document.querySelectorAll('.filter-entry')].find(e => e.textContent.includes('{$name}')).querySelector('input').checked");
 }
 
-/** Two types with pieces and no collections, so the page opens on the pieces. */
+/** Two types with pieces. */
 function keyboardCatalogue()
 {
     $box = makeProductType('Caixa');
@@ -35,7 +35,7 @@ function keyboardCatalogue()
     makeProduct('Moldura Oval', typeId: $frame['id']);
 
     $page = visit('/products')->resize(1280, 900);
-    waitUntil($page, "document.querySelector('.filter-entry input') !== null");
+    waitUntil($page, "document.querySelector('.filter-entry:not([hidden]) input') !== null");
 
     return $page;
 }
@@ -57,20 +57,9 @@ describe('the entries are checkboxes', function () {
     it('makes every entry a real checkbox, live when it has pieces', function () {
         $page = keyboardCatalogue();
 
-        expect($page->script("[...document.querySelectorAll('.filter-entry input')].map(i => i.type + ':' + i.disabled)"))
+        expect($page->script("[...document.querySelectorAll('.filter-entry:not([hidden]) input')].map(i => i.type + ':' + i.disabled)"))
             ->not->toBeEmpty()
             ->each->toBe('checkbox:false');
-    });
-
-    // Listed, as part of the workshop's vocabulary, but ticking it could only empty the grid.
-    it('disables an entry with nothing behind it', function () {
-        makeProductType('Tipo vazio');
-        makeProduct('Uma peça');
-
-        $page = visit('/products');
-        waitUntil($page, "document.querySelector('.filter-entry input') !== null");
-
-        expect($page->script("[...document.querySelectorAll('.filter-entry')].find(e => e.textContent.includes('Tipo vazio')).querySelector('input').disabled"))->toBeTrue();
     });
 
     it('is reached by pressing Tab', function () {
