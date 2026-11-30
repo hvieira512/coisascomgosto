@@ -338,7 +338,8 @@ a.photo-pill:hover {
     overflow: hidden;
     border-radius: var(--radius-control);
     aspect-ratio: 4 / 5;
-    background: var(--ccg-surface-muted);
+    /* What shows while a photograph loads, or where there is none. */
+    background: var(--ccg-calm);
 }
 
 .photo-card-media img {
@@ -1793,4 +1794,71 @@ a.photo-pill:hover {
     .photo-card-media img {
         transition: none;
     }
+}
+
+/* ------------------------------------------------------------------
+   The error pages: one white card in the middle of the canvas.
+   ------------------------------------------------------------------ */
+
+.error-page {
+    padding: 1.5rem 0 4rem;
+}
+
+.error-card {
+    align-items: center;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+    border-radius: var(--radius-sheet);
+    text-align: center;
+}
+
+.error-card .lead-text-sm {
+    max-width: 26rem;
+}
+
+.error-mark {
+    width: 96px;
+    height: 96px;
+    margin-bottom: 1.5rem;
+    background: var(--ccg-calm);
+}
+
+.error-mark img {
+    border-radius: 50%;
+    background: var(--ccg-surface);
+    object-fit: contain;
+}
+
+.error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .75rem;
+    width: 100%;
+}
+
+.error-actions .btn {
+    flex: 1 1 200px;
+    max-width: 240px;
+}
+
+@media (min-width: 992px) {
+    .error-page {
+        padding: 3rem 0 7.5rem;
+    }
+
+    .error-card {
+        padding: 2.5rem 2rem;
+    }
+}
+
+/* The error pages' footer is one line. */
+.store-footer:has(.is-compact) {
+    padding-top: 0;
+}
+
+.store-footer-legal.is-compact {
+    margin-top: 0;
+    padding: 1.25rem 0;
 }

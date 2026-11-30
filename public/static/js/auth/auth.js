@@ -1,12 +1,13 @@
 import { API, request } from "../core/api.js";
 import { Notify } from "../core/notify.js";
-import { escapeHtml } from "../core/html.js";
+import { icon } from "../core/html.js";
 import { submitting } from "../core/modal.js";
 
+const form = document.querySelector("#auth-form");
 const submitBtn = document.querySelector("#submitBtn");
 const usernameField = document.querySelector("#usernameField");
-const formHeader = document.querySelector("#form-header");
-const form = document.querySelector("#auth-form");
+const passwordField = document.querySelector("#passwordField");
+const reveal = document.querySelector("#revealPassword");
 
 const REFUSALS = {
     401: "Palavra-passe errada.",
@@ -14,31 +15,30 @@ const REFUSALS = {
     429: "Demasiadas tentativas falhadas. Aguarde uns minutos e tente de novo.",
 };
 
+reveal.addEventListener("click", () => {
+    const showing = passwordField.type === "text";
+    passwordField.type = showing ? "password" : "text";
+    reveal.setAttribute("aria-pressed", String(!showing));
+    reveal.setAttribute("aria-label", showing ? "Mostrar palavra-passe" : "Esconder palavra-passe");
+    reveal.innerHTML = icon(showing ? "eye" : "eye-off");
+});
+
 form.addEventListener("submit", (e) => {
     e.preventDefault();
 
-    const mode = submitBtn.dataset.mode || "check";
-
     const username = usernameField.value.trim();
-    if (!username) return;
-
-    const password = mode === "login" ? document.querySelector("#passwordField").value.trim() : "";
-    if (mode === "login" && !password) return;
+    const password = passwordField.value.trim();
+    if (!username) return usernameField.focus();
+    if (!password) return passwordField.focus();
 
     return submitting(submitBtn, async () => {
         try {
             await request(API.auth.login, {
                 method: "POST",
-                body: mode === "check" ? { username } : { username, password },
+                body: { username, password },
                 fallback: "Não foi possível entrar.",
             });
         } catch (error) {
-            // Asked with the name alone, a 401 means the account exists.
-            if (error.status === 401 && mode === "check") {
-                submitBtn.dataset.mode = "login";
-                renderLoginForm(username);
-                return;
-            }
             throw new Error(REFUSALS[error.status] ?? error.message);
         }
 
@@ -46,29 +46,3 @@ form.addEventListener("submit", (e) => {
         window.location.href = "/dashboard";
     });
 });
-
-function renderLoginForm(username) {
-    formHeader.innerHTML = `
-        <p class="eyebrow">Área reservada</p>
-        <h1 class="h2 mb-2">Olá, ${escapeHtml(username)}!</h1>
-        <p class="text-body-secondary mb-0">Introduza a sua palavra-passe para entrar.</p>
-    `;
-    appendPasswordField();
-    submitBtn.querySelector("span").textContent = "Entrar";
-    document.querySelector("#passwordField").focus();
-}
-
-function appendPasswordField() {
-    if (document.querySelector("#passwordField")) return;
-
-    const field = document.createElement("div");
-    field.className = "mb-3";
-    field.innerHTML = `
-        <label class="form-label" for="passwordField">Palavra-passe</label>
-        <input type="password" class="form-control form-control-lg" name="password"
-               id="passwordField" autocomplete="current-password" required>
-    `;
-
-    const anchor = submitBtn.parentElement;
-    anchor.parentNode.insertBefore(field, anchor);
-}

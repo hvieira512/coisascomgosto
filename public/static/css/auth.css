@@ -1,14 +1,110 @@
-/* Login page: the form beside a photograph of a piece. Bootstrap lays it out;
-   only the two column widths are ours. */
+/* Login: the form beside a photograph of a piece, which wraps under it (and
+   from md drops out) on a narrow screen. */
+
+.auth-page {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    min-height: 100vh;
+    padding: 1rem;
+}
 
 .auth-panel {
-    flex: 1 1 24rem;
+    flex: 1 1 340px;
+    display: flex;
+    flex-direction: column;
+    padding: 1rem .25rem;
+}
+
+.auth-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    align-self: flex-start;
+    color: var(--ccg-heading);
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.auth-brand img {
+    border-radius: 50%;
+    background: var(--ccg-surface);
+    object-fit: contain;
+}
+
+.auth-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 2.5rem 0;
+}
+
+.auth-eyebrow {
+    color: var(--ccg-accent);
+    font-size: .9375rem;
+}
+
+.auth-title {
+    margin-bottom: 1.75rem;
 }
 
 .auth-form {
-    max-width: 24rem;
+    padding: 1.5rem;
+}
+
+.auth-password {
+    padding-right: 3.5rem;
+}
+
+.auth-reveal {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    --bs-btn-color: var(--ccg-ink-muted);
 }
 
 .auth-aside {
-    flex: 1 1 28rem;
+    position: relative;
+    flex: 1 1 560px;
+    min-height: 320px;
+    overflow: hidden;
+    border-radius: var(--radius-sheet);
+}
+
+.auth-aside img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.auth-aside figcaption {
+    position: absolute;
+    left: 1.25rem;
+    bottom: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 40px;
+    padding: 0 1rem 0 .5rem;
+    border-radius: 999px;
+    background: var(--ccg-surface);
+    font-size: .875rem;
+    font-weight: 500;
+}
+
+.auth-aside .swatch {
+    width: 16px;
+    height: 16px;
+}
+
+@media (max-width: 767.98px) {
+    .auth-aside {
+        display: none;
+    }
 }
