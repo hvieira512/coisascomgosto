@@ -1,5 +1,5 @@
 import { Notify } from "./notify.js";
-import { escapeHtml } from "./html.js";
+import { escapeHtml, icon } from "./html.js";
 
 export const PhotoPicker = (function () {
     const ACCEPT = "image/jpeg,image/png,image/webp";
@@ -47,7 +47,7 @@ export const PhotoPicker = (function () {
                           title="Remover" aria-label="Remover esta fotografia">
                     <img src="${escapeHtml(preview(item))}" alt="">
                     <span class="photo-slot-x disc" aria-hidden="true">
-                      <i class="fa-solid fa-xmark"></i>
+                      ${icon("x")}
                     </span>
                   </button>
                 </div>`);
@@ -59,7 +59,7 @@ export const PhotoPicker = (function () {
                       <input type="file" accept="${ACCEPT}" capture="environment"
                              ${multiple ? "multiple" : ""} aria-label="Escolher fotografia">
                       <span class="photo-slot-prompt">
-                        <span class="photo-slot-icon"><i class="fa-solid fa-camera"></i></span>
+                        <span class="photo-slot-icon">${icon("camera")}</span>
                         <span class="photo-slot-hint">${escapeHtml(hint)}</span>
                       </span>
                     </label>

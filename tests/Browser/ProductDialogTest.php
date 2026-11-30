@@ -525,7 +525,7 @@ describe('the photo picker', function () {
     it('invites all three ways in when empty', function () {
         // One input covers choose and shoot (accept, capture); the slot takes drops.
         $row = PRODUCT_DIALOG_FIRST_ROW;
-        expect(productDialogCount($this->page, "{$row} >> .photo-slot .photo-slot-icon .fa-camera"))->toBe(1)
+        expect(productDialogCount($this->page, "{$row} >> .photo-slot .photo-slot-icon use[href$='#camera']"))->toBe(1)
             ->and($this->page->attribute("{$row} >> .photo-slot input[type=\"file\"]", 'capture'))->toBe('environment')
             ->and($this->page->attribute("{$row} >> .photo-slot input[type=\"file\"]", 'accept'))->toContain('image/jpeg');
         $this->page->assertNoJavaScriptErrors();

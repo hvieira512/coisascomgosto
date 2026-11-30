@@ -12,10 +12,10 @@
     <meta property="og:image" content="@yield('image', url('/static/img/hero-lid.jpg'))">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="theme-color" content="#1F3864">
+    <meta name="theme-color" content="#F8F7F2">
     <link href="/static/img/logo.png" rel="icon" type="image/png">
     <link href="/static/bootstrap/bootstrap.min.css" rel="stylesheet">
-    <link href="/static/fontawesome/css/all.min.css" rel="stylesheet">
+    <link rel="preload" href="/static/fonts/dm-sans-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link href="/static/css/theme.css" rel="stylesheet">
     @yield('styles')
     @yield('head')
@@ -23,13 +23,11 @@
 
 <body class="@yield('body_class')">
     <a class="skip-link" href="#main">Saltar para o conteúdo</a>
-    @include('components.loader')
 
     @yield('body')
 
     <script src="/static/bootstrap/bootstrap.bundle.min.js"></script>
 
-    <script type="module" src="/static/js/core/loader.js"></script>
     @yield('scripts')
 </body>
 

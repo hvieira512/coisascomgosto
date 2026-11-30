@@ -3,7 +3,7 @@
     <button class="btn btn-ghost flex-shrink-0 d-lg-none" id="sidebarToggle"
             data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar"
             aria-label="Abrir menu">
-        <span class="icon"><i class="fa-solid fa-bars"></i></span>
+        <x-icon name="menu"/>
     </button>
 
     {{-- Below lg the bar is narrow and the rail is a tap away, so only the page is named. --}}
@@ -19,7 +19,7 @@
                 data-bs-toggle="dropdown" data-dropdown-trigger aria-expanded="false">
             <span class="dash-user-dot data d-grid flex-shrink-0" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->username, 0, 1)) }}</span>
             <span class="dash-user-name text-truncate">{{ auth()->user()->username }}</span>
-            <span class="icon is-small"><i class="fa-solid fa-angle-down"></i></span>
+            <x-icon name="chevron-down" class="icon-sm"/>
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
             <li><span class="dropdown-header dash-user-header">{{ auth()->user()->username }}</span></li>
@@ -28,7 +28,7 @@
                 <form method="post" action="{{ route('logout', absolute: false) }}">
                     @csrf
                     <button class="dropdown-item d-flex align-items-center gap-2" type="submit">
-                        <span class="icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+                        <x-icon name="log-out"/>
                         <span>Sair</span>
                     </button>
                 </form>

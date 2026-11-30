@@ -1,14 +1,14 @@
 import { API, list, request } from "../../core/api.js";
-import { escapeHtml } from "../../core/html.js";
+import { escapeHtml, icon } from "../../core/html.js";
 import { plural, rowActions } from "../format.js";
 import { bodyOf, confirmDialog, footOf, formDialog, modal, open } from "../../core/modal.js";
 import { Notify } from "../../core/notify.js";
 import { mountMaterials } from "./materials.js";
 
 const ICONS = [
-    "fa-box", "fa-box-archive", "fa-circle-dot", "fa-heart", "fa-image",
-    "fa-circle-notch", "fa-gift", "fa-star", "fa-wine-bottle", "fa-brush",
-    "fa-scroll", "fa-key", "fa-magnet", "fa-tag",
+    "box", "archive", "circle-dot", "heart", "image",
+    "circle-dashed", "gift", "star", "bottle-wine", "brush",
+    "scroll", "key", "magnet", "tag",
 ];
 
 let types = [];
@@ -18,14 +18,12 @@ let types = [];
 // its unphotographed pieces, which is the next-best thing it has.
 function typeRow(type) {
     const pieces = type.pieces ?? 0;
-    const icon = type.icon || "fa-tag";
+    const iconName = type.icon || "tag";
 
     const art = type.image
         ? `<img class="dash-thumb" src="${escapeHtml(type.image.url)}"
                 alt="${escapeHtml(type.image.alt || type.name)}">`
-        : `<span class="disc dash-type-icon">
-             <i class="fa-solid ${escapeHtml(icon)}"></i>
-           </span>`;
+        : `<span class="disc dash-type-icon">${icon(iconName)}</span>`;
 
     return `
       <tr data-type-id="${type.id}">
@@ -36,10 +34,8 @@ function typeRow(type) {
         </td>
         <td data-label="Sem fotografia mostra">
           <span class="d-inline-flex align-items-center gap-2">
-            <span class="disc dash-type-icon is-small">
-              <i class="fa-solid ${escapeHtml(icon)}"></i>
-            </span>
-            <span class="data text-body-secondary">${escapeHtml(icon)}</span>
+            <span class="disc dash-type-icon is-small">${icon(iconName)}</span>
+            <span class="data text-body-secondary">${escapeHtml(iconName)}</span>
           </span>
         </td>
         <td class="dash-col-photos" data-label="Peças">
@@ -75,8 +71,8 @@ async function loadTypes() {
 const findType = (id) => types.find((type) => type.id === Number(id)) ?? null;
 
 function typeForm(type = null) {
-    const iconOptions = ICONS.map((icon) =>
-        `<option value="${icon}"${type?.icon === icon ? " selected" : ""}>${icon}</option>`
+    const iconOptions = ICONS.map((name) =>
+        `<option value="${name}"${type?.icon === name ? " selected" : ""}>${name}</option>`
     ).join("");
 
     return `
@@ -116,7 +112,7 @@ function wireIconPreview(modalId) {
 
     const draw = () => {
         preview.innerHTML = select.value
-            ? `<span class="icon"><i class="fa-solid ${escapeHtml(select.value)}"></i></span>`
+            ? icon(select.value)
             : "";
     };
     select.addEventListener("change", draw);
@@ -165,8 +161,8 @@ async function openDeleteType(id) {
               Mude essas peças para outro tipo primeiro, no separador Produtos.
             </p>`;
         footOf("deleteTypeModal").innerHTML = `
-            <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Fechar</button>
-            <a class="btn btn-dark" href="/dashboard/products?tipo=${type.id}">Ver as peças</a>`;
+            <button class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            <a class="btn btn-primary" href="/dashboard/products?tipo=${type.id}">Ver as peças</a>`;
         open("deleteTypeModal");
         return;
     }

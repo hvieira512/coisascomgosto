@@ -1,5 +1,5 @@
 import { StoreFilters } from "../filters.js";
-import { escapeHtml } from "../../core/html.js";
+import { escapeHtml, icon } from "../../core/html.js";
 import { list } from "../../core/api.js";
 import { Track } from "../track.js";
 
@@ -21,7 +21,7 @@ function renderEntry(group, item, counts) {
            ${empty ? 'aria-disabled="true" title="Sem peças"' : ""}>
           <span class="filter-line">
             <span class="filter-box" aria-hidden="true">
-              <i class="fa-solid fa-check"></i>
+              ${icon("check")}
             </span>
             <span class="filter-name">${escapeHtml(item.name)}</span>
             <span class="filter-count">${count}</span>

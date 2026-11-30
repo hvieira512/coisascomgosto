@@ -43,20 +43,20 @@ describe('the types ledger', function () {
     });
 
     it('falls back to its drawing when no piece is photographed', function () {
-        $heart = makeProductType('Coracao', icon: 'fa-heart');
+        $heart = makeProductType('Coracao', icon: 'heart');
         makeProduct('Coração de Viana', typeId: $heart['id']);
 
         $row = "#type-rows tr[data-type-id=\"{$heart['id']}\"]";
         typesPageOpen(ready: $row)
             ->assertCount("{$row} img.dash-thumb", 0)
-            ->assertPresent("{$row} .dash-type-icon .fa-heart");
+            ->assertPresent("{$row} .dash-type-icon use[href$='#heart']");
     });
 
     it('names the icon in the drawing column', function () {
         // The name is what the form asks for.
-        makeProductType('Caixa', icon: 'fa-box');
+        makeProductType('Caixa', icon: 'bottle-wine');
 
-        expect(typesPageOpen()->text('#type-rows tr'))->toContain('fa-box');
+        expect(typesPageOpen()->text('#type-rows tr'))->toContain('bottle-wine');
     });
 
     it('counts types and pieces in the head', function () {
