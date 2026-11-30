@@ -7,9 +7,9 @@
 
 it('describes the home page with the shop line and the lid', function () {
     $this->get('/')->assertOk()
-        ->assertSee('<meta name="description" content="Peças que guardam a nossa terra', false)
+        ->assertSee('<meta name="description" content="Artesanato com alma minhota: madeira e tecido trabalhados um a um', false)
         ->assertSee('<meta property="og:title" content="Início · Coisas com Gosto">', false)
-        ->assertSee('<meta property="og:description" content="Peças que guardam a nossa terra', false)
+        ->assertSee('<meta property="og:description" content="Artesanato com alma minhota: madeira e tecido trabalhados um a um', false)
         ->assertSee('<meta property="og:image" content="http://localhost/static/img/hero-lid.jpg">', false)
         ->assertSee('<meta property="og:type" content="website">', false)
         ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
@@ -42,7 +42,7 @@ it('falls back to the shop line and the lid for a piece without either', functio
     $product = makeProduct('Caixa Muda', '');
 
     $this->get("/products/{$product['id']}")->assertOk()
-        ->assertSee('<meta name="description" content="Peças que guardam a nossa terra', false)
+        ->assertSee('<meta name="description" content="Artesanato com alma minhota: madeira e tecido trabalhados um a um', false)
         ->assertSee('<meta property="og:image" content="http://localhost/static/img/hero-lid.jpg">', false);
 });
 
