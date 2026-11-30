@@ -18,7 +18,7 @@
 
             <div class="col d-flex align-items-end">
                 <button class="btn btn-sm btn-ghost" id="set-filter-clear" hidden>
-                    <span class="icon"><i class="fa-solid fa-xmark"></i></span>
+                    <x-icon name="x"/>
                     <span>Limpar</span>
                 </button>
             </div>
@@ -36,7 +36,7 @@
                             <th class="dash-col-actions"><span class="visually-hidden">Acções</span></th>
                         </tr>
                     </thead>
-                    <tbody id="set-rows"></tbody>
+                    <tbody id="set-rows"><x-skeleton :cols="5"/></tbody>
                 </table>
             </div>
         </div>
@@ -49,7 +49,7 @@
                 <span class="data text-body-secondary" id="color-count">—</span>
             </header>
 
-            <div id="color-rows" class="mb-3"></div>
+            <div id="color-rows" class="mb-3"><x-skeleton :rows="3"/></div>
 
             <form id="color-form" class="mb-0">
                 <div class="input-group input-group-sm">
@@ -57,7 +57,7 @@
                            type="color" id="color-hex" value="#4472C4" aria-label="Cor">
                     <input class="form-control" id="color-name" required
                            placeholder="Dourado" aria-label="Nome da cor">
-                    <button class="btn btn-outline-secondary" type="submit">Adicionar</button>
+                    <button class="btn btn-secondary" type="submit">Adicionar</button>
                 </div>
             </form>
             <p class="help mt-2 mb-0">Cada cor pode entrar em vários conjuntos.</p>

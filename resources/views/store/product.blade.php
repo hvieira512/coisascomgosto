@@ -24,17 +24,18 @@
             <div class="col-lg-7">
                 <div class="gallery">
                     <figure class="gallery-stage mb-0" id="gallery-stage">
-                        <img id="stage-image" src="" alt="" width="720" height="720">
+                        <span class="placeholder-glow" data-skeleton aria-hidden="true"><span class="placeholder position-absolute top-0 start-0 w-100 h-100"></span></span>
+                        <img id="stage-image" src="" alt="" width="720" height="720" hidden>
 
                         <button class="disc stage-arrow stage-arrow-left" data-prev type="button" aria-label="Imagem anterior">
-                            <i class="fa-solid fa-chevron-left"></i>
+                            <x-icon name="chevron-left"/>
                         </button>
                         <button class="disc stage-arrow stage-arrow-right" data-next type="button" aria-label="Imagem seguinte">
-                            <i class="fa-solid fa-chevron-right"></i>
+                            <x-icon name="chevron-right"/>
                         </button>
 
                         <span class="stage-zoom" id="stage-zoom" hidden>
-                            <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
+                            <x-icon name="zoom-in"/>
                             <span>Ampliar</span>
                         </span>
 
@@ -50,7 +51,7 @@
             </div>
 
             <div class="col-lg-5">
-                <h1 class="h2 mb-3" id="product-name">…</h1>
+                <h1 class="h2 mb-3 placeholder-glow" id="product-name"><span class="placeholder col-8"></span></h1>
 
                 <div class="mb-4" id="variants-block" hidden>
                     <p class="eyebrow mb-2">Cores</p>
@@ -74,9 +75,9 @@
 
                 @if ($contact->whatsappUrl())
                 <div class="mt-4" id="enquiry-block">
-                    <a class="btn btn-dark btn-lg w-100" id="enquiry-link"
+                    <a class="btn btn-primary btn-lg w-100" id="enquiry-link"
                                                           href="{{ $contact->whatsappUrl() }}" target="_blank" rel="noopener">
-                        <span class="icon"><i class="fa-brands fa-whatsapp"></i></span>
+                        <x-icon name="message-circle"/>
                         <span>Pedir informações</span>
                     </a>
                     <p class="fs-7 text-body-secondary mt-3 mb-0">

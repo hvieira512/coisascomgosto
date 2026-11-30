@@ -18,7 +18,7 @@
 
     <div class="col d-flex align-items-end">
         <button class="btn btn-sm btn-ghost" id="filter-clear" hidden>
-            <span class="icon"><i class="fa-solid fa-xmark"></i></span>
+            <x-icon name="x"/>
             <span>Limpar</span>
         </button>
     </div>
@@ -44,11 +44,11 @@
     <nav id="product-pager" class="mt-3" aria-label="Páginas" hidden>
         <div class="d-flex align-items-center justify-content-end gap-2">
             <button class="btn btn-sm btn-ghost" id="pager-prev" type="button" aria-label="Página anterior">
-                <span class="icon"><i class="fa-solid fa-chevron-left"></i></span>
+                <x-icon name="chevron-left"/>
             </button>
             <span class="fs-7 text-body-secondary data" id="pager-label"></span>
             <button class="btn btn-sm btn-ghost" id="pager-next" type="button" aria-label="Página seguinte">
-                <span class="icon"><i class="fa-solid fa-chevron-right"></i></span>
+                <x-icon name="chevron-right"/>
             </button>
         </div>
     </nav>

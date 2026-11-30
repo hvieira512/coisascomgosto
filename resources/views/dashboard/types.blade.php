@@ -20,7 +20,7 @@
                             <th class="dash-col-actions"><span class="visually-hidden">Acções</span></th>
                         </tr>
                     </thead>
-                    <tbody id="type-rows"></tbody>
+                    <tbody id="type-rows"><x-skeleton :cols="5"/></tbody>
                 </table>
             </div>
         </div>
@@ -38,12 +38,12 @@
                 <span class="data text-body-secondary" id="material-count">—</span>
             </header>
 
-            <div id="material-rows" class="mb-3"></div>
+            <div id="material-rows" class="mb-3"><x-skeleton :rows="3"/></div>
 
             <form id="material-form" class="input-group input-group-sm">
                 <input class="form-control" id="material-name" required
                        placeholder="Pasta de modelar" aria-label="Nome do material">
-                <button class="btn btn-outline-secondary" type="submit">Adicionar</button>
+                <button class="btn btn-secondary" type="submit">Adicionar</button>
             </form>
             <p class="help mt-2 mb-0" id="material-note">De que são feitas as peças.
                 Uma peça pode ser feita de mais do que um material, por isso a soma

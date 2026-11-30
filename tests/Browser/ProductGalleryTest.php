@@ -44,8 +44,7 @@ function galleryPiece(): array
 function galleryOpen(array $product, int $width = 1280, int $height = 1000)
 {
     $page = visit("/products/{$product['id']}")->resize($width, $height);
-    // The loader too: a test that samples what is under a point would find it.
-    waitUntil($page, "document.querySelector('#thumb-strip .strip-thumb') !== null && !document.getElementById('page-loader')");
+    waitUntil($page, "document.querySelector('#thumb-strip .strip-thumb') !== null");
 
     return $page;
 }
@@ -255,11 +254,11 @@ describe('a piece photographed twice in one colour', function () {
         $page = galleryOpen($this->piece);
 
         foreach (['[data-prev]', '[data-next]'] as $control) {
-            $page->assertCount("{$control} i.fa-solid", 1);
+            $page->assertCount("{$control} svg.icon", 1);
             expect(trim($page->script("document.querySelector('{$control}').innerText")))->toBe('', "{$control} still has a glyph");
         }
-        $page->assertAttribute('[data-prev] i', 'class', 'fa-solid fa-chevron-left')
-            ->assertAttribute('[data-next] i', 'class', 'fa-solid fa-chevron-right');
+        $page->assertAttribute('[data-prev] use', 'href', '/static/icons/lucide.svg#chevron-left')
+            ->assertAttribute('[data-next] use', 'href', '/static/icons/lucide.svg#chevron-right');
     });
 
     describe('on a phone', function () {

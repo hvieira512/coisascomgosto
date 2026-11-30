@@ -35,7 +35,7 @@ export function productCard(product) {
 
           <span class="d-flex align-items-baseline justify-content-between gap-2
                        border-top pt-2 product-card-line">
-            <span class="h6 font-display mb-0">${escapeHtml(product.name)}</span>
+            <span class="h6 mb-0">${escapeHtml(product.name)}</span>
             ${product.type?.name
                 ? `<span class="fs-7 fw-semibold text-body-tertiary text-nowrap">${escapeHtml(product.type.name)}</span>`
                 : ""}
@@ -45,3 +45,10 @@ export function productCard(product) {
         </a>
       </div>`;
 }
+
+export const cardSkeleton = `
+      <div class="col placeholder-glow" aria-hidden="true">
+        <span class="placeholder placeholder-tile"></span>
+        <span class="placeholder d-block col-9 mt-3"></span>
+        <span class="placeholder d-block col-5 mt-2"></span>
+      </div>`;
