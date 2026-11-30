@@ -9,14 +9,14 @@
 @section('body')
 <main id="main" class="auth-page">
 
-    <section class="auth-panel" id="auth-container">
+    <section class="auth-panel">
         <a class="auth-brand" href="{{ route('store.home', absolute: false) }}">
             <img src="/static/img/logo.png" alt="" width="40" height="40">
             <span>Coisas com Gosto</span>
         </a>
 
         <div class="auth-body">
-            <div id="form-header">
+            <div>
                 <p class="eyebrow auth-eyebrow">Área reservada</p>
                 <h1 class="auth-title">Entrar no painel</h1>
             </div>

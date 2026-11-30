@@ -1,0 +1,140 @@
+<?php
+
+/*
+ * The product page as the redesign draws it: colour sets as named pills that
+ * are radio buttons, sizes as a segmented control, a summary line, a note under
+ * the WhatsApp button that says what the message will carry, and on a phone a
+ * request button that stays on screen.
+ */
+
+beforeEach(function () {
+    signIn();
+
+    $wood = makeMaterial('Madeira');
+    $this->piece = makeProduct('Caixa Redonda', typeId: makeProductType('Caixa')['id'], materialIds: [$wood['id']]);
+    foreach (['Branco e Dourado', 'Azul e Branco'] as $name) {
+        makeVariant($this->piece, makeColorSet($name, [makeColor("Cor {$name}", '#2C5FA8')['id']]));
+    }
+
+    $this->sizes = array_values(sizes());
+    $this->putJson("/api/products/{$this->piece['id']}/sizes", ['size_ids' => [$this->sizes[0]['id'], $this->sizes[1]['id']]])->assertOk();
+});
+
+function productPageOpen(array $piece, int $width = 1280, int $height = 900)
+{
+    $page = visit("/products/{$piece['id']}")->resize($width, $height);
+    waitUntil($page, "document.querySelector('#size-options .segment') !== null");
+
+    return $page;
+}
+
+function productPageNote($page): string
+{
+    return $page->script("[...document.querySelectorAll('#enquiry-note span')].find(s => s.offsetParent !== null)?.textContent.trim() ?? ''");
+}
+
+it('sums the piece up in one line', function () {
+    productPageOpen($this->piece)
+        ->assertSeeIn('#product-summary', 'Madeira · 2 tamanhos · 2 conjuntos de cores · Preço sob consulta')
+        ->assertSeeIn('#product-type', 'Caixa')
+        ->assertNoJavaScriptErrors();
+});
+
+describe('the colour sets', function () {
+    it('are named pills over radio buttons, one chosen', function () {
+        $page = productPageOpen($this->piece);
+
+        expect($page->script("[...document.querySelectorAll('.variant-option input')].map(i => i.type + ':' + i.checked)"))
+            ->toBe(['radio:true', 'radio:false']);
+        $page->assertSeeIn('.variant-option >> nth=1', 'Azul e Branco')
+            ->assertSeeIn('#variants-block legend', 'Branco e Dourado');
+    });
+
+    it('name the one chosen in the legend', function () {
+        $page = productPageOpen($this->piece);
+        $page->click('.variant-option[title="Azul e Branco"]');
+
+        $page->assertSeeIn('#variants-block legend', 'Azul e Branco');
+        expect($page->script("document.querySelector('.variant-option[title=\"Azul e Branco\"] input').checked"))->toBeTrue();
+    });
+
+    it('can be chosen from the keyboard', function () {
+        $page = productPageOpen($this->piece);
+        $page->keys('.variant-option input:checked', 'ArrowRight');
+
+        $page->assertSeeIn('#variants-block legend', 'Azul e Branco');
+    });
+});
+
+describe('the sizes', function () {
+    it('are one segmented control of radios, none chosen until asked', function () {
+        $page = productPageOpen($this->piece);
+
+        expect($page->script("[...document.querySelectorAll('#size-options input')].map(i => i.type + ':' + i.checked)"))
+            ->toBe(['radio:false', 'radio:false']);
+    });
+
+    it('keep one chosen at a time', function () {
+        $page = productPageOpen($this->piece);
+        $page->click('#size-options .segment >> nth=0');
+        $page->click('#size-options .segment >> nth=1');
+
+        expect($page->script("[...document.querySelectorAll('#size-options input')].map(i => i.checked)"))->toBe([false, true]);
+    });
+});
+
+describe('the WhatsApp request', function () {
+    it('says it carries the piece and the colour before a size is chosen', function () {
+        $page = productPageOpen($this->piece);
+
+        expect(productPageNote($page))->toBe('Abre o WhatsApp com a peça e a cor já escritas.');
+        expect(urldecode($page->attribute('#enquiry-link', 'href')))
+            ->toContain('"Caixa Redonda"')->toContain('em Branco e Dourado')->not->toContain('tamanho');
+    });
+
+    it('says it carries the size too once one is chosen, and does', function () {
+        $page = productPageOpen($this->piece);
+        $page->click('.variant-option[title="Azul e Branco"]');
+        $page->click('#size-options .segment >> nth=1');
+
+        expect(productPageNote($page))->toBe('Abre o WhatsApp com a peça, a cor e o tamanho já escritos.');
+        expect(urldecode($page->attribute('#enquiry-link', 'href')))
+            ->toContain('em Azul e Branco')->toContain("tamanho {$this->sizes[1]['name']}");
+    });
+});
+
+describe('on a phone', function () {
+    it('leads with the photograph at full width', function () {
+        $page = productPageOpen($this->piece, 390, 844);
+
+        $stage = $page->script("(() => { const b = document.getElementById('gallery-stage').getBoundingClientRect(); return [Math.round(b.width), Math.round(b.top)]; })()");
+        $name = $page->script("Math.round(document.getElementById('product-name').getBoundingClientRect().top)");
+
+        expect($stage[0])->toBe(350)->and($stage[1])->toBeLessThan($name);
+    });
+
+    it('keeps the request button pinned to the foot of the screen', function () {
+        $page = productPageOpen($this->piece, 390, 844);
+
+        $bottom = fn () => $page->script("Math.round(document.getElementById('enquiry-link').getBoundingClientRect().bottom)");
+        expect($bottom())->toBeLessThanOrEqual(844);
+
+        $page->script('window.scrollTo(0, 300)');
+        $page->wait(0.2);
+        expect($bottom())->toBeLessThanOrEqual(844)->toBeGreaterThan(700);
+    });
+
+    it('writes the choice under the button', function () {
+        $page = productPageOpen($this->piece, 390, 844);
+        $page->click('#size-options .segment >> nth=0');
+
+        expect(productPageNote($page))->toBe("Caixa Redonda · Branco e Dourado · {$this->sizes[0]['name']}");
+    });
+});
+
+it('says so when the piece does not exist', function () {
+    $page = visit('/products/99999');
+    waitUntil($page, "!document.getElementById('detail-error').hidden");
+
+    $page->assertSee('Peça não encontrada.')->assertMissing('#product-detail');
+});

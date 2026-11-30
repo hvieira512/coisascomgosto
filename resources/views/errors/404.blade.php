@@ -1,7 +1,6 @@
 @extends('layouts.store')
 
 @section('page_title', 'Página não encontrada')
-@section('compact_footer', true)
 
 @section('content')
 <section class="section error-page">

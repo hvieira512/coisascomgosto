@@ -53,7 +53,7 @@ function galleryOpen(array $product, int $width = 1280, int $height = 1000)
 function galleryOpenSpread(array $product)
 {
     $page = visit("/products/{$product['id']}")->resize(1280, 1000);
-    waitUntil($page, "document.querySelector('.variant-option[aria-pressed=\"true\"]') !== null");
+    waitUntil($page, "document.querySelector('.variant-option:has(:checked)') !== null");
 
     return $page;
 }
@@ -68,27 +68,22 @@ describe('a piece photographed twice in one colour', function () {
             galleryOpen($this->piece)->assertCount('.strip-thumb', 2)->assertNoJavaScriptErrors();
         });
 
-        // A row underneath cost height, and height is what forced the stage to crop.
-        it('runs down the left of the stage', function () {
+        // The stage is square now, so the row under it costs nothing it needs.
+        it('runs under the stage as a row', function () {
             $page = galleryOpen($this->piece);
             $stage = galleryBox($page, '#gallery-stage');
             $strip = galleryBox($page, '#thumb-strip');
 
-            expect($strip['x'] + $strip['width'])->toBeLessThanOrEqual($stage['x'] + 2, 'the strip is not beside it')
-                ->and($strip['height'])->toBeGreaterThan($strip['width'], 'the strip is not a column');
+            expect($strip['y'])->toBeGreaterThanOrEqual($stage['y'] + $stage['height'], 'the strip is not under it')
+                ->and($strip['width'])->toBeGreaterThan($strip['height'], 'the strip is not a row');
         });
 
         it('leaves the stage the rest of the column', function () {
             $fills = galleryOpen($this->piece)->script(<<<'JS'
                 (() => {
                     const el = document.getElementById('gallery-stage');
-                    const column = el.closest('[class*="col-"]');
-                    const style = getComputedStyle(column);
-                    const inner = column.clientWidth
-                        - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-                    const strip = document.getElementById('thumb-strip');
-                    const taken = strip.hidden ? 0 : strip.getBoundingClientRect().width + 10;
-                    return el.getBoundingClientRect().width >= inner - taken - 2;
+                    const column = el.closest('.gallery');
+                    return el.getBoundingClientRect().width >= column.clientWidth - 2;
                 })()
                 JS);
 
@@ -198,31 +193,14 @@ describe('a piece photographed twice in one colour', function () {
     });
 
     /*
-     * The stage used to take its height from the panel beside it, which turned a
-     * 4:5 photograph into a letterbox. It carries 4:5 now, and the columns are
-     * proportioned so a fully described piece comes out level.
+     * The stage used to take its height from the panel beside it, which turned
+     * the photograph into a letterbox. It carries its own square shape.
      */
     describe('the stage keeps its own shape', function () {
         it('never stretches the photograph', function () {
             $box = galleryBox(galleryOpen($this->piece), '#gallery-stage');
 
-            expect(abs($box['width'] / $box['height'] - 0.8))->toBeLessThan(0.01);
-        });
-
-        // The gallery may be the taller of the two, never the shorter.
-        it('comes out level for a described piece', function () {
-            $ends = galleryOpen($this->piece)->script(<<<'JS'
-                (() => {
-                    const columns = [...document.querySelectorAll('#product-detail > [class*="col-"]')];
-                    const lastVisible = (column) => [...column.children]
-                        .filter((child) => child.getBoundingClientRect().height > 0)
-                        .pop();
-                    return columns.map((column) =>
-                        Math.round(lastVisible(column).getBoundingClientRect().bottom));
-                })()
-                JS);
-
-            expect($ends[0])->toBeGreaterThanOrEqual($ends[1] - 2, 'the panel outran the photograph: '.json_encode($ends));
+            expect(abs($box['width'] / $box['height'] - 1))->toBeLessThan(0.01);
         });
 
         // Under `contain` a square photograph left a band of paper down each side.
@@ -266,7 +244,7 @@ describe('a piece photographed twice in one colour', function () {
         it('makes the strip a row the page does not scroll sideways for', function () {
             $state = galleryOpen($this->piece, 390, 780)->script(<<<'JS'
                 (() => {
-                    const strip = document.getElementById('thumb-strip');
+                    const strip = document.querySelector('#thumb-strip .strip-track');
                     return {
                         direction: getComputedStyle(strip).flexDirection,
                         overflowX: getComputedStyle(strip).overflowX,

@@ -12,12 +12,10 @@
         ['Peças', route('store.products', absolute: false)],
         ['Área reservada', auth()->check() ? route('dashboard.home', absolute: false) : route('login', absolute: false)],
     ];
-    $compact = $__env->hasSection('compact_footer');
 @endphp
 
 <footer class="store-footer" id="contacts">
     <div class="container">
-        @unless ($compact)
         <div class="row gy-4 gx-lg-5 pb-4 pb-lg-5">
             <div class="col-lg-4">
                 <a class="d-inline-flex align-items-center gap-2 gap-lg-3 store-footer-brand"
@@ -56,10 +54,9 @@
             @endif
             @endforeach
         </div>
-        @endunless
 
-        <div @class(['store-footer-legal', 'is-compact' => $compact])>
-            <p class="mb-0">© {{ date('Y') }} {{ $compact && $contact->address ? "Coisas com Gosto · {$contact->address}" : 'Coisas com Gosto' }}</p>
+        <div class="store-footer-legal">
+            <p class="mb-0">© {{ date('Y') }} Coisas com Gosto</p>
 
             <nav class="d-flex flex-wrap column-gap-4" aria-label="rodapé">
                 @foreach ($legal as [$label, $href])
