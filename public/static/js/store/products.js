@@ -100,7 +100,7 @@ function renderChips() {
           <li>
             <button class="filter-chip" type="button" data-group="${group}" data-value="${escapeHtml(value)}"
                     aria-label="Tirar o filtro ${name}: ${label}">
-              <span class="filter-chip-group">${name}</span>${label}${icon("x", "icon-sm")}
+              <span class="filter-chip-group">${name}</span> ${label}${icon("x", "icon-sm")}
             </button>
           </li>`;
     }).join("");

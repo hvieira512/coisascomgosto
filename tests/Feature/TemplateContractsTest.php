@@ -112,7 +112,7 @@ describe('the dashboard chrome', function () {
 describe('the storefront (js/store/*.js)', function () {
     it('has the catalogue hooks', function () {
         $response = $this->get('/products');
-        foreach (['catalogue', 'catalogue-title', 'catalogue-lead', 'product-grid', 'collection-grid', 'grid-crumbs', 'filter-groups', 'filter-search', 'clear-filters', 'filters-chosen', 'filters-show', 'result-count', 'pagination'] as $id) {
+        foreach (['catalogue', 'product-results', 'active-filters', 'grid-empty', 'filter-groups', 'filter-search', 'clear-filters', 'filters-chosen', 'filters-show', 'result-count', 'pagination', 'page-list', 'view-grid', 'view-list'] as $id) {
             $response->assertSee("id=\"{$id}\"", false);
         }
     });

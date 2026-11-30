@@ -44,7 +44,7 @@ export function productRow(product) {
     const image = product.primary_image;
     const thumb = image
         ? `<img class="list-row-thumb" src="${escapeHtml(image.url)}" alt="" width="96" height="96" loading="lazy">`
-        : `<span class="list-row-thumb">${ProductPlaceholder.markup(product)}</span>`;
+        : `<span class="list-row-thumb" aria-hidden="true">${ProductPlaceholder.markup(product)}</span>`;
     const facts = [
         product.type?.name,
         product.materials.map((material) => material.name).join(", "),

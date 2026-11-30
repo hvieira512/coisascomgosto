@@ -32,7 +32,7 @@ beforeEach(function () {
  */
 function trackingWaitForCaixa($page): void
 {
-    waitUntil($page, "[...document.querySelectorAll('.filter-entry')].some(e => e.textContent.includes('Caixa'))");
+    waitUntil($page, "[...document.querySelectorAll('.filter-entry:not([hidden])')].some(e => e.textContent.includes('Caixa'))");
 }
 
 /**
@@ -79,7 +79,7 @@ function trackingAsk($page): void
 function trackingCatalogue()
 {
     $page = visit('/products')->resize(1280, 900);
-    waitUntil($page, "document.querySelector('#product-grid .product-card') !== null");
+    waitUntil($page, "document.querySelector('#product-results .product-card') !== null");
 
     return $page;
 }
@@ -286,13 +286,13 @@ describe('a filter', function () {
         trackingNoMoreThan($page, 'filter', 1);
     });
 
-    // Opening a collection is choosing one; the piece gets there through a colourway.
-    it('counts opening a collection', function () {
+    // The piece gets into a collection through a colourway.
+    it('counts ticking a collection', function () {
         putInCollection($this->piece, makeCollection('Filigrana'));
 
         $page = visit('/products');
-        waitUntil($page, "document.querySelector('.collection-tile') !== null");
-        $page->click('.collection-tile:has-text("Filigrana") >> nth=0');
+        waitUntil($page, "document.querySelector('[data-group=\"collection_id\"] .filter-entry:not([hidden])') !== null");
+        $page->click('[data-group="collection_id"] .filter-entry:has-text("Filigrana") >> nth=0');
 
         $row = trackingOnly($page, 'filter');
         expect([$row->facet, $row->facet_label])->toBe(['Colecção', 'Filigrana']);
