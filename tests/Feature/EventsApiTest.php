@@ -158,10 +158,10 @@ describe('the timeline section', function () {
     });
 
     // Text glyphs like &#8249; render differently per platform font.
-    it('draws the arrows with Font Awesome chevrons', function () {
+    it('draws the arrows with Lucide chevrons', function () {
         eventsTwo();
 
-        $this->get('/')->assertSee('fa-chevron-left', false)->assertSee('fa-chevron-right', false);
+        $this->get('/')->assertSee('lucide.svg#chevron-left', false)->assertSee('lucide.svg#chevron-right', false);
     });
 
     // A full-bleed wrapper once pushed the rail 72px off its header.

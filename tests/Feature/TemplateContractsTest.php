@@ -358,7 +358,7 @@ describe('one module system', function () {
         foreach ($pages as $page) {
             preg_match_all('/<script[^>]*src=[^>]*>/', $this->get($page)->assertOk()->getContent(), $tags);
             foreach ($tags[0] as $tag) {
-                if (preg_match('/sweetalert2|fontawesome|bootstrap/', $tag)) {
+                if (preg_match('/sweetalert2|bootstrap/', $tag)) {
                     continue;
                 }
                 expect($tag)->toContain('type="module"');

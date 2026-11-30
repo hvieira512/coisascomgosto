@@ -1,11 +1,11 @@
 @php
     $talk = array_filter([
-        ['WhatsApp', 'fa-brands fa-whatsapp', $contact->whatsapp, $contact->whatsappUrl(), true],
-        ['E-mail', 'fa-solid fa-envelope', $contact->email, $contact->email ? 'mailto:'.$contact->email : null, false],
+        ['WhatsApp', 'message-circle', $contact->whatsapp, $contact->whatsappUrl(), true],
+        ['E-mail', 'mail', $contact->email, $contact->email ? 'mailto:'.$contact->email : null, false],
     ], fn ($way) => $way[3]);
     $follow = array_filter([
-        ['Instagram', 'fa-brands fa-instagram', \App\Support\Format::socialHandle($contact->instagram_url), $contact->instagram_url, true],
-        ['Facebook', 'fa-brands fa-facebook-f', \App\Support\Format::socialHandle($contact->facebook_url), $contact->facebook_url, true],
+        ['Instagram', 'at-sign', \App\Support\Format::socialHandle($contact->instagram_url), $contact->instagram_url, true],
+        ['Facebook', 'at-sign', \App\Support\Format::socialHandle($contact->facebook_url), $contact->facebook_url, true],
     ], fn ($way) => $way[3]);
 @endphp
 
@@ -13,14 +13,14 @@
     <div class="container pt-5 pb-3">
         <div class="row gy-4 gx-lg-5 pb-5">
             <div class="col-lg-5">
-                <p class="font-display fs-3 fw-semibold lh-sm mb-0">Coisas com Gosto</p>
+                <p class="fs-3 fw-semibold lh-sm mb-0">Coisas com Gosto</p>
                 <p class="fs-7 text-body-secondary mb-0">Viana do Castelo · feito à mão</p>
                 @if ($contact->address)
-                <p class="font-display fs-5 lh-sm mt-4 mb-2">{{ $contact->address }}</p>
+                <p class="fs-5 lh-sm mt-4 mb-2">{{ $contact->address }}</p>
                 @endif
                 @if ($contact->maps_url)
                 <a class="fs-7 fw-semibold border-bottom" href="{{ $contact->maps_url }}"
-                   target="_blank" rel="noopener">Ver no mapa<i class="fa-solid fa-arrow-up-right-from-square fa-2xs ms-1" aria-hidden="true"></i></a>
+                   target="_blank" rel="noopener">Ver no mapa<x-icon name="external-link" class="icon-sm ms-1"/></a>
                 @endif
             </div>
 
@@ -32,7 +32,7 @@
                     @foreach ($ways as [$label, $icon, $value, $href, $external])
                     <li>
                         <a class="d-inline-flex align-items-center gap-2 text-body" href="{{ $href }}"@if ($external) target="_blank" rel="noopener"@endif>
-                            <i class="{{ $icon }} fa-fw text-body-secondary" aria-hidden="true"></i>
+                            <x-icon :name="$icon" class="text-body-secondary"/>
                             <span class="visually-hidden">{{ $label }}:</span>
                             {{ $value }}
                         </a>

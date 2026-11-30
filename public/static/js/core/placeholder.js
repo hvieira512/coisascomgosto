@@ -1,8 +1,8 @@
-import { escapeHtml } from "./html.js";
+import { escapeHtml, icon } from "./html.js";
 
 export const ProductPlaceholder = (function () {
     const DEFAULT_COLOR = "#4472C4";
-    const DEFAULT_ICON = "fa-gift";
+    const DEFAULT_ICON = "gift";
     const HEX = /^#?([0-9a-f]{6})$/i;
 
     const iconFor = (product) => product.type?.icon || DEFAULT_ICON;
@@ -39,7 +39,6 @@ export const ProductPlaceholder = (function () {
 
     function markup(product, extraClass = "", colorSet = null) {
         const color = colorFor(product, colorSet);
-        const icon = iconFor(product);
         const subject = colorSet
             ? `${product.name} em ${colorSet.name}`
             : product.name;
@@ -52,7 +51,7 @@ export const ProductPlaceholder = (function () {
                role="img"
                aria-label="${escapeHtml(subject)} — sem fotografia">
             <span class="disc product-placeholder-circle">
-              <i class="fa-solid ${escapeHtml(icon)}"></i>
+              ${icon(iconFor(product))}
             </span>
           </div>`;
     }

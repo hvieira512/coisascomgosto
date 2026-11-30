@@ -25,7 +25,7 @@
             @endphp
             <div class="col-lg-7">
                 <div class="card event-card p-4 p-lg-5">
-                    <p class="event-days font-display mb-1">{{ $days }}</p>
+                    <p class="event-days mb-1">{{ $days }}</p>
                     <p class="eyebrow">{{ $when }}</p>
                     @include('store.components.event', ['event' => $events[0]])
                 </div>
@@ -34,7 +34,7 @@
             <div class="timeline-shell">
                 <button class="disc rail-arrow rail-arrow-start" type="button"
                         data-timeline-prev aria-label="Eventos anteriores" hidden>
-                    <span class="icon"><i class="fa-solid fa-chevron-left"></i></span>
+                    <x-icon name="chevron-left"/>
                 </button>
 
                 <ol class="drag-rail timeline" id="timeline" tabindex="0"
@@ -55,7 +55,7 @@
 
                 <button class="disc rail-arrow rail-arrow-end" type="button"
                         data-timeline-next aria-label="Eventos seguintes" hidden>
-                    <span class="icon"><i class="fa-solid fa-chevron-right"></i></span>
+                    <x-icon name="chevron-right"/>
                 </button>
             </div>
             @endif

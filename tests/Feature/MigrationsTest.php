@@ -37,6 +37,7 @@ function migrationsRun(): void
 function migrationsFlaskDatabase(array $applied): void
 {
     migrationsScratch()->statement('CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(180) NOT NULL, KEY idx_products_name (name))');
+    migrationsScratch()->statement('CREATE TABLE product_types (id INT PRIMARY KEY, icon VARCHAR(60) NULL)');
     migrationsScratch()->statement('CREATE TABLE storefront_events (id BIGINT PRIMARY KEY, created_at DATETIME NOT NULL)');
     migrationsScratch()->statement('CREATE TABLE users (id INT PRIMARY KEY, password VARCHAR(255) NOT NULL)');
     migrationsScratch()->statement('CREATE TABLE schema_migrations (filename VARCHAR(255) PRIMARY KEY)');
@@ -111,7 +112,7 @@ describe('on a database the Flask app built', function () {
 
         migrationsRun();
 
-        expect(migrationsTables())->toBe(['migrations', 'products', 'storefront_events', 'users'])
+        expect(migrationsTables())->toBe(['migrations', 'product_types', 'products', 'storefront_events', 'users'])
             ->and(migrationsScratch()->table('migrations')->pluck('migration')->all())->toBe(migrationsAll());
     });
 
@@ -124,7 +125,7 @@ describe('on a database the Flask app built', function () {
             ->toThrow(RuntimeException::class, '0013');
 
         expect(migrationsScratch()->table('migrations')->count())->toBe(0)
-            ->and(migrationsTables())->toBe(['migrations', 'products', 'schema_migrations', 'storefront_events', 'users']);
+            ->and(migrationsTables())->toBe(['migrations', 'product_types', 'products', 'schema_migrations', 'storefront_events', 'users']);
     });
 });
 

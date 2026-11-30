@@ -1,7 +1,7 @@
 import { API, request } from "../../core/api.js";
 import { ColorSet } from "../../core/color-set.js";
 import { PhotoPicker } from "../../core/photo-picker.js";
-import { escapeHtml } from "../../core/html.js";
+import { escapeHtml, icon } from "../../core/html.js";
 import { picked, wirePicks } from "../picks.js";
 import { reference } from "./reference.js";
 
@@ -121,7 +121,7 @@ export async function variantsPanel(product) {
                 <button class="btn btn-sm btn-ghost text-danger"
                         data-remove-variant="${v.id}" title="Remover esta cor"
                         aria-label="Remover ${escapeHtml(v.color_set.name)}">
-                  <span class="icon"><i class="fa-solid fa-xmark"></i></span>
+                  ${icon("x")}
                 </button>
               </span>
               <div data-variant-photos="${v.id}"></div>
@@ -138,7 +138,7 @@ export async function variantsPanel(product) {
               ? available.map((cs) => `<option value="${cs.id}">${escapeHtml(cs.name)}</option>`).join("")
               : `<option>Todos os conjuntos já estão associados</option>`}
         </select>
-        <button class="btn btn-dark" id="add-variant"${available.length ? "" : " disabled"}>
+        <button class="btn btn-primary" id="add-variant"${available.length ? "" : " disabled"}>
           Adicionar
         </button>
       </div>`;
