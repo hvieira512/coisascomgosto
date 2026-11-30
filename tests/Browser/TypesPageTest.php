@@ -86,7 +86,7 @@ describe('a type that still has pieces', function () {
         $row = "#type-rows tr[data-type-id=\"{$box['id']}\"]";
         $page = typesPageOpen(ready: $row);
         $page->hover($row)->click("{$row} [data-type-action=\"delete\"]");
-        $page->click('#deleteTypeModal a.btn-dark');
+        $page->click('#deleteTypeModal a[href^="/dashboard/products"]');
 
         $page->assertPathIs('/dashboard/products')
             ->assertPresent('#product-list tr[data-product-id]')
