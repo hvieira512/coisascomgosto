@@ -217,7 +217,7 @@ h3 {
 }
 
 .store-footer .list-row:hover {
-    background: #F1EFE8;
+    background: var(--ccg-surface-muted);
 }
 
 .store-footer-legal {

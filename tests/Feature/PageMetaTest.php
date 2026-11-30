@@ -13,7 +13,7 @@ it('describes the home page with the shop line and the lid', function () {
         ->assertSee('<meta property="og:image" content="http://localhost/static/img/hero-lid.jpg">', false)
         ->assertSee('<meta property="og:type" content="website">', false)
         ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
-        ->assertSee('<meta name="theme-color" content="#F8F7F2">', false);
+        ->assertSee('<meta name="theme-color" content="#F5F7FA">', false);
 });
 
 it('describes the catalogue in its own words', function () {

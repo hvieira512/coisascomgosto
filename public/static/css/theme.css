@@ -28,15 +28,15 @@
 :root {
     color-scheme: light;
 
-    --ccg-canvas: #F8F7F2;
+    --ccg-canvas: #F5F7FA;
     --ccg-surface: #FFFFFF;
-    --ccg-surface-muted: #ECEAE2;
-    --ccg-surface-hover: #FBFAF7;
+    --ccg-surface-muted: #EDF1F6;
+    --ccg-surface-hover: #F9FAFC;
 
     --ccg-ink: #1D2A3A;
     --ccg-heading: #1F3864;
     --ccg-ink-muted: #556575;
-    --ccg-line: #E4E1D8;
+    --ccg-line: #E3E8EF;
     --ccg-line-control: #7D8796;
 
     --ccg-primary: #1F3864;
@@ -75,7 +75,7 @@
     --bs-body-line-height: 1.375;
 
     --bs-body-bg: var(--ccg-canvas);
-    --bs-body-bg-rgb: 248, 247, 242;
+    --bs-body-bg-rgb: 245, 247, 250;
     --bs-body-color: var(--ccg-ink);
     --bs-body-color-rgb: 29, 42, 58;
 
@@ -87,9 +87,9 @@
     --bs-tertiary-color: var(--ccg-ink-muted);
     --bs-tertiary-color-rgb: 85, 101, 117;
     --bs-secondary-bg: var(--ccg-surface-muted);
-    --bs-secondary-bg-rgb: 236, 234, 226;
+    --bs-secondary-bg-rgb: 237, 241, 246;
     --bs-tertiary-bg: var(--ccg-canvas);
-    --bs-tertiary-bg-rgb: 248, 247, 242;
+    --bs-tertiary-bg-rgb: 245, 247, 250;
 
     --bs-border-color: var(--ccg-line);
     --bs-border-color-translucent: var(--ccg-line);
@@ -149,7 +149,7 @@
     --bs-danger-border-subtle: #E8C0B6;
 
     --bs-light: var(--ccg-canvas);
-    --bs-light-rgb: 248, 247, 242;
+    --bs-light-rgb: 245, 247, 250;
     --bs-dark: var(--ccg-ink);
     --bs-dark-rgb: 29, 42, 58;
 
