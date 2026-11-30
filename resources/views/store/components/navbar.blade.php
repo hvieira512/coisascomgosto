@@ -1,27 +1,26 @@
-<nav class="navbar navbar-expand-lg bg-body border-bottom py-3" aria-label="navegação principal">
+<nav class="navbar navbar-expand-lg store-nav" aria-label="navegação principal">
     <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2 me-0"
+        <a class="navbar-brand d-flex align-items-center gap-2 gap-lg-3 me-0"
            href="{{ route('store.home', absolute: false) }}">
-            <img src="/static/img/logo.png"
-                 alt="" width="32" height="32" class="rounded-circle">
-            <span class="fs-5 fw-semibold text-body">Coisas com Gosto</span>
+            <img src="/static/img/logo.png" alt="" width="40" height="40" class="store-logo">
+            <span class="store-wordmark">Coisas com Gosto</span>
         </a>
 
-        <button class="navbar-toggler border-0 shadow-none" type="button"
+        <button class="btn btn-calm btn-icon d-lg-none" type="button"
                 data-bs-toggle="collapse" data-bs-target="#store-nav"
                 aria-controls="store-nav" aria-expanded="false" aria-label="Abrir menu">
-            <span class="navbar-toggler-icon"></span>
+            <x-icon name="menu"/>
         </button>
 
         <div id="store-nav" class="collapse navbar-collapse">
-            <ul class="navbar-nav nav-underline ms-auto align-items-lg-center gap-lg-3">
+            <ul class="navbar-nav nav-pills ms-auto pt-2 pt-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link"
+                    <a @class(['nav-link', 'active' => request()->routeIs('store.home')])
                        href="{{ route('store.home', absolute: false) }}"
                        @if (request()->routeIs('store.home')) aria-current="page" @endif>Início</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link"
+                    <a @class(['nav-link', 'active' => request()->routeIs('store.products', 'store.product')])
                        href="{{ route('store.products', absolute: false) }}"
                        @if (request()->routeIs('store.products', 'store.product')) aria-current="page" @endif>Peças</a>
                 </li>
