@@ -13,8 +13,8 @@
         </p>
 
         <div class="d-flex flex-wrap justify-content-center gap-2">
-            <a class="btn btn-dark" href="{{ route('store.products', absolute: false) }}">Ver as peças</a>
-            <a class="btn btn-light" href="{{ route('store.home', absolute: false) }}">Voltar ao início</a>
+            <a class="btn btn-primary" href="{{ route('store.products', absolute: false) }}">Ver as peças</a>
+            <a class="btn btn-secondary" href="{{ route('store.home', absolute: false) }}">Voltar ao início</a>
         </div>
     </div>
 </section>

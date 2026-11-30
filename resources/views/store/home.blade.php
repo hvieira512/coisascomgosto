@@ -19,11 +19,11 @@
                 </p>
 
                 <div class="d-flex flex-wrap gap-2">
-                    <a class="btn btn-dark btn-lg" href="{{ route('store.products', absolute: false) }}">
+                    <a class="btn btn-primary btn-lg" href="{{ route('store.products', absolute: false) }}">
                         <span>Ver as peças</span>
-                        <span class="icon"><i class="fa-solid fa-arrow-right"></i></span>
+                        <x-icon name="arrow-right"/>
                     </a>
-                    <a class="btn btn-light btn-lg" href="#origem">A nossa história</a>
+                    <a class="btn btn-secondary btn-lg" href="#origem">A nossa história</a>
                 </div>
             </div>
 
@@ -57,7 +57,7 @@
                         <img class="object-fit-cover" src="{{ $cover['url'] }}" alt="{{ $cover['alt'] }}" width="720" height="720" loading="lazy">
                         @else
                         <span class="d-flex flex-column align-items-center justify-content-center text-center bg-body-secondary border p-3">
-                            <span class="font-display fs-4 text-body-secondary">{{ $type->name }}</span>
+                            <span class="fs-4 text-body-secondary">{{ $type->name }}</span>
                             <span class="fs-7 text-body-secondary">fotografia a caminho</span>
                         </span>
                         @endif
@@ -66,7 +66,7 @@
                     @if ($cover)
                     <span class="position-absolute top-0 start-0 w-100 h-100 tile-scrim" aria-hidden="true"></span>
                     <span class="tile-caption position-absolute bottom-0 start-0 p-3 text-white">
-                        <span class="d-block font-display fs-5 lh-sm">{{ $type->name }}</span>
+                        <span class="d-block fs-5 lh-sm">{{ $type->name }}</span>
                         <span class="fs-7 opacity-75">
                             {{ $type->pieces }} {{ $type->pieces === 1 ? 'peça' : 'peças' }}
                         </span>
@@ -79,8 +79,8 @@
             <div class="col">
                 <a class="d-flex flex-column justify-content-end h-100 p-3 rounded-3 bg-dark text-white text-decoration-none"
                    href="{{ route('store.products', absolute: false) }}">
-                    <span class="icon mb-auto text-white-50"><i class="fa-solid fa-arrow-right"></i></span>
-                    <span class="d-block font-display fs-5 lh-sm">Ver tudo</span>
+                    <x-icon name="arrow-right" class="mb-auto text-white-50"/>
+                    <span class="d-block fs-5 lh-sm">Ver tudo</span>
                     <span class="fs-7 opacity-75">o catálogo</span>
                 </a>
             </div>

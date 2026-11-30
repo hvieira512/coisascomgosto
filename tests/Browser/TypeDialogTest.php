@@ -154,7 +154,7 @@ it('says so on a failed submit and keeps the dialog open', function () {
 
     $page->assertVisible('#newTypeModal')
         ->assertValue('#newTypeModal #tf-name', 'Caixa');
-    expect($page->script("() => document.querySelector('#newTypeModal [data-dialog-submit]').classList.contains('is-loading')"))
+    expect($page->script("() => document.querySelector('#newTypeModal [data-dialog-submit]').hasAttribute('aria-busy')"))
         ->toBeFalse('the spinner has to come off, or the button is dead for good');
 });
 

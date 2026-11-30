@@ -37,7 +37,7 @@ function sparkline(series) {
 function figure(key, label, value, previous, { hasHistory, series }) {
     const delta = value - previous;
     const show = hasHistory && previous > 0 && delta !== 0;
-    const tone = delta > 0 ? "--ccg-ready" : "--ccg-attention";
+    const tone = delta > 0 ? "--ccg-success" : "--ccg-attention";
 
     return `
       <div class="col d-flex flex-column p-3 border-end border-bottom dash-figure"
@@ -186,8 +186,8 @@ function renderCatalogue({ catalogue, window: win }) {
 function markWindow(days) {
     document.querySelectorAll("[data-days]").forEach((button) => {
         const on = Number(button.dataset.days) === days;
-        button.classList.toggle("btn-dark", on);
-        button.classList.toggle("btn-outline-secondary", !on);
+        button.classList.toggle("btn-primary", on);
+        button.classList.toggle("btn-secondary", !on);
         button.setAttribute("aria-pressed", String(on));
     });
 }

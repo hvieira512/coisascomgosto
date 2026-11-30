@@ -17,11 +17,11 @@
 
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <div id="active-filters" class="d-flex flex-wrap gap-1" hidden></div>
-                <span id="result-count" class="fs-7 font-monospace text-body-secondary"></span>
-                <button class="btn btn-light d-lg-none" type="button"
+                <span id="result-count" class="fs-7 tabular text-body-secondary"></span>
+                <button class="btn btn-secondary d-lg-none" type="button"
                         data-bs-toggle="offcanvas" data-bs-target="#catalogue-filters"
                         aria-controls="catalogue-filters">
-                    <span class="icon"><i class="fa-solid fa-sliders"></i></span>
+                    <x-icon name="sliders-horizontal"/>
                     <span>Filtros</span>
                 </button>
             </div>
@@ -69,7 +69,7 @@
                     <ol class="breadcrumb fs-7 mb-0">
                         <li class="breadcrumb-item">
                             <a href="{{ route('store.products', absolute: false) }}" data-crumb-collections>
-                                <i class="fa-solid fa-chevron-left fa-xs me-1" aria-hidden="true"></i>Colecções
+                                <x-icon name="chevron-left" class="icon-sm me-1"/>Colecções
                             </a>
                         </li>
                         <li class="breadcrumb-item active" aria-current="page" data-crumb-here></li>

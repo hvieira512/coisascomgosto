@@ -13,7 +13,7 @@
         </p>
 
         <div class="d-flex justify-content-center">
-            <a class="btn btn-dark" href="{{ route('store.home', absolute: false) }}">Voltar ao início</a>
+            <a class="btn btn-primary" href="{{ route('store.home', absolute: false) }}">Voltar ao início</a>
         </div>
     </div>
 </section>

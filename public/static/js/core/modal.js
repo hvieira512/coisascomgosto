@@ -49,8 +49,8 @@ export const close = async (id) => {
 export function formDialog({ id, body, submitLabel, onSubmit, success, after, afterRender }) {
     bodyOf(id).innerHTML = body;
     footOf(id).innerHTML = `
-        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-        <button class="btn btn-dark" data-dialog-submit>${submitLabel}</button>`;
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-primary" data-dialog-submit>${submitLabel}</button>`;
     open(id);
     afterRender?.(modal(id));
 
@@ -66,7 +66,7 @@ export function formDialog({ id, body, submitLabel, onSubmit, success, after, af
 export function confirmDialog({ id, body, confirmLabel = "Apagar", onConfirm, success, after }) {
     bodyOf(id).innerHTML = body;
     footOf(id).innerHTML = `
-        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
         <button class="btn btn-danger" data-dialog-confirm>${confirmLabel}</button>`;
     open(id);
 
@@ -80,12 +80,12 @@ export function confirmDialog({ id, body, confirmLabel = "Apagar", onConfirm, su
 }
 
 export async function submitting(button, work) {
-    button.classList.add("is-loading");
+    button.setAttribute("aria-busy", "true");
     try {
         await work();
     } catch (error) {
         Notify.error(error.message);
     } finally {
-        button.classList.remove("is-loading");
+        button.removeAttribute("aria-busy");
     }
 }
