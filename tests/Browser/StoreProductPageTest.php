@@ -138,3 +138,13 @@ it('says so when the piece does not exist', function () {
 
     $page->assertSee('Peça não encontrada.')->assertMissing('#product-detail');
 });
+
+// The back link was always the bare catalogue, so a shopper who had filtered lost the filter.
+it('goes back to the catalogue as the shopper left it', function () {
+    $page = visit('/products?q=Caixa');
+    waitUntil($page, "document.querySelector('a[href=\"/products/{$this->piece['id']}\"]') !== null");
+    $page->click("a[href=\"/products/{$this->piece['id']}\"] >> nth=0");
+    waitUntil($page, "document.querySelector('.variant-option') !== null");
+
+    $page->assertAttribute('.product-crumb .back-pill', 'href', '/products?q=Caixa');
+});
