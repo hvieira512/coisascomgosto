@@ -55,11 +55,11 @@ services:
       # scripts without checking their mtime on every request. Not in
       # docker/php.ini: development bind-mounts the source and must see edits.
       FRANKENPHP_CONFIG: php_ini opcache.validate_timestamps 0
-      # The Dockerfile's Cache-Control rule again, since this replaces it, and
-      # what a public site should send. No Content-Security-Policy yet: Font
-      # Awesome still loads from a CDN, and the policy comes with its vendoring.
+      # This replaces the Dockerfile's value, so it imports the same shared
+      # headers (Cache-Control, the CSP), then adds what only a public site
+      # over HTTPS should send.
       CADDY_SERVER_EXTRA_DIRECTIVES: |
-        header /static/* Cache-Control "no-cache"
+        import /app/docker/headers.caddy
         header {
             Strict-Transport-Security "max-age=31536000"
             X-Content-Type-Options nosniff
