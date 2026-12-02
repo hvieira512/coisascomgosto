@@ -18,11 +18,12 @@ use Illuminate\Support\Facades\DB;
  * anything the eye would notice — a missing background, collapsed padding, text
  * the colour of the paper.
  *
- * Off unless asked for. Chromium renders text differently on macOS and on Linux,
- * so a baseline captured on one fails on the other, and CI does not run this:
+ * Its own suite, left out of a plain run: Chromium renders text differently on
+ * macOS and on Linux, so a baseline captured on one fails on the other, and CI
+ * does not run this:
  *
- *     SCREENSHOTS=1 vendor/bin/pest tests/Browser/AppearanceTest.php        compare
- *     SCREENSHOTS=update vendor/bin/pest tests/Browser/AppearanceTest.php   recapture
+ *     vendor/bin/pest --testsuite=Appearance                       compare
+ *     SCREENSHOTS=update vendor/bin/pest --testsuite=Appearance    recapture
  */
 
 const APPEARANCE_PAGES = [
@@ -57,10 +58,6 @@ const APPEARANCE_CHANNEL_DELTA = 24;
 const APPEARANCE_ALLOWED_FRACTION = 0.001;
 
 beforeEach(function () {
-    if (! in_array(getenv('SCREENSHOTS'), ['1', 'update'], true)) {
-        $this->markTestSkipped('Appearance tests are opt-in: SCREENSHOTS=1 to compare, SCREENSHOTS=update to recapture.');
-    }
-
     // The seeded catalogue — fourteen pieces with their real photographs — is
     // what makes a pixel comparison meaningful at all.
     (new DatabaseSeeder)->run();

@@ -339,8 +339,19 @@ a stand-in, so the SQL that ships is the SQL that is tested:
 ```bash
 docker compose up -d db
 npm ci && npx playwright install chromium     # once, for the browser tests
-vendor/bin/pest                               # everything
+vendor/bin/pest                               # Feature and Browser
 vendor/bin/pest tests/Feature                 # without a browser
+```
+
+The appearance baselines (`tests/Appearance/`, screenshots compared against
+`tests/baselines/`) are a suite of their own that a plain run leaves out:
+Chromium draws text differently on macOS and Linux, so CI cannot compare them.
+Run them by hand after changing how a page looks:
+
+```bash
+vendor/bin/pest --testsuite=Appearance                          # compare
+SCREENSHOTS=update vendor/bin/pest --testsuite=Appearance \
+  --filter=store-home                                           # recapture one page
 ```
 
 `phpunit.xml` points the suite at `coisascomgosto_test`, and `tests/TestCase.php`
