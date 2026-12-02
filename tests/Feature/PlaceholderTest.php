@@ -73,6 +73,23 @@ describe('guessing an icon', function () {
         expect(TypeIcons::for(null, 'CORACAO'))->toBe('heart');
     });
 
+    // Hugo's choice for the hoop; the dashed circle read as "loading".
+    it('draws a bastidor as a flower', function () {
+        expect(TypeIcons::for(null, 'Bastidor bordado'))->toBe('flower-2');
+    });
+
+    // An icon missing from the sprite draws nothing at all.
+    it('only offers icons the sprite has', function () {
+        $sprite = file_get_contents(public_path('static/icons/lucide.svg'));
+        preg_match_all('/\["([a-z0-9-]+)", "/', file_get_contents(public_path('static/js/dashboard/types/main.js')), $picker);
+        preg_match_all("/=> '([a-z0-9-]+)'/", file_get_contents(app_path('Support/TypeIcons.php')), $guesses);
+
+        foreach ([...$picker[1], ...$guesses[1], TypeIcons::DEFAULT] as $icon) {
+            expect($sprite)->toContain("<symbol id=\"{$icon}\"");
+        }
+        expect($picker[1])->toContain('flower-2')->not->toContain('circle-dashed');
+    });
+
     it('gives an unknown name the default', function () {
         expect(TypeIcons::for(null, 'Qualquer coisa'))->toBe('gift');
     });

@@ -9,7 +9,7 @@ import { mountMaterials } from "./materials.js";
 // The drawings a piece without a photograph can borrow, named as the owners would.
 const ICONS = [
     ["box", "Caixa"], ["archive", "Arca"], ["circle-dot", "Círculo"], ["heart", "Coração"],
-    ["image", "Moldura"], ["circle-dashed", "Bastidor"], ["gift", "Presente"], ["star", "Estrela"],
+    ["image", "Moldura"], ["flower-2", "Bastidor"], ["gift", "Presente"], ["star", "Estrela"],
     ["bottle-wine", "Garrafa"], ["brush", "Pincel"], ["scroll", "Pergaminho"], ["key", "Chave"],
     ["magnet", "Íman"], ["tag", "Etiqueta"],
 ];
