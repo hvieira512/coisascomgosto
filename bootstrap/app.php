@@ -52,9 +52,11 @@ return Application::configure(basePath: dirname(__DIR__))
             ? response()->json(['message' => 'Input payload validation failed', 'errors' => $e->errors()], 400)
             : null);
 
-        // Two requests can both find a name free and both insert it; the unique
-        // index stops the second, and that is a conflict, not a server error —
-        // nor a fault worth a stack trace in the log.
+        // The unique indexes on names answer "already taken". The tables'
+        // utf8mb4_unicode_ci collation ignores case, accents and trailing
+        // spaces, so "caixa", "Cáixa" and "Caixa " are all taken once "Caixa"
+        // exists: two lookups the owners could not tell apart in a list.
+        // A conflict, not a server error, nor a fault worth a stack trace.
         $exceptions->dontReport(UniqueConstraintViolationException::class);
         $exceptions->render(fn (UniqueConstraintViolationException $e, Request $request) => $request->is('api/*')
             ? response()->json(['message' => 'That is already taken.'], 409)

@@ -61,6 +61,13 @@ describe('creating', function () {
         $this->postJson('/api/materials/', ['name' => 'Madeira'])->assertStatus(409);
     });
 
+    // The collation ignores case, accents and trailing spaces: see bootstrap/app.php.
+    it('counts a name that differs only in case, accents or trailing spaces as taken', function (string $name) {
+        makeMaterial('Madeira');
+
+        $this->postJson('/api/materials/', ['name' => $name])->assertStatus(409);
+    })->with(['madeira', 'MADEIRA', 'Madéira', 'Madeira ']);
+
     it('refuses a missing name with 400', function () {
         $this->postJson('/api/materials/', [])->assertStatus(400);
     });
