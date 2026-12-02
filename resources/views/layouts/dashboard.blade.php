@@ -1,6 +1,7 @@
 @extends('layouts.base')
 
-@section('title', $__env->yieldContent('page_title', 'Painel').' · Painel')
+{{-- page_title arrives escaped; HtmlString stops the section escaping it again. --}}
+@section('title', new \Illuminate\Support\HtmlString($__env->yieldContent('page_title', 'Painel').' · Painel'))
 
 @section('body_class', 'dashboard-body')
 

@@ -61,3 +61,11 @@ it('keeps the page for a piece that does not exist, answered as not found', func
         ->assertSee('<title>Peça · Coisas com Gosto</title>', false)
         ->assertSee('id="detail-error"', false);
 });
+
+it('escapes a piece\'s name in the title once, not twice', function () {
+    signIn();
+    $product = makeProduct('Linhas & Laços');
+
+    $this->get("/products/{$product['id']}")->assertOk()
+        ->assertSee('<title>Linhas &amp; Laços · Coisas com Gosto</title>', false);
+});
