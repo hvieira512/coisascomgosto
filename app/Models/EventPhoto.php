@@ -12,5 +12,5 @@ class EventPhoto extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['event_id', 'url', 'position'];
+    protected $fillable = ['event_id', 'url', 'alt', 'position'];
 }
