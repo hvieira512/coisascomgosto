@@ -213,7 +213,8 @@ What the production stack does differently, for whoever changes it:
   to serve on the placeholder.
 - **Volumes on `public/static/img/products` and `public/static/img/collections`.**
   Uploaded photographs are written there; in a container without one they are
-  gone at the next deploy.
+  gone at the next deploy. One more on `storage/framework/cache`, so the login
+  and storefront-events rate limits survive a deploy.
 - `SERVER_NAME` holds the domain, and FrankenPHP's Caddy serves it on 80 and
   443 with a certificate it fetches and renews itself. The session cookie is
   `Secure` outside debug, so plain HTTP would not keep anyone signed in. Nothing
