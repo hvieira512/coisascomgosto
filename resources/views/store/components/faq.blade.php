@@ -20,7 +20,7 @@
             'Numa peça já feita, comprada à distância, tem 14 dias a contar da receção para desistir, sem ter de dar uma razão. As peças feitas por encomenda ou personalizadas não se podem devolver por desistência, como prevê a lei.',
             [$terms.'#returns', 'Ver as devoluções']],
         ['E se a peça tiver um defeito?',
-            'Fale connosco. Todas as peças têm a garantia legal de 3 anos: pode pedir a reparação ou a substituição e, quando nenhuma for possível, a redução do preço ou a devolução do dinheiro.',
+            'Fale connosco. Todas as peças têm a garantia legal para defeitos: pode pedir a reparação ou a substituição e, quando nenhuma for possível, a redução do preço ou a devolução do dinheiro.',
             [$terms.'#warranty', 'Ver a garantia']],
     ];
     $ask = $contact->whatsappUrl() ?? ($contact->email ? 'mailto:'.$contact->email : '#contacts');

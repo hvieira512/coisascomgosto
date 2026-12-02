@@ -24,7 +24,6 @@
         </ol>
 
         <div class="how-we-work-foot">
-            <span><x-icon name="shield-check"/>3 anos de garantia em todas as peças</span>
             <a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener"><x-icon name="book-open"/>Livro de Reclamações eletrónico<span class="visually-hidden"> (abre noutra janela)</span></a>
             <a class="how-we-work-terms" href="{{ route('store.terms', absolute: false) }}">Encomendas e condições <x-icon name="arrow-right"/></a>
         </div>

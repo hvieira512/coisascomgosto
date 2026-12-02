@@ -27,7 +27,7 @@ it('walks an order through five steps, deposit and reply time included', functio
     expect(substr_count($html, 'class="how-step"'))->toBe(5)
         ->and($html)->toContain('Em um ou dois dias, com o preço e o prazo.')
         ->toContain('Nas peças por encomenda, um sinal antes de começar.')
-        ->toContain('3 anos de garantia em todas as peças');
+        ->not->toContain('3 anos');
 });
 
 it('asks eight questions, starting at the price, since the timeline already says how to order', function () {
