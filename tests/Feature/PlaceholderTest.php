@@ -105,7 +105,7 @@ describe('the placeholder module', function () {
     })->with([
         'public/static/js/store/catalogue/cards.js',
         'public/static/js/store/gallery.js',
-        'public/static/js/dashboard/products/fetch.js',
+        'public/static/js/dashboard/format.js',
     ]);
 
     it('is no longer a script tag', function (string $page) {
