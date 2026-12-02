@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EndRevokedSession;
 use App\Models\ProductType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -64,6 +65,7 @@ function signIn(?User $user = null): User
 {
     $user ??= makeUser('tokenuser');
     test()->actingAs($user)->withHeader('X-Requested-With', 'fetch');
+    session()->put(EndRevokedSession::KEY, $user->token_version);
 
     return $user;
 }

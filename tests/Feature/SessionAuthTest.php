@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EndRevokedSession;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +18,7 @@ function sessionForged(): User
 {
     $user = makeUser('forged');
     test()->actingAs($user);
+    session()->put(EndRevokedSession::KEY, $user->token_version);
 
     return $user;
 }
@@ -179,6 +181,18 @@ describe('signing out', function () {
         $this->getJson('/api/auth/me')->assertUnauthorized();
     });
 
+    // The session is the cookie itself, so a copy taken before the sign-out
+    // would otherwise go on working.
+    it('ends every other session of the account', function () {
+        $user = signIn();
+
+        $user->increment('token_version');
+
+        $this->getJson('/api/auth/me')->assertUnauthorized();
+        $this->get('/dashboard/home')->assertRedirect('/auth');
+        $this->assertGuest();
+    });
+
     it('is not an error when signed out', function () {
         $this->postJson('/api/auth/logout')->assertOk()->assertJsonPath('message', 'No user logged in');
     });
@@ -210,7 +224,10 @@ describe('me', function () {
 
     // A session can outlive the row it points at.
     it('rejects a stale session', function () {
-        signIn((new User(['username' => 'ghost']))->forceFill(['id' => 999999]));
+        makeUser('ghost');
+        $this->postJson('/api/auth/login', ['username' => 'ghost', 'password' => 'Passw0rd!'])->assertOk();
+        User::where('username', 'ghost')->delete();
+        Auth::forgetGuards();
 
         $this->getJson('/api/auth/me')->assertUnauthorized();
     });
