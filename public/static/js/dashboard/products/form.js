@@ -121,6 +121,7 @@ export async function submitProductForm(root = document) {
         // so unticking every chip has to mean "unclassified" rather than
         // "leave it alone".
         payload.material_ids = data.getAll("material_ids").map(Number);
+        payload.size_ids = data.getAll("size_ids").map(Number);
     }
 
     let saved;
@@ -134,16 +135,9 @@ export async function submitProductForm(root = document) {
         throw nameTaken(error, "uma peça");
     }
 
+    // A retry after a later step fails (the colours of a new piece) updates it rather than making another.
     const productId = id || saved.id;
     form.dataset.productId = productId;
-
-    if (details) {
-        await request(API.products.sizes(productId), {
-            method: "PUT",
-            body: { size_ids: data.getAll("size_ids").map(Number) },
-            fallback: "Não foi possível guardar os tamanhos.",
-        });
-    }
 
     return productId;
 }
