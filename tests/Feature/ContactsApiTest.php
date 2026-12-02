@@ -241,9 +241,9 @@ describe('error pages', function () {
         $this->get('/not-found')->assertSee('bootstrap/bootstrap.min.css', false)->assertSee('Coisas com Gosto', false);
     });
 
-    // The shell renders; the page's JS shows the error state.
+    // The shell renders, as a 404; the page's JS shows the error state.
     it('renders the product page shell for an unknown product', function () {
-        $this->get('/products/9999')->assertOk();
+        $this->get('/products/9999')->assertNotFound()->assertSee('id="detail-error"', false);
     });
 
     it('keeps an API 404 as JSON', function () {
