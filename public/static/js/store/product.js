@@ -1,208 +1,107 @@
-import { API, request } from "../core/api.js";
 import { ColorSet } from "../core/color-set.js";
+import { escapeHtml } from "../core/html.js";
 import { StoreGallery } from "./gallery.js";
 import { Track } from "./track.js";
-import { escapeHtml } from "../core/html.js";
 
+// The page arrives drawn; this wires the choices, the gallery and the request.
 (function () {
     const root = document.getElementById("product-detail");
-    const errorNotice = document.getElementById("detail-error");
-    const productId = root.dataset.productId;
+    const product = JSON.parse(document.getElementById("product-data").textContent);
+    const variants = product.variants;
 
-    let gallery;
+    const variantOptions = document.getElementById("variant-options");
+    const checked = variantOptions?.querySelector("input:checked");
+    const chosen = { variant: checked ? variants[Number(checked.value)] : null, size: null };
 
-    function imagesFor(product, variant) {
-        return variant ? variant.images || [] : [];
-    }
-
-    // "Madeira e pasta de modelar", and with three "a, b e c" — a string of
-    // "e"s reads as a list nobody finished writing.
+    // "a e b", and with three "a, b e c", as the server writes its lists.
     const list = (names) => names.length > 2
         ? `${names.slice(0, -1).join(", ")} e ${names.at(-1)}`
         : names.join(" e ");
 
-    function renderMeta(product) {
-        const meta = document.getElementById("product-meta");
-        const rows = [];
-
-        const materials = (product.materials ?? []).map((m) => m.name);
-        if (materials.length) {
-            rows.push([
-                materials.length === 1 ? "Material" : "Materiais",
-                list(materials),
-            ]);
-        }
-        if (product.type) rows.push(["Tipo", product.type.name]);
-        const collections = (product.collections ?? []).map((c) => c.name);
-        if (collections.length) {
-            rows.push([
-                collections.length === 1 ? "Colecção" : "Colecções",
-                list(collections),
-            ]);
-        }
-        if (product.default_size) rows.push(["Tamanho base", product.default_size.name]);
-
-        document.getElementById("product-line").textContent =
-            [materials.length ? list(materials) : null, product.type?.name].filter(Boolean).join(" · ");
-
-        meta.innerHTML = rows
-            .map(
-                ([label, value]) => `
-                <div class="spec-row">
-                  <dt>${escapeHtml(label)}</dt>
-                  <dd class="mb-0">${escapeHtml(value)}</dd>
-                </div>`
-            )
-            .join("");
-    }
-
-    let chosen = { variant: null, size: null };
-
-    function renderEnquiry(product) {
+    // The message says what is chosen, and the note under the button says
+    // what the message will carry, so neither promises more than the other.
+    function renderEnquiry() {
         const link = document.getElementById("enquiry-link");
         if (!link) return;
 
+        const colour = chosen.variant?.color_set?.name;
+        const size = chosen.size?.name;
+
         const parts = [`Olá! Gostaria de saber mais sobre "${product.name}"`];
-        if (chosen.variant) parts.push(`em ${chosen.variant.color_set.name}`);
-        if (chosen.size) parts.push(`tamanho ${chosen.size.name}`);
+        if (colour) parts.push(`em ${colour}`);
+        if (size) parts.push(`tamanho ${size}`);
 
         const base = link.getAttribute("href").split("?")[0];
         link.href = `${base}?text=${encodeURIComponent(`${parts.join(", ")}.`)}`;
+
+        const carried = ["a peça", colour ? "a cor" : null, size ? "o tamanho" : null].filter(Boolean);
+        document.getElementById("enquiry-note").innerHTML = `
+            <span class="d-none d-md-inline">Abre o WhatsApp com ${list(carried)} já ${size ? "escritos" : carried.length > 1 ? "escritas" : "escrita"}.</span>
+            <span class="enquiry-choice d-md-none">${colour ? ColorSet.dots(chosen.variant.color_set) : ""}${escapeHtml(colour ? [colour, size].filter(Boolean).join(" · ") : [product.name, size].filter(Boolean).join(" · "))}</span>`;
     }
 
-    function wireEnquiryTracking(product) {
-        const link = document.getElementById("enquiry-link");
-        if (!link) return;
+    const gallery = StoreGallery.create(root, product, chosen.variant?.images ?? []);
+    if (!chosen.variant?.images.length) gallery.render([], chosen.variant);
 
-        link.addEventListener("click", () => {
-            Track.enquiry({
-                productId: product.id,
-                variantId: chosen.variant?.id ?? null,
-                sizeId: chosen.size?.id ?? null,
-            });
+    // Pinned only while it fits, with the 1.5rem it sits below the top at; a
+    // colour with more photographs grows the strip under it.
+    const galleryColumn = root.querySelector(".gallery");
+    const pin = () => galleryColumn.classList.toggle("is-pinned", galleryColumn.offsetHeight + 48 <= window.innerHeight);
+    new ResizeObserver(pin).observe(galleryColumn);
+    window.addEventListener("resize", pin);
+
+    if (variantOptions) {
+        // The wash is worked out in one place, the browser's, for the dashboard too.
+        variantOptions.querySelectorAll(".variant-option").forEach((option, position) => {
+            option.style.cssText = ColorSet.style(variants[position].color_set);
+        });
+
+        variantOptions.addEventListener("change", (event) => {
+            chosen.variant = variants[Number(event.target.value)];
+            // Replaced, not pushed: Back leaves the piece rather than stepping through its colours.
+            const address = new URL(location.href);
+            address.searchParams.set("cor", chosen.variant.id);
+            history.replaceState(null, "", address);
+            document.getElementById("variant-chosen").textContent = `· ${chosen.variant.color_set.name}`;
+            renderEnquiry();
+            gallery.render(chosen.variant.images, chosen.variant);
         });
     }
 
-    function renderSizes(product) {
-        const block = document.getElementById("sizes-block");
-        const options = document.getElementById("size-options");
+    document.getElementById("size-options")?.addEventListener("change", (event) => {
+        chosen.size = product.sizes[Number(event.target.value)] ?? null;
+        renderEnquiry();
+    });
 
-        if (!product.sizes || product.sizes.length === 0) {
-            block.hidden = true;
-            return;
-        }
+    document.getElementById("enquiry-link")?.addEventListener("click", () => {
+        Track.enquiry({
+            productId: product.id,
+            variantId: chosen.variant?.id ?? null,
+            sizeId: chosen.size?.id ?? null,
+        });
+    });
 
-        block.hidden = false;
-        options.innerHTML = product.sizes
-            .map((size) => `
-                <button class="btn btn-light" type="button"
-                        data-size="${escapeHtml(size.name)}"
-                        aria-pressed="false">${escapeHtml(size.name)}</button>`)
-            .join("");
-
-        options.addEventListener("click", (event) => {
-            const button = event.target.closest("[data-size]");
-            if (!button) return;
-
-            const already = button.getAttribute("aria-pressed") === "true";
-            options.querySelectorAll("[data-size]").forEach((option) => {
-                option.classList.remove("btn-dark");
-                option.classList.add("btn-light");
-                option.setAttribute("aria-pressed", "false");
-            });
-            if (!already) {
-                button.classList.remove("btn-light");
-                button.classList.add("btn-dark");
-                button.setAttribute("aria-pressed", "true");
-            }
-
-            chosen.size = already
-                ? null
-                : product.sizes.find((s) => s.name === button.dataset.size) ?? null;
-            renderEnquiry(product);
+    // Drawn shown, so the row never grows; gone where the browser keeps the clipboard from pages (plain http).
+    const copy = document.getElementById("copy-link");
+    copy.hidden = !navigator.clipboard;
+    if (navigator.clipboard) {
+        copy.addEventListener("click", async () => {
+            await navigator.clipboard.writeText(location.href);
+            const status = document.getElementById("copy-link-status");
+            copy.querySelector(".copy-link-label").textContent = status.textContent = "Ligação copiada";
+            setTimeout(() => {
+                copy.querySelector(".copy-link-label").textContent = "Copiar ligação";
+                status.textContent = "";
+            }, 2000);
         });
     }
 
-    function renderVariants(product, activeIndex) {
-        const block = document.getElementById("variants-block");
-        const options = document.getElementById("variant-options");
-
-        if (!product.variants || product.variants.length === 0) {
-            block.hidden = true;
-            return;
-        }
-
-        block.hidden = false;
-        options.innerHTML = product.variants
-            .map((variant, position) => `
-              <button class="variant-option" type="button"
-                      data-variant-index="${position}"
-                      aria-pressed="${position === activeIndex}"
-                      title="${escapeHtml(variant.color_set?.name ?? "")}">
-                ${ColorSet.dots(variant.color_set)}
-              </button>`)
-            .join("");
-        nameChosen(product, activeIndex);
-
-        options.addEventListener("click", (event) => {
-            const button = event.target.closest("[data-variant-index]");
-            if (button) selectVariant(product, Number(button.dataset.variantIndex));
-        });
+    // The catalogue keeps its filters in the address, so back to it means back to that address.
+    const from = document.referrer ? new URL(document.referrer) : null;
+    if (from?.origin === location.origin && from.pathname === "/products") {
+        document.querySelector(".product-crumb .back-pill").href = from.pathname + from.search;
     }
 
-    function nameChosen(product, index) {
-        const target = document.getElementById("variant-chosen");
-        if (target) target.textContent = product.variants?.[index]?.color_set?.name ?? "";
-    }
-
-    function selectVariant(product, index) {
-        const variant = product.variants?.[index];
-        if (!variant) return;
-
-        document.querySelectorAll("#variant-options [data-variant-index]").forEach((option) => {
-            const isChosen = Number(option.dataset.variantIndex) === index;
-            option.setAttribute("aria-pressed", String(isChosen));
-        });
-        nameChosen(product, index);
-
-        chosen.variant = variant;
-        renderEnquiry(product);
-        gallery.render(imagesFor(product, variant), variant);
-    }
-
-    (async function init() {
-        let product;
-        try {
-            product = await request(API.products.get(productId));
-        } catch (error) {
-            root.hidden = true;
-            errorNotice.hidden = false;
-            return;
-        }
-
-        document.title = `${product.name} · Coisas com Gosto`;
-        document.getElementById("crumb-name").textContent = product.name;
-        document.getElementById("product-name").textContent = product.name;
-        const description = document.getElementById("product-description");
-        description.textContent = product.description || "";
-        description.hidden = !product.description;
-
-        gallery = StoreGallery.create(root, product);
-
-        const variants = product.variants || [];
-        const photographed = variants.findIndex((v) => v.images?.length);
-        const activeIndex = photographed === -1 ? 0 : photographed;
-
-        chosen.variant = variants[activeIndex] ?? null;
-
-        Track.view(product.id);
-        wireEnquiryTracking(product);
-
-        renderMeta(product);
-        renderVariants(product, activeIndex);
-        renderSizes(product);
-        renderEnquiry(product);
-
-        gallery.render(imagesFor(product, variants[activeIndex]), variants[activeIndex]);
-    })();
+    renderEnquiry();
+    Track.view(product.id);
 })();

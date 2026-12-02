@@ -101,7 +101,9 @@ describe('the landing page', function () {
     });
 
     it('leads with the pieces, then tells the story', function () {
-        makeProductType('Caixa');
+        $piece = makeProduct('Caixa Redonda');
+        $variant = makeVariant($piece);
+        created("/api/products/{$piece['id']}/images", ['url' => '/static/img/products/caixa-redonda-dourado.jpg', 'variant_id' => $variant['id']]);
         $html = $this->get('/')->getContent();
 
         // Each section's own heading, not the navbar links or the hero's CTA,
@@ -143,22 +145,18 @@ describe('the landing page', function () {
         $contacts = contactsSection();
 
         expect($contacts)->not->toContain('card')
-            ->not->toContain('contact-icon')
-            ->toContain('font-display');
+            ->not->toContain('contact-icon');
     });
 
-    it('closes on the one dark band, the footer', function () {
+    // One canvas down the page: no navy band, no darker beige band; what stands
+    // out does so as a white card.
+    it('closes on the white footer, with no band of another colour', function () {
         $html = $this->get('/')->getContent();
         preg_match('/<footer[^>]*>/', $html, $tag);
 
-        expect(substr_count($html, 'data-bs-theme="dark"'))->toBe(1)
-            ->and($tag[0])->toContain('data-bs-theme="dark"');
-    });
-
-    it('keeps every family tile on one baseline', function () {
-        makeProductType('Caixa');
-
-        $this->get('/')->assertSee('--bs-aspect-ratio: 125%', false);
+        expect($html)->not->toContain('data-bs-theme="dark"')
+            ->not->toContain('bg-body-secondary')
+            ->and($tag[0])->toContain('store-footer');
     });
 
     it('shows the contact values, not just the labels', function () {
@@ -174,26 +172,38 @@ describe('the landing page', function () {
             ->not->toContain('https://www.instagram.com');
     });
 
-    // The icons carry the labels for the eye; the spans carry them for a screen reader.
+    // Each row names its way over the value, for the eye and a screen reader alike.
     it('names every way to reach the shop', function () {
         $footer = contactsSection();
 
         foreach (['E-mail', 'WhatsApp', 'Facebook', 'Instagram'] as $label) {
-            expect($footer)->toContain("<span class=\"visually-hidden\">{$label}:</span>");
+            expect($footer)->toContain("<span class=\"list-row-sub\">{$label}</span>");
         }
         expect(contactsVisibleText($footer))->toContain('Fale connosco')->toContain('Siga-nos')->toContain('Viana do Castelo');
     });
 
-    it('links the address to the map', function () {
-        expect(contactsSection())->toContain('https://maps.app.goo.gl/bAYkhcE3gvaKDw5W9')->toContain('rel="noopener"');
+    // Both drew the same at-sign once, so the two networks looked alike.
+    it('marks Instagram and Facebook with their own brand icons', function () {
+        $footer = contactsSection();
+
+        expect($footer)->toContain('lucide.svg#brand-instagram')->toContain('lucide.svg#brand-facebook')
+            ->not->toContain('lucide.svg#at-sign')
+            ->and(file_get_contents(public_path('static/icons/lucide.svg')))
+            ->toContain('<symbol id="brand-instagram"')->toContain('<symbol id="brand-facebook"');
+    });
+
+    // The address is a tile like the other contacts, the whole tile the map link.
+    it('links the address tile to the map', function () {
+        expect(contactsSection())->toMatch('~<a class="list-row" href="https://maps.app.goo.gl/bAYkhcE3gvaKDw5W9" target="_blank" rel="noopener">\s*<span class="disc[^>]*><svg[^>]*><use href="/static/icons/lucide.svg#map-pin">~')
+            ->toContain('<span class="list-row-sub">Morada</span>');
     });
 
     // PUT is a full replacement, so omitting maps_url is how it is cleared.
-    it('renders the address as plain text without a map link', function () {
+    it('renders the address as a plain tile without a map link', function () {
         $this->putJson('/api/contacts/', ['address' => 'Viana do Castelo']);
 
         expect(contactsSection())->not->toContain('maps.app.goo.gl')
-            ->not->toContain('Ver no mapa')
+            ->toMatch('~<div class="list-row">\s*<span class="disc[^>]*><svg[^>]*><use href="/static/icons/lucide.svg#map-pin">~')
             ->toContain('Viana do Castelo');
     });
 
@@ -206,7 +216,7 @@ describe('the landing page', function () {
     });
 
     it('shows the logo in the navbar', function () {
-        $this->get('/')->assertSee('img/logo.png', false)->assertSee('navbar-brand', false)->assertSee('font-display', false);
+        $this->get('/')->assertSee('img/logo.png', false)->assertSee('navbar-brand', false);
     });
 
     it('renders the contact details', function () {
@@ -214,26 +224,6 @@ describe('the landing page', function () {
             ->assertSee('geral@coisascomgosto.pt', false)
             ->assertSee('wa.me/939320334', false)
             ->assertSee('facebook.com/coisascomgosto.vianadocastelo', false);
-    });
-
-    it('lists the product types', function () {
-        makeProductType('Caixa redonda');
-
-        $this->get('/')->assertSee('Caixa redonda', false);
-    });
-
-    it('links each type to the filtered catalogue', function () {
-        $type = makeProductType('Moldura');
-
-        $this->get('/')->assertSee("/products?type_id={$type['id']}", false);
-    });
-
-    it('links each type card from the range section', function () {
-        $type = makeProductType('Coracao');
-        $html = $this->get('/')->getContent();
-        $start = strpos($html, 'As peças');
-
-        expect(substr($html, $start, strpos($html, 'id="contacts"') - $start))->toContain("/products?type_id={$type['id']}");
     });
 
     it('omits the range section on an empty catalogue', function () {
@@ -253,9 +243,9 @@ describe('error pages', function () {
         $this->get('/not-found')->assertSee('bootstrap/bootstrap.min.css', false)->assertSee('Coisas com Gosto', false);
     });
 
-    // The shell renders; the page's JS shows the error state.
+    // The shell renders, as a 404; the page's JS shows the error state.
     it('renders the product page shell for an unknown product', function () {
-        $this->get('/products/9999')->assertOk();
+        $this->get('/products/9999')->assertNotFound()->assertSee('id="detail-error"', false);
     });
 
     it('keeps an API 404 as JSON', function () {

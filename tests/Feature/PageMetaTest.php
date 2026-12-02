@@ -7,13 +7,13 @@
 
 it('describes the home page with the shop line and the lid', function () {
     $this->get('/')->assertOk()
-        ->assertSee('<meta name="description" content="Peças que guardam a nossa terra', false)
+        ->assertSee('<meta name="description" content="Artesanato com alma minhota: madeira e tecido trabalhados um a um', false)
         ->assertSee('<meta property="og:title" content="Início · Coisas com Gosto">', false)
-        ->assertSee('<meta property="og:description" content="Peças que guardam a nossa terra', false)
+        ->assertSee('<meta property="og:description" content="Artesanato com alma minhota: madeira e tecido trabalhados um a um', false)
         ->assertSee('<meta property="og:image" content="http://localhost/static/img/hero-lid.jpg">', false)
         ->assertSee('<meta property="og:type" content="website">', false)
         ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
-        ->assertSee('<meta name="theme-color" content="#1F3864">', false);
+        ->assertSee('<meta name="theme-color" content="#F5F7FA">', false);
 });
 
 it('describes the catalogue in its own words', function () {
@@ -37,17 +37,27 @@ it('describes a piece by its name, its description and its first photograph', fu
         ->assertSee('<meta property="og:image" content="http://localhost'.$image['url'].'">', false);
 });
 
+// A shared link may carry a colour or a filter; the page it names is the one without.
+it('names its own address, without the query, as canonical and for link previews', function () {
+    signIn();
+    $product = makeProduct('Caixa Redonda');
+
+    $this->get("/products/{$product['id']}?cor=3")->assertOk()
+        ->assertSee("<link rel=\"canonical\" href=\"http://localhost/products/{$product['id']}\">", false)
+        ->assertSee("<meta property=\"og:url\" content=\"http://localhost/products/{$product['id']}\">", false);
+});
+
 it('falls back to the shop line and the lid for a piece without either', function () {
     signIn();
     $product = makeProduct('Caixa Muda', '');
 
     $this->get("/products/{$product['id']}")->assertOk()
-        ->assertSee('<meta name="description" content="Peças que guardam a nossa terra', false)
+        ->assertSee('<meta name="description" content="Artesanato com alma minhota: madeira e tecido trabalhados um a um', false)
         ->assertSee('<meta property="og:image" content="http://localhost/static/img/hero-lid.jpg">', false);
 });
 
-it('keeps the page for a piece that does not exist', function () {
-    $this->get('/products/9999')->assertOk()
+it('keeps the page for a piece that does not exist, answered as not found', function () {
+    $this->get('/products/9999')->assertNotFound()
         ->assertSee('<title>Peça · Coisas com Gosto</title>', false)
         ->assertSee('id="detail-error"', false);
 });

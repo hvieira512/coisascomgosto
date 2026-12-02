@@ -1,144 +1,261 @@
 /*
- * Design tokens. Loaded after bootstrap.min.css so it can retint Bootstrap
- * through its own custom properties — no Sass build.
+ * Design tokens and the shared components. Loaded after bootstrap.min.css so it
+ * can retint Bootstrap through its own custom properties — no Sass build.
  *
- * White and blue, as the logo: a white disc, a thin blue ring, a blue line
- * drawing. Blue is sampled from the logo: #4472C4 = hsl(218, 52%, 52%). The
- * gold comes from the photographs of the pieces, never from the stylesheet.
+ * Warm paper underneath, white borderless cards on top, the brand's navy for
+ * what carries weight. No shadows anywhere. The gold comes from the photographs
+ * of the pieces, never from the stylesheet.
  */
+
+@font-face {
+    font-family: "DM Sans";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 1000;
+    src: url(/static/fonts/dm-sans-latin-opsz-normal.woff2) format("woff2-variations");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "DM Sans";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 1000;
+    src: url(/static/fonts/dm-sans-latin-ext-opsz-normal.woff2) format("woff2-variations");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
 :root {
     color-scheme: light;
 
-    --ccg-blue-50: #EFF3FA;
-    --ccg-blue-100: #DCE4F3;
-    --ccg-blue-200: #B9CAE8;
-    --ccg-blue-300: #8AA7DA;
-    --ccg-blue-400: #638ACE;
-    --ccg-blue-500: #4472C4;
-    --ccg-blue-600: #335BA2;
-    --ccg-blue-700: #294A83;
-    --ccg-blue-800: #1F3864;
-    --ccg-blue-900: #162745;
+    --ccg-canvas: #F5F7FA;
+    --ccg-surface: #FFFFFF;
+    --ccg-surface-muted: #EDF1F6;
+    --ccg-surface-hover: #F9FAFC;
 
-    --ccg-white: #FFFFFF;
-    --ccg-mist: #F5F8FC;
-    --ccg-line: #DCE3EE;
-    --ccg-line-soft: #EAF0F7;
+    --ccg-ink: #1D2A3A;
+    --ccg-heading: #1F3864;
+    --ccg-ink-muted: #556575;
+    --ccg-line: #E3E8EF;
+    --ccg-line-control: #7D8796;
 
-    /* 15.6:1, 6.7:1 and 4.6:1 on white. The faint one is for labels on white
-       only; on the mist it drops under 4.5. */
-    --ccg-ink: #1C2430;
-    --ccg-ink-soft: #525D6B;
-    --ccg-ink-faint: #6B7684;
+    --ccg-primary: #1F3864;
+    --ccg-primary-hover: #182C4F;
+    --ccg-accent: #3A64B0;
+    /* The logo's blue: borderline for small text, so only for large brand moments. */
+    --ccg-brand: #4472C4;
+    --ccg-calm: #E6ECF6;
+    --ccg-calm-hover: #D6E0F0;
 
-    /* State, kept apart from the accent blue so a warning never reads as a link. */
-    --ccg-attention: #8F5F15;
-    --ccg-attention-wash: #FBF2DF;
-    --ccg-ready: #3F6B47;
-    --ccg-ready-wash: #E8F1EA;
-    --ccg-critical: #B3282D;
-    --ccg-critical-wash: #FBEAEA;
+    --ccg-attention: #F6E5D9;
+    --ccg-attention-ink: #78452C;
+    --ccg-success: #27724A;
+    --ccg-success-ink: #1F5C3B;
+    --ccg-success-soft: #E3EFE8;
+    --ccg-warning: #78452C;
+    --ccg-warning-soft: #F6E5D9;
+    --ccg-danger: #A3412B;
+    --ccg-danger-hover: #8A3523;
+    --ccg-danger-soft: #F6E1DC;
+    --ccg-scrim: rgb(29 42 58 / .4);
 
-    /* Headlines and the names of the pieces. A system stack: the project vendors
-       its assets and carries no font file. */
-    --font-display: "Iowan Old Style", "Palatino Linotype", Palatino,
-        "Book Antiqua", Georgia, serif;
-
-    /* Counts, dates and ids line up in columns. Figures only, never labels. */
-    --font-data: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+    --radius-control: 12px;
+    --radius-card: 16px;
+    --radius-sheet: 28px;
 
     --measure: 34rem;
-    --radius: 10px;
-    --radius-lg: 16px;
 
     /* ------------------------------------------------------------------
        Bootstrap retint. Everything it derives follows from these.
        ------------------------------------------------------------------ */
 
-    --bs-body-bg: var(--ccg-white);
-    --bs-body-bg-rgb: 255, 255, 255;
-    --bs-body-color: var(--ccg-ink);
-    --bs-body-color-rgb: 28, 36, 48;
-    --bs-body-line-height: 1.6;
+    --bs-font-sans-serif: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bs-body-font-family: var(--bs-font-sans-serif);
+    --bs-body-font-size: 1rem;
+    --bs-body-line-height: 1.375;
 
-    --bs-heading-color: var(--ccg-blue-800);
-    --bs-emphasis-color: var(--ccg-blue-800);
-    --bs-secondary-color: var(--ccg-ink-soft);
-    --bs-tertiary-color: var(--ccg-ink-faint);
-    --bs-secondary-bg: var(--ccg-mist);
-    --bs-secondary-bg-rgb: 245, 248, 252;
-    --bs-tertiary-bg: var(--ccg-line-soft);
-    --bs-tertiary-bg-rgb: 234, 240, 247;
+    --bs-body-bg: var(--ccg-canvas);
+    --bs-body-bg-rgb: 245, 247, 250;
+    --bs-body-color: var(--ccg-ink);
+    --bs-body-color-rgb: 29, 42, 58;
+
+    --bs-heading-color: var(--ccg-heading);
+    --bs-emphasis-color: var(--ccg-ink);
+    --bs-emphasis-color-rgb: 29, 42, 58;
+    --bs-secondary-color: var(--ccg-ink-muted);
+    --bs-secondary-color-rgb: 85, 101, 117;
+    --bs-tertiary-color: var(--ccg-ink-muted);
+    --bs-tertiary-color-rgb: 85, 101, 117;
+    --bs-secondary-bg: var(--ccg-surface-muted);
+    --bs-secondary-bg-rgb: 237, 241, 246;
+    --bs-tertiary-bg: var(--ccg-canvas);
+    --bs-tertiary-bg-rgb: 245, 247, 250;
 
     --bs-border-color: var(--ccg-line);
     --bs-border-color-translucent: var(--ccg-line);
-    --bs-border-radius: var(--radius);
-    --bs-border-radius-sm: 6px;
-    --bs-border-radius-lg: var(--radius-lg);
+    --bs-border-radius-sm: 8px;
+    --bs-border-radius: var(--radius-control);
+    --bs-border-radius-lg: var(--radius-card);
+    --bs-border-radius-xl: 24px;
+    --bs-border-radius-xxl: var(--radius-sheet);
+    --bs-box-shadow: none;
+    --bs-box-shadow-sm: none;
+    --bs-box-shadow-lg: none;
 
-    --bs-link-color: var(--ccg-blue-600);
-    --bs-link-color-rgb: 51, 91, 162;
-    --bs-link-hover-color: var(--ccg-blue-800);
+    --bs-link-color: var(--ccg-accent);
+    --bs-link-color-rgb: 58, 100, 176;
+    --bs-link-hover-color: var(--ccg-primary);
     --bs-link-hover-color-rgb: 31, 56, 100;
+    --bs-link-decoration: none;
 
-    --bs-primary: var(--ccg-blue-500);
-    --bs-primary-rgb: 68, 114, 196;
-    --bs-dark: var(--ccg-blue-800);
-    --bs-dark-rgb: 31, 56, 100;
-    --bs-danger: var(--ccg-critical);
-    --bs-danger-rgb: 179, 40, 45;
+    --bs-focus-ring-width: 2px;
+    --bs-focus-ring-opacity: 1;
+    --bs-focus-ring-color: var(--ccg-accent);
+
+    --bs-primary: var(--ccg-primary);
+    --bs-primary-rgb: 31, 56, 100;
+    --bs-primary-text-emphasis: var(--ccg-primary);
+    --bs-primary-bg-subtle: var(--ccg-calm);
+    --bs-primary-border-subtle: #C5D3EA;
+
+    --bs-secondary: var(--ccg-ink-muted);
+    --bs-secondary-rgb: 85, 101, 117;
+    --bs-secondary-text-emphasis: #3F4B59;
+    --bs-secondary-bg-subtle: var(--ccg-surface-muted);
+    --bs-secondary-border-subtle: var(--ccg-line);
+
+    --bs-info: var(--ccg-accent);
+    --bs-info-rgb: 58, 100, 176;
+    --bs-info-text-emphasis: var(--ccg-primary);
+    --bs-info-bg-subtle: var(--ccg-calm);
+    --bs-info-border-subtle: #C5D3EA;
+
+    --bs-success: var(--ccg-success);
+    --bs-success-rgb: 39, 114, 74;
+    --bs-success-text-emphasis: var(--ccg-success-ink);
+    --bs-success-bg-subtle: var(--ccg-success-soft);
+    --bs-success-border-subtle: #BFD9C9;
+
+    --bs-warning: var(--ccg-warning);
+    --bs-warning-rgb: 120, 69, 44;
+    --bs-warning-text-emphasis: var(--ccg-attention-ink);
+    --bs-warning-bg-subtle: var(--ccg-warning-soft);
+    --bs-warning-border-subtle: #E8CBB6;
+
+    --bs-danger: var(--ccg-danger);
+    --bs-danger-rgb: 163, 65, 43;
+    --bs-danger-text-emphasis: var(--ccg-danger-hover);
+    --bs-danger-bg-subtle: var(--ccg-danger-soft);
+    --bs-danger-border-subtle: #E8C0B6;
+
+    --bs-light: var(--ccg-canvas);
+    --bs-light-rgb: 245, 247, 250;
+    --bs-dark: var(--ccg-ink);
+    --bs-dark-rgb: 29, 42, 58;
+
+    --bs-form-valid-color: var(--ccg-success);
+    --bs-form-valid-border-color: var(--ccg-success);
+    --bs-form-invalid-color: var(--ccg-danger);
+    --bs-form-invalid-border-color: var(--ccg-danger);
 }
 
 /* The one deep band — the contacts at the foot of the landing page — as
-   Bootstrap's own inversion in the logo's navy, so everything inside it is built
+   Bootstrap's own inversion in the brand navy, so everything inside it is built
    from bg-body, text-body-secondary and border-top with nothing to override. */
 [data-bs-theme="dark"] {
-    --bs-body-bg: var(--ccg-blue-800);
+    --bs-body-bg: var(--ccg-primary);
     --bs-body-bg-rgb: 31, 56, 100;
     --bs-body-color: #FFFFFF;
     --bs-body-color-rgb: 255, 255, 255;
     --bs-emphasis-color: #FFFFFF;
-    --bs-secondary-color: rgba(255, 255, 255, .74);
-    --bs-tertiary-color: rgba(255, 255, 255, .6);
-    --bs-secondary-bg: var(--ccg-blue-700);
-    --bs-tertiary-bg: var(--ccg-blue-600);
+    --bs-secondary-color: rgba(255, 255, 255, .78);
+    --bs-tertiary-color: rgba(255, 255, 255, .7);
+    --bs-secondary-bg: #2A4675;
+    --bs-tertiary-bg: #2A4675;
     --bs-heading-color: #FFFFFF;
     --bs-border-color: rgba(255, 255, 255, .16);
     --bs-border-color-translucent: rgba(255, 255, 255, .16);
-    --bs-link-color: var(--ccg-blue-200);
-    --bs-link-color-rgb: 185, 202, 232;
-    --bs-link-hover-color: var(--ccg-blue-100);
-    --bs-link-hover-color-rgb: 220, 228, 243;
+    --bs-link-color: #C5D3EA;
+    --bs-link-color-rgb: 197, 211, 234;
+    --bs-link-hover-color: #FFFFFF;
+    --bs-link-hover-color-rgb: 255, 255, 255;
+    --bs-focus-ring-color: #C5D3EA;
 }
 
 body {
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6 {
     font-weight: 700;
-    letter-spacing: -.02em;
 }
 
-/* Almost nothing here is a link in prose: cards, rows, nav items. Colour carries
-   the affordance; the few links inside prose bring their own rule. */
+/* The type scale: display 40/46, head 28/32, title 20/26. */
+h1, .h1 { font-size: 2.5rem; line-height: 1.15; letter-spacing: -.015em; }
+h2, .h2 { font-size: 1.75rem; line-height: 1.143; }
+h3, .h3 { font-size: 1.25rem; line-height: 1.3; }
+h4, .h4, h5, .h5, h6, .h6 { font-size: 1rem; line-height: 1.375; }
+
+/* Vertical rhythm for a full-width band. */
+.section {
+    padding: 3rem 1.25rem;
+}
+
+.section.is-medium {
+    padding: 9rem 1.25rem;
+}
+
+@media (min-width: 992px) {
+    .section {
+        padding: 4rem 3rem;
+    }
+
+    .section.is-medium {
+        padding: 9rem 4.5rem;
+    }
+}
+
+/* Bootstrap's font-size utilities stop at 1rem. */
+.fs-7 { font-size: .875rem; }
+.fs-8 { font-size: .75rem; }
+
+.measure {
+    max-width: var(--measure);
+}
+
+/* Counts, dates and ids line up in columns. */
+.tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+/* The label over a heading: label 14/500 muted, never spaced capitals. */
+.eyebrow {
+    font-size: .875rem;
+    line-height: 1.43;
+    font-weight: 500;
+    color: var(--bs-secondary-color);
+    margin-bottom: .375rem;
+}
+
 a {
     text-decoration: none;
 }
 
-/* Keyboard focus is a visible ring, not Bootstrap's 15% glow. The controls
-   named here switch the outline off themselves and glow instead, so they take
-   it back; inputs keep their glow, which the form rules below set. */
+/* Keyboard focus is one accent ring everywhere, not Bootstrap's 25% glow. The
+   controls named here switch the outline off themselves, so they take it back;
+   fields mark focus with their border instead (below). */
 :focus-visible,
 .btn:focus-visible,
 .nav-link:focus-visible,
 .btn-close:focus-visible,
 .navbar-toggler:focus-visible,
-.page-link:focus-visible {
-    outline: 2px solid var(--ccg-blue-500);
-    outline-offset: 3px;
+.page-link:focus-visible,
+.form-check-input:focus-visible,
+.dropdown-item:focus-visible {
+    outline: 2px solid var(--bs-focus-ring-color);
+    outline-offset: 2px;
     box-shadow: none;
 }
 
@@ -157,9 +274,9 @@ a {
     align-items: center;
     min-height: 44px;
     padding: 0 1rem;
-    background: var(--ccg-white);
-    color: var(--ccg-blue-800);
-    font-weight: 600;
+    background: var(--ccg-surface);
+    color: var(--ccg-heading);
+    font-weight: 700;
 }
 
 .skip-link:focus {
@@ -177,80 +294,446 @@ html {
 }
 
 /* ------------------------------------------------------------------
-   The primitives Bootstrap has no answer for.
+   Icons: Lucide symbols from /static/icons/lucide.svg, drawn by
+   <x-icon name="..."/> in Blade and icon(name) in js/core/html.js.
    ------------------------------------------------------------------ */
 
-/* A sized box for a Font Awesome glyph. */
 .icon {
+    width: 1.25em;
+    height: 1.25em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: -.25em;
+}
+
+.icon-sm { width: 1em; height: 1em; vertical-align: -.125em; }
+.icon-lg { width: 1.75rem; height: 1.75rem; }
+.icon-xl { width: 2.5rem; height: 2.5rem; stroke-width: 1.5; }
+
+/* ------------------------------------------------------------------
+   Buttons: pills, 52px, 16/700. One primary per screen; secondary is paper
+   with a hairline; link is accent text with a 44px hit area. .btn-sm is the
+   44px compact variant for dense dashboard toolbars. Busy: aria-busy="true"
+   hides the label behind a spinner, screen readers still read it.
+   ------------------------------------------------------------------ */
+
+.btn {
+    --bs-btn-padding-x: 1.5rem;
+    --bs-btn-padding-y: .5rem;
+    --bs-btn-font-size: 1rem;
+    --bs-btn-font-weight: 700;
+    --bs-btn-line-height: 1.25;
+    --bs-btn-border-radius: 999px;
+    --bs-btn-disabled-opacity: .6;
+    --bs-btn-focus-box-shadow: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
+    gap: .5rem;
+    min-height: 52px;
+}
+
+.btn:active {
+    transform: scale(.98);
+}
+
+.btn-sm {
+    --bs-btn-padding-x: 1.125rem;
+    --bs-btn-padding-y: .25rem;
+    --bs-btn-font-size: .875rem;
+    --bs-btn-border-radius: 999px;
+    min-height: 44px;
+}
+
+.btn-lg {
+    --bs-btn-font-size: 1.0625rem;
+    --bs-btn-border-radius: 999px;
+    min-height: 56px;
+}
+
+.btn-primary {
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-bg: var(--ccg-primary);
+    --bs-btn-border-color: var(--ccg-primary);
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: var(--ccg-primary-hover);
+    --bs-btn-hover-border-color: var(--ccg-primary-hover);
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-active-bg: var(--ccg-primary-hover);
+    --bs-btn-active-border-color: var(--ccg-primary-hover);
+    --bs-btn-disabled-color: #FFFFFF;
+    --bs-btn-disabled-bg: var(--ccg-primary);
+    --bs-btn-disabled-border-color: var(--ccg-primary);
+}
+
+.btn-secondary {
+    --bs-btn-color: var(--ccg-primary);
+    --bs-btn-bg: var(--ccg-canvas);
+    --bs-btn-border-color: var(--ccg-line);
+    --bs-btn-hover-color: var(--ccg-primary);
+    --bs-btn-hover-bg: var(--ccg-calm);
+    --bs-btn-hover-border-color: var(--ccg-calm);
+    --bs-btn-active-color: var(--ccg-primary);
+    --bs-btn-active-bg: var(--ccg-calm-hover);
+    --bs-btn-active-border-color: var(--ccg-calm-hover);
+    --bs-btn-disabled-color: var(--ccg-primary);
+    --bs-btn-disabled-bg: var(--ccg-canvas);
+    --bs-btn-disabled-border-color: var(--ccg-line);
+}
+
+.btn-link {
+    --bs-btn-color: var(--ccg-accent);
+    --bs-btn-hover-color: var(--ccg-primary);
+    --bs-btn-active-color: var(--ccg-primary);
+    --bs-btn-disabled-color: var(--ccg-accent);
+    --bs-btn-padding-x: .5rem;
+    min-height: 44px;
+    text-decoration: none;
+}
+
+.btn-link:hover {
+    text-decoration: underline;
+}
+
+.btn-danger {
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-bg: var(--ccg-danger);
+    --bs-btn-border-color: var(--ccg-danger);
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: var(--ccg-danger-hover);
+    --bs-btn-hover-border-color: var(--ccg-danger-hover);
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-active-bg: var(--ccg-danger-hover);
+    --bs-btn-active-border-color: var(--ccg-danger-hover);
+    --bs-btn-disabled-color: #FFFFFF;
+    --bs-btn-disabled-bg: var(--ccg-danger);
+    --bs-btn-disabled-border-color: var(--ccg-danger);
+}
+
+/* A quiet text action with a button's hit area: row actions, dismissals. */
+.btn-ghost {
+    --bs-btn-color: var(--ccg-accent);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: var(--ccg-primary);
+    --bs-btn-hover-bg: var(--ccg-calm);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-color: var(--ccg-primary);
+    --bs-btn-active-bg: var(--ccg-calm-hover);
+    --bs-btn-active-border-color: transparent;
+}
+
+/* The light-blue filled button: the menu opener, icon buttons on paper. */
+.btn-calm {
+    --bs-btn-color: var(--ccg-primary);
+    --bs-btn-bg: var(--ccg-calm);
+    --bs-btn-border-color: var(--ccg-calm);
+    --bs-btn-hover-color: var(--ccg-primary);
+    --bs-btn-hover-bg: var(--ccg-calm-hover);
+    --bs-btn-hover-border-color: var(--ccg-calm-hover);
+    --bs-btn-active-color: var(--ccg-primary);
+    --bs-btn-active-bg: var(--ccg-calm-hover);
+    --bs-btn-active-border-color: var(--ccg-calm-hover);
+}
+
+/* A round 44px button holding only an icon; it needs an aria-label. */
+.btn-icon {
+    --bs-btn-padding-x: 0;
+    --bs-btn-padding-y: 0;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+}
+
+.btn[aria-busy="true"] {
+    position: relative;
+    color: transparent !important;
+    pointer-events: none;
+}
+
+.btn[aria-busy="true"] > * {
+    visibility: hidden;
+}
+
+.btn[aria-busy="true"]::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - .6875rem);
+    left: calc(50% - .6875rem);
+    width: 1.375rem;
+    height: 1.375rem;
+    border: 2px solid var(--bs-btn-color);
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: .8s linear infinite spinner-border;
+}
+
+.btn-close {
+    --bs-btn-close-focus-shadow: none;
+    --bs-btn-close-opacity: .7;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background-color: var(--ccg-surface-muted);
+    background-size: .75rem;
+}
+
+/* ------------------------------------------------------------------
+   Fields: label above (14/500 muted), 56px box, 12px radius, line-control
+   border. Focus thickens the border to accent, no halo. Error: danger border
+   and 12px danger text below.
+   ------------------------------------------------------------------ */
+
+.form-label {
+    color: var(--ccg-ink-muted);
+    font-size: .875rem;
+    line-height: 1.43;
+    font-weight: 500;
+    margin-bottom: .375rem;
+}
+
+.form-control,
+.form-select {
+    min-height: 56px;
+    padding: .875rem 1rem;
+    font-size: 1rem;
+    color: var(--ccg-ink);
+    background-color: var(--ccg-surface);
+    border: 1px solid var(--ccg-line-control);
+    border-radius: var(--radius-control);
+}
+
+.form-select {
+    --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23556575' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='m6 9 6 6 6-6'/%3e%3c/svg%3e");
+    padding-right: 2.75rem;
+    background-position: right 1rem center;
+    background-size: 20px 20px;
+}
+
+.form-control-sm,
+.form-select-sm {
+    min-height: 44px;
+    padding-top: .5rem;
+    padding-bottom: .5rem;
+    font-size: .9375rem;
+    border-radius: var(--radius-control);
+}
+
+.form-control:focus,
+.form-select:focus {
+    outline: none;
+    border-color: var(--ccg-accent);
+    box-shadow: inset 0 0 0 1px var(--ccg-accent);
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid,
+.form-control[aria-invalid="true"],
+.form-select[aria-invalid="true"] {
+    border-color: var(--ccg-danger);
+    box-shadow: inset 0 0 0 1px var(--ccg-danger);
+    background-image: none;
+    padding-right: 1rem;
+}
+
+.form-control::placeholder {
+    color: var(--ccg-ink-muted);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+    background-color: var(--ccg-canvas);
+    opacity: .7;
+}
+
+.form-text,
+.help {
+    color: var(--ccg-ink-muted);
+    font-size: .75rem;
+    line-height: 1.33;
+    margin-top: .375rem;
+}
+
+.invalid-feedback {
+    color: var(--ccg-danger);
+    font-size: .75rem;
+    line-height: 1.33;
+    margin-top: .375rem;
+}
+
+.form-check-input {
+    border-color: var(--ccg-line-control);
+}
+
+.form-check-input:focus {
+    border-color: var(--ccg-accent);
+    box-shadow: none;
+}
+
+.form-check-input:checked {
+    background-color: var(--ccg-primary);
+    border-color: var(--ccg-primary);
+}
+
+/* A field with a leading icon (search): <div class="field-icon"><x-icon
+   name="search"/><input class="form-control"></div> */
+.field-icon {
+    position: relative;
+    color: var(--ccg-ink-muted);
+}
+
+.field-icon > .icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.field-icon > .form-control {
+    padding-left: 2.875rem;
+}
+
+/* A checkbox drawn as a 44px chip: <label class="choice-chip"><input
+   class="form-check-input" type="checkbox"> Caixa <span class="count">4</span></label> */
+.choice-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 44px;
+    padding: 0 1rem 0 .75rem;
+    border: 1px solid var(--ccg-line);
+    border-radius: 999px;
+    background: var(--ccg-surface);
+    color: var(--ccg-ink);
+    font-size: .875rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.choice-chip .form-check-input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
     flex: none;
 }
 
-.icon.is-small {
-    width: 1rem;
-    height: 1rem;
-    font-size: .85em;
+.choice-chip:has(:checked) {
+    background: var(--ccg-calm);
+    border-color: var(--ccg-calm);
+    color: var(--ccg-primary);
 }
 
-.btn .icon:not(:only-child):first-child {
-    margin-right: .35rem;
+.choice-chip:has(:disabled) {
+    opacity: .55;
+    cursor: default;
 }
 
-.btn .icon:not(:only-child):last-child {
-    margin-left: .35rem;
+.choice-chip .count {
+    color: var(--ccg-ink-muted);
+    font-variant-numeric: tabular-nums;
 }
 
-/* Vertical rhythm for a full-width band. */
-.section {
-    padding: 3rem 1.5rem;
+/* ------------------------------------------------------------------
+   Cards and rows: white, 16px radius, no border, no shadow.
+   ------------------------------------------------------------------ */
+
+.card {
+    --bs-card-bg: var(--ccg-surface);
+    --bs-card-border-width: 0;
+    --bs-card-border-radius: var(--radius-card);
+    --bs-card-inner-border-radius: var(--radius-card);
+    --bs-card-spacer-x: 1rem;
+    --bs-card-spacer-y: 1rem;
+    --bs-card-cap-bg: transparent;
+    --bs-card-title-color: var(--ccg-heading);
 }
 
-.section.is-medium {
-    padding: 9rem 1.5rem;
-}
-
-@media screen and (min-width: 992px) {
-    .section {
-        padding: 4rem 3rem;
+@media (min-width: 992px) {
+    .card {
+        --bs-card-spacer-x: 1.5rem;
+        --bs-card-spacer-y: 1.5rem;
     }
-
-    .section.is-medium {
-        padding: 9rem 4.5rem;
-    }
 }
 
-/* Bootstrap's font-size utilities stop at 1rem. */
-.fs-7 {
-    font-size: .875rem;
+/* The warm highlight card, e.g. the next fair. */
+.card-attention {
+    --bs-card-bg: var(--ccg-attention);
+    --bs-card-color: var(--ccg-attention-ink);
 }
 
-.measure {
-    max-width: var(--measure);
+/* A row: <a class="list-row"> holding a .disc or an img.list-row-thumb, a
+   .list-row-body with .list-row-title and .list-row-sub, and an optional
+   trailing chevron or actions. Stack rows in .list-rows. */
+.list-rows {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
 }
 
-.font-display {
-    font-family: var(--font-display);
+.list-row {
+    display: flex;
+    align-items: center;
+    gap: .875rem;
+    min-height: 72px;
+    padding: .75rem 1rem;
+    background: var(--ccg-surface);
+    border-radius: var(--radius-card);
+    color: var(--ccg-ink);
 }
 
-/* The small blue label over a heading, on both halves of the site. */
-.eyebrow {
-    font-size: .75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .08em;
-    color: var(--ccg-blue-700);
-    margin-bottom: .75rem;
+a.list-row:hover,
+button.list-row:hover {
+    background: var(--ccg-surface-hover);
+    color: var(--ccg-ink);
 }
 
-[data-bs-theme="dark"] .eyebrow {
-    color: var(--ccg-blue-300);
+.list-row:has(> .list-row-thumb) {
+    padding-left: .75rem;
 }
 
-/* A circle with its content centred. Callers set only size and colour. */
+.list-row-thumb {
+    width: 56px;
+    height: 56px;
+    flex: none;
+    border-radius: var(--radius-control);
+    object-fit: cover;
+}
+
+.list-row-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.list-row-title {
+    display: block;
+    font-size: 1rem;
+    line-height: 1.375;
+    font-weight: 500;
+}
+
+.list-row-sub {
+    display: block;
+    font-size: .8125rem;
+    line-height: 1.385;
+    color: var(--ccg-ink-muted);
+}
+
+.list-row > .icon:last-child {
+    color: var(--ccg-ink-muted);
+}
+
+/* ------------------------------------------------------------------
+   Discs and avatars: a circle with its content centred. .disc alone is only
+   the shape; add a size and .disc-calm (or .disc-attention). An avatar is a
+   calm disc holding an initial.
+   ------------------------------------------------------------------ */
+
 .disc {
     display: inline-flex;
     align-items: center;
@@ -259,207 +742,338 @@ html {
     flex: none;
 }
 
-/* The no-photograph tile: the piece's type icon on a wash mixed from its own
-   name. --ph-color / --ph-wash / --ph-circle are set inline per product by
-   js/store/placeholder.js. Shared, because the dashboard's table draws it too. */
+.disc-sm { width: 32px; height: 32px; font-size: .8rem; }
+.disc-md { width: 44px; height: 44px; font-size: 1rem; }
+.disc-lg { width: 64px; height: 64px; font-size: 1.4rem; }
+
+.disc-calm {
+    background: var(--ccg-calm);
+    color: var(--ccg-primary);
+    font-weight: 700;
+}
+
+.disc-attention {
+    background: var(--ccg-attention);
+    color: var(--ccg-attention-ink);
+}
+
+/* ------------------------------------------------------------------
+   Status pills: <span class="badge rounded-pill bg-success-subtle
+   text-success-emphasis">, from Bootstrap's subtle pairs (primary = calm,
+   secondary = neutral, success, warning, danger). Icon optional.
+   ------------------------------------------------------------------ */
+
+.badge {
+    --bs-badge-padding-x: .75rem;
+    --bs-badge-padding-y: 0;
+    --bs-badge-font-size: .8125rem;
+    --bs-badge-font-weight: 500;
+    --bs-badge-border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    min-height: 28px;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.badge .icon {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2;
+}
+
+/* ------------------------------------------------------------------
+   Empty state: <div class="card empty-state"> with a .disc.disc-lg.disc-calm,
+   an h2/h3 title, a muted line and one action.
+   ------------------------------------------------------------------ */
+
+.empty-state {
+    padding: 1.5rem;
+    align-items: flex-start;
+}
+
+.empty-state > .disc {
+    margin-bottom: 1rem;
+}
+
+.empty-state h2,
+.empty-state h3 {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    margin-bottom: .375rem;
+}
+
+.empty-state p {
+    color: var(--ccg-ink-muted);
+    margin-bottom: 1rem;
+}
+
+/* ------------------------------------------------------------------
+   Loading: pulsing blocks in the shape of what comes (Bootstrap's
+   placeholder-glow). White on the canvas, muted on a white card.
+   ------------------------------------------------------------------ */
+
+.placeholder {
+    background-color: var(--ccg-surface);
+    border-radius: 8px;
+    opacity: 1;
+    cursor: default;
+}
+
+.card .placeholder,
+.list-row .placeholder,
+.bg-white .placeholder {
+    background-color: var(--ccg-surface-muted);
+}
+
+.placeholder-glow .placeholder {
+    animation: ccg-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes ccg-pulse {
+    50% {
+        opacity: .5;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .placeholder-glow .placeholder {
+        animation: none;
+    }
+}
+
+/* A photograph-shaped block for a grid of pieces. */
+.placeholder-tile {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-card);
+}
+
+/* ------------------------------------------------------------------
+   Overlays: sheets and dialogs over the scrim, on the canvas.
+   ------------------------------------------------------------------ */
+
+.modal-backdrop,
+.offcanvas-backdrop {
+    --bs-backdrop-bg: #1D2A3A;
+    --bs-backdrop-opacity: .4;
+    --bs-offcanvas-backdrop-bg: #1D2A3A;
+}
+
+.offcanvas-backdrop {
+    background-color: #1D2A3A;
+}
+
+.offcanvas-backdrop.show {
+    opacity: .4;
+}
+
+.modal {
+    --bs-modal-bg: var(--ccg-canvas);
+    --bs-modal-border-width: 0;
+    --bs-modal-border-radius: var(--bs-border-radius-xl);
+    --bs-modal-inner-border-radius: var(--bs-border-radius-xl);
+    --bs-modal-box-shadow: none;
+    --bs-modal-padding: 1.5rem;
+    --bs-modal-header-padding: 1.25rem 1.5rem .5rem;
+    --bs-modal-header-border-width: 0;
+    --bs-modal-footer-border-width: 0;
+    --bs-modal-title-line-height: 1.3;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ccg-heading);
+}
+
+.offcanvas,
+.offcanvas-lg,
+.offcanvas-md,
+.offcanvas-sm,
+.offcanvas-xl {
+    --bs-offcanvas-bg: var(--ccg-canvas);
+    --bs-offcanvas-border-width: 0;
+    --bs-offcanvas-box-shadow: none;
+    --bs-offcanvas-padding-x: 1.25rem;
+    --bs-offcanvas-padding-y: 1rem;
+}
+
+/* The bottom sheet: auto height, 28px top corners and a grab handle. Bootstrap
+   gives a responsive one (offcanvas-lg) max-height: 100%, hence the second selector. */
+.offcanvas-bottom,
+.offcanvas-lg.offcanvas-bottom {
+    --bs-offcanvas-height: auto;
+    max-height: 90vh;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    padding-top: .625rem;
+}
+
+.offcanvas-bottom::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 5px;
+    margin: 0 auto .25rem;
+    border-radius: 3px;
+    background: #C9C5B9;
+}
+
+.dropdown-menu {
+    --bs-dropdown-bg: var(--ccg-surface);
+    --bs-dropdown-border-color: var(--ccg-line);
+    --bs-dropdown-border-radius: var(--radius-card);
+    --bs-dropdown-inner-border-radius: calc(var(--radius-card) - 1px);
+    --bs-dropdown-box-shadow: none;
+    --bs-dropdown-padding-x: .375rem;
+    --bs-dropdown-padding-y: .375rem;
+    --bs-dropdown-item-padding-x: .875rem;
+    --bs-dropdown-item-padding-y: .625rem;
+    --bs-dropdown-item-border-radius: var(--radius-control);
+    --bs-dropdown-link-color: var(--ccg-ink);
+    --bs-dropdown-link-hover-color: var(--ccg-primary);
+    --bs-dropdown-link-hover-bg: var(--ccg-calm);
+    --bs-dropdown-link-active-color: #FFFFFF;
+    --bs-dropdown-link-active-bg: var(--ccg-primary);
+    --bs-dropdown-divider-bg: var(--ccg-line);
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    min-height: 44px;
+}
+
+/* ------------------------------------------------------------------
+   Navigation: the current page is a filled navy pill (aria-current), the
+   others turn calm on hover. Underline tabs keep Bootstrap's shape.
+   ------------------------------------------------------------------ */
+
+.nav-pills {
+    --bs-nav-pills-border-radius: 999px;
+    --bs-nav-pills-link-active-color: #FFFFFF;
+    --bs-nav-pills-link-active-bg: var(--ccg-primary);
+    --bs-nav-link-color: var(--ccg-ink);
+    --bs-nav-link-hover-color: var(--ccg-primary);
+    --bs-nav-link-padding-x: 1.125rem;
+    --bs-nav-link-font-weight: 500;
+    gap: .25rem;
+}
+
+.nav-pills .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 44px;
+}
+
+.nav-pills .nav-link:not(.active):hover {
+    background: var(--ccg-calm);
+}
+
+.nav-pills .nav-link.active {
+    font-weight: 700;
+}
+
+.nav-underline {
+    --bs-nav-underline-gap: 1.5rem;
+    --bs-nav-underline-border-width: 2px;
+    --bs-nav-underline-link-active-color: var(--ccg-heading);
+    --bs-nav-link-color: var(--ccg-ink-muted);
+    --bs-nav-link-hover-color: var(--ccg-heading);
+}
+
+.nav-underline .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+/* 44px circles, white, the current page navy. */
+.pagination {
+    --bs-pagination-padding-x: 0;
+    --bs-pagination-padding-y: 0;
+    --bs-pagination-color: var(--ccg-ink);
+    --bs-pagination-bg: var(--ccg-surface);
+    --bs-pagination-border-width: 0;
+    --bs-pagination-border-radius: 50%;
+    --bs-pagination-hover-color: var(--ccg-primary);
+    --bs-pagination-hover-bg: var(--ccg-calm);
+    --bs-pagination-focus-color: var(--ccg-primary);
+    --bs-pagination-focus-bg: var(--ccg-calm);
+    --bs-pagination-focus-box-shadow: none;
+    --bs-pagination-active-color: #FFFFFF;
+    --bs-pagination-active-bg: var(--ccg-primary);
+    --bs-pagination-disabled-color: var(--ccg-ink-muted);
+    --bs-pagination-disabled-bg: var(--ccg-surface);
+    gap: .375rem;
+}
+
+.page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-weight: 500;
+}
+
+.active > .page-link,
+.page-link.active {
+    font-weight: 700;
+}
+
+.disabled > .page-link,
+.page-link.disabled {
+    opacity: .5;
+}
+
+/* ------------------------------------------------------------------
+   The no-photograph tile: the piece's type icon on a wash mixed from its own
+   colour. --ph-color / --ph-wash / --ph-circle are set inline per product by
+   js/core/placeholder.js. Shared, because the dashboard's table draws it too.
+   ------------------------------------------------------------------ */
+
 .product-placeholder {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
     aspect-ratio: 1 / 1;
-    background: var(--ph-wash, var(--ccg-blue-50));
+    background: var(--ph-wash, var(--ccg-calm));
     container-type: inline-size;
 }
 
 .product-placeholder-circle {
     width: 34%;
     aspect-ratio: 1 / 1;
-    background: var(--ph-circle, var(--ccg-blue-100));
-    color: var(--ph-color, var(--ccg-blue-500));
+    background: var(--ph-circle, var(--ccg-calm-hover));
+    color: var(--ph-color, var(--ccg-primary));
     font-size: clamp(1rem, 8cqw, 2.4rem);
 }
 
-.product-placeholder i {
-    font-size: 1.6em;
-    line-height: 1;
-}
-
 /* ------------------------------------------------------------------
-   Components, retinted through Bootstrap's own per-component variables.
-   ------------------------------------------------------------------ */
-
-.btn {
-    --bs-btn-border-radius: var(--radius);
-    --bs-btn-font-weight: 600;
-}
-
-/* A button that is waiting on a request: keeps the label's width so the footer
-   does not jump, and reuses Bootstrap's spinner animation. */
-.btn.is-loading {
-    color: transparent !important;
-    pointer-events: none;
-    position: relative;
-}
-
-.btn.is-loading::after {
-    content: "";
-    position: absolute;
-    top: calc(50% - .5em);
-    left: calc(50% - .5em);
-    width: 1em;
-    height: 1em;
-    border: 2px solid currentcolor;
-    border-right-color: transparent;
-    border-radius: 50%;
-    color: var(--bs-btn-color);
-    animation: .75s linear infinite spinner-border;
-}
-
-/* The one solid button on a page: navy, like every primary action. */
-.btn-dark {
-    --bs-btn-bg: var(--ccg-blue-800);
-    --bs-btn-border-color: var(--ccg-blue-800);
-    --bs-btn-hover-bg: var(--ccg-blue-900);
-    --bs-btn-hover-border-color: var(--ccg-blue-900);
-    --bs-btn-active-bg: var(--ccg-blue-900);
-    --bs-btn-active-border-color: var(--ccg-blue-900);
-    --bs-btn-disabled-bg: var(--ccg-blue-800);
-    --bs-btn-disabled-border-color: var(--ccg-blue-800);
-}
-
-.btn-primary {
-    --bs-btn-bg: var(--ccg-blue-500);
-    --bs-btn-border-color: var(--ccg-blue-500);
-    --bs-btn-hover-bg: var(--ccg-blue-600);
-    --bs-btn-hover-border-color: var(--ccg-blue-600);
-    --bs-btn-active-bg: var(--ccg-blue-700);
-    --bs-btn-active-border-color: var(--ccg-blue-700);
-    --bs-btn-disabled-bg: var(--ccg-blue-500);
-    --bs-btn-disabled-border-color: var(--ccg-blue-500);
-}
-
-.btn-light {
-    --bs-btn-bg: var(--ccg-white);
-    --bs-btn-border-color: var(--ccg-line);
-    --bs-btn-color: var(--ccg-blue-800);
-    --bs-btn-hover-bg: var(--ccg-blue-50);
-    --bs-btn-hover-border-color: var(--ccg-blue-300);
-    --bs-btn-hover-color: var(--ccg-blue-800);
-    --bs-btn-active-bg: var(--ccg-blue-100);
-    --bs-btn-active-border-color: var(--ccg-blue-300);
-    --bs-btn-active-color: var(--ccg-blue-800);
-}
-
-.btn-outline-secondary {
-    --bs-btn-color: var(--ccg-ink);
-    --bs-btn-border-color: var(--ccg-line);
-    --bs-btn-hover-bg: var(--ccg-mist);
-    --bs-btn-hover-border-color: var(--ccg-blue-300);
-    --bs-btn-hover-color: var(--ccg-blue-800);
-    --bs-btn-active-bg: var(--ccg-blue-50);
-    --bs-btn-active-border-color: var(--ccg-blue-300);
-    --bs-btn-active-color: var(--ccg-blue-800);
-    --bs-btn-font-weight: 500;
-}
-
-/* A plain text action, keeping a button's padding and hit area. */
-.btn-ghost {
-    --bs-btn-color: var(--ccg-blue-600);
-    --bs-btn-bg: transparent;
-    --bs-btn-border-color: transparent;
-    --bs-btn-hover-color: var(--ccg-blue-800);
-    --bs-btn-hover-bg: var(--ccg-blue-50);
-    --bs-btn-hover-border-color: transparent;
-    --bs-btn-active-color: var(--ccg-blue-800);
-    --bs-btn-active-bg: var(--ccg-blue-100);
-    --bs-btn-active-border-color: transparent;
-}
-
-.btn-danger {
-    --bs-btn-bg: var(--ccg-critical);
-    --bs-btn-border-color: var(--ccg-critical);
-    --bs-btn-hover-bg: #93202A;
-    --bs-btn-hover-border-color: #93202A;
-    --bs-btn-active-bg: #93202A;
-    --bs-btn-active-border-color: #93202A;
-}
-
-.form-control,
-.form-select {
-    border-radius: var(--radius);
-    border-color: var(--ccg-line);
-    color: var(--ccg-ink);
-}
-
-.form-control:hover:not(:focus),
-.form-select:hover:not(:focus) {
-    border-color: var(--ccg-blue-300);
-}
-
-.form-control:focus,
-.form-select:focus {
-    border-color: var(--ccg-blue-500);
-    box-shadow: 0 0 0 3px rgba(68, 114, 196, .15);
-}
-
-.form-control::placeholder {
-    color: var(--ccg-ink-faint);
-}
-
-.form-label {
-    color: var(--ccg-ink);
-    font-size: .8125rem;
-    font-weight: 600;
-    margin-bottom: .3rem;
-}
-
-.form-text,
-.help {
-    color: var(--ccg-ink-soft);
-    font-size: .8125rem;
-}
-
-.form-check-input:checked {
-    background-color: var(--ccg-blue-800);
-    border-color: var(--ccg-blue-800);
-}
-
-.card {
-    --bs-card-bg: var(--ccg-white);
-    --bs-card-border-color: var(--ccg-line);
-    --bs-card-border-radius: var(--radius);
-}
-
-.badge {
-    font-weight: 500;
-}
-
-.list-group {
-    --bs-list-group-bg: transparent;
-    --bs-list-group-border-color: var(--ccg-line-soft);
-    --bs-list-group-action-hover-bg: var(--ccg-blue-50);
-}
-
-/* ------------------------------------------------------------------
-   The colour-set badge: clipped swatches followed by the set's name, tinted in
-   the set's first colour over a pale wash of the same. The three custom
-   properties are set inline per set by js/store/color-set.js.
+   The colour-set pill: a named pill with one dot per colour, each dot over
+   the last, washed in the colour that identifies the set. --cs-bg and --cs-fg
+   are set inline per set by js/core/color-set.js.
    ------------------------------------------------------------------ */
 
 .color-set-badge {
     display: inline-flex;
     align-items: center;
-    gap: .4rem;
+    gap: 7px;
     min-width: 0;
-    height: 2em;
-    padding: 0 .75em;
-    font-size: .75rem;
-    line-height: 1.5;
+    height: 28px;
+    padding: 0 11px 0 6px;
     border-radius: 999px;
-    background-color: var(--cs-bg);
-    border: 1px solid var(--cs-border);
-    color: var(--cs-fg);
+    background-color: var(--cs-bg, var(--ccg-surface-muted));
+    color: var(--cs-fg, var(--ccg-ink));
+    font-size: .8125rem;
+    line-height: 1;
     font-weight: 500;
 }
 
@@ -475,12 +1089,12 @@ html {
 }
 
 .swatch {
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-    /* A white circle on a pale wash is only its outline, so the ring stays. */
-    border: 1px solid rgba(0, 0, 0, .2);
     display: block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    /* A white dot on a pale wash is only its outline, so the ring stays. */
+    border: 1px solid rgb(29 42 58 / .25);
 }
 
 .swatch + .swatch {
@@ -491,11 +1105,132 @@ html {
 .color-set-more {
     display: inline-flex;
     align-items: center;
-    height: 2em;
-    padding: 0 .75em;
+    height: 28px;
+    padding: 0 10px;
     border-radius: 999px;
-    font-size: .75rem;
-    background: var(--ccg-mist);
-    color: var(--ccg-ink-soft);
+    font-size: .8125rem;
+    font-weight: 500;
+    background: var(--ccg-surface);
+    color: var(--ccg-ink-muted);
     border: 1px solid var(--ccg-line);
+}
+
+/* A row-shaped block, as <x-skeleton> draws it. */
+.placeholder-row {
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+}
+
+/* An event as the home page's "Por onde andamos" draws it, and the dashboard's
+   Eventos page previews it. */
+.event-card {
+    gap: .75rem;
+    padding: 1.125rem;
+    border-radius: 20px;
+}
+
+.event-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.event-card-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.event-name {
+    margin-bottom: .125rem;
+    font-size: 1rem;
+    line-height: 1.375;
+}
+
+.event-name a {
+    color: var(--ccg-heading);
+    text-decoration-color: #B9C6DE;
+    text-underline-offset: 4px;
+}
+
+.event-name a:hover {
+    text-decoration-color: currentColor;
+}
+
+.event-place {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    font-size: .875rem;
+    line-height: 1.43;
+    font-weight: 500;
+    color: var(--ccg-ink-muted);
+}
+
+.event-times {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: .3125rem;
+    padding: .1875rem .5625rem;
+    border-radius: 999px;
+    background: var(--ccg-calm);
+    color: var(--ccg-heading);
+    font-size: .75rem;
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+.event-years {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+}
+
+.event-year {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 .75rem;
+    border: 1.5px solid var(--ccg-calm-hover);
+    border-radius: 999px;
+    background: var(--ccg-surface);
+    color: var(--ccg-heading);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.event-year-latest {
+    border-color: var(--ccg-primary);
+    background: var(--ccg-primary);
+    color: #FFFFFF;
+}
+
+.event-year-missed {
+    border-style: dashed;
+    color: var(--ccg-ink-muted);
+}
+
+.event-tag {
+    font-size: .75rem;
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--ccg-accent);
+}
+
+.event-tag-running {
+    color: var(--ccg-success-ink);
+}
+
+@media (min-width: 992px) {
+    .event-card {
+        padding: 1.375rem;
+    }
+
+    .event-name {
+        font-size: 1.0625rem;
+    }
 }

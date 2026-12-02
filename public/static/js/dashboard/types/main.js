@@ -1,130 +1,113 @@
 import { API, list, request } from "../../core/api.js";
-import { escapeHtml } from "../../core/html.js";
-import { plural, rowActions } from "../format.js";
-import { bodyOf, confirmDialog, footOf, formDialog, modal, open } from "../../core/modal.js";
+import { escapeHtml, icon } from "../../core/html.js";
+import { ProductPlaceholder } from "../../core/placeholder.js";
+import { emptyState, onRowClick, piecesCell, plural, rowMenu } from "../format.js";
+import { blockedDialog, confirmDialog, formDialog } from "../../core/modal.js";
 import { Notify } from "../../core/notify.js";
 import { mountMaterials } from "./materials.js";
 
+// The drawings a piece without a photograph can borrow, named as the owners would.
 const ICONS = [
-    "fa-box", "fa-box-archive", "fa-circle-dot", "fa-heart", "fa-image",
-    "fa-circle-notch", "fa-gift", "fa-star", "fa-wine-bottle", "fa-brush",
-    "fa-scroll", "fa-key", "fa-magnet", "fa-tag",
+    ["box", "Caixa"], ["archive", "Arca"], ["circle-dot", "Círculo"], ["heart", "Coração"],
+    ["image", "Moldura"], ["flower-2", "Bastidor"], ["gift", "Presente"], ["star", "Estrela"],
+    ["bottle-wine", "Garrafa"], ["brush", "Pincel"], ["scroll", "Pergaminho"], ["key", "Chave"],
+    ["magnet", "Íman"], ["tag", "Etiqueta"],
 ];
 
 let types = [];
 
 // The photograph is one of the type's own pieces, borrowed the way the shop's
-// family tiles borrow it. Without one the type falls back to the drawing it lends
-// its unphotographed pieces, which is the next-best thing it has.
+// family tiles borrow it. Without one the type shows the drawing it lends.
 function typeRow(type) {
     const pieces = type.pieces ?? 0;
-    const icon = type.icon || "fa-tag";
-
-    const art = type.image
-        ? `<img class="dash-thumb" src="${escapeHtml(type.image.url)}"
-                alt="${escapeHtml(type.image.alt || type.name)}">`
-        : `<span class="disc dash-type-icon">
-             <i class="fa-solid ${escapeHtml(icon)}"></i>
-           </span>`;
+    const drawing = icon(type.icon || "tag");
 
     return `
-      <tr data-type-id="${type.id}">
-        <td class="dash-col-thumb">${art}</td>
-        <td class="dash-col-name">
-          <p class="fw-medium mb-0">${escapeHtml(type.name)}</p>
-          <p class="help mb-0">${escapeHtml(type.description ?? "—")}</p>
-        </td>
-        <td data-label="Sem fotografia mostra">
-          <span class="d-inline-flex align-items-center gap-2">
-            <span class="disc dash-type-icon is-small">
-              <i class="fa-solid ${escapeHtml(icon)}"></i>
-            </span>
-            <span class="data text-body-secondary">${escapeHtml(icon)}</span>
-          </span>
-        </td>
-        <td class="dash-col-photos" data-label="Peças">
-          ${pieces
-              ? `<span class="data text-body-secondary">${plural(pieces, "peça", "peças")}</span>`
-              : `<span class="badge rounded-pill chip is-quiet">Sem peças</span>`}
-        </td>
-        <td class="dash-col-actions">${rowActions("type", type.id, type.name)}
-        </td>
-      </tr>`;
+      <li class="dash-row" data-type-id="${type.id}">
+        ${type.image
+            ? `<img class="dash-row-thumb" src="${escapeHtml(type.image.url)}" alt="">`
+            : `<span class="dash-row-thumb d-inline-flex align-items-center justify-content-center fs-4">${drawing}</span>`}
+        <div class="min-w-0">
+          <span class="dash-row-name">${escapeHtml(type.name)}</span>
+          ${type.description ? `<span class="dash-row-sub">${escapeHtml(type.description)}</span>` : ""}
+        </div>
+        <div class="dash-row-wide"><span class="dash-type-icon" title="Sem fotografia, as peças mostram este desenho">${drawing}</span></div>
+        <div class="dash-row-cell text-body">${piecesCell(pieces)}</div>
+        ${rowMenu("type", type.id, type.name, {
+            deleteLabel: "Apagar tipo…",
+            deleteNote: pieces ? `tem ${plural(pieces, "peça", "peças")}` : "",
+        })}
+      </li>`;
 }
 
-// The count comes with the type, from the same query the shop's landing page
-// asks. It used to be counted in the browser over every product, which the
-// hundred-product page limit would eventually have made quietly wrong.
+// The count comes with the type, from the same query the shop's landing page asks.
 async function loadTypes() {
-    const all = await list(API.productTypes.list, "product_types",
-                           { fallback: "Erro ao carregar os tipos." });
-    types = all;
+    types = await list(API.productTypes.list, "product_types",
+                       { fallback: "Erro ao carregar os tipos." });
 
-    const rows = all.map(typeRow);
+    document.getElementById("type-rows").innerHTML = types.length
+        ? types.map(typeRow).join("")
+        : emptyState({
+            icon: "shapes",
+            title: "Ainda sem tipos",
+            text: "Cada peça precisa de um. Crie o primeiro com «Novo tipo».",
+        });
 
-    document.getElementById("type-rows").innerHTML = rows.length
-        ? rows.join("")
-        : `<tr><td colspan="5" class="text-center text-body-secondary py-5">
-             Ainda não há tipos. Cada peça precisa de um.</td></tr>`;
-
-    const pieces = all.reduce((total, type) => total + (type.pieces ?? 0), 0);
+    const pieces = types.reduce((total, type) => total + (type.pieces ?? 0), 0);
     document.getElementById("type-count").textContent =
-        `${plural(all.length, "tipo", "tipos")} · ${plural(pieces, "peça", "peças")}`;
+        `${plural(types.length, "tipo", "tipos")} · ${plural(pieces, "peça", "peças")}`;
 }
 
 const findType = (id) => types.find((type) => type.id === Number(id)) ?? null;
 
+const iconChoice = (value, label, chosen) => `
+    <input class="btn-check" type="radio" name="icon" id="tf-icon-${value || "guess"}" value="${value}"
+           ${chosen ? "checked" : ""}>
+    <label class="btn btn-icon" for="tf-icon-${value || "guess"}" title="${label}">
+      ${value ? icon(value) : icon("search")}<span class="visually-hidden">${label}</span>
+    </label>`;
+
 function typeForm(type = null) {
-    const iconOptions = ICONS.map((icon) =>
-        `<option value="${icon}"${type?.icon === icon ? " selected" : ""}>${icon}</option>`
-    ).join("");
+    const current = type?.icon ?? "";
 
     return `
     <form id="type-form" data-type-id="${type?.id ?? ""}">
       <div class="mb-3">
-        <label class="form-label fs-7" for="tf-name">Nome</label>
+        <label class="form-label" for="tf-name">Nome</label>
         <input class="form-control" id="tf-name" name="name" required
                value="${escapeHtml(type?.name ?? "")}" placeholder="Caixa">
-        <p class="help mb-0">
-          A família da peça. A forma vai no nome da peça — "Caixa rectangular".
-        </p>
+        <p class="help mb-0">A família da peça. A forma vai no nome da peça — "Caixa rectangular".</p>
       </div>
 
       <div class="mb-3">
-        <label class="form-label fs-7" for="tf-description">Descrição</label>
+        <label class="form-label" for="tf-description">Descrição</label>
         <textarea class="form-control" id="tf-description" name="description" rows="2"
-                  placeholder="O que é esta família de peças."
-                  >${escapeHtml(type?.description ?? "")}</textarea>
+                  placeholder="O que é esta família de peças.">${escapeHtml(type?.description ?? "")}</textarea>
       </div>
 
-      <div>
-        <label class="form-label fs-7" for="tf-icon">Ícone</label>
-        <select class="form-select" id="tf-icon" name="icon">
-          <option value="">Adivinhar pelo nome</option>
-          ${iconOptions}
-        </select>
-        <p class="help mb-0">
-          Desenhado nas peças sem fotografia. <span id="tf-icon-preview"></span>
-        </p>
-      </div>
+      <fieldset>
+        <legend class="form-label">O desenho das peças sem fotografia</legend>
+        <div class="dash-icon-choices" role="radiogroup">
+          ${iconChoice("", "Adivinhar pelo nome", !current)}
+          ${ICONS.map(([value, label]) => iconChoice(value, label, current === value)).join("")}
+        </div>
+        <p class="help mb-0" id="tf-icon-label"></p>
+      </fieldset>
     </form>`;
 }
 
-function wireIconPreview(modalId) {
-    const select = modal(modalId).querySelector("#tf-icon");
-    const preview = modal(modalId).querySelector("#tf-icon-preview");
-
+function wireIconLabel(dialog) {
+    const label = dialog.querySelector("#tf-icon-label");
     const draw = () => {
-        preview.innerHTML = select.value
-            ? `<span class="icon"><i class="fa-solid ${escapeHtml(select.value)}"></i></span>`
-            : "";
+        const chosen = dialog.querySelector('[name="icon"]:checked');
+        label.textContent = dialog.querySelector(`label[for="${chosen.id}"]`).title;
     };
-    select.addEventListener("change", draw);
+    dialog.querySelector(".dash-icon-choices").addEventListener("change", draw);
     draw();
 }
 
-function payloadFrom(modalId) {
-    const form = modal(modalId).querySelector("#type-form");
+function payloadFrom(dialog) {
+    const form = dialog.querySelector("#type-form");
     const payload = Object.fromEntries(
         [...new FormData(form)].map(([field, raw]) => [field, raw.trim()]).filter(([, value]) => value)
     );
@@ -138,9 +121,9 @@ function openTypeForm({ modalId, type = null }) {
         id: modalId,
         body: typeForm(type),
         submitLabel: type ? "Guardar alterações" : "Criar tipo",
-        afterRender: () => wireIconPreview(modalId),
-        onSubmit: async () => {
-            const { id, payload } = payloadFrom(modalId);
+        afterRender: wireIconLabel,
+        onSubmit: async (dialog) => {
+            const { id, payload } = payloadFrom(dialog);
             return request(id ? API.productTypes.update(id) : API.productTypes.create,
                            { method: id ? "PUT" : "POST", body: payload,
                              fallback: "Não foi possível guardar." });
@@ -157,23 +140,31 @@ async function openDeleteType(id) {
     const pieces = type.pieces ?? 0;
 
     if (pieces) {
-        bodyOf("deleteTypeModal").innerHTML = `
-            <p><strong>${escapeHtml(type.name)}</strong> ainda tem
-               ${plural(pieces, "peça", "peças")}.</p>
-            <p class="text-body-secondary fs-7 mt-2">
-              Cada peça tem de ter um tipo, por isso este não pode ser apagado.
-              Mude essas peças para outro tipo primeiro, no separador Produtos.
-            </p>`;
-        footOf("deleteTypeModal").innerHTML = `
-            <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Fechar</button>
-            <a class="btn btn-dark" href="/dashboard/products?tipo=${type.id}">Ver as peças</a>`;
-        open("deleteTypeModal");
+        const { products } = await request(API.products.list, {
+            params: { type_id: type.id, limit: 4 }, partial: true,
+        });
+        const thumbs = products.map((product) => product.primary_image
+            ? `<img src="${escapeHtml(product.primary_image.url)}" alt="">`
+            : ProductPlaceholder.markup(product)).join("");
+
+        blockedDialog({
+            id: "deleteTypeModal",
+            title: `${type.name} ainda tem ${plural(pieces, "peça", "peças")}`,
+            body: `<p class="text-body-secondary mb-0">Cada peça tem de ter um tipo, por isso este
+                     não pode ser apagado. Mude essas peças para outro tipo primeiro.</p>
+                   <div class="dash-confirm-thumbs" aria-hidden="true">${thumbs}</div>`,
+            actionLabel: `Ver ${pieces === 1 ? "a peça" : `as ${pieces} peças`}`,
+            actionHref: `/dashboard/products?tipo=${type.id}`,
+        });
         return;
     }
 
     confirmDialog({
         id: "deleteTypeModal",
-        body: `<p>Apagar <strong>${escapeHtml(type.name)}</strong>?</p>`,
+        title: "Apagar este tipo?",
+        body: `<p class="mb-0">Apagar <strong>${escapeHtml(type.name)}</strong>. Não tem peças, por
+                 isso nada mais muda.</p>`,
+        confirmLabel: "Apagar tipo",
         onConfirm: () => request(API.productTypes.delete(id),
                                  { method: "DELETE", fallback: "Não foi possível apagar." }),
         success: "Tipo apagado.",
@@ -181,20 +172,9 @@ async function openDeleteType(id) {
     });
 }
 
-document.getElementById("type-rows").addEventListener("click", (event) => {
-    const trigger = event.target.closest("[data-type-action]");
-    if (trigger) {
-        const { typeAction: action, typeId: id } = trigger.dataset;
-
-        if (action === "edit") openTypeForm({ modalId: "editTypeModal", type: findType(id) });
-        if (action === "delete") openDeleteType(id);
-        return;
-    }
-
-    const row = event.target.closest("tr[data-type-id]");
-    if (row) {
-        openTypeForm({ modalId: "editTypeModal", type: findType(row.dataset.typeId) });
-    }
+onRowClick(document.getElementById("type-rows"), "type", {
+    edit: (id) => openTypeForm({ modalId: "editTypeModal", type: findType(id) }),
+    delete: (id) => openDeleteType(id).catch((error) => Notify.error(error.message)),
 });
 
 document.getElementById("new-type").addEventListener("click", () =>

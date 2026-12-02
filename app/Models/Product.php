@@ -112,6 +112,35 @@ class Product extends Model
     }
 
     /**
+     * The newest pieces with a photograph, loaded with what a card shows. A
+     * piece keeps no timestamps, so the newest is the highest id.
+     */
+    public static function showcase(int $limit): EloquentCollection
+    {
+        return self::query()->photographed()
+            ->with(['type', 'variants.colorSet.colors', 'variants.images'])
+            ->orderByDesc('id')->limit($limit)->get();
+    }
+
+    /** Other photographed pieces offered in a colour set of the collection, newest first, loaded for a card. */
+    public static function alongside(int $collectionId, int $exceptId, int $limit): EloquentCollection
+    {
+        return self::query()->photographed()->whereKeyNot($exceptId)
+            ->whereExists(fn ($q) => $q->select(DB::raw(1))->from('product_variants as v')
+                ->join('collection_color_sets as ccs', 'ccs.color_set_id', '=', 'v.color_set_id')
+                ->whereColumn('v.product_id', 'products.id')
+                ->where('ccs.collection_id', $collectionId))
+            ->with(['type', 'variants.colorSet.colors', 'variants.images'])
+            ->orderByDesc('id')->limit($limit)->get();
+    }
+
+    /** The colourway a card shows: the first one with a photograph. */
+    public function coverVariant(): ?ProductVariant
+    {
+        return $this->variants->first(fn (ProductVariant $variant) => $variant->images->isNotEmpty());
+    }
+
+    /**
      * Sets `collectionRefs` on each product: the collections that gather the
      * colour sets it is offered in, by name, each once.
      */

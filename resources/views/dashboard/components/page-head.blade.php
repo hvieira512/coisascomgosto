@@ -1,18 +1,20 @@
-{{-- With $buttonId, the header carries the page's one action and a count line the page's script fills. --}}
-<header class="d-flex flex-wrap align-items-end justify-content-between gap-4 pb-3 mb-4 border-bottom">
-    <div>
-        <p class="eyebrow">{{ $eyebrow }}</p>
-        <h1 class="font-display dash-title mb-0">{{ $title }}</h1>
-        @isset($buttonId)
-        <p class="text-body-secondary mt-2 mb-0" id="{{ $countId }}">—</p>
+{{-- With $countId the line under the title is the page script's to fill; with $buttonId the head carries the page's one action. --}}
+<header class="dash-head">
+    <div class="dash-head-text">
+        <p class="eyebrow d-none d-lg-block mb-1">{{ $eyebrow }}</p>
+        <h1 class="dash-title">{{ $title }}</h1>
+        @isset($countId)
+        <p class="dash-head-line" id="{{ $countId }}" aria-live="polite">&nbsp;</p>
         @elseif (! empty($subtitle))
-        <p class="text-body-secondary mt-2 mb-0">{{ $subtitle }}</p>
+        <p class="dash-head-line">{{ $subtitle }}</p>
         @endisset
     </div>
     @isset($buttonId)
-    <button class="btn btn-dark" id="{{ $buttonId }}">
-        <span class="icon"><i class="fa-solid {{ $icon ?? 'fa-plus' }}"></i></span>
-        <span>{{ $buttonLabel }}</span>
+    <button class="btn btn-primary dash-head-action" id="{{ $buttonId }}">
+        <x-icon name="plus"/><span class="d-none d-sm-inline">{{ $buttonLabel }}</span><span class="d-sm-none">{{ Str::before($buttonLabel, ' ') }}</span>
     </button>
     @endisset
+    <button class="disc disc-md disc-calm border-0 d-lg-none dash-head-account" type="button"
+            data-bs-toggle="offcanvas" data-bs-target="#moreSheet"
+            aria-label="Conta de {{ auth()->user()->username }}">{{ mb_strtoupper(mb_substr(auth()->user()->username, 0, 1)) }}</button>
 </header>

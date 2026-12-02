@@ -1,29 +1,23 @@
-const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
-                "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
 const parse = (iso) => new Date(`${iso}T00:00:00`);
 const midnight = () => new Date(new Date().toDateString());
 
-export function shortDate(iso) {
-    const date = parse(iso);
-    return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
-}
-
-export function eventDates(event) {
-    if (!event.ends_on || event.ends_on === event.starts_on) {
-        return shortDate(event.starts_on);
-    }
-
+/** The days in large type and the month under them: "7–23" over "Ago 2026". */
+export function dateParts(event) {
     const from = parse(event.starts_on);
-    const to = parse(event.ends_on);
+    const to = parse(event.ends_on || event.starts_on);
 
-    if (from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear()) {
-        return `${from.getDate()} – ${to.getDate()} ${MONTHS[to.getMonth()]} ${to.getFullYear()}`;
+    const days = from.getTime() === to.getTime() ? `${from.getDate()}` : `${from.getDate()}–${to.getDate()}`;
+    let month;
+    if (from.getFullYear() !== to.getFullYear()) {
+        month = `${MONTHS[from.getMonth()]} ${from.getFullYear()} – ${MONTHS[to.getMonth()]} ${to.getFullYear()}`;
+    } else if (from.getMonth() !== to.getMonth()) {
+        month = `${MONTHS[from.getMonth()]}–${MONTHS[to.getMonth()]} ${to.getFullYear()}`;
+    } else {
+        month = `${MONTHS[from.getMonth()]} ${from.getFullYear()}`;
     }
-    if (from.getFullYear() === to.getFullYear()) {
-        return `${from.getDate()} ${MONTHS[from.getMonth()]} – ${shortDate(event.ends_on)}`;
-    }
-    return `${shortDate(event.starts_on)} – ${shortDate(event.ends_on)}`;
+    return { days, month, year: from.getFullYear() };
 }
 
 export function eventState(event) {
@@ -32,17 +26,12 @@ export function eventState(event) {
     return parse(event.starts_on) <= today ? "running" : "upcoming";
 }
 
-export function daysUntil(event) {
-    return Math.round((parse(event.starts_on) - midnight()) / 86400000);
-}
+export function stateChip(event) {
+    const [tone, label] = {
+        past: ["badge-quiet", "Já passou"],
+        running: ["bg-success-subtle text-success-emphasis", "A decorrer"],
+        upcoming: ["bg-primary-subtle text-primary-emphasis", "Por abrir"],
+    }[eventState(event)];
 
-export function stateChip(event, { extraClass = "" } = {}) {
-    const state = eventState(event);
-    if (state === "past") return "";
-
-    const [tone, label] = state === "running"
-        ? ["is-ready", "A decorrer"]
-        : ["is-quiet", "Por abrir"];
-
-    return `<span class="badge rounded-pill chip ${tone} ${extraClass}">${label}</span>`;
+    return `<span class="badge rounded-pill ${tone}">${label}</span>`;
 }

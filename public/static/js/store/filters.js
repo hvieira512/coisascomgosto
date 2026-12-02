@@ -1,162 +1,91 @@
+// The catalogue's state lives in the query string, so a link opens the same
+// pieces and Back undoes a filter. Every group holds a list of values; `q`
+// holds at most one.
 export const StoreFilters = (function () {
-    // A `view` group says where the catalogue is open, not what it is narrowed
-    // to: it gets no badge, and "Limpar tudo" leaves it alone.
     const GROUPS = {
-        q: { label: "Pesquisa", multiple: false },
-        material_id: { label: "Material", multiple: true },
-        type_id: { label: "Tipo", multiple: true },
-        collection_id: { label: "Colecção", multiple: false, view: true },
-        all: { label: "Todas as peças", multiple: false, view: true },
+        q: "Pesquisa",
+        collection_id: "Coleção",
+        type_id: "Tipo",
+        material_id: "Material",
     };
 
-    const state = {};
+    let state = {};
+    let page = 1;
     const labels = {};
     const listeners = [];
 
-    const isMultiple = (group) => Boolean(GROUPS[group]?.multiple);
-    const isView = (group) => Boolean(GROUPS[group]?.view);
-
     function readFromUrl() {
-        Object.keys(state).forEach((key) => delete state[key]);
-
         const params = new URLSearchParams(window.location.search);
-        Object.keys(GROUPS).forEach((key) => {
-            if (isMultiple(key)) {
-                const values = params.getAll(key).filter(Boolean);
-                if (values.length) state[key] = values;
-            } else {
-                const value = params.get(key);
-                if (value) state[key] = value;
-            }
+        state = {};
+        Object.keys(GROUPS).forEach((group) => {
+            // The API ignores an id that is not a number, so a chip for one would filter nothing.
+            const valid = group === "q" ? Boolean : (v) => /^\d+$/.test(v);
+            const values = [...new Set(params.getAll(group).filter(valid))];
+            if (values.length) state[group] = group === "q" ? values.slice(0, 1) : values;
         });
+        page = Math.max(1, parseInt(params.get("page"), 10) || 1);
     }
 
-    function writeToUrl(push) {
+    function changed({ push = true } = {}) {
         const params = new URLSearchParams();
-        Object.entries(state).forEach(([key, value]) => {
-            if (Array.isArray(value)) value.forEach((v) => params.append(key, v));
-            else if (value) params.set(key, value);
-        });
+        Object.entries(state).forEach(([group, values]) => values.forEach((v) => params.append(group, v)));
+        if (page > 1) params.set("page", page);
 
         const query = params.toString();
         const url = query ? `${window.location.pathname}?${query}` : window.location.pathname;
-        if (push) window.history.pushState(null, "", url);
-        else window.history.replaceState(null, "", url);
+        window.history[push ? "pushState" : "replaceState"](null, "", url);
+        listeners.forEach((fn) => fn());
     }
 
-    // Opening a collection is a step the browser's Back should undo, so it is
-    // pushed; a filter changing in place is not.
-    function notify({ push = false } = {}) {
-        writeToUrl(push);
-        listeners.forEach((fn) => fn(active()));
-    }
+    const active = () => structuredClone(state);
 
-    function active() {
-        return Object.fromEntries(
-            Object.entries(state).filter(([, value]) =>
-                Array.isArray(value) ? value.length > 0 : value !== "" && value != null
-            )
-        );
-    }
+    const selections = () => Object.entries(state).flatMap(([group, values]) => values.map((value) => ({ group, value })));
 
-    function selections() {
-        return Object.keys(GROUPS).filter((group) => !isView(group)).flatMap((group) => {
-            const value = state[group];
-            if (!value) return [];
-            return (Array.isArray(value) ? value : [value]).map((v) => ({
-                group,
-                value: v,
-            }));
-        });
-    }
+    const isSelected = (group, value) => Boolean(state[group]?.includes(String(value)));
 
-    function isSelected(group, value) {
-        const current = state[group];
-        if (!current) return false;
-        return Array.isArray(current)
-            ? current.includes(String(value))
-            : current === String(value);
-    }
-
-    function set(group, value, label, { push = false } = {}) {
-        if (!(group in GROUPS)) return;
-
-        if (value === null || value === undefined || value === "") {
-            delete state[group];
-        } else {
-            state[group] = isMultiple(group) ? [String(value)] : String(value);
-            if (label) labels[`${group}:${value}`] = label;
-        }
-        notify({ push });
-    }
-
-    function toggle(group, value, label) {
-        if (!(group in GROUPS)) return;
-
-        if (!isMultiple(group)) {
-            set(group, isSelected(group, value) ? null : value, label);
-            return;
-        }
-
+    function toggle(group, value) {
         const wanted = String(value);
         const current = state[group] ?? [];
-        const next = current.includes(wanted)
-            ? current.filter((v) => v !== wanted)
-            : [...current, wanted];
+        const next = current.includes(wanted) ? current.filter((v) => v !== wanted) : [...current, wanted];
 
         if (next.length) state[group] = next;
         else delete state[group];
-
-        if (label) labels[`${group}:${wanted}`] = label;
-        notify();
+        page = 1;
+        changed();
     }
 
-    function clear(group, value = null) {
-        if (value === null || !isMultiple(group)) {
-            delete state[group];
-            notify();
-            return;
-        }
+    // Typing replaces the entry rather than stacking one per keystroke.
+    function search(term) {
+        if (term) state.q = [term];
+        else delete state.q;
+        page = 1;
+        changed({ push: false });
+    }
 
-        const next = (state[group] ?? []).filter((v) => v !== String(value));
-        if (next.length) state[group] = next;
-        else delete state[group];
-        notify();
+    function clearGroup(group) {
+        if (!state[group]) return;
+        delete state[group];
+        page = 1;
+        changed();
     }
 
     function clearAll() {
-        Object.keys(state).filter((key) => !isView(key)).forEach((key) => delete state[key]);
-        notify();
+        state = {};
+        page = 1;
+        changed();
     }
 
-    // Back to the collections: the place goes, the filters stay ticked.
-    function leave() {
-        Object.keys(state).filter((key) => isView(key) || key === "q").forEach((key) => delete state[key]);
-        notify({ push: true });
+    function goTo(wanted, { push = true } = {}) {
+        page = wanted;
+        changed({ push });
     }
 
-    // The browser moved through history on its own; the URL is now the truth.
     function reload() {
         readFromUrl();
-        listeners.forEach((fn) => fn(active()));
+        listeners.forEach((fn) => fn());
     }
 
-    function labelFor(group, value) {
-        if (group === "q") return value;
-        return labels[`${group}:${value}`] || `#${value}`;
-    }
-
-    function get(group) {
-        return state[group];
-    }
-
-    function onChange(fn) {
-        listeners.push(fn);
-    }
-
-    function registerLabel(group, value, label) {
-        labels[`${group}:${value}`] = label;
-    }
+    const labelFor = (group, value) => (group === "q" ? `“${value}”` : labels[`${group}:${value}`] ?? `#${value}`);
 
     readFromUrl();
 
@@ -165,15 +94,16 @@ export const StoreFilters = (function () {
         active,
         selections,
         isSelected,
-        set,
         toggle,
-        clear,
+        search,
+        clearGroup,
         clearAll,
-        leave,
+        goTo,
         reload,
-        get,
         labelFor,
-        registerLabel,
-        onChange,
+        term: () => state.q?.[0] ?? "",
+        page: () => page,
+        registerLabel: (group, value, label) => { labels[`${group}:${value}`] = label; },
+        onChange: (fn) => listeners.push(fn),
     };
 })();

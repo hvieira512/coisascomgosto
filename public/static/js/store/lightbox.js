@@ -8,15 +8,21 @@ async function measure(image) {
     });
 }
 
+// Opening waits on the library and every photograph's size, so a second tap in
+// that time would stack a second lightbox on the first.
+let open = false;
+
 export const StoreLightbox = {
     async open(images, index = 0) {
-        if (!images || images.length === 0) return;
+        if (!images || images.length === 0 || open) return;
+        open = true;
 
         // Most visits never open a photograph, so the library arrives on the first click.
-        const { default: PhotoSwipe } = await import("../../photoswipe/photoswipe.esm.min.js");
+        const { default: PhotoSwipe } = await import("../../photoswipe/photoswipe.esm.min.js")
+            .catch((error) => { open = false; throw error; });
         const sizes = await Promise.all(images.map(measure));
 
-        new PhotoSwipe({
+        const lightbox = new PhotoSwipe({
             dataSource: images.map((image, position) => ({
                 src: image.url,
                 alt: image.alt || "",
@@ -30,6 +36,8 @@ export const StoreLightbox = {
             arrowPrevTitle: "Anterior",
             arrowNextTitle: "Seguinte",
             errorMsg: "Não foi possível carregar a fotografia.",
-        }).init();
+        });
+        lightbox.on("destroy", () => { open = false; });
+        lightbox.init();
     },
 };

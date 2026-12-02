@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\StoreController;
+use App\Models\Event;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -8,6 +9,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [StoreController::class, 'home'])->name('store.home');
 Route::view('/products', 'store.products')->name('store.products');
 Route::get('/products/{product}', [StoreController::class, 'product'])->whereNumber('product')->name('store.product');
+Route::view('/terms', 'store.terms')->name('store.terms');
+Route::view('/privacy', 'store.privacy')->name('store.privacy');
 
 Route::view('/auth', 'auth.index')->middleware('guest')->name('login');
 
@@ -26,6 +29,11 @@ Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(functi
     Route::view('/home', 'dashboard.home')->name('home');
     Route::view('/products', 'dashboard.products')->name('products');
     Route::view('/events', 'dashboard.events')->name('events');
+    // The newest event as the home page's "Por onde andamos" draws it, for the Eventos page to preview.
+    Route::get('/events/preview', fn () => view('dashboard.event-preview', [
+        'editions' => Event::series()->first(),
+        'today' => now('Europe/Lisbon')->toDateString(),
+    ]))->name('events.preview');
     Route::view('/types', 'dashboard.types')->name('types');
     Route::view('/colors', 'dashboard.colors')->name('colors');
     Route::view('/collections', 'dashboard.collections')->name('collections');

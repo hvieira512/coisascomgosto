@@ -64,7 +64,7 @@ export async function mountFilters(handler) {
         });
     });
 
-    control("filter-clear").addEventListener("click", () => {
+    const clear = () => {
         Object.keys(state).forEach((key) => { state[key] = ""; });
         control("filter-q").value = "";
         ["filter-type", "filter-collection", "filter-photos"].forEach((id) => {
@@ -72,6 +72,19 @@ export async function mountFilters(handler) {
         });
         syncClearButton();
         onChange(1);
+    };
+    control("filter-clear").addEventListener("click", clear);
+
+    // The empty state's "Limpar filtros" and the head's "N sem fotografia".
+    document.addEventListener("click", (event) => {
+        if (event.target.closest("[data-clear-filters]")) clear();
+        if (event.target.closest("[data-show-missing]")) {
+            event.preventDefault();
+            state.photos = "none";
+            control("filter-photos").value = "none";
+            syncClearButton();
+            onChange(1);
+        }
     });
 
     applyUrlFilters();

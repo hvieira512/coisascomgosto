@@ -36,7 +36,7 @@ describe('products', function () {
             'name' => 'Vinho',
             'description' => 'Tinto',
             'materials' => [['id' => $material['id'], 'name' => 'Madeira']],
-            'type' => ['id' => $type['id'], 'name' => 'Caixa', 'icon' => 'fa-box'],
+            'type' => ['id' => $type['id'], 'name' => 'Caixa', 'icon' => 'box'],
             'collections' => [],
             'default_size' => null,
             'sizes' => [],

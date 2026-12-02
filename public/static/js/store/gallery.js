@@ -1,20 +1,20 @@
 import { ProductPlaceholder } from "../core/placeholder.js";
 import { escapeHtml } from "../core/html.js";
 import { StoreLightbox } from "./lightbox.js";
+import { reducedMotion } from "./motion.js";
 
 export const StoreGallery = (function () {
-    function create(root, product) {
-        const galleryEl = root.querySelector(".gallery");
+    // `shown` are the photographs the page was drawn with; render() is for a change of colour.
+    function create(root, product, shown) {
         const stage = root.querySelector("#gallery-stage");
         const stageImage = root.querySelector("#stage-image");
         const counter = root.querySelector("#stage-counter");
         const zoom = root.querySelector("#stage-zoom");
         const strip = root.querySelector("#thumb-strip");
-        const emptyNotice = root.querySelector("#gallery-empty");
         const prevButton = root.querySelector("[data-prev]");
         const nextButton = root.querySelector("[data-next]");
 
-        let images = [];
+        let images = shown;
         let index = 0;
 
         function show(next) {
@@ -27,11 +27,17 @@ export const StoreGallery = (function () {
             stageImage.alt = image.alt || "";
             counter.textContent = `${index + 1} / ${images.length}`;
 
+            const track = strip.querySelector(".strip-track");
             strip.querySelectorAll(".strip-thumb").forEach((thumb, position) => {
                 const isActive = position === index;
                 thumb.classList.toggle("is-active", isActive);
-                if (isActive) {
-                    thumb.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
+                // Scrolls the row only: scrollIntoView would also scroll the page to a strip below the fold.
+                if (isActive && track) {
+                    const offset = thumb.getBoundingClientRect().left - track.getBoundingClientRect().left;
+                    track.scrollTo({
+                        left: track.scrollLeft + offset - (track.clientWidth - thumb.offsetWidth) / 2,
+                        behavior: reducedMotion() ? "auto" : "smooth",
+                    });
                 }
             });
         }
@@ -57,13 +63,13 @@ export const StoreGallery = (function () {
             index = 0;
 
             const hasImages = images.length > 0;
-            stage.hidden = false;
-            emptyNotice.hidden = true;
 
             const existing = stage.querySelector(".product-placeholder");
             if (existing) existing.remove();
 
             stageImage.hidden = !hasImages;
+            // A placeholder has nothing to turn or enlarge, so it is no stop on the way to the colours.
+            stage.tabIndex = hasImages ? 0 : -1;
 
             if (!hasImages) {
                 prevButton.disabled = true;
@@ -73,14 +79,10 @@ export const StoreGallery = (function () {
                 strip.hidden = true;
                 strip.innerHTML = "";
 
-                if (product) {
-                    stage.insertAdjacentHTML(
-                        "afterbegin",
-                        ProductPlaceholder.markup(
-                            product, "product-placeholder--stage", variant?.color_set
-                        )
-                    );
-                }
+                stage.insertAdjacentHTML(
+                    "afterbegin",
+                    ProductPlaceholder.markup(product, "product-placeholder--stage", variant?.color_set)
+                );
                 return;
             }
 
@@ -107,10 +109,12 @@ export const StoreGallery = (function () {
         stage.addEventListener("keydown", (event) => {
             if (event.key === "ArrowLeft") show(index - 1);
             if (event.key === "ArrowRight") show(index + 1);
-            if (event.key === "Enter" || event.key === " ") openLightbox();
+            // On the stage only: Enter on an arrow is that arrow's click.
+            if ((event.key === "Enter" || event.key === " ") && event.target === stage) {
+                event.preventDefault();
+                openLightbox();
+            }
         });
-        stage.tabIndex = 0;
-        stage.setAttribute("aria-label", "Fotografias da peça: as setas mudam de fotografia, Enter amplia");
 
         const openLightbox = () => StoreLightbox.open(images, index);
 

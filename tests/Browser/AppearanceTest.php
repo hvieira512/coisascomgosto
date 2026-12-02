@@ -29,6 +29,8 @@ const APPEARANCE_PAGES = [
     'store-home' => ['/', false],
     'store-catalogue' => ['/products', false],
     'store-product' => ['/products/1', false],
+    'store-terms' => ['/terms', false],
+    'store-privacy' => ['/privacy', false],
     'auth' => ['/auth', false],
     'dash-home' => ['/dashboard/home', true],
     'dash-products' => ['/dashboard/products', true],
@@ -121,15 +123,16 @@ it('looks the way it did', function (string $name, string $label) {
         'deviceScaleFactor' => 1,
         'reducedMotion' => 'reduce',
     ]);
-    // The pages render their content from the API, the loader stays over them
-    // until the last photograph is in, and Font Awesome's kit registers its
-    // faces late and only then fetches the one in use. A fixed pause caught
-    // text under the fading loader, drawn a shade differently, and buttons
-    // without their icons; this waits for the page to settle, then for the fades.
-    $settled = "!document.getElementById('page-loader')"
+    // The pages render their content from the API over skeletons, and the
+    // font swaps in when it arrives. A fixed pause caught pulsing blocks and
+    // text in the fallback face; this waits for the page to settle, then for
+    // the fades.
+    // A full-page shot shows images a lazy loader would only fetch on scroll,
+    // so each poll turns the lazy ones the page has rendered so far eager.
+    $settled = "(document.querySelectorAll('img[loading=lazy]').forEach((image) => { image.loading = 'eager'; }), true)"
         ." && !document.querySelector('.placeholder')"
         .' && [...document.images].every((image) => image.complete)'
-        .' && [...document.fonts].some((face) => /Font Awesome/.test(face.family))'
+        ." && document.fonts.check('16px \"DM Sans\"')"
         ." && document.fonts.status === 'loaded'";
     waitUntil($page, $settled);
     $page->wait(0.5);

@@ -283,12 +283,12 @@ describe('the filters used', function () {
     it('groups them by facet and label', function () {
         analyticsRecord('filter', 0, ['facet' => 'Tipo', 'facet_label' => 'Caixa']);
         analyticsRecord('filter', 0, ['facet' => 'Tipo', 'facet_label' => 'Caixa']);
-        analyticsRecord('filter', 0, ['facet' => 'Colecção', 'facet_label' => 'Filigrana']);
+        analyticsRecord('filter', 0, ['facet' => 'Coleção', 'facet_label' => 'Filigrana']);
 
         $rows = $this->getJson(ANALYTICS_URL)->json('top_filters');
 
         expect($rows[0])->toBe(['facet' => 'Tipo', 'label' => 'Caixa', 'count' => 2])
-            ->and($rows)->toContain(['facet' => 'Colecção', 'label' => 'Filigrana', 'count' => 1]);
+            ->and($rows)->toContain(['facet' => 'Coleção', 'label' => 'Filigrana', 'count' => 1]);
     });
 });
 
