@@ -111,13 +111,50 @@ it('drifts the row of pieces once it is in view, and stops it under the pointer'
     expect($page->script("{$row}.scrollLeft"))->toBe(0);
 
     $page->script("{$row}.scrollIntoView()");
-    waitUntil($page, "{$row}.scrollLeft > 20");
+    // Far enough along that the nearest card edge is not where it stops.
+    waitUntil($page, "{$row}.scrollLeft > 400");
+    // Captured ahead of the row's own listener: where it was the moment the pointer arrived.
+    $page->script("addEventListener('pointerenter', (e) => { if (e.target === {$row}) window.arrivedAt = e.target.scrollLeft; }, true)");
     $page->hover('[data-piece-row]');
-    $page->wait(0.3);
-    $held = $page->script("{$row}.scrollLeft");
-    $page->wait(1);
+    $page->wait(1.2);
 
-    expect($page->script("{$row}.scrollLeft"))->toBe($held);
+    expect(abs($page->script("{$row}.scrollLeft") - $page->script('window.arrivedAt')))->toBeLessThanOrEqual(1);
+
+    // And it carries on from there once the pointer leaves.
+    $held = $page->script("{$row}.scrollLeft");
+    $page->hover('#h-pecas');
+    $page->wait(0.5);
+    expect($page->script("{$row}.scrollLeft"))->toBeGreaterThan($held)
+        ->toBeLessThan($held + 40);
+});
+
+it('drags the row with the mouse without opening the card it was grabbed by', function () {
+    $page = storeHomeOpen();
+    $row = "document.querySelector('[data-piece-row]')";
+    $page->script("document.querySelector('.piece-row-pause').click()");
+
+    // From the third card's middle to the first's: two cards and their gaps, 492px.
+    $page->drag('.piece-row-item:nth-child(3) .piece-card', '.piece-row-item:nth-child(1) .piece-card');
+    $page->wait(0.5);
+
+    expect(abs($page->script("{$row}.scrollLeft") - 492))->toBeLessThanOrEqual(2);
+    $page->assertPathIs('/');
+
+    // Dragged back past the start, it wraps round into the copies as the drift does.
+    $page->drag('.piece-row-item:nth-child(3) .piece-card', '.piece-row-item:nth-child(6) .piece-card');
+    $page->wait(0.5);
+    // Seven cards of 246px; 492 - 738 wraps to 1722 - 246.
+    expect(abs($page->script("{$row}.scrollLeft") - 1476))->toBeLessThanOrEqual(2);
+    $page->assertPathIs('/')->assertNoJavaScriptErrors();
+});
+
+it('opens the piece from a plain click on its card in the row', function () {
+    $page = storeHomeOpen();
+    $href = $page->script("document.querySelector('.piece-row-item:nth-child(2) .piece-card').getAttribute('href')");
+
+    $page->click('.piece-row-item:nth-child(2) .piece-card');
+
+    $page->assertPathIs($href);
 });
 
 it('starts the row still, its first card lined up under the heading', function (int $width) {
@@ -130,7 +167,7 @@ it('starts the row still, its first card lined up under the heading', function (
         ->and($page->script("document.querySelector('[data-piece-row]').scrollLeft"))->toBe(0);
 })->with([1024, 1288, 1920]);
 
-it('lets the row be scrolled by hand while it rests, snapping to a card', function () {
+it('lets the row be scrolled by hand while it rests, staying where it was put', function () {
     $page = storeHomeOpen();
     $row = "document.querySelector('[data-piece-row]')";
 
@@ -138,9 +175,19 @@ it('lets the row be scrolled by hand while it rests, snapping to a card', functi
     $page->script("{$row}.scrollLeft = 300");
     $page->wait(0.5);
 
-    // 232px cards 14px apart: the second card's edge.
-    expect($page->script("Math.round({$row}.scrollLeft)"))->toBe(246)
+    expect($page->script("Math.round({$row}.scrollLeft)"))->toBe(300)
         ->and($page->script("document.querySelector('.piece-row-pause').getAttribute('aria-pressed')"))->toBe('true');
+});
+
+it('snaps the still row to a card when scrolled by hand', function () {
+    $page = storeHomeOpen(still: true);
+    $row = "document.querySelector('[data-piece-row]')";
+
+    $page->script("{$row}.scrollLeft = 300");
+    $page->wait(0.5);
+
+    // 232px cards 14px apart: the second card's edge.
+    expect($page->script("Math.round({$row}.scrollLeft)"))->toBe(246);
 });
 
 it('repeats the row for the drift without announcing the copies', function () {
