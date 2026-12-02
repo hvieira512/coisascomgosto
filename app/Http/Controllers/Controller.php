@@ -17,7 +17,7 @@ abstract class Controller
     /**
      * The JSON body, checked against $rules. A field that is absent is fine
      * unless the rule says `present`; a field that is present must be the right
-     * type, null included — the old API's schema refused an explicit null too.
+     * type, null included.
      */
     protected function payload(Request $request, array $rules, array $messages = []): array
     {

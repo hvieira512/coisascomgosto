@@ -21,8 +21,8 @@ use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
 {
-    // The values .env.example ships. They are public, so a deployment signing
-    // with one could have its sessions and tokens forged.
+    // The value .env.example ships. It is public, so a deployment signing with
+    // it could have its sessions and tokens forged.
     private const PLACEHOLDER_SECRETS = ['dev-jwt-secret-change-me-it-is-in-the-repository'];
 
     // MySQL's ER_NO_SUCH_TABLE.

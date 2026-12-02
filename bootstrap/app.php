@@ -47,8 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api', 'api/*'));
 
-        // A malformed body is the caller's mistake: 400, as the API has always
-        // answered, rather than Laravel's 422.
+        // A malformed body is the caller's mistake: 400 rather than Laravel's 422.
         $exceptions->render(fn (ValidationException $e, Request $request) => $request->is('api/*')
             ? response()->json(['message' => 'Input payload validation failed', 'errors' => $e->errors()], 400)
             : null);
