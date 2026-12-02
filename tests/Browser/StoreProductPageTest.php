@@ -45,8 +45,8 @@ function productPageNote($page): string
 
 it('sums the piece up in one line', function () {
     productPageOpen($this->piece)
-        ->assertSeeIn('#product-summary', 'Madeira · 2 tamanhos · 2 conjuntos de cores · Preço sob consulta')
-        ->assertSeeIn('#product-type', 'Caixa')
+        ->assertSeeIn('#product-summary', '2 tamanhos · 2 conjuntos de cores · Preço sob consulta')
+        ->assertSeeIn('.piece-facts', 'Caixa')
         ->assertNoJavaScriptErrors();
 });
 
@@ -253,4 +253,21 @@ it('fits more from the same collection on a tablet, long names and all', functio
     $page->assertCount('.alongside .piece-card', 4);
 
     expect($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
+});
+
+// The pills are 32px to sit quietly in the group; a thumb still gets 44.
+it('gives each fact pill a 44px target on a phone', function () {
+    $page = productPageOpen($this->piece, 390, 844);
+    $page->script("document.querySelector('.piece-fact-value').scrollIntoView({block: 'center', behavior: 'instant'})");
+
+    $hits = $page->script(<<<'JS'
+        (() => {
+            const pill = document.querySelector('a.piece-fact-value');
+            const box = pill.getBoundingClientRect();
+            const x = box.left + box.width / 2;
+            return [box.top - 5, box.bottom + 5].map((y) => document.elementFromPoint(x, y)?.closest('a') === pill);
+        })()
+        JS);
+
+    expect($hits)->toBe([true, true]);
 });
