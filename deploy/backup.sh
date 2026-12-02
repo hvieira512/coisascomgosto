@@ -34,7 +34,7 @@ docker compose -f compose.prod.yml exec -T db sh -c \
     'MYSQL_PWD=$MYSQL_ROOT_PASSWORD exec mysqldump --single-transaction -uroot "$MYSQL_DATABASE"' > "$DIR.part/db.sql"
 tail -1 "$DIR.part/db.sql" | grep -q 'Dump completed' \
     || { echo "the database dump is incomplete" >&2; exit 1; }
-docker compose -f compose.prod.yml exec -T web tar -C /app/public/static/img -cz products collections > "$DIR.part/photos.tar.gz"
+docker compose -f compose.prod.yml exec -T web tar -C /app/public/static/img -cz products collections events > "$DIR.part/photos.tar.gz"
 rm -rf "$DIR"
 mv "$DIR.part" "$DIR"
 

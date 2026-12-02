@@ -16,7 +16,7 @@ function migrationsAll(): array
 }
 
 const MIGRATIONS_TABLES = [
-    'collection_color_sets', 'collections', 'color_set_colors', 'color_sets', 'colors', 'contacts', 'events',
+    'collection_color_sets', 'collections', 'color_set_colors', 'color_sets', 'colors', 'contacts', 'event_photos', 'events',
     'materials', 'migrations', 'product_images', 'product_materials', 'product_sizes', 'product_types',
     'product_variants', 'products', 'sizes', 'storefront_events', 'unreferenced_files', 'users',
 ];
@@ -74,7 +74,7 @@ describe('on an empty database', function () {
             [MIGRATIONS_SCRATCH],
         ))->pluck('rule', 'name');
 
-        expect($rules)->toHaveCount(17)
+        expect($rules)->toHaveCount(18)
             ->and($rules['fk_products_type'])->toBe('RESTRICT')
             ->and($rules['fk_products_default_size'])->toBe('SET NULL')
             ->and($rules['fk_product_images_variant'])->toBe('CASCADE')

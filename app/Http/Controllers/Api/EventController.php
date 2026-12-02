@@ -36,7 +36,7 @@ class EventController extends Controller
 
     public function show(int $event): EventResource
     {
-        return new EventResource($this->findOr404(Event::class, $event, 'Event'));
+        return new EventResource($this->findOr404(Event::class, $event, 'Event')->load('photos'));
     }
 
     public function update(Request $request, int $event): EventResource

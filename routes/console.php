@@ -20,13 +20,17 @@ Artisan::command('app:sweep {--days=30 : How long a file must have been unrefere
     // On PHP's clock, which is the one that marked the row; MySQL's can run
     // seconds apart. Inclusive: DATETIME keeps whole seconds, so --days=0 must
     // still reach a row marked in the current second.
-    $purged = $dryRun ? 0 : DB::table('product_images')
-        ->whereNotNull('deleted_at')
-        ->where('deleted_at', '<=', now()->subDays($days))
-        ->delete();
+    $purged = 0;
+    foreach (['product_images', 'event_photos'] as $table) {
+        $purged += $dryRun ? 0 : DB::table($table)
+            ->whereNotNull('deleted_at')
+            ->where('deleted_at', '<=', now()->subDays($days))
+            ->delete();
+    }
 
     // Removed photographs included: they are restorable, so still in use.
     $referenced = DB::table('product_images')->pluck('url')
+        ->merge(DB::table('event_photos')->pluck('url'))
         ->merge(DB::table('collections')->whereNotNull('image_url')->pluck('image_url'))
         ->all();
 

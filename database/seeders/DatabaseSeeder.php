@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
     private const CATALOGUE_TABLES = [
         'product_images', 'product_sizes', 'product_materials', 'product_variants', 'products',
         'collection_color_sets', 'color_set_colors', 'color_sets', 'colors',
-        'product_types', 'collections', 'materials', 'events',
+        'product_types', 'collections', 'materials', 'event_photos', 'events',
     ];
 
     private const MATERIALS = ['Madeira', 'Tecido', 'Pasta de modelar'];

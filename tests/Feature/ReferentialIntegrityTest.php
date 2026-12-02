@@ -27,6 +27,7 @@ const REFERENTIAL_EXPECTED_RULES = [
     'product_sizes.size_id' => 'CASCADE',
     'product_materials.product_id' => 'CASCADE',
     'product_materials.material_id' => 'CASCADE',
+    'event_photos.event_id' => 'CASCADE',
     // Deleting a piece, a colour or a size does not take the views and
     // enquiries with it: they still happened.
     'storefront_events.product_id' => 'SET NULL',

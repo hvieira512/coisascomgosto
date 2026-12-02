@@ -27,6 +27,8 @@ class Uploads
     // own photographs, and separate folders let the sweep tell the two apart.
     public const COLLECTIONS = 'static/img/collections';
 
+    public const EVENTS = 'static/img/events';
+
     public const MAX_BYTES = 5 * 1024 * 1024;
 
     // Photographs of small handmade objects; 40 megapixels is more than any of
@@ -122,7 +124,7 @@ class Uploads
         $referenced = array_flip($referenced);
         $removed = [];
 
-        foreach ([self::PRODUCTS, self::COLLECTIONS] as $folder) {
+        foreach ([self::PRODUCTS, self::COLLECTIONS, self::EVENTS] as $folder) {
             $directory = self::root()."/{$folder}";
             if (! is_dir($directory)) {
                 continue;
