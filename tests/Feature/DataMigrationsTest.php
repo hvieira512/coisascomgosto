@@ -38,6 +38,33 @@ describe('drawing the bastidor as a flower', function () {
     });
 });
 
+// It reads and writes only `facet`; facet_label has since been replaced by facet_id.
+describe('respelling the collection facet', function () {
+    beforeEach(function () {
+        DB::table('storefront_events')->insert([
+            ['kind' => 'filter', 'facet' => 'Colecção', 'created_at' => now()],
+            ['kind' => 'filter', 'facet' => 'Tipo', 'created_at' => now()],
+        ]);
+    });
+
+    $facets = fn () => DB::table('storefront_events')->orderBy('id')->pluck('facet')->all();
+
+    // Counted under the old spelling and the new, one filter would be listed twice.
+    it('moves the filters counted under the old spelling', function () use ($facets) {
+        dataMigration('2026_12_03_000001_respell_the_collection_facet')->up();
+
+        expect($facets())->toBe(['Coleção', 'Tipo']);
+    });
+
+    it('moves them back on the way down', function () use ($facets) {
+        $migration = dataMigration('2026_12_03_000001_respell_the_collection_facet');
+        $migration->up();
+        $migration->down();
+
+        expect($facets())->toBe(['Colecção', 'Tipo']);
+    });
+});
+
 // Counted under the group's label and the item's name, a rename split one
 // filter in two. The DDL ends the test's transaction, so the rows are laid
 // down after it and removed by hand.
