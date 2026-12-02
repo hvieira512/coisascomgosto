@@ -10,14 +10,15 @@
 
 @php
     $stats = [
-        ['products', 'package', 'dashboard.products'],
-        ['color_sets', 'palette', 'dashboard.colors'],
-        ['collections', 'layers', 'dashboard.collections'],
-        ['colors', null, 'dashboard.colors'],
+        ['products', 'package', 'dashboard.products', 'peças'],
+        ['color_sets', 'palette', 'dashboard.colors', 'conjuntos de cor'],
+        ['collections', 'layers', 'dashboard.collections', 'coleções'],
+        ['colors', null, 'dashboard.colors', 'cores'],
     ];
 @endphp
+{{-- The labels are there from the first paint so the tiles keep their height; home.js sets the singular. --}}
 <div class="row row-cols-2 row-cols-lg-4 g-3 mb-3" id="catalogue-line">
-    @foreach ($stats as [$key, $icon, $route])
+    @foreach ($stats as [$key, $icon, $route, $label])
     <div class="col">
         <a class="dash-stat" href="{{ route($route, absolute: false) }}" data-stat="{{ $key }}">
             @if ($icon)
@@ -25,7 +26,7 @@
             @else
             <span class="dash-stat-dots" data-stat-dots aria-hidden="true"></span>
             @endif
-            <span class="min-w-0"><b class="placeholder-glow"><span class="placeholder col-6"></span></b><span data-stat-label></span></span>
+            <span class="min-w-0"><b class="placeholder-glow"><span class="placeholder col-6"></span></b><span data-stat-label>{{ $label }}</span></span>
         </a>
     </div>
     @endforeach
@@ -44,7 +45,25 @@
                 <button class="nav-link" type="button" data-days="90" aria-pressed="false">90 dias</button>
             </div>
         </header>
-        <div id="totals"><x-skeleton :rows="2"/></div>
+        {{-- Shaped like the figures home.js draws, sparkline included, so nothing below moves when they come. --}}
+        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-2" id="totals">
+            @for ($i = 0; $i < 5; $i++)
+            <div class="col" aria-hidden="true">
+                <div class="dash-figure placeholder-glow">
+                    <span class="fs-7"><span class="placeholder col-8"></span></span>
+                    <b class="dash-figure-value"><span class="placeholder col-4"></span></b>
+                    <span class="d-block mt-auto pt-3"><span class="d-block" style="height: 36px"></span></span>
+                </div>
+            </div>
+            @endfor
+        </div>
+        <dl class="dash-defs row row-cols-1 row-cols-md-3 g-2 mb-0" id="totals-defs">
+            <div class="col"><dt>Visita</dt><dd>Alguém a abrir a loja. Conta uma vez por visita.</dd></div>
+            <div class="col"><dt>Abertura</dt><dd>A página de uma peça. Também uma vez por visita.</dd></div>
+            <div class="col"><dt>Pedido</dt><dd>Um clique em «Pedir informações».</dd></div>
+        </dl>
+        <p class="dash-defs mb-0 text-body-secondary" id="totals-none" hidden>Ainda não há nada registado.
+            A contagem começa quando alguém visitar a loja.</p>
     </div>
 </section>
 

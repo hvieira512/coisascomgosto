@@ -113,7 +113,9 @@ describe('before anything is recorded', function () {
     it('says counting has not started', function () {
         $page = homeOpen();
 
-        expect(homeText($page, '#totals'))->toContain('Ainda não há nada registado');
+        expect(homeText($page, '#totals-none'))->toContain('Ainda não há nada registado')
+            ->and($page->script("document.getElementById('totals-defs').checkVisibility()"))
+            ->toBeFalse('nothing to define before anything is counted');
         $page->assertNoJavaScriptErrors();
     });
 
@@ -256,9 +258,10 @@ describe('the figures say what they count', function () {
         homeView(homePiece());
         $page = homeOpen();
 
-        expect(homeText($page, '#totals .dash-defs'))->toContain('abrir a loja')->toContain('Pedir informações')
-            ->and($page->script("[...document.querySelectorAll('#totals .dash-defs dt')].map(e => e.textContent)"))
-            ->toBe(['Visita', 'Abertura', 'Pedido']);
+        expect(homeText($page, '#totals-defs'))->toContain('abrir a loja')->toContain('Pedir informações')
+            ->and($page->script("[...document.querySelectorAll('#totals-defs dt')].map(e => e.textContent)"))
+            ->toBe(['Visita', 'Abertura', 'Pedido'])
+            ->and($page->script("document.getElementById('totals-none').checkVisibility()"))->toBeFalse();
     });
 
     it('says since when it counts, under the title', function () {
