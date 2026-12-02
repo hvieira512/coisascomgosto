@@ -114,7 +114,11 @@ export const StoreGallery = (function () {
         stage.addEventListener("keydown", (event) => {
             if (event.key === "ArrowLeft") show(index - 1);
             if (event.key === "ArrowRight") show(index + 1);
-            if (event.key === "Enter" || event.key === " ") openLightbox();
+            // On the stage only: Enter on an arrow is that arrow's click.
+            if ((event.key === "Enter" || event.key === " ") && event.target === stage) {
+                event.preventDefault();
+                openLightbox();
+            }
         });
         stage.tabIndex = 0;
         stage.setAttribute("aria-label", "Fotografias da peça: as setas mudam de fotografia, Enter amplia");
