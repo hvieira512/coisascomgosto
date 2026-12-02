@@ -5,7 +5,7 @@
             ['Peças', 'dashboard.products', 'package'],
             ['Tipos e materiais', 'dashboard.types', 'shapes'],
             ['Cores e conjuntos', 'dashboard.colors', 'palette'],
-            ['Colecções', 'dashboard.collections', 'layers'],
+            ['Coleções', 'dashboard.collections', 'layers'],
         ],
         'Oficina' => [
             ['Eventos', 'dashboard.events', 'calendar'],

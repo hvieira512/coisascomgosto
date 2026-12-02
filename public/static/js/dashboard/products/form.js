@@ -19,7 +19,7 @@ const collectionsNote = (product) => {
 
     return `
       <div class="card p-3 mb-3">
-        <p class="eyebrow mb-1">Colecções</p>
+        <p class="eyebrow mb-1">Coleções</p>
         <p class="fw-bold mb-1">${names.length ? names.join(" · ") : "Em nenhuma"}</p>
         <p class="help mb-0">Vêm das cores desta peça. Mudam-se em
           <a href="/dashboard/colors">Cores</a>, no conjunto.</p>

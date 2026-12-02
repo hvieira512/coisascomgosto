@@ -295,6 +295,6 @@ describe('a filter', function () {
         $page->click('[data-group="collection_id"] .filter-entry:has-text("Filigrana") >> nth=0');
 
         $row = trackingOnly($page, 'filter');
-        expect([$row->facet, $row->facet_label])->toBe(['Colecção', 'Filigrana']);
+        expect([$row->facet, $row->facet_label])->toBe(['Coleção', 'Filigrana']);
     });
 });

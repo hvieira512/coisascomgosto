@@ -60,7 +60,7 @@ describe('the catalogue', function () {
         $page = homeOpen();
         waitUntil($page, "document.querySelector('[data-stat=products] b').textContent === '1'");
 
-        expect(homeText($page, '#catalogue-line'))->toContain('peça')->toContain('colecção')
+        expect(homeText($page, '#catalogue-line'))->toContain('peça')->toContain('coleção')
             ->and($page->attribute('[data-stat=products]', 'href'))->toBe('/dashboard/products')
             ->and($page->attribute('[data-stat=collections]', 'href'))->toBe('/dashboard/collections');
     });

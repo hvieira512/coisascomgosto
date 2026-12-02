@@ -11,7 +11,7 @@
         'placeholder' => 'Nome da peça'])
     @include('dashboard.components.filter', ['id' => 'filter-type', 'label' => 'Tipo',
         'options' => [['', 'Todos']]])
-    @include('dashboard.components.filter', ['id' => 'filter-collection', 'label' => 'Colecção',
+    @include('dashboard.components.filter', ['id' => 'filter-collection', 'label' => 'Coleção',
         'options' => [['', 'Todas']]])
     @include('dashboard.components.filter', ['id' => 'filter-photos', 'label' => 'Fotografias',
         'options' => [['', 'Todas'], ['none', 'Sem fotografia'], ['some', 'Com fotografia']]])
@@ -20,7 +20,7 @@
 </div>
 
 <div class="dash-rows-head" aria-hidden="true" style="--dash-cols: var(--product-cols)">
-    <span></span><span>Peça</span><span>Conjuntos de cor</span><span>Colecções</span><span>Fotografias</span><span></span>
+    <span></span><span>Peça</span><span>Conjuntos de cor</span><span>Coleções</span><span>Fotografias</span><span></span>
 </div>
 <ul class="dash-rows" id="product-list" style="--dash-cols: var(--product-cols)">
     @include('dashboard.components.rows-skeleton')

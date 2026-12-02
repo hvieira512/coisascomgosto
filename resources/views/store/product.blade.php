@@ -43,7 +43,7 @@
                 ] : null,
                 $collections ? [
                     'bookmark',
-                    count($collections) === 1 ? 'Colecção' : 'Colecções',
+                    count($collections) === 1 ? 'Coleção' : 'Coleções',
                     array_map(fn ($collection) => ["/products?collection_id={$collection['id']}", $collection['name']], $collections),
                 ] : null,
                 $product->defaultSize ? ['ruler', 'Tamanho base', [[null, $product->defaultSize->name]]] : null,
@@ -189,14 +189,14 @@
         <section class="alongside" aria-labelledby="h-alongside">
             <div class="d-flex align-items-end justify-content-between gap-3 mb-3">
                 <header>
-                    <p class="eyebrow eyebrow-accent">Colecção {{ $alongside['collection']['name'] }}</p>
-                    <h2 class="store-heading" id="h-alongside">Mais da mesma colecção</h2>
+                    <p class="eyebrow eyebrow-accent">Coleção {{ $alongside['collection']['name'] }}</p>
+                    <h2 class="store-heading" id="h-alongside">Mais da mesma coleção</h2>
                 </header>
                 <a class="btn btn-link px-0 d-none d-md-inline-flex text-nowrap" href="/products?collection_id={{ $alongside['collection']['id'] }}">
-                    Ver a colecção <x-icon name="arrow-right"/>
+                    Ver a coleção <x-icon name="arrow-right"/>
                 </a>
             </div>
-            <div class="piece-row" role="region" aria-label="Mais da mesma colecção" tabindex="0">
+            <div class="piece-row" role="region" aria-label="Mais da mesma coleção" tabindex="0">
                 <ul class="piece-row-list list-unstyled">
                     @foreach ($alongside['pieces'] as $piece)
                     @include('store.components.piece-card', ['piece' => $piece])
@@ -204,7 +204,7 @@
                 </ul>
             </div>
             <a class="btn btn-link px-0 d-md-none" href="/products?collection_id={{ $alongside['collection']['id'] }}">
-                Ver a colecção <x-icon name="arrow-right"/>
+                Ver a coleção <x-icon name="arrow-right"/>
             </a>
         </section>
         @endif

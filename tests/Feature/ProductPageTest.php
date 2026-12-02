@@ -31,7 +31,7 @@ it('draws the facts on the server', function () {
 describe('about the piece', function () {
     it('names the type, the materials and the collections as links to the catalogue', function () {
         $this->get("/products/{$this->piece['id']}")
-            ->assertSeeInOrder(['Com a filigrana na tampa.', 'Sobre a peça', 'Tipo', 'Materiais', 'Colecção'])
+            ->assertSeeInOrder(['Com a filigrana na tampa.', 'Sobre a peça', 'Tipo', 'Materiais', 'Coleção'])
             ->assertSee("<a class=\"piece-fact-value\" href=\"/products?type_id={$this->type['id']}&amp;all=1\">Caixa</a>", false)
             ->assertSee("<a class=\"piece-fact-value\" href=\"/products?material_id={$this->wood['id']}\">Madeira</a>", false)
             ->assertSee("<a class=\"piece-fact-value\" href=\"/products?collection_id={$this->filigree['id']}\">Filigrana</a>", false);
@@ -46,7 +46,7 @@ describe('about the piece', function () {
         $bare = makeProduct('Peça Simples', '', $this->type['id'], []);
 
         $this->get("/products/{$bare['id']}")->assertSee('Tipo')
-            ->assertDontSee('Materia')->assertDontSee('Colecç')->assertDontSee('Tamanho base');
+            ->assertDontSee('Materia')->assertDontSee('Coleç')->assertDontSee('Tamanho base');
     });
 });
 
@@ -107,7 +107,7 @@ describe('more from the same collection', function () {
         makeVariant(makeProduct('Sem Fotografia'), makeColorSet('Sem cores', null, [$this->filigree['id']]));
 
         $this->get("/products/{$this->piece['id']}")
-            ->assertSee('Colecção Filigrana')
+            ->assertSee('Coleção Filigrana')
             ->assertSee("href=\"/products/{$frame['id']}\"", false)
             ->assertSee("href=\"/products?collection_id={$this->filigree['id']}\"", false)
             ->assertDontSee('Sem Fotografia')
@@ -123,6 +123,6 @@ describe('more from the same collection', function () {
     });
 
     it('is left out when the collection has nothing else', function () {
-        $this->get("/products/{$this->piece['id']}")->assertDontSee('Mais da mesma colecção');
+        $this->get("/products/{$this->piece['id']}")->assertDontSee('Mais da mesma coleção');
     });
 });

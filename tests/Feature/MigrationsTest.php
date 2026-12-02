@@ -38,7 +38,7 @@ function migrationsFlaskDatabase(array $applied): void
 {
     migrationsScratch()->statement('CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(180) NOT NULL, KEY idx_products_name (name))');
     migrationsScratch()->statement('CREATE TABLE product_types (id INT PRIMARY KEY, icon VARCHAR(60) NULL)');
-    migrationsScratch()->statement('CREATE TABLE storefront_events (id BIGINT PRIMARY KEY, created_at DATETIME NOT NULL)');
+    migrationsScratch()->statement('CREATE TABLE storefront_events (id BIGINT PRIMARY KEY, facet VARCHAR(20) NULL, created_at DATETIME NOT NULL)');
     migrationsScratch()->statement('CREATE TABLE users (id INT PRIMARY KEY, password VARCHAR(255) NOT NULL)');
     migrationsScratch()->statement('CREATE TABLE schema_migrations (filename VARCHAR(255) PRIMARY KEY)');
     foreach ($applied as $filename) {

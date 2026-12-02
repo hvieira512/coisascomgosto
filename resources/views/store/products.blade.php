@@ -4,7 +4,7 @@
 @section('description', 'Peças feitas à mão por encomenda. Preços sob consulta: fale connosco e dizemos-lhe tudo.')
 
 @php($groups = [
-    ['key' => 'collection_id', 'label' => 'Colecção', 'endpoint' => '/api/collections/', 'items' => 'collections', 'facet' => 'collections'],
+    ['key' => 'collection_id', 'label' => 'Coleção', 'endpoint' => '/api/collections/', 'items' => 'collections', 'facet' => 'collections'],
     ['key' => 'type_id', 'label' => 'Tipo', 'endpoint' => '/api/product-types/', 'items' => 'product_types', 'facet' => 'types'],
     ['key' => 'material_id', 'label' => 'Material', 'endpoint' => '/api/materials/', 'items' => 'materials', 'facet' => 'materials'],
 ])

@@ -287,7 +287,7 @@ describe('dashboard pages', function () {
             'js/dashboard/colors/main.js', 'Cores e conjuntos'],
         'collections' => ['/dashboard/collections',
             ['collection-rows', 'collection-count', 'new-collection', 'newCollectionModal', 'editCollectionModal', 'deleteCollectionModal'],
-            'js/dashboard/collections/main.js', 'Colecções'],
+            'js/dashboard/collections/main.js', 'Coleções'],
     ]);
 });
 
