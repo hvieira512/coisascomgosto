@@ -37,8 +37,6 @@ ENV SERVER_NAME=:8000
 
 # Cache-Control and the Content-Security-Policy, from the source in both
 # stacks (development bind-mounts it over /app).
-# ponytail: photographs revalidate too though their names never repeat; give
-# /static/img its own immutable rule if those 304s ever show up.
 ENV CADDY_SERVER_EXTRA_DIRECTIVES='import /app/docker/headers.caddy'
 EXPOSE 8000
 
