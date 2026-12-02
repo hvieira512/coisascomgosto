@@ -17,7 +17,7 @@ class EventController extends Controller
         'description' => ['sometimes', 'string', 'max:5000'],
         'starts_on' => ['required', 'string', 'date_format:Y-m-d'],
         'ends_on' => ['sometimes', 'filled', 'string', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
-        'url' => ['sometimes', 'string', 'max:500'],
+        'url' => ['sometimes', 'string', 'max:500', 'url:http,https'],
     ];
 
     /** List events, most recent first, searched by name or location with ?q=. */

@@ -132,3 +132,21 @@ describe('malformed input', function () {
             ->assertStatus(400);
     });
 });
+
+// Drawn as hrefs and srcs on the public pages, where Blade escapes the HTML but not the scheme.
+it('refuses a link that is not a web address', function (string $method, string $uri, array $payload) {
+    $this->json($method, $uri, $payload)->assertStatus(400);
+})->with([
+    'facebook' => ['PUT', '/api/contacts/', ['facebook_url' => 'javascript:alert(document.domain)']],
+    'instagram' => ['PUT', '/api/contacts/', ['instagram_url' => 'data:text/html,x']],
+    'maps' => ['PUT', '/api/contacts/', ['maps_url' => 'javascript:alert(1)']],
+    'event' => ['POST', '/api/events/', ['name' => 'Feira', 'starts_on' => '2026-01-01', 'url' => 'javascript:alert(1)']],
+]);
+
+it('refuses a photograph that is not served from /static/img/', function () {
+    $product = makeProduct();
+    $variant = makeVariant($product);
+
+    $this->postJson("/api/products/{$product['id']}/images", ['url' => 'javascript:alert(1)', 'variant_id' => $variant['id']])
+        ->assertStatus(400);
+});

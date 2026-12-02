@@ -18,7 +18,7 @@ use Illuminate\Http\Request;
 class ProductImageController extends Controller
 {
     private const RULES = [
-        'url' => ['required', 'string', 'max:500'],
+        'url' => ['required', 'string', 'max:500', 'starts_with:/static/img/'],
         'alt' => ['sometimes', 'string', 'max:255'],
         'position' => ['sometimes', 'filled', 'integer:strict', 'max:2147483647'],
         'variant_id' => ['required', 'integer:strict'],
