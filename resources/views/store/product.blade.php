@@ -153,8 +153,9 @@
                     <section class="piece-facts" aria-labelledby="h-facts">
                         <h2 class="piece-facts-title" id="h-facts">Sobre a peça</h2>
                         <ul class="list-unstyled mb-0">
-                            @foreach ($facts as [$icon, $label, $values])
-                            <li class="piece-fact">
+                            {{-- Keys survive array_filter: 0 and 1 are the type and the materials, which share a row. --}}
+                            @foreach ($facts as $key => [$icon, $label, $values])
+                            <li @class(['piece-fact', 'piece-fact--half' => $key < 2])>
                                 <span class="piece-fact-icon"><x-icon :name="$icon"/></span>
                                 <span class="piece-fact-body">
                                     <span class="piece-fact-label">{{ $label }}</span>
