@@ -189,7 +189,8 @@ h3 {
 
 .store-footer-brand {
     color: var(--ccg-heading);
-    font-size: 1.25rem;
+    font-size: 1.125rem;
+    line-height: 1.3;
     font-weight: 700;
     letter-spacing: -.01em;
 }
@@ -199,14 +200,13 @@ h3 {
     height: 44px;
 }
 
-.store-footer-address {
-    font-size: 1rem;
-    line-height: 1.5;
-}
-
-.store-footer-map {
+/* The brand stands where the other columns have their heading, at the same
+   height, so the first row of tiles lines up across all three. */
+.store-footer-head {
+    display: flex;
+    align-items: center;
     min-height: 44px;
-    font-size: .9375rem;
+    margin-bottom: .5rem;
 }
 
 /* Rows sit on the canvas here, the footer being the white card. */
@@ -258,20 +258,6 @@ h3 {
 @media (min-width: 992px) {
     .store-footer {
         padding-top: 3.5rem;
-    }
-
-    .store-footer-brand {
-        font-size: 1.375rem;
-    }
-
-    .store-footer-brand .store-logo {
-        width: 48px;
-        height: 48px;
-    }
-
-    .store-footer-address {
-        font-size: 1.0625rem;
-        line-height: 1.53;
     }
 
     .store-footer-legal {

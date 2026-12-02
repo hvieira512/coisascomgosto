@@ -228,7 +228,21 @@ it('closes on a white footer whose rows name each way to reach the shop', functi
 
     expect($page->script("getComputedStyle(document.getElementById('contacts')).backgroundColor"))->toBe('rgb(255, 255, 255)')
         ->and($page->script("[...document.querySelectorAll('#contacts .list-row-sub')].map(e => e.textContent.trim())"))
-        ->toBe(['WhatsApp', 'E-mail', 'Instagram', 'Facebook']);
+        ->toBe(['Morada', 'WhatsApp', 'E-mail', 'Instagram', 'Facebook']);
+});
+
+// The brand stands in for a heading, so the first tiles share one line.
+it('lines the first tile of every footer column up on desktop', function () {
+    $page = storeHomeOpen();
+
+    expect($page->script("new Set([...document.querySelectorAll('#contacts .row > div')].map(c => c.querySelector('.list-row').getBoundingClientRect().top)).size"))->toBe(1)
+        ->and($page->script("document.querySelector('#contacts .list-row').getAttribute('href')"))->toBe('https://maps.app.goo.gl/bAYkhcE3gvaKDw5W9');
+});
+
+it('keeps the footer inside a 320px phone', function () {
+    $page = storeHomeOpen(320);
+
+    expect($page->script('document.documentElement.scrollWidth'))->toBe(320);
 });
 
 // One canvas down the page; no section paints a band of its own.
