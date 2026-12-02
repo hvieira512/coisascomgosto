@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuthenticateApi;
+use App\Http\Middleware\EndRevokedSession;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -29,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo('/dashboard/home');
 
         $middleware->alias(['auth.api' => AuthenticateApi::class]);
+        $middleware->appendToGroup('web', EndRevokedSession::class);
 
         // The API reads the session, because the dashboard's own fetch() calls
         // authenticate with its cookie. No CSRF token: AuthenticateApi demands
@@ -38,6 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
             EncryptCookies::class,
             AddQueuedCookiesToResponse::class,
             StartSession::class,
+            EndRevokedSession::class,
             SubstituteBindings::class,
         ]);
     })

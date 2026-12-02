@@ -31,8 +31,6 @@ class AuthenticateApi
 
         // A cross-site GET cannot be read back, so a read needs only the cookie.
         if ($signedIn && ($request->isMethodSafe() || $request->hasHeader(self::REQUIRED_HEADER))) {
-            $request->attributes->set('user_id', Auth::id());
-
             return $next($request);
         }
 
@@ -52,7 +50,7 @@ class AuthenticateApi
             return response()->json(['message' => 'Invalid, expired or revoked access token'], 401);
         }
 
-        $request->attributes->set('user_id', $user->id);
+        Auth::setUser($user);
 
         return $next($request);
     }
