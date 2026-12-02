@@ -14,9 +14,8 @@ import { Track } from "./track.js";
     const chosen = { variant: checked ? variants[Number(checked.value)] : null, size: null };
 
     // "a e b", and with three "a, b e c", as the server writes its lists.
-    const list = (names) => names.length > 2
-        ? `${names.slice(0, -1).join(", ")} e ${names.at(-1)}`
-        : names.join(" e ");
+    const listFormat = new Intl.ListFormat("pt-PT");
+    const list = (names) => listFormat.format(names);
 
     // The message says what is chosen, and the note under the button says
     // what the message will carry, so neither promises more than the other.

@@ -4,9 +4,9 @@
 @section('description', 'Peças feitas à mão por encomenda. Preços sob consulta: fale connosco e dizemos-lhe tudo.')
 
 @php($groups = [
-    ['key' => 'collection_id', 'label' => 'Coleção', 'endpoint' => '/api/collections/', 'items' => 'collections', 'facet' => 'collections'],
-    ['key' => 'type_id', 'label' => 'Tipo', 'endpoint' => '/api/product-types/', 'items' => 'product_types', 'facet' => 'types'],
-    ['key' => 'material_id', 'label' => 'Material', 'endpoint' => '/api/materials/', 'items' => 'materials', 'facet' => 'materials'],
+    ['key' => 'collection_id', 'label' => 'Coleção', 'facet' => 'collections'],
+    ['key' => 'type_id', 'label' => 'Tipo', 'facet' => 'types'],
+    ['key' => 'material_id', 'label' => 'Material', 'facet' => 'materials'],
 ])
 
 @section('content')
@@ -59,8 +59,7 @@
                                     <div class="collapse show" id="filter-{{ $group['facet'] }}">
                                         <div class="filter-options placeholder-glow" role="group"
                                              aria-labelledby="filter-{{ $group['facet'] }}-label"
-                                             data-filter-group="{{ $group['key'] }}" data-endpoint="{{ $group['endpoint'] }}"
-                                             data-collection-key="{{ $group['items'] }}" data-facet="{{ $group['facet'] }}">
+                                             data-filter-group="{{ $group['key'] }}" data-facet="{{ $group['facet'] }}">
                                             @foreach ([8, 6, 7] as $width)
                                                 <span class="filter-entry-skeleton" aria-hidden="true">
                                                     <span class="placeholder col-{{ $width }}"></span>

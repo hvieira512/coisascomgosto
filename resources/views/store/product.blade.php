@@ -35,7 +35,7 @@
             $collections = $data['collections'];
             // [icon, label, [[catalogue link or null, name], ...]]
             $facts = array_filter([
-                [$data['type']['icon'], 'Tipo', [["/products?type_id={$product->type->id}&all=1", $product->type->name]]],
+                [$data['type']['icon'], 'Tipo', [["/products?type_id={$product->type->id}", $product->type->name]]],
                 $product->materials->isNotEmpty() ? [
                     'layers',
                     $product->materials->count() === 1 ? 'Material' : 'Materiais',
@@ -74,6 +74,7 @@
                     <span class="stage-counter tabular" id="stage-counter" @if ($images->count() < 2) hidden @endif>1 / {{ $images->count() }}</span>
                 </figure>
 
+                {{-- gallery.js renderStrip() redraws this strip on a change of colour; keep the two alike. --}}
                 <div class="thumb-strip" id="thumb-strip" @if ($images->count() < 2) hidden @endif>
                     @if ($images->count() > 1)
                     <div class="strip-group">
