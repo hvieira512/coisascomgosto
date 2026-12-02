@@ -325,6 +325,18 @@ describe('on a phone', function () {
             ->and($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse('the catalogue must not scroll sideways');
     });
 
+    it('wraps a name or a search with no break in it, in the grid and the list', function () {
+        $long = 'Supercalifragilisticexpialidociouscoraçãodeviana';
+        makeProduct($long);
+        $page = catalogueOpen('/products?q='.urlencode($long), 320, 780);
+        catalogueWaitFor($page, 1);
+        expect($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse('a long name must not push the grid sideways');
+
+        $page->click('label[for="view-list"]');
+        waitUntil($page, "document.querySelectorAll('#product-results .product-row').length === 1");
+        expect($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse('a long name must not push the list sideways');
+    });
+
     it('keeps the filters in a bottom sheet behind the Filtros button', function () {
         $page = catalogueOpen('/products', 390, 780);
         catalogueWaitFor($page, 4);
