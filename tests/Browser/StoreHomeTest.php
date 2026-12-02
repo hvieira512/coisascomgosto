@@ -103,10 +103,14 @@ it('keeps the stack still for a visitor who asked for less motion', function () 
     $page->assertNoJavaScriptErrors();
 });
 
-it('drifts the row of pieces, and stops it under the pointer', function () {
+it('drifts the row of pieces once it is in view, and stops it under the pointer', function () {
     $page = storeHomeOpen();
     $row = "document.querySelector('[data-piece-row]')";
 
+    $page->wait(3);
+    expect($page->script("{$row}.scrollLeft"))->toBe(0);
+
+    $page->script("{$row}.scrollIntoView()");
     waitUntil($page, "{$row}.scrollLeft > 20");
     $page->hover('[data-piece-row]');
     $page->wait(0.3);
@@ -115,6 +119,16 @@ it('drifts the row of pieces, and stops it under the pointer', function () {
 
     expect($page->script("{$row}.scrollLeft"))->toBe($held);
 });
+
+it('starts the row still, its first card lined up under the heading', function (int $width) {
+    $page = storeHomeOpen($width);
+    $page->script("document.querySelector('#h-pecas').scrollIntoView()");
+    $page->wait(1.5);
+
+    $left = fn (string $selector) => $page->script("Math.round(document.querySelector('{$selector}').getBoundingClientRect().left)");
+    expect($left('.piece-row-item'))->toBe($left('#h-pecas'))
+        ->and($page->script("document.querySelector('[data-piece-row]').scrollLeft"))->toBe(0);
+})->with([1024, 1288, 1920]);
 
 it('lets the row be scrolled by hand while it rests, snapping to a card', function () {
     $page = storeHomeOpen();

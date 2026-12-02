@@ -894,8 +894,10 @@ h3 {
 
 @media (min-width: 992px) {
     .piece-row {
-        --row-fade: 48px;
-        --row-inset: max(48px, calc((100% - 1200px) / 2));
+        /* The .container's content edge: 32px gutter, 1200px of content. */
+        --row-inset: max(32px, calc((100% - 1200px) / 2));
+        /* No wider than the inset, or it would fade the first card at rest. */
+        --row-fade: min(48px, var(--row-inset));
     }
 
     .piece-row-list {
