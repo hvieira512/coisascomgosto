@@ -1164,6 +1164,51 @@ button.list-row:hover {
     color: var(--ccg-success-ink);
 }
 
+.event-photos {
+    display: flex;
+    gap: .5rem;
+    margin: 0;
+}
+
+.events-featured .event-photos {
+    margin-top: 1rem;
+}
+
+.event-photo {
+    position: relative;
+    display: block;
+    width: 64px;
+    height: 64px;
+    overflow: hidden;
+    border-radius: var(--radius-control);
+    background: var(--ccg-calm);
+}
+
+.event-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale .2s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .event-photo:hover img {
+        scale: 1.05;
+    }
+}
+
+.event-photo-more {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(31 56 100 / .65);
+    color: #FFFFFF;
+    font-size: .9375rem;
+    font-weight: 600;
+}
+
 @media (min-width: 992px) {
     .event-card {
         padding: 1.375rem;
