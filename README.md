@@ -261,8 +261,12 @@ cd /srv/coisascomgosto && deploy/restore.sh ~/backups/2026-11-27
 
 A night that is only on the remote comes back first with
 `rclone copy BACKUP_REMOTE/2026-11-27 ~/backups/2026-11-27`. The database is
-replaced by the dump; the photographs are extracted over the ones there, so a
-photograph uploaded since the backup stays.
+dropped, recreated from the dump and migrated up to the running code, so a
+table a later migration made does not linger to block the next deploy; the
+photographs are extracted over the ones there, so a photograph uploaded since
+the backup stays. A dump that is empty or cut off is refused before anything is
+touched. The same script puts back a `predeploy-SHA` folder, which holds only
+the database.
 
 ### Running outside Docker
 
