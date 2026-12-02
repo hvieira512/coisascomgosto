@@ -155,11 +155,17 @@ async function loadProducts(token) {
     clearTimeout(slow);
     if (token !== drawing) return;
 
+    const { total, pages } = payload.pagination;
+    // An old link or Back can name a page the filters no longer reach.
+    if (page > Math.max(pages, 1)) {
+        StoreFilters.goTo(Math.max(pages, 1), { push: false });
+        return;
+    }
+
     results.removeAttribute("aria-busy");
     products = payload.products ?? [];
     paint();
 
-    const { total, pages } = payload.pagination;
     found(total, pages > 1 ? `${pieces(total)} · página ${page} de ${pages}` : pieces(total));
     pagination.render(page, pages || 1);
 

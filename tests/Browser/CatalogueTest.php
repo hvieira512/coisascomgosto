@@ -274,6 +274,14 @@ describe('old links', function () {
         expect($page->script("document.getElementById('filter-search').value"))->toBe('Joias');
     });
 
+    it('falls back to the last page when the link names one past it', function () {
+        $page = catalogueOpen("/products?type_id={$this->ids['box']['id']}&page=3");
+        catalogueWaitFor($page, 3);
+
+        expect($page->url())->not->toContain('page=')
+            ->and($page->script("document.getElementById('result-count').textContent"))->toBe('3 peças');
+    });
+
     it('ignores the old all=1', function () {
         $page = catalogueOpen('/products?all=1');
         catalogueWaitFor($page, 4);

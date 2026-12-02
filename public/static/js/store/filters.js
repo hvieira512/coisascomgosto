@@ -66,9 +66,9 @@ export const StoreFilters = (function () {
         changed();
     }
 
-    function goTo(wanted) {
+    function goTo(wanted, { push = true } = {}) {
         page = wanted;
-        changed();
+        changed({ push });
     }
 
     function reload() {
