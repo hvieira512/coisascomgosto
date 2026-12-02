@@ -93,7 +93,7 @@ describe('listing', function () {
         makeProduct('Sem fotografia');
         $photographed = makeProduct('Com fotografia');
         $variant = makeVariant($photographed);
-        $this->postJson("/api/products/{$photographed['id']}/images", ['url' => '/a.jpg', 'variant_id' => $variant['id']])->assertCreated();
+        $this->postJson("/api/products/{$photographed['id']}/images", ['url' => '/static/img/products/a.jpg', 'variant_id' => $variant['id']])->assertCreated();
 
         expect(productsNames('/api/products/'))->toBe(['Sem fotografia', 'Com fotografia']);
     });
@@ -103,7 +103,7 @@ describe('listing', function () {
         makeProduct('Sem fotografia');
         $photographed = makeProduct('Com fotografia');
         $variant = makeVariant($photographed, makeColorSet('Branco', [makeColor('Branco')['id']]));
-        $this->postJson("/api/products/{$photographed['id']}/images", ['url' => '/a.jpg', 'variant_id' => $variant['id']]);
+        $this->postJson("/api/products/{$photographed['id']}/images", ['url' => '/static/img/products/a.jpg', 'variant_id' => $variant['id']]);
 
         expect(productsNames('/api/products/?photographed_first=1'))->toBe(['Com fotografia', 'Sem fotografia']);
     });
