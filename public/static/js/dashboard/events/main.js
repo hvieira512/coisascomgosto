@@ -1,6 +1,7 @@
 import { API, list, request } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
 import { confirmDialog, confirmItem, formDialog, modal } from "../../core/modal.js";
+import { PhotoPicker } from "../../core/photo-picker.js";
 import { stepDialog } from "../../core/steps.js";
 import { escapeHtml, icon } from "../../core/html.js";
 import { dateParts, stateChip } from "./dates.js";
@@ -143,16 +144,61 @@ async function submitEventForm(modalId) {
     });
 }
 
+const photosBlock = `
+    <div class="mt-4">
+      <span class="form-label fs-7 d-block">Fotografias</span>
+      <p class="help mt-0">Aparecem com o evento na página inicial, por esta ordem. Ficam guardadas
+        logo que as escolhe.</p>
+      <div id="ef-photos"></div>
+    </div>`;
+
+// Each change is saved as it is made, then the tray is drawn again from what the server holds.
+function mountPhotos(host, event) {
+    host.innerHTML = "<div></div>";
+    PhotoPicker.mount(host.firstElementChild, {
+        multiple: true,
+        hint: "Arraste, escolha ou tire",
+        initial: event.photos.map(({ id, url }) => ({ id, url })),
+        onAdd: async (files) => {
+            try {
+                for (const file of files) {
+                    const body = new FormData();
+                    body.append("file", file);
+                    await request(API.events.photos(event.id), {
+                        method: "POST", body, fallback: "Não foi possível carregar a fotografia.",
+                    });
+                }
+            } finally {
+                mountPhotos(host, await getEvent(event.id));
+                loadEvents();
+            }
+        },
+        onRemoveStored: async (photo) => {
+            await request(API.events.photo(event.id, photo.id),
+                          { method: "DELETE", fallback: "Não foi possível remover a fotografia." });
+            loadEvents();
+        },
+        onMove: async (photos) => {
+            await request(API.events.photoOrder(event.id), {
+                method: "PUT", body: { ids: photos.map((photo) => photo.id) },
+                fallback: "Não foi possível mudar a ordem.",
+            });
+            loadEvents();
+        },
+    });
+}
+
 async function openEdit(id) {
     const event = await getEvent(id);
 
     formDialog({
         id: "editEventModal",
-        body: eventForm(event),
+        body: eventForm(event) + photosBlock,
         submitLabel: "Guardar alterações",
         onSubmit: () => submitEventForm("editEventModal"),
         success: "Evento actualizado.",
         after: loadEvents,
+        afterRender: (root) => mountPhotos(root.querySelector("#ef-photos"), event),
     });
 }
 
