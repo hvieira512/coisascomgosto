@@ -308,6 +308,57 @@ describe('a piece photographed twice in one colour', function () {
     });
 });
 
+// Every angle of one colour: the strip, the arrows, the counter and the lightbox all walk the same four.
+describe('a colour photographed from four angles', function () {
+    beforeEach(function () {
+        $this->piece = makeProduct('Moldura Filigrana');
+        $white = makeColor('Branco', '#FFFFFF');
+        $four = makeVariant($this->piece, makeColorSet('Preto e Dourado', [$white['id']]));
+        $one = makeVariant($this->piece, makeColorSet('Branco e Prateado', [$white['id']]));
+        foreach (range(1, 4) as $n) {
+            galleryUpload($this->piece, $four, "angulo-{$n}.jpg");
+        }
+        galleryUpload($this->piece, $one);
+    });
+
+    it('steps through all four by thumbnail and arrow', function () {
+        $page = galleryOpen($this->piece);
+        $page->assertCount('.strip-thumb', 4)->assertSeeIn('#stage-counter', '1 / 4');
+
+        $third = $page->attribute('.strip-thumb >> nth=2 >> img', 'src');
+        $page->click('.strip-thumb >> nth=2');
+        $page->assertSeeIn('#stage-counter', '3 / 4');
+        expect($page->attribute('#stage-image', 'src'))->toBe($third);
+
+        $page->click('[data-next]');
+        $page->assertSeeIn('#stage-counter', '4 / 4');
+        $page->click('[data-next]');
+        $page->assertSeeIn('#stage-counter', '1 / 4');
+        $page->click('[data-prev]');
+        $page->assertSeeIn('#stage-counter', '4 / 4')->assertNoJavaScriptErrors();
+    });
+
+    it('swaps the set with the colour, and drops the strip for a single photograph', function () {
+        $page = galleryOpen($this->piece);
+        $page->click(galleryOption('Branco e Prateado'));
+        waitUntil($page, "document.getElementById('thumb-strip').hidden");
+        $page->assertMissing('#stage-counter')->assertDisabled('[data-next]');
+
+        $page->click(galleryOption('Preto e Dourado'));
+        waitUntil($page, "document.querySelectorAll('.strip-thumb').length === 4");
+        $page->assertSeeIn('#stage-counter', '1 / 4');
+    });
+
+    it('opens the lightbox on the photograph on the stage', function () {
+        $page = galleryOpen($this->piece);
+        $page->click('.strip-thumb >> nth=2');
+        $page->click('#gallery-stage');
+        waitUntil($page, "document.querySelector('.pswp--open') !== null");
+
+        $page->assertSeeIn('.pswp__counter', '3 / 4');
+    });
+});
+
 /*
  * Four photographs, one on each of four colours, and a fifth colour nobody has
  * photographed. Each colour shows its own, so there is nothing to preview and the
