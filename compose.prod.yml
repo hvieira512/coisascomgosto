@@ -12,7 +12,9 @@ services:
   db:
     image: mysql:8.4
     restart: unless-stopped
-    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+    # The host's journal, which outlives the container a deploy replaces and
+    # rotates itself: journalctl CONTAINER_NAME=coisascomgosto-db-1
+    logging: {driver: journald}
     # Only what the image bootstraps itself from, not the whole .env with the
     # app's secrets in it.
     environment:
@@ -37,7 +39,7 @@ services:
     # Named, so deploy/deploy.sh can put the previous release back under it.
     image: coisascomgosto-web
     restart: unless-stopped
-    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+    logging: {driver: journald}
     depends_on:
       db:
         condition: service_healthy

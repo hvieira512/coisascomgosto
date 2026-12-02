@@ -39,6 +39,8 @@ command -v docker >/dev/null || curl -fsSL https://get.docker.com | sh
 # opened the server opens it too.
 KEYS=$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)/.ssh/authorized_keys
 id deploy >/dev/null 2>&1 || useradd --create-home --shell /bin/bash --groups docker deploy
+# The containers log to the system journal, which this group may read.
+usermod -aG systemd-journal deploy
 install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
 [ -f /home/deploy/.ssh/authorized_keys ] \
     || install -m 600 -o deploy -g deploy "$KEYS" /home/deploy/.ssh/authorized_keys

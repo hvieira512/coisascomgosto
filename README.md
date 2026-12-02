@@ -235,6 +235,12 @@ git log --oneline -5                                       # the sha to go back 
 git checkout -q SHA && deploy/deploy.sh
 ```
 
+The containers log to the server's journal, so the logs of containers earlier
+deploys replaced are still there:
+`journalctl CONTAINER_NAME=coisascomgosto-web-1 --since yesterday`. The
+journal rotates itself; the nightly backup's ping fails when the disk is 90%
+full.
+
 The schema stays where the newest migration left it — there is no `down`, see
 "Changing the schema" — so a migration must leave the release before it able to
 run: add first, remove in a later release. The next deploy checks out its own
