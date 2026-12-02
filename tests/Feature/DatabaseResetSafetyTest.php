@@ -31,6 +31,20 @@ describe('the destructive commands', function () {
     })->with(['migrate:fresh', 'migrate:reset', 'migrate:refresh', 'db:wipe']);
 });
 
+describe('db:seed', function () {
+    it('refuses to run in production, and the catalogue survives', function () {
+        ProductType::create(['name' => 'Tipo de teste']);
+
+        $result = Process::path(base_path())
+            ->env(['APP_ENV' => 'production', 'MYSQL_DATABASE' => config('database.connections.mysql.database')])
+            ->run([PHP_BINARY, 'artisan', 'db:seed', '--force', '--no-interaction']);
+
+        expect($result->failed())->toBeTrue($result->output())
+            ->and($result->output())->toContain('prohibited')
+            ->and(ProductType::where('name', 'Tipo de teste')->exists())->toBeTrue();
+    });
+});
+
 describe('reseeding the catalogue', function () {
     it('keeps the accounts', function () {
         makeUser('hugo');

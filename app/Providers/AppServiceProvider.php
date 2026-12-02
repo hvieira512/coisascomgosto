@@ -9,6 +9,7 @@ use Dedoc\Scramble\Support\Generator\Operation;
 use Dedoc\Scramble\Support\Generator\Response as ApiResponse;
 use Dedoc\Scramble\Support\Generator\SecurityScheme;
 use Dedoc\Scramble\Support\RouteInfo;
+use Illuminate\Database\Console\Seeds\SeedCommand;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\DB;
@@ -75,6 +76,8 @@ class AppServiceProvider extends ServiceProvider
         // accounts with everything else, and once that logged the owners out of
         // their own dashboard. The test suite rebuilds its own schema.
         DB::prohibitDestructiveCommands(! $this->app->runningUnitTests());
+        // The seeder truncates the catalogue: on the live shop that is every piece gone.
+        SeedCommand::prohibit($this->app->isProduction());
 
         // Loud rather than convenient: a deployment that serves normally with a
         // known key looks exactly like one that is safe. Not in the console, so
