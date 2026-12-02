@@ -21,7 +21,7 @@ class ColorSetController extends Controller
         'name' => ['required', 'string', 'max:120'],
         'collection_ids' => ['sometimes', 'list'],
         'collection_ids.*' => ['integer:strict'],
-        'color_ids' => ['present', 'list'],
+        'color_ids' => ['present', 'list', 'min:1'],
         'color_ids.*' => ['integer:strict'],
     ];
 
