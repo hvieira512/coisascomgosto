@@ -13,7 +13,7 @@ return [
     'colors' => [
         'Branco' => '#F5F3EF', 'Preto' => '#1B1A18', 'Dourado' => '#C9A227', 'Prateado' => '#C9CBD1',
         'Cinzento' => '#7C8088', 'Vermelho' => '#B3282D', 'Azul' => '#2C6FB8', 'Azul-marinho' => '#1F2A44',
-        'Rosa' => '#D4788F', 'Verde' => '#3F8A4F', 'Amarelo' => '#E8B92F',
+        'Rosa' => '#D4788F', 'Verde' => '#3F8A4F', 'Amarelo' => '#E8B92F', 'Fúcsia' => '#C2185B',
     ],
 
     'collections' => [
@@ -37,6 +37,7 @@ return [
         'Branco, Vermelho e Azul' => [['Branco', 'Vermelho', 'Azul'], ['Bordados']],
         'Preto, Branco e Vermelho' => [['Preto', 'Branco', 'Vermelho'], ['Bordados']],
         'Preto Floral' => [['Preto', 'Vermelho', 'Verde', 'Amarelo'], ['Trajes']],
+        'Fúcsia e Branco' => [['Fúcsia', 'Branco'], ['Filigrana']],
         'Dourado e Vermelho' => [['Dourado', 'Vermelho'], []],
     ],
 
@@ -72,7 +73,10 @@ return [
             'Preto e Prateado' => [['seed/caixa-redonda-preto-prateado.jpg', 'Caixa redonda preta com coração de filigrana prateado']],
             'Preto e Dourado' => [['seed/caixa-redonda-preto-dourado.jpg', 'Caixa redonda preta com coração de filigrana dourado']],
             'Branco e Dourado' => [['caixa-redonda-dourado.jpg', 'Caixa redonda branca com coração de filigrana dourado']],
-            'Azul e Branco' => [['caixa-redonda-azul.jpg', 'Três caixas redondas brancas com filigrana azul']],
+            'Azul e Branco' => [
+                ['seed/caixa-redonda-azul-branco.jpg', 'Caixa redonda branca com coração de filigrana azul'],
+                ['caixa-redonda-azul.jpg', 'Três caixas redondas brancas com filigrana azul'],
+            ],
         ]],
         'Caixa Bordada' => ['Caixa', 'Tampa preta com um coração rendado a branco, como os bordados de Viana, sobre uma base vermelha às riscas.', ['Madeira'], [
             'Preto, Branco e Vermelho' => [['seed/caixa-bordado-preto-vermelho.jpg', 'Caixa de tampa preta com coração rendado branco e base vermelha']],
@@ -85,7 +89,12 @@ return [
         ]],
         'Moldura Filigrana' => ['Moldura', 'Moldura de fotografia com o coração de filigrana e as volutas a subir pela madeira.', ['Madeira'], [
             'Preto e Dourado' => [['seed/moldura-preto-dourado.jpg', 'Moldura preta com coração de filigrana dourado']],
-            'Branco e Prateado' => [['moldura-branco.jpg', 'Moldura branca com filigrana prateada']],
+            'Branco e Prateado' => [
+                ['seed/moldura-filigrana-branco-prateado.jpg', 'Duas molduras brancas com coração de filigrana prateado'],
+                ['moldura-branco.jpg', 'Moldura branca com filigrana prateada'],
+            ],
+            'Azul e Branco' => [['seed/moldura-filigrana-azul.jpg', 'Moldura branca com coração de filigrana azul, com uma caixa e uma caixa redonda a condizer']],
+            'Fúcsia e Branco' => [['seed/moldura-filigrana-fucsia.jpg', 'Moldura fúcsia com coração de filigrana branco']],
         ]],
         'Moldura Oval' => ['Moldura', 'Moldura de janela oval, com a filigrana a envolver a fotografia.', ['Madeira'], [
             'Preto e Dourado' => [['moldura-preto-dourado.jpg', 'Moldura preta com janela oval e filigrana dourada']],
