@@ -1751,6 +1751,10 @@ h3 {
     line-height: 1.33;
     color: var(--ccg-ink-muted);
     text-align: center;
+    /* One line in the pinned bar, or a long name takes the screen with it. */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .spec-row {
@@ -2060,6 +2064,7 @@ h3 {
         margin-top: .625rem;
         font-size: .8125rem;
         line-height: 1.38;
+        white-space: normal;
     }
 
     .product-details {
