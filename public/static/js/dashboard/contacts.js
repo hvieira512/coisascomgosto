@@ -4,8 +4,26 @@ import { escapeHtml, icon } from "../core/html.js";
 import { submitting } from "../core/modal.js";
 
 const FIELDS = [
-    "address", "maps_url", "email", "whatsapp", "facebook_url", "instagram_url",
+    "address", "maps_url", "email", "whatsapp", "facebook_url", "instagram_url", "seller_name", "seller_nif",
 ];
+
+// app/Rules/PortugueseNif.php, so a wrong digit is caught before the save.
+const validNif = (nif) => {
+    if (!/^\d{9}$/.test(nif)) return false;
+    const sum = [...nif.slice(0, 8)].reduce((total, digit, i) => total + digit * (9 - i), 0);
+    const check = 11 - (sum % 11);
+    return Number(nif[8]) === (check >= 10 ? 0 : check);
+};
+
+const nifValue = () => field("seller_nif").value.replace(/\s/g, "");
+
+// resources/views/store/components/footer.blade.php draws the same line.
+const legalLine = () => [
+    "CoisasComGosto®",
+    field("seller_name").value.trim(),
+    nifValue() && `NIF ${nifValue()}`,
+    field("address").value.trim(),
+].filter(Boolean).join(" · ");
 
 const field = (name) => document.getElementById(`cf-${name}`);
 let saved = {};
@@ -47,7 +65,12 @@ function renderPreview() {
             <span class="min-w-0"><small>${label}</small>
               <span class="d-block fw-medium text-break">${escapeHtml(String(value).trim())}</span></span>
           </div>`).join("")}
-        ${address || rows.length ? "" : `<p class="text-body-secondary fs-7 mb-0">Sem contactos preenchidos.</p>`}`;
+        ${address || rows.length ? "" : `<p class="text-body-secondary fs-7 mb-0">Sem contactos preenchidos.</p>`}
+        <p class="fs-7 text-body-secondary border-top pt-3 mt-3 mb-0">${escapeHtml(legalLine())}</p>`;
+
+    const nif = field("seller_nif");
+    nif.setCustomValidity(nif.value.trim() && !validNif(nifValue())
+        ? "NIF inválido: confirme os nove algarismos." : "");
 
     const number = field("whatsapp").value;
     document.getElementById("cf-whatsapp-preview").innerHTML = number
@@ -84,7 +107,7 @@ function save(event) {
     return submitting(document.getElementById("contact-save"), async () => {
         const payload = {};
         FIELDS.forEach((name) => {
-            const value = field(name).value.trim();
+            const value = name === "seller_nif" ? nifValue() : field(name).value.trim();
             if (value) payload[name] = value;
         });
 

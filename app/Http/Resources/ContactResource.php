@@ -13,6 +13,8 @@ class ContactResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'seller_name' => $this->seller_name,
+            'seller_nif' => $this->seller_nif,
             'address' => $this->address,
             'email' => $this->email,
             'whatsapp' => $this->whatsapp,
