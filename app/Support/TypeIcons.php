@@ -17,7 +17,7 @@ class TypeIcons
     private const ICONS = [
         '/cora[çc][ãa]o|heart/iu' => 'heart',
         '/moldura|quadro|frame|foto/iu' => 'image',
-        '/bastidor|hoop/iu' => 'circle-dashed',
+        '/bastidor|hoop/iu' => 'flower-2',
         '/escova|brush|cabelo/iu' => 'brush',
         '/redond|circul|round/iu' => 'circle-dot',
         '/caixa|box|estojo/iu' => 'box',
