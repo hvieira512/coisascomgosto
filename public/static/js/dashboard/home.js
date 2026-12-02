@@ -1,4 +1,4 @@
-import { API, list, request } from "../core/api.js";
+import { API, request } from "../core/api.js";
 import { Notify } from "../core/notify.js";
 import { escapeHtml, icon } from "../core/html.js";
 import { plural, thumb } from "./format.js";
@@ -10,9 +10,6 @@ function chosenDays() {
     const asked = Number(new URLSearchParams(window.location.search).get("dias"));
     return WINDOWS.includes(asked) ? asked : DEFAULT_DAYS;
 }
-
-/** "Filigrana, Bordados e Lenços" */
-const names = (all) => new Intl.ListFormat("pt-PT").format(all);
 
 function sparkline(series) {
     const peak = Math.max(0, ...(series ?? []));
@@ -152,52 +149,6 @@ function renderCatalogue({ catalogue }) {
     });
 }
 
-/** What the shop is missing: pieces without a photograph, collections without a cover, each linked to its fix. */
-async function renderTodo() {
-    const [{ products, pagination }, collections, colors] = await Promise.all([
-        request(API.products.list, { params: { has_photos: 0, limit: 1 }, partial: true }),
-        list(API.collections.list, "collections"),
-        list(API.colors.list, "colors"),
-    ]);
-
-    document.querySelector("[data-stat-dots]").innerHTML = colors.slice(0, 3)
-        .map((c) => `<span class="dash-swatch" style="background:${escapeHtml(c.hex)}"></span>`).join("");
-
-    const pieces = pagination.total;
-    const uncovered = collections.filter((c) => !c.image_url).map((c) => escapeHtml(c.name));
-    if (!pieces && !uncovered.length) return;
-
-    const plain = uncovered.length === 1 ? "está" : "estão";
-    let title;
-    let text;
-    if (pieces) {
-        title = pieces === 1
-            ? `${escapeHtml(products[0].name)} ainda não tem fotografia`
-            : `${pieces} peças ainda não têm fotografia`;
-        text = `Na loja ${pieces === 1 ? "aparece" : "aparecem"} com o desenho do tipo.`
-            + (uncovered.length ? ` ${names(uncovered)} também ${plain} sem capa.` : "");
-    } else {
-        title = uncovered.length === 1
-            ? `${uncovered[0]} ainda não tem capa`
-            : `${uncovered.length} coleções ainda não têm capa`;
-        text = `No catálogo ${uncovered.length === 1 ? "aparece" : "aparecem"} sem fotografia.`;
-    }
-
-    const todo = document.getElementById("todo");
-    todo.innerHTML = `
-        <span class="disc disc-lg">${icon("image-off", "icon-lg")}</span>
-        <div class="flex-grow-1 min-w-0" style="flex-basis: 20rem">
-          <p class="fs-7 mb-1">Por fazer</p>
-          <h2 id="todo-title">${title}</h2>
-          <p class="mb-0">${text}</p>
-        </div>
-        <div class="d-flex flex-wrap gap-3">
-          ${pieces ? `<a href="/dashboard/products?fotos=none">${pieces === 1 ? "Fotografar a peça" : "Fotografar as peças"}</a>` : ""}
-          ${uncovered.length ? `<a href="/dashboard/collections">Ver coleções</a>` : ""}
-        </div>`;
-    todo.hidden = false;
-}
-
 function markWindow(days) {
     document.querySelectorAll("[data-days]").forEach((button) => {
         const on = Number(button.dataset.days) === days;
@@ -244,4 +195,3 @@ document.querySelector("[data-days]")?.parentElement?.addEventListener("click", 
 });
 
 load(chosenDays());
-renderTodo().catch((error) => console.error(error));
