@@ -82,22 +82,6 @@ describe('guessing an icon', function () {
     });
 });
 
-// A family nobody has photographed gets its name and an honest line on the
-// landing page, not an icon in a blue disc.
-describe('a family with no photograph', function () {
-    it('shows its name and says so', function () {
-        makeProductType('Moldura', icon: 'image');
-
-        $this->get('/')->assertSee('fotografia a caminho')->assertSee('Moldura');
-    });
-
-    it('gets no icon disc in place of a photograph', function () {
-        makeProductType('Coração de Viana');
-
-        $this->get('/')->assertDontSee('type-card-icon', false)->assertDontSee('lucide.svg#heart', false);
-    });
-});
-
 describe('the placeholder module', function () {
     it('is imported by everything that draws a tile', function (string $path) {
         expect(file_get_contents(base_path($path)))->toContain('import { ProductPlaceholder }');

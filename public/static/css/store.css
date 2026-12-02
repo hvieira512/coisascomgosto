@@ -349,17 +349,6 @@ a.photo-pill:hover {
     transform: scale(1.03);
 }
 
-.photo-card-empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    padding: 1rem;
-    font-size: .875rem;
-    color: var(--ccg-ink-muted);
-    text-align: center;
-}
-
 .photo-card-name {
     display: block;
     margin: .625rem .25rem 0;
@@ -381,46 +370,6 @@ a.photo-pill:hover {
     color: var(--ccg-ink-muted);
 }
 
-/* The way into everything: calm, with a navy arrow disc. */
-.photo-card-all {
-    min-height: 100%;
-    padding: 1rem;
-    background: var(--ccg-calm);
-    color: var(--ccg-heading);
-}
-
-.photo-card-all .photo-card-name,
-.photo-card-all .photo-card-sub {
-    margin-left: 0;
-    margin-right: 0;
-}
-
-.photo-card-all:hover .photo-card-name {
-    color: var(--ccg-heading);
-}
-
-.disc-arrow {
-    width: 44px;
-    height: 44px;
-    background: var(--ccg-primary);
-    color: #FFFFFF;
-}
-
-.photo-mosaic {
-    grid-template-columns: 1fr 1fr;
-    gap: .5rem;
-    align-content: start;
-}
-
-.photo-mosaic img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: var(--radius-control);
-}
-
 @media (min-width: 992px) {
     .photo-card {
         padding: .625rem .625rem 1rem;
@@ -437,37 +386,26 @@ a.photo-pill:hover {
         font-size: .875rem;
         line-height: 1.43;
     }
-
-    .photo-card-all {
-        padding: 1.5rem;
-    }
-
-    .photo-card-all .photo-card-name {
-        margin: 1.125rem 0 0;
-    }
-
-    .photo-card-all .photo-card-sub {
-        margin: .125rem 0 0;
-    }
-
-    .disc-arrow {
-        width: 40px;
-        height: 40px;
-        margin-top: 1.125rem;
-    }
 }
 
 /* ------------------------------------------------------------------
    The landing page
    ------------------------------------------------------------------ */
 
-/* Phone: the words, the photograph, then the two ways in. From lg the
-   photograph takes the right half beside both. */
+/* Phone: the words, the stack of pieces, then the two ways in. From lg the
+   stack takes the right half beside both. The hero clips its own filigree, so
+   no ornament reaches the navbar or the band below. --px and --py (-1 to 1)
+   follow the pointer on a desktop; the stack and the ornaments drift apart. */
 .hero {
+    position: relative;
+    overflow: clip;
+    padding: 1rem 0 2.5rem;
+}
+
+.hero-grid {
+    position: relative;
     display: grid;
     gap: 1.5rem;
-    padding-top: 1.25rem;
-    padding-bottom: 3.5rem;
 }
 
 .hero-text .eyebrow {
@@ -478,36 +416,31 @@ a.photo-pill:hover {
     margin-top: 1rem;
 }
 
-.hero-figure {
-    position: relative;
-}
-
-.hero-photo {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: 24px;
+/* The pointer drift eases rather than jumping with each frame. */
+.hero-filigree,
+.showcase-ornament,
+.showcase-deck {
+    transition: transform .4s ease-out;
 }
 
 .hero-actions {
     display: flex;
     flex-direction: column;
     gap: .625rem;
-    margin-top: -.25rem;
 }
 
 @media (min-width: 992px) {
     .hero {
-        grid-template-columns: 1.05fr .95fr;
-        grid-template-areas: "text figure" "actions figure";
+        padding: 3.5rem 0 4rem;
+    }
+
+    .hero-grid {
+        grid-template-columns: 1fr 1.1fr;
+        grid-template-areas: "text showcase" "actions showcase";
         grid-template-rows: auto 1fr;
-        column-gap: 4rem;
+        column-gap: 3rem;
         row-gap: 2rem;
         align-items: center;
-        padding-top: 2.5rem;
-        padding-bottom: 6rem;
     }
 
     .hero-text {
@@ -523,13 +456,8 @@ a.photo-pill:hover {
         margin-top: 1.25rem;
     }
 
-    .hero-figure {
-        grid-area: figure;
-    }
-
-    .hero-photo {
-        aspect-ratio: 5 / 4;
-        border-radius: var(--radius-sheet);
+    .showcase {
+        grid-area: showcase;
     }
 
     .hero-actions {
@@ -537,7 +465,495 @@ a.photo-pill:hover {
         align-self: start;
         flex-direction: row;
         gap: .75rem;
-        margin-top: 0;
+    }
+}
+
+/* The gold filigree: drawn in once, then still. Each <use> passes its dash to
+   the paths of the symbol, which measure themselves as 1 (pathLength). */
+.hero-filigree {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform: translate(calc(var(--px, 0) * -8px), calc(var(--py, 0) * -8px));
+}
+
+.filigree-draw {
+    stroke-dasharray: 1;
+    animation: filigree-draw 1.8s cubic-bezier(.6, 0, .2, 1) .4s both;
+}
+
+.filigree-beads {
+    animation: filigree-fade .6s ease 1.8s both;
+}
+
+@keyframes filigree-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes filigree-fade {
+    from { opacity: 0; }
+}
+
+.hero-heart {
+    position: absolute;
+    overflow: visible;
+}
+
+.hero-heart-1 {
+    right: -44px;
+    top: 34%;
+    width: 120px;
+    height: 120px;
+    opacity: .3;
+    rotate: 16deg;
+}
+
+.hero-heart-2 {
+    display: none;
+}
+
+.hero-heart-3 {
+    left: -30px;
+    top: 58%;
+    width: 84px;
+    height: 84px;
+    opacity: .35;
+    rotate: -16deg;
+}
+
+.hero-glint {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #C9A227;
+    opacity: .6;
+    animation: hero-twinkle 3.6s ease-in-out 2s infinite;
+}
+
+.hero-glint-1 { right: 7%; top: 33%; }
+.hero-glint-2 { left: 6%; top: 40%; width: 5px; height: 5px; animation-duration: 4.2s; }
+.hero-glint-3 { right: 4%; top: 64%; width: 7px; height: 7px; animation-delay: 3s; }
+.hero-glint-4 { left: 52%; bottom: 6%; width: 5px; height: 5px; animation-duration: 4.6s; }
+
+@keyframes hero-twinkle {
+    0%, 100% { opacity: .25; scale: .7; }
+    50% { opacity: 1; scale: 1; }
+}
+
+@media (min-width: 992px) {
+    .hero-heart-1 {
+        right: -48px;
+        top: 50%;
+        width: 240px;
+        height: 240px;
+        opacity: .28;
+        rotate: 14deg;
+    }
+
+    .hero-heart-2 {
+        display: block;
+        left: calc(50% - 64px);
+        top: 1.5rem;
+        width: 84px;
+        height: 84px;
+        opacity: .45;
+        rotate: -10deg;
+    }
+
+    .hero-heart-3 {
+        left: max(16px, calc(50% - 660px));
+        top: auto;
+        bottom: 1.5rem;
+        width: 110px;
+        height: 110px;
+        opacity: .3;
+        rotate: -18deg;
+    }
+
+    .hero-glint-1 { right: 9%; top: 12%; }
+    .hero-glint-2 { left: 47%; top: 58%; }
+    .hero-glint-3 { right: 3%; top: 42%; }
+}
+
+/* The stack: the front card and up to four fanned behind it. data-slot is a
+   card's place, 0 at the front; the script moves the slots. */
+.showcase-stage {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+}
+
+.showcase-stage > * {
+    grid-area: 1 / 1;
+}
+
+.showcase-ornament {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    transform: translate(calc(var(--px, 0) * -6px), calc(var(--py, 0) * -6px));
+}
+
+.showcase-ring {
+    fill: none;
+    stroke: #C9A227;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 0 11;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: filigree-fade 1s ease .4s both, showcase-turn 180s linear infinite;
+}
+
+@keyframes showcase-turn {
+    to { rotate: 360deg; }
+}
+
+.showcase-deck {
+    position: relative;
+    width: 54%;
+    aspect-ratio: 4 / 5;
+    transform: translate(calc(var(--px, 0) * 10px), calc(var(--py, 0) * 10px));
+    animation: showcase-bob 4.5s ease-in-out 1.4s infinite alternate;
+    touch-action: pan-y;
+}
+
+@keyframes showcase-bob {
+    to { translate: 0 -6px; }
+}
+
+.showcase-card {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 8px;
+    border-radius: 18px;
+    background: var(--ccg-surface);
+    transition: transform .9s cubic-bezier(.65, 0, .35, 1);
+    -webkit-user-drag: none;
+}
+
+.showcase-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+    pointer-events: none;
+}
+
+.showcase-card[data-slot="0"] { z-index: 5; }
+.showcase-card[data-slot="1"] { z-index: 4; transform: translate(14%, -3%) rotate(7deg) scale(.94); }
+.showcase-card[data-slot="2"] { z-index: 3; transform: translate(-15%, -5%) rotate(-8deg) scale(.88); }
+.showcase-card[data-slot="3"] { z-index: 2; transform: translate(24%, -8%) rotate(13deg) scale(.82); }
+.showcase-card[data-slot="4"] { z-index: 1; transform: translate(-24%, -10%) rotate(-14deg) scale(.77); }
+
+/* The front card swings out to the left and settles at the back. */
+.showcase-card.is-leaving {
+    animation: showcase-leave .9s cubic-bezier(.65, 0, .35, 1);
+}
+
+@keyframes showcase-leave {
+    0% { transform: none; z-index: 6; }
+    50% { transform: translate(-72%, 6%) rotate(-18deg); z-index: 6; }
+    51% { z-index: 0; }
+}
+
+.showcase-caption {
+    display: flex;
+    justify-content: center;
+    margin-top: .25rem;
+}
+
+.showcase-pill {
+    max-width: 100%;
+    min-height: 44px;
+}
+
+.showcase-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .125rem;
+    margin-top: .25rem;
+}
+
+.showcase-controls[hidden] {
+    display: none;
+}
+
+.showcase-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 44px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+}
+
+.showcase-dot span {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--ccg-line-control);
+    transition: width .3s ease, background-color .3s ease;
+}
+
+.showcase-dot[aria-current="true"] span {
+    width: 28px;
+    background: var(--ccg-primary);
+}
+
+/* Pause buttons show what pressing them does next. */
+[aria-pressed] .when-paused,
+[aria-pressed="true"] .when-playing {
+    display: none;
+}
+
+[aria-pressed="true"] .when-paused {
+    display: block;
+}
+
+.showcase-pause,
+.piece-row-pause {
+    margin-left: .5rem;
+    border-radius: 50%;
+    background: var(--ccg-surface);
+    color: var(--ccg-heading);
+}
+
+.showcase-pause:hover,
+.piece-row-pause:hover {
+    background: var(--ccg-calm);
+    color: var(--ccg-heading);
+}
+
+@media (min-width: 992px) {
+    .showcase-stage {
+        aspect-ratio: 1 / .92;
+    }
+
+    .showcase-ornament {
+        width: 92%;
+    }
+
+    .showcase-deck {
+        width: 50%;
+        animation-name: showcase-bob-lg;
+    }
+
+    .showcase-card {
+        padding: 10px;
+        border-radius: 22px;
+    }
+
+    .showcase-card img {
+        border-radius: 14px;
+    }
+}
+
+@keyframes showcase-bob-lg {
+    to { translate: 0 -8px; }
+}
+
+/* The pieces under the hero: a row that drifts on its own and scrolls by
+   hand. It is inset by its edge fade, so no card is cut at rest; on a desktop
+   the first card lines up with the page's column. */
+.piece-row {
+    --row-inset: 20px;
+    --row-fade: 16px;
+    overflow-x: auto;
+    padding: 4px var(--row-inset);
+    scroll-padding-inline: var(--row-inset);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--row-fade), #000 calc(100% - var(--row-fade)), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--row-fade), #000 calc(100% - var(--row-fade)), transparent);
+}
+
+.piece-row::-webkit-scrollbar {
+    display: none;
+}
+
+/* While it drifts; snapping would pull it back after every step. */
+.piece-row.is-drifting {
+    scroll-snap-type: none;
+}
+
+.piece-row:focus-visible {
+    outline-offset: -2px;
+}
+
+.piece-row-list {
+    display: flex;
+    gap: 10px;
+    width: max-content;
+    margin: 0;
+}
+
+.piece-row-item {
+    display: flex;
+    flex: none;
+    scroll-snap-align: start;
+}
+
+.piece-card {
+    display: flex;
+    flex-direction: column;
+    width: 200px;
+    padding: 8px 8px 0;
+    border-radius: var(--radius-card);
+    background: var(--ccg-surface);
+    color: var(--ccg-ink);
+    text-decoration: none;
+}
+
+.piece-card-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-control);
+    background: var(--ccg-calm);
+}
+
+.piece-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 12px 6px 14px;
+}
+
+.piece-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+/* Centred on the name's first line. */
+.piece-card-disc {
+    margin-top: -6px;
+}
+
+.piece-card-disc .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.piece-card-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.piece-card-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .9375rem;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--ccg-heading);
+}
+
+.piece-card:hover .piece-card-name {
+    color: var(--ccg-accent);
+}
+
+.piece-card-type {
+    font-size: .8125rem;
+    line-height: 16px;
+    color: var(--ccg-ink-muted);
+}
+
+.piece-card-colors {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+.piece-card-swatch {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--ccg-canvas);
+}
+
+.piece-card-swatch .swatch {
+    width: 12px;
+    height: 12px;
+}
+
+.piece-card-swatch .swatch + .swatch {
+    margin-left: -4px;
+}
+
+.piece-card-count {
+    margin-left: 2px;
+    font-size: .8125rem;
+    line-height: 16px;
+    font-weight: 500;
+    color: var(--ccg-ink-muted);
+    white-space: nowrap;
+}
+
+@media (min-width: 992px) {
+    .piece-row {
+        --row-fade: 48px;
+        --row-inset: max(48px, calc((100% - 1200px) / 2));
+    }
+
+    .piece-row-list {
+        gap: 14px;
+    }
+
+    .piece-card {
+        width: 232px;
+    }
+
+    .piece-card-body {
+        padding: 14px 8px 16px;
+    }
+
+    .piece-card-head {
+        gap: 10px;
+    }
+
+    .piece-card-name {
+        font-size: 1rem;
+    }
+
+    .piece-card-colors {
+        gap: 5px;
+    }
+
+    .piece-card-swatch .swatch {
+        width: 14px;
+        height: 14px;
+    }
+
+    .piece-card-swatch .swatch + .swatch {
+        margin-left: -5px;
+    }
+
+    .piece-card-count {
+        margin-left: 4px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero *,
+    .piece-row * {
+        animation: none !important;
+        transition: none !important;
     }
 }
 
