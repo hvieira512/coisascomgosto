@@ -3,10 +3,15 @@
 @section('page_title', 'Início')
 
 @section('content')
-@php($hour = $now->hour)
+@php
+    $greeting = match (true) {
+        $now->hour >= 6 && $now->hour < 12 => 'Bom dia',
+        $now->hour >= 12 && $now->hour < 20 => 'Boa tarde',
+        default => 'Boa noite',
+    };
+@endphp
 @include('dashboard.components.page-head', ['eyebrow' => ucfirst($now->locale('pt')->translatedFormat('l, j \d\e F')),
-    'title' => match (true) { $hour >= 6 && $hour < 12 => 'Bom dia', $hour >= 12 && $hour < 20 => 'Boa tarde', default => 'Boa noite' },
-    'subtitle' => 'Eis o que se passou na loja.'])
+    'title' => $greeting, 'subtitle' => 'Eis o que se passou na loja.'])
 
 {{-- The good news first; nothing at all in a week without one. --}}
 @if ($asked['count'])
