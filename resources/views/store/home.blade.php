@@ -43,7 +43,7 @@
             <div class="showcase-caption">
                 @foreach ($stack as $piece)
                 @php($variant = $piece->coverVariant())
-                <a class="photo-pill showcase-pill" href="{{ route('store.product', $piece->id, false) }}" @if (! $loop->first) hidden @endif>
+                <a class="showcase-pill" href="{{ route('store.product', $piece->id, false) }}" @if (! $loop->first) hidden @endif>
                     @include('store.components.swatches', ['colorSet' => $variant->colorSet])
                     <span class="text-truncate">{{ $piece->name }} · {{ $variant->colorSet->name }}</span>
                 </a>
@@ -51,12 +51,12 @@
             </div>
 
             @if ($stack->count() > 1)
-            <div class="showcase-controls" hidden>
+            <div class="showcase-controls">
                 @foreach ($stack as $piece)
                 <button class="showcase-dot" type="button" aria-label="Peça {{ $loop->iteration }} de {{ $loop->count }}: {{ $piece->name }}"
                         aria-current="{{ $loop->first ? 'true' : 'false' }}"><span></span></button>
                 @endforeach
-                <button class="btn btn-icon showcase-pause" type="button" aria-label="Pausar a montra" aria-pressed="false">
+                <button class="btn btn-icon showcase-pause" type="button" aria-label="Pausar a montra" aria-pressed="false" hidden>
                     <x-icon name="pause" class="when-playing"/><x-icon name="play" class="when-paused"/>
                 </button>
             </div>

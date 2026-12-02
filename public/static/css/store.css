@@ -273,50 +273,6 @@ h3 {
    Photographs and the cards around them
    ------------------------------------------------------------------ */
 
-/* A white pill laid on a photograph, naming what is in it. */
-.photo-pill-wrap {
-    position: absolute;
-    left: .75rem;
-    right: .75rem;
-    bottom: .75rem;
-}
-
-.photo-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: .5rem;
-    min-height: 36px;
-    max-width: 100%;
-    padding: 0 .875rem 0 .5rem;
-    border-radius: 999px;
-    background: var(--ccg-surface);
-    color: var(--ccg-ink);
-    font-size: .8125rem;
-    font-weight: 500;
-}
-
-a.photo-pill:hover {
-    color: var(--ccg-heading);
-}
-
-@media (min-width: 992px) {
-    .photo-pill-wrap {
-        left: 1rem;
-        right: 1rem;
-        bottom: 1rem;
-    }
-
-    .photo-pill {
-        min-height: 40px;
-        padding-right: 1rem;
-        font-size: .875rem;
-    }
-
-    .photo-pill .swatch {
-        width: 16px;
-        height: 16px;
-    }
-}
 
 /* A white card whose photograph sits inset, with its name underneath. */
 .photo-card {
@@ -632,7 +588,6 @@ a.photo-pill:hover {
     border-radius: 18px;
     background: var(--ccg-surface);
     transition: transform .9s cubic-bezier(.65, 0, .35, 1);
-    -webkit-user-drag: none;
 }
 
 .showcase-card img {
@@ -667,11 +622,27 @@ a.photo-pill:hover {
     margin-top: .25rem;
 }
 
+/* The front piece's name and colourway, in a white pill. */
 .showcase-pill {
-    max-width: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
     min-height: 44px;
+    max-width: 100%;
+    padding: 0 .875rem 0 .5rem;
+    border-radius: 999px;
+    background: var(--ccg-surface);
+    color: var(--ccg-ink);
+    font-size: .8125rem;
+    font-weight: 500;
 }
 
+.showcase-pill:hover {
+    color: var(--ccg-heading);
+}
+
+/* Without the script the dots would do nothing: their room is kept, so
+   nothing below moves when they appear. */
 .showcase-controls {
     display: flex;
     align-items: center;
@@ -680,8 +651,8 @@ a.photo-pill:hover {
     margin-top: .25rem;
 }
 
-.showcase-controls[hidden] {
-    display: none;
+.showcase:not(.is-live) .showcase-controls {
+    visibility: hidden;
 }
 
 .showcase-dot {
@@ -708,19 +679,25 @@ a.photo-pill:hover {
     background: var(--ccg-primary);
 }
 
-/* Pause buttons show what pressing them does next. */
-[aria-pressed] .when-paused,
-[aria-pressed="true"] .when-playing {
+/* A pause button shows what pressing it does next. */
+.showcase-pause .when-paused,
+.piece-row-pause .when-paused,
+.showcase-pause[aria-pressed="true"] .when-playing,
+.piece-row-pause[aria-pressed="true"] .when-playing {
     display: none;
 }
 
-[aria-pressed="true"] .when-paused {
+.showcase-pause[aria-pressed="true"] .when-paused,
+.piece-row-pause[aria-pressed="true"] .when-paused {
     display: block;
+}
+
+.showcase-pause {
+    margin-left: .5rem;
 }
 
 .showcase-pause,
 .piece-row-pause {
-    margin-left: .5rem;
     border-radius: 50%;
     background: var(--ccg-surface);
     color: var(--ccg-heading);
@@ -753,6 +730,16 @@ a.photo-pill:hover {
 
     .showcase-card img {
         border-radius: 14px;
+    }
+
+    .showcase-pill {
+        padding-right: 1rem;
+        font-size: .875rem;
+    }
+
+    .showcase-pill .swatch {
+        width: 16px;
+        height: 16px;
     }
 }
 
