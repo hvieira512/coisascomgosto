@@ -21,8 +21,11 @@ header @photo {
 }
 
 # Everything the pages load is the site's own: scripts are module files, with
-# no inline script or handler, and the fonts are self-hosted. Inline styles
-# stay allowed for the colour swatches; blob: is the photo picker's previews.
-# The API's docs page loads its viewer from a CDN, so it goes without.
+# no inline script or handler, and the fonts are self-hosted. The one inline
+# script is the dashboard's speculation rules, which prerender its pages and
+# run no code: 'inline-speculation-rules' allows that type and nothing else.
+# Inline styles stay allowed for the colour swatches; blob: is the photo
+# picker's previews. The API's docs page loads its viewer from a CDN, so it
+# goes without.
 @csp not path /api/docs*
-header @csp Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+header @csp Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'inline-speculation-rules'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
