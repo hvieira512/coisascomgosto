@@ -1,8 +1,7 @@
 import { API, list, request } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
 import { escapeHtml } from "../../core/html.js";
-import { nameTaken } from "../errors.js";
-import { piecesCell, rowMenu } from "../format.js";
+import { nameTaken, piecesCell, rowMenu } from "../format.js";
 import { confirmDialog, formDialog, submitting } from "../../core/modal.js";
 
 export function mountMaterials() {
@@ -51,7 +50,7 @@ export function mountMaterials() {
                 await request(API.materials.create,
                               { method: "POST", body: { name }, fallback: "Não foi possível guardar." });
             } catch (error) {
-                throw new Error(nameTaken(error, "um material"));
+                throw nameTaken(error, "um material");
             }
             input.value = "";
             Notify.success("Material adicionado.");
@@ -85,7 +84,7 @@ export function mountMaterials() {
                         await request(API.materials.update(id),
                                       { method: "PUT", body: { name }, fallback: "Não foi possível guardar." });
                     } catch (error) {
-                        throw new Error(nameTaken(error, "um material"));
+                        throw nameTaken(error, "um material");
                     }
                 },
                 success: "Material actualizado.",

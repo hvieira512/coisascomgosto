@@ -1,7 +1,7 @@
 import { API, list, request } from "../../core/api.js";
 import { escapeHtml, icon } from "../../core/html.js";
 import { ProductPlaceholder } from "../../core/placeholder.js";
-import { emptyState, onRowClick, piecesCell, plural, rowMenu } from "../format.js";
+import { emptyState, nameTaken, onRowClick, piecesCell, plural, rowMenu } from "../format.js";
 import { blockedDialog, confirmDialog, formDialog } from "../../core/modal.js";
 import { Notify } from "../../core/notify.js";
 import { mountMaterials } from "./materials.js";
@@ -74,7 +74,7 @@ function typeForm(type = null) {
     <form id="type-form" data-type-id="${type?.id ?? ""}">
       <div class="mb-3">
         <label class="form-label" for="tf-name">Nome</label>
-        <input class="form-control" id="tf-name" name="name" required
+        <input class="form-control" id="tf-name" name="name" required maxlength="180"
                value="${escapeHtml(type?.name ?? "")}" placeholder="Caixa">
         <p class="help mb-0">A família da peça. A forma vai no nome da peça — "Caixa rectangular".</p>
       </div>
@@ -124,9 +124,13 @@ function openTypeForm({ modalId, type = null }) {
         afterRender: wireIconLabel,
         onSubmit: async (dialog) => {
             const { id, payload } = payloadFrom(dialog);
-            return request(id ? API.productTypes.update(id) : API.productTypes.create,
-                           { method: id ? "PUT" : "POST", body: payload,
-                             fallback: "Não foi possível guardar." });
+            try {
+                return await request(id ? API.productTypes.update(id) : API.productTypes.create,
+                                     { method: id ? "PUT" : "POST", body: payload,
+                                       fallback: "Não foi possível guardar." });
+            } catch (error) {
+                throw nameTaken(error, "um tipo");
+            }
         },
         success: type ? "Tipo actualizado." : "Tipo criado.",
         after: loadTypes,

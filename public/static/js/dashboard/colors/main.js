@@ -1,9 +1,8 @@
 import { API, list, request } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
 import { escapeHtml } from "../../core/html.js";
-import { emptyState, onRowClick, plural } from "../format.js";
+import { emptyState, nameTaken, onRowClick, plural } from "../format.js";
 import { colorList, openColorForm, openDeleteColor } from "./palette.js";
-import { nameTaken } from "../errors.js";
 import { openDeleteSet, openSetForm, setRow } from "./sets.js";
 import { submitting } from "../../core/modal.js";
 
@@ -107,7 +106,7 @@ document.getElementById("color-form").addEventListener("submit", (event) => {
                 fallback: "Não foi possível guardar.",
             });
         } catch (error) {
-            throw new Error(nameTaken(error, "uma cor"));
+            throw nameTaken(error, "uma cor");
         }
         nameInput.value = "";
         Notify.success("Cor adicionada.");

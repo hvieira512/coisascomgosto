@@ -75,7 +75,7 @@ function eventForm(event = null) {
       <div data-step="when">
         <div class="mb-3">
           <label class="form-label fs-7" for="ef-name">Nome</label>
-          <input class="form-control" id="ef-name" name="name" required
+          <input class="form-control" id="ef-name" name="name" required maxlength="180"
                  value="${escapeHtml(event?.name ?? "")}"
                  placeholder="Feira de Artesanato da Romaria d'Agonia">
         </div>

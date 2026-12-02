@@ -153,7 +153,8 @@ it('says so on a failed submit and keeps the dialog open', function () {
     typeDialogWaitFor($page, "visible('#toasts .toast')");
 
     $page->assertVisible('#newTypeModal')
-        ->assertValue('#newTypeModal #tf-name', 'Caixa');
+        ->assertValue('#newTypeModal #tf-name', 'Caixa')
+        ->assertSeeIn('#toasts', 'Já existe um tipo com esse nome.');
     expect($page->script("() => document.querySelector('#newTypeModal [data-dialog-submit]').hasAttribute('aria-busy')"))
         ->toBeFalse('the spinner has to come off, or the button is dead for good');
 });
@@ -215,4 +216,18 @@ it('keeps what was typed when the session ends mid-edit, and says how to go on',
         ->assertValue('#newTypeModal #tf-name', 'Bastidor')
         ->assertPathIs('/dashboard/types')
         ->assertSeeIn('#toasts', 'A sessão terminou');
+});
+
+it('marks the field the server refused', function () {
+    $page = typeDialogVisit();
+    typeDialogOpenNew($page);
+
+    // The input holds the server's limit; past it, as only a script could get, the server's refusal is marked.
+    $page->assertAttribute('#newTypeModal #tf-name', 'maxlength', '180');
+    $page->script("() => document.querySelector('#newTypeModal #tf-name').removeAttribute('maxlength')");
+    $page->fill('#newTypeModal #tf-name', str_repeat('a', 181));
+    $page->click('#newTypeModal [data-dialog-submit]');
+    typeDialogWaitFor($page, "document.querySelector('#newTypeModal #tf-name').getAttribute('aria-invalid') === 'true'");
+
+    $page->assertSeeIn('#toasts', 'Não foi possível guardar.');
 });

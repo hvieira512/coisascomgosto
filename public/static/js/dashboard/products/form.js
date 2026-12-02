@@ -1,6 +1,7 @@
 import { API, request } from "../../core/api.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { reference, typeOptions } from "./reference.js";
+import { nameTaken } from "../format.js";
+import { reference } from "./reference.js";
 
 const option = (value, label, selected) =>
     `<option value="${value}"${String(selected) === String(value) ? " selected" : ""}>${escapeHtml(label)}</option>`;
@@ -32,7 +33,7 @@ async function identityFields(product) {
     return `
         <div class="mb-3">
           <label class="form-label" for="pf-name">Nome</label>
-          <input class="form-control" id="pf-name" name="name" required
+          <input class="form-control" id="pf-name" name="name" required maxlength="180"
                  value="${escapeHtml(product?.name ?? "")}" placeholder="Caixa Redonda Filigrana">
           <p class="help mb-0">Como aparece na loja. A forma vai no nome — "Caixa rectangular".</p>
         </div>
@@ -41,7 +42,7 @@ async function identityFields(product) {
           <label class="form-label" for="pf-type">Tipo</label>
           <select class="form-select" id="pf-type" name="type_id" required>
             <option value="">Escolher…</option>
-            ${typeOptions(types).map((t) => option(t.id, t.label, product?.type?.id)).join("")}
+            ${types.map((t) => option(t.id, t.name, product?.type?.id)).join("")}
           </select>
           <p class="help mb-0">A família da peça — Caixa, Moldura, Coração.</p>
         </div>`;
@@ -107,13 +108,12 @@ export async function submitProductForm(root = document) {
     const data = new FormData(form);
     const details = form.querySelector("#pf-materials") !== null;
 
+    validateIdentity(root);
     const payload = {
         name: data.get("name").trim(),
         description: "",
         type_id: Number(data.get("type_id")),
     };
-    if (!payload.name) throw new Error("O nome é obrigatório.");
-    if (!payload.type_id) throw new Error("O tipo é obrigatório.");
 
     if (details) {
         payload.description = data.get("description").trim();
@@ -123,11 +123,16 @@ export async function submitProductForm(root = document) {
         payload.material_ids = data.getAll("material_ids").map(Number);
     }
 
-    const saved = await request(id ? API.products.update(id) : API.products.create, {
-        method: id ? "PUT" : "POST",
-        body: payload,
-        fallback: "Não foi possível guardar.",
-    });
+    let saved;
+    try {
+        saved = await request(id ? API.products.update(id) : API.products.create, {
+            method: id ? "PUT" : "POST",
+            body: payload,
+            fallback: "Não foi possível guardar.",
+        });
+    } catch (error) {
+        throw nameTaken(error, "uma peça");
+    }
 
     const productId = id || saved.id;
     form.dataset.productId = productId;

@@ -138,9 +138,15 @@ export async function submitting(button, work) {
     // The busy style stops only the mouse; Enter and Space still reach the button.
     if (button.getAttribute("aria-busy") === "true") return;
     button.setAttribute("aria-busy", "true");
+    const scope = button.closest(".modal, form") ?? document;
+    scope.querySelectorAll("[aria-invalid]").forEach((field) => field.removeAttribute("aria-invalid"));
     try {
         await work();
     } catch (error) {
+        // The server names the fields it refused; marking them says what to change.
+        for (const name of Object.keys(error.errors ?? {})) {
+            scope.querySelector(`[name="${name}"]`)?.setAttribute("aria-invalid", "true");
+        }
         Notify.error(error.message);
     } finally {
         button.removeAttribute("aria-busy");

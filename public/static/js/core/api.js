@@ -43,8 +43,12 @@ export async function request(url, { method = "GET", body, params, fallback, par
 
     if (!response.ok) {
         const payload = await response.json().catch(() => ({}));
-        const error = new Error(fallback || payload.message || "Não foi possível concluir.");
+        // A 400 without field errors is UploadError, the one server text written
+        // in Portuguese for the owners; the rest is English, so the caller's words win.
+        const forOwners = response.status === 400 && !payload.errors && payload.message;
+        const error = new Error(forOwners || fallback || payload.message || "Não foi possível concluir.");
         error.status = response.status;
+        error.errors = payload.errors;
         throw error;
     }
 

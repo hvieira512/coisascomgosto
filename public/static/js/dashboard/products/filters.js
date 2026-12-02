@@ -1,5 +1,5 @@
 import { escapeHtml } from "../../core/html.js";
-import { reference, typeOptions } from "./reference.js";
+import { reference } from "./reference.js";
 
 const state = { q: "", type_id: "", collection_id: "", photos: "" };
 let onChange = () => {};
@@ -38,9 +38,7 @@ export async function mountFilters(handler) {
 
     control("filter-type").insertAdjacentHTML(
         "beforeend",
-        typeOptions(types)
-            .map((t) => `<option value="${t.id}">${escapeHtml(t.label)}</option>`)
-            .join("")
+        types.map((t) => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join("")
     );
     control("filter-collection").insertAdjacentHTML(
         "beforeend",
