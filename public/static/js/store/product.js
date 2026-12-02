@@ -43,6 +43,13 @@ import { Track } from "./track.js";
     const gallery = StoreGallery.create(root, product, chosen.variant?.images ?? []);
     if (!chosen.variant?.images.length) gallery.render([], chosen.variant);
 
+    // Pinned only while it fits, with the 1.5rem it sits below the top at; a
+    // colour with more photographs grows the strip under it.
+    const galleryColumn = root.querySelector(".gallery");
+    const pin = () => galleryColumn.classList.toggle("is-pinned", galleryColumn.offsetHeight + 48 <= window.innerHeight);
+    new ResizeObserver(pin).observe(galleryColumn);
+    window.addEventListener("resize", pin);
+
     if (variantOptions) {
         // The wash is worked out in one place, the browser's, for the dashboard too.
         variantOptions.querySelectorAll(".variant-option").forEach((option, position) => {
