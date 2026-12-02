@@ -11,18 +11,18 @@ use Illuminate\Support\Carbon;
 
 beforeEach(fn () => $this->travelTo(Carbon::parse('2026-12-02 12:00', 'Europe/Lisbon')));
 
-function storeEvent(string $name, string $startsOn, ?string $endsOn = null, array $fields = []): Event
+function homeEvent(string $name, string $startsOn, ?string $endsOn = null, array $fields = []): Event
 {
     return Event::create(['name' => $name, 'starts_on' => $startsOn, 'ends_on' => $endsOn, ...$fields]);
 }
 
 /** The Romaria every August from 2016 to 2026, bar 2020. */
-function storeRomaria(): void
+function homeRomaria(): void
 {
     $numerals = [2016 => 'XIV', 2017 => 'XV', 2018 => 'XVI', 2019 => 'XVII', 2021 => 'XIX', 2022 => 'XX',
         2023 => 'XXI', 2024 => 'XXII', 2025 => 'XXIII', 2026 => 'XXIV'];
     foreach ($numerals as $year => $numeral) {
-        storeEvent("{$numeral} Exposição/Feira de Artesanato da Romaria d'Agonia", "{$year}-08-07", "{$year}-08-23",
+        homeEvent("{$numeral} Exposição/Feira de Artesanato da Romaria d'Agonia", "{$year}-08-07", "{$year}-08-23",
             ['location' => 'Jardim Público, Viana do Castelo']);
     }
 }
@@ -39,9 +39,9 @@ describe('a series of editions', function () {
     ]);
 
     it('gathers the editions of one event, newest first', function () {
-        storeEvent('XXIII Exposição/Feira', '2025-08-08');
-        storeEvent('XXIV Exposição/Feira', '2026-08-07');
-        storeEvent('Mercado de Natal', '2025-12-02');
+        homeEvent('XXIII Exposição/Feira', '2025-08-08');
+        homeEvent('XXIV Exposição/Feira', '2026-08-07');
+        homeEvent('Mercado de Natal', '2025-12-02');
 
         $series = Event::series();
 
@@ -51,18 +51,18 @@ describe('a series of editions', function () {
     });
 
     it('keeps events with different names apart', function () {
-        storeEvent('Mercado de Artesanato de Vila Nova de Cerveira', '2021-07-17');
-        storeEvent('Feira de Artesanato de Vila Nova de Cerveira', '2026-07-18');
+        homeEvent('Mercado de Artesanato de Vila Nova de Cerveira', '2021-07-17');
+        homeEvent('Feira de Artesanato de Vila Nova de Cerveira', '2026-07-18');
 
         expect(Event::series())->toHaveCount(2);
     });
 
     it('orders the series by their newest edition', function () {
-        storeEvent('Feiras Novas', '2017-09-08');
-        storeEvent('Mercado de Natal', '2016-12-03');
-        storeEvent('Feiras Novas', '2024-09-06');
-        storeEvent('Mercado de Natal', '2026-12-07');
-        storeEvent('Mostra de Arcos', '2023-05-20');
+        homeEvent('Feiras Novas', '2017-09-08');
+        homeEvent('Mercado de Natal', '2016-12-03');
+        homeEvent('Feiras Novas', '2024-09-06');
+        homeEvent('Mercado de Natal', '2026-12-07');
+        homeEvent('Mostra de Arcos', '2023-05-20');
 
         expect(Event::series()->map(fn ($editions) => $editions->first()->name)->all())
             ->toBe(['Mercado de Natal', 'Feiras Novas', 'Mostra de Arcos']);
@@ -79,7 +79,7 @@ describe('an event', function () {
     ]);
 
     it('is tagged by how far it is from the shop\'s day', function (string $starts, ?string $ends, ?string $tag) {
-        expect(storeEvent('Mercado de Natal', $starts, $ends)->tag('2026-12-02'))->toBe($tag);
+        expect(homeEvent('Mercado de Natal', $starts, $ends)->tag('2026-12-02'))->toBe($tag);
     })->with([
         'in five days' => ['2026-12-07', '2026-12-24', 'daqui a 5 dias'],
         'tomorrow' => ['2026-12-03', null, 'amanhã'],
@@ -96,7 +96,7 @@ describe('the home page events', function () {
     });
 
     it('shows a single event as one card under the one heading', function () {
-        storeEvent("XXIV Exposição/Feira de Artesanato da Romaria d'Agonia", '2026-08-07', '2026-08-23',
+        homeEvent("XXIV Exposição/Feira de Artesanato da Romaria d'Agonia", '2026-08-07', '2026-08-23',
             ['location' => 'Jardim Público, Viana do Castelo']);
         $html = $this->get('/')->assertSee('Por onde andamos')->assertSee('Onde levámos as peças em 2026.')
             ->assertSee("Exposição/Feira de Artesanato da Romaria d'Agonia")->assertSee('ago 2026')->getContent();
@@ -111,9 +111,9 @@ describe('the home page events', function () {
     });
 
     it('leads with the tradition, every year in its run and the one missed', function () {
-        storeRomaria();
-        storeEvent('Mercado de Natal', '2025-11-29', '2025-12-24', ['location' => 'Praça da República, Viana do Castelo']);
-        storeEvent('Mercado de Natal', '2026-12-07', '2026-12-24', ['location' => 'Praça da República, Viana do Castelo']);
+        homeRomaria();
+        homeEvent('Mercado de Natal', '2025-11-29', '2025-12-24', ['location' => 'Praça da República, Viana do Castelo']);
+        homeEvent('Mercado de Natal', '2026-12-07', '2026-12-24', ['location' => 'Praça da República, Viana do Castelo']);
         $html = $this->get('/')->getContent();
         $featured = substr($html, strpos($html, 'events-featured'));
         $featured = substr($featured, 0, strpos($featured, '</article>'));
@@ -129,17 +129,17 @@ describe('the home page events', function () {
     });
 
     it('never leads with an event that happened once', function () {
-        storeEvent('Mostra de Arcos', '2023-05-20');
-        storeEvent('Feiras Novas', '2024-09-06');
+        homeEvent('Mostra de Arcos', '2023-05-20');
+        homeEvent('Feiras Novas', '2024-09-06');
 
         expect($this->get('/')->getContent())->not->toContain('events-featured');
     });
 
     it('puts the newest first, an upcoming one with its countdown', function () {
-        storeRomaria();
-        storeEvent('Mostra de Arcos', '2023-05-20', null, ['location' => 'Praça Municipal, Arcos de Valdevez']);
-        storeEvent('Mercado de Natal', '2026-12-07', '2026-12-24');
-        storeEvent('Feiras Novas', '2024-09-06');
+        homeRomaria();
+        homeEvent('Mostra de Arcos', '2023-05-20', null, ['location' => 'Praça Municipal, Arcos de Valdevez']);
+        homeEvent('Mercado de Natal', '2026-12-07', '2026-12-24');
+        homeEvent('Feiras Novas', '2024-09-06');
         $html = $this->get('/')->assertSee('daqui a 5 dias')->assertSee('Arcos de Valdevez')->getContent();
 
         $order = array_map(fn ($text) => strpos($html, $text), ['Romaria', 'Mercado de Natal', 'Feiras Novas', 'Mostra de Arcos']);
@@ -147,14 +147,14 @@ describe('the home page events', function () {
     });
 
     it('marks a running event as running', function () {
-        storeEvent('Mercado de Natal', '2026-11-28', '2026-12-24');
+        homeEvent('Mercado de Natal', '2026-11-28', '2026-12-24');
 
         $this->get('/')->assertSee('a decorrer · até 24 dez')->assertSee('event-tag-running', false);
     });
 
     it('shows six cards and keeps the rest behind «Ver mais»', function (int $count, ?string $more) {
         foreach (range(1, $count) as $month) {
-            storeEvent("Evento do mês {$month}", sprintf('2026-%02d-01', $month));
+            homeEvent("Evento do mês {$month}", sprintf('2026-%02d-01', $month));
         }
         $html = $this->get('/')->getContent();
 
@@ -174,7 +174,7 @@ describe('the home page events', function () {
     ]);
 
     it('links an event to its page when there is one', function () {
-        storeEvent('Feiras Novas', '2024-09-06', null, ['url' => 'https://example.com/feira']);
+        homeEvent('Feiras Novas', '2024-09-06', null, ['url' => 'https://example.com/feira']);
 
         $this->get('/')->assertSee('href="https://example.com/feira"', false);
     });
@@ -182,7 +182,7 @@ describe('the home page events', function () {
     it('sits between the range and the contacts', function () {
         signIn();
         makeProductType('Caixa');
-        storeEvent('Feiras Novas', '2024-09-06');
+        homeEvent('Feiras Novas', '2024-09-06');
         $html = $this->get('/')->getContent();
 
         expect(strpos($html, 'O que sai da oficina'))->toBeLessThan(strpos($html, 'id="events"'))
