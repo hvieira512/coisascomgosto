@@ -1,8 +1,9 @@
 /*
  * The row of pieces under the hero drifts slowly to the left. It moves the
  * row's own scroll position rather than a transform, so scrolling by hand,
- * dragging with the mouse and the arrow keys keep working, and it wraps round
- * through a copy of the cards the page never announces.
+ * dragging with the mouse and the arrow keys keep working, and it runs the
+ * window's full width, wrapping round through copies of the cards on both
+ * sides that the page never announces.
  */
 import { pauser, reducedMotion } from "./motion.js";
 
@@ -17,18 +18,33 @@ const START_REST_MS = 2500;
 
 function mount(row) {
     const list = row.querySelector(".piece-row-list");
-    if (reducedMotion() || list.scrollWidth <= row.clientWidth) return;
+    if (reducedMotion() || row.scrollWidth <= row.clientWidth) return;
 
     const originals = [...list.children];
-    for (const item of originals) {
-        const copy = item.cloneNode(true);
-        copy.setAttribute("aria-hidden", "true");
-        copy.querySelectorAll("a").forEach((link) => { link.tabIndex = -1; });
-        list.append(copy);
-    }
-    const span = () => list.children[originals.length].offsetLeft - originals[0].offsetLeft;
-    const wrap = (left) => ((left % span()) + span()) % span();
+    const copy = (item) => {
+        const clone = item.cloneNode(true);
+        clone.setAttribute("aria-hidden", "true");
+        clone.querySelectorAll("a").forEach((link) => { link.tabIndex = -1; });
+        return clone;
+    };
+    // One set ahead of the pieces fills the window left of the heading; enough
+    // behind them that the widest screen never runs out before the row wraps.
+    list.prepend(...originals.map(copy));
+    const span = () => originals[0].offsetLeft - list.children[0].offsetLeft;
+    const behind = Math.ceil(Math.max(screen.width, row.clientWidth) / span());
+    for (let i = 0; i < behind; i++) list.append(...originals.map(copy));
+
+    // The row's left padding scrolls out with the copies; it never scrolls back in.
+    const inset = () => parseFloat(getComputedStyle(row).paddingLeft);
+    const wrap = (left) => inset() + ((((left - inset()) % span()) + span()) % span());
     row.classList.add("is-live");
+    // At rest the first piece sits under the heading, as it does without the copies.
+    row.scrollLeft = span();
+    // Thumbs, wheels and arrow keys scroll the row natively; keep them inside the loop too.
+    row.addEventListener("scroll", () => {
+        const left = row.scrollLeft;
+        if (left < inset() || left >= inset() + span()) row.scrollLeft = wrap(left);
+    });
 
     let position = 0;
     let frame = 0;
