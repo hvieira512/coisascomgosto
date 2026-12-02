@@ -18,7 +18,7 @@ function migrationsAll(): array
 const MIGRATIONS_TABLES = [
     'collection_color_sets', 'collections', 'color_set_colors', 'color_sets', 'colors', 'contacts', 'events',
     'materials', 'migrations', 'product_images', 'product_materials', 'product_sizes', 'product_types',
-    'product_variants', 'products', 'sizes', 'storefront_events', 'users',
+    'product_variants', 'products', 'sizes', 'storefront_events', 'unreferenced_files', 'users',
 ];
 
 function migrationsScratch()
