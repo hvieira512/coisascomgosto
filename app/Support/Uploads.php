@@ -6,7 +6,6 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\Encoders\JpegEncoder;
-use Intervention\Image\Encoders\PngEncoder;
 use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
 use RuntimeException;
@@ -34,10 +33,16 @@ class Uploads
     // them, and a 5 MB file can still decode to an enormous bitmap.
     public const MAX_PIXELS = 40_000_000;
 
+    // A phone's 4032 px photograph weighs megabytes and is shown at 720 px at
+    // most; this long edge still prints at 15 cm.
+    public const MAX_EDGE = 2000;
+
     private const ALLOWED_EXTENSIONS = ['.jpeg', '.jpg', '.png', '.webp'];
 
-    // What the file turns out to be decides the suffix, not the name it came with.
-    private const FORMATS = [IMAGETYPE_JPEG => '.jpg', IMAGETYPE_PNG => '.png', IMAGETYPE_WEBP => '.webp'];
+    // What the file turns out to be decides how it is stored, not the name it
+    // came with. A PNG becomes WebP, which keeps a cut-out's transparency at a
+    // fraction of the weight.
+    private const FORMATS = [IMAGETYPE_JPEG => '.jpg', IMAGETYPE_PNG => '.webp', IMAGETYPE_WEBP => '.webp'];
 
     /**
      * Stores an uploaded photograph and returns the URL it is served from.
@@ -81,12 +86,9 @@ class Uploads
         }
 
         try {
-            $image = ImageManager::usingDriver(Driver::class)->decodePath($file->getRealPath());
-            $encoded = $image->encode(match ($header[2]) {
-                IMAGETYPE_JPEG => new JpegEncoder(quality: 92),
-                IMAGETYPE_PNG => new PngEncoder,
-                IMAGETYPE_WEBP => new WebpEncoder(quality: 90),
-            });
+            $image = ImageManager::usingDriver(Driver::class)->decodePath($file->getRealPath())
+                ->scaleDown(self::MAX_EDGE, self::MAX_EDGE);
+            $encoded = $image->encode($header[2] === IMAGETYPE_JPEG ? new JpegEncoder(quality: 85) : new WebpEncoder(quality: 85));
         } catch (Throwable) {
             throw new UploadError('O ficheiro não é uma imagem válida.');
         }

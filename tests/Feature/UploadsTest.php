@@ -362,10 +362,32 @@ describe('what is actually in the file', function () {
 
     // The suffix is what the browser will be told the file is when it is served.
     it('stores the suffix of the real format', function () {
-        $url = uploadsPost(uploadsProduct(), uploadsFile('enganador.jpg', uploadsBytes(photo('x.png', 'png'))))->json('url');
+        $url = uploadsPost(uploadsProduct(), uploadsFile('enganador.png', uploadsBytes(photo('x.jpg'))))->json('url');
 
-        expect($url)->toEndWith('.png')
-            ->and(getimagesize(uploadsPathOf($url))[2])->toBe(IMAGETYPE_PNG);
+        expect($url)->toEndWith('.jpg')
+            ->and(getimagesize(uploadsPathOf($url))[2])->toBe(IMAGETYPE_JPEG);
+    });
+
+    it('keeps a WebP as WebP', function () {
+        $url = uploadsPost(uploadsProduct(), photo('foto.webp', 'webp'))->json('url');
+
+        expect($url)->toEndWith('.webp')
+            ->and(getimagesize(uploadsPathOf($url))[2])->toBe(IMAGETYPE_WEBP);
+    });
+
+    it('stores a PNG as WebP, keeping its transparency', function () {
+        $image = imagecreatetruecolor(8, 8);
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        imagefill($image, 0, 0, imagecolorallocatealpha($image, 0, 0, 0, 127));
+        ob_start();
+        imagepng($image);
+
+        $url = uploadsPost(uploadsProduct(), uploadsFile('recorte.png', ob_get_clean()))->assertCreated()->json('url');
+
+        $stored = imagecreatefromwebp(uploadsPathOf($url));
+        expect($url)->toEndWith('.webp')
+            ->and(imagecolorsforindex($stored, imagecolorat($stored, 4, 4))['alpha'])->toBe(127);
     });
 
     // Markup with a .png suffix, which a browser would otherwise be free to interpret.
@@ -406,6 +428,13 @@ describe('metadata is stripped', function () {
 
         [$width, $height, $type] = getimagesize(uploadsPathOf($url));
         expect([$width, $height, $type])->toBe([64, 48, IMAGETYPE_JPEG]);
+    });
+
+    it('scales a large photograph down to the long edge, keeping its shape', function () {
+        $edge = Uploads::MAX_EDGE;
+        $url = uploadsPost(uploadsProduct(), photo('foto.jpg', 'jpeg', $edge + 400, intdiv($edge + 400, 2)))->json('url');
+
+        expect(array_slice(getimagesize(uploadsPathOf($url)), 0, 2))->toBe([$edge, intdiv($edge, 2)]);
     });
 });
 
