@@ -125,6 +125,8 @@ function fail() {
 const pagination = mountPagination((wanted) => {
     StoreFilters.goTo(wanted);
     main.scrollIntoView({ block: "start" });
+    // The page buttons are redrawn; focus waits on the count for the new page.
+    resultCount.focus({ preventScroll: true });
 });
 
 const facetPanel = mountFacets((group, value, label, checked) => {
@@ -200,10 +202,20 @@ function draw() {
 
 chips.addEventListener("click", (event) => {
     const chip = event.target.closest(".filter-chip");
-    if (chip) StoreFilters.toggle(chip.dataset.group, chip.dataset.value);
+    if (!chip) return;
+    const at = [...chips.querySelectorAll(".filter-chip")].indexOf(chip);
+    StoreFilters.toggle(chip.dataset.group, chip.dataset.value);
+    // The chips are redrawn; focus moves to the one that took its place.
+    const left = chips.querySelectorAll(".filter-chip");
+    (left[Math.min(at, left.length - 1)] ?? resultCount).focus();
 });
 
-clearButtons.forEach((button) => button.addEventListener("click", () => StoreFilters.clearAll()));
+// The button hides or disables itself, which would drop focus to the page.
+// In the sheet focus skips the search box, or a phone would raise its keyboard.
+clearButtons.forEach((button) => button.addEventListener("click", () => {
+    StoreFilters.clearAll();
+    (button.closest(".filters-foot") ? showButton : searchInput).focus();
+}));
 
 document.querySelectorAll('input[name="catalogue-view"]').forEach((radio) => {
     radio.checked = radio.value === view;

@@ -92,7 +92,7 @@
                         <span class="badge rounded-pill text-bg-primary" id="filters-chosen" hidden></span>
                     </button>
 
-                    <p id="result-count" class="result-count tabular" role="status"></p>
+                    <p id="result-count" class="result-count tabular" role="status" tabindex="-1"></p>
 
                     <div class="btn-group view-toggle" role="group" aria-label="Mostrar as peças em">
                         <input class="btn-check" type="radio" name="catalogue-view" id="view-grid" value="grid" checked>
