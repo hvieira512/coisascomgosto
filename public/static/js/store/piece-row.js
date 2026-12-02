@@ -39,11 +39,24 @@ function mount(row) {
     const wrap = (left) => inset() + ((((left - inset()) % span()) + span()) % span());
     row.classList.add("is-live");
     // At rest the first piece sits under the heading, as it does without the copies.
-    row.scrollLeft = span();
+    let home = span();
+    row.scrollLeft = home;
     // Thumbs, wheels and arrow keys scroll the row natively; keep them inside the loop too.
-    row.addEventListener("scroll", () => {
+    const keepInLoop = () => {
         const left = row.scrollLeft;
         if (left < inset() || left >= inset() + span()) row.scrollLeft = wrap(left);
+    };
+    row.addEventListener("scroll", keepInLoop);
+    // A new width moves the heading and resizes the cards: a row still at rest
+    // goes back under the heading, one that has moved just stays in the loop.
+    let resizing = 0;
+    addEventListener("resize", () => {
+        clearTimeout(resizing);
+        resizing = setTimeout(() => {
+            if (Math.abs(row.scrollLeft - home) >= 1) return keepInLoop();
+            home = span();
+            row.scrollLeft = home;
+        }, 150);
     });
 
     let position = 0;
