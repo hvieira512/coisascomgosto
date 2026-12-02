@@ -41,6 +41,8 @@ return [
         'Fúcsia e Branco' => [['Fúcsia', 'Branco'], ['Filigrana']],
         'Rosa e Branco' => [['Rosa', 'Branco'], ['Filigrana']],
         'Natural e Dourado' => [['Natural', 'Dourado'], ['Filigrana']],
+        'Preto e Branco' => [['Preto', 'Branco'], ['Filigrana']],
+        'Rosa e Prateado' => [['Rosa', 'Prateado'], ['Filigrana']],
         'Dourado e Vermelho' => [['Dourado', 'Vermelho'], []],
         'Dourado e Azul' => [['Dourado', 'Azul'], []],
         'Dourado e Verde' => [['Dourado', 'Verde'], []],
@@ -52,7 +54,6 @@ return [
         'Moldura' => ['image', 'Molduras de fotografia pintadas à mão, com a filigrana ou os bordados à volta da janela.'],
         'Coração de Viana' => ['heart', 'O coração de Viana recortado em madeira, com um nome ou uma figura em traje.'],
         'Bastidor' => ['flower-2', 'O bastidor de bordar com o tecido pintado à mão: um nome, uma frase ou o coração de Viana.'],
-        'Enfeite de Natal' => ['gift', 'Enfeites para a árvore de Natal, com o coração de Viana pintado à mão.'],
         'Presépio' => ['star', 'O presépio minhoto: Manel e Maria em traje, modelados à mão.'],
         'Oratório' => ['house', 'Oratórios inteiramente feitos à mão, com a imagem modelada lá dentro.'],
         'Quadro' => ['palette', 'Quadros pintados à mão sobre madeira.'],
@@ -114,6 +115,7 @@ return [
                 ['seed/caixa-redonda-azul-branco.jpg', 'Caixa redonda branca com coração de filigrana azul'],
             ],
             'Branco e Rosa' => [['seed/caixa-redonda-branco-rosa.jpg', 'Duas caixas redondas brancas com coração de filigrana cor-de-rosa']],
+            'Preto Floral' => [['seed/caixa-redonda-floral.jpg', 'Caixa redonda preta com uma flor laranja e ramagens verdes, peça única']],
             'Preto, Branco e Vermelho' => [['seed/caixa-redonda-bordada.jpg', 'Caixa redonda preta com coração rendado branco e base vermelha, nas mãos']],
         ]],
         'Caixa Bordada' => ['Caixa', 'Tampa preta com um coração rendado a branco, como os bordados de Viana, sobre uma base vermelha às riscas.', ['Madeira'], [
@@ -130,6 +132,9 @@ return [
                 ['seed/caixinha-bordada-nome-1.jpg', 'Caixinha branca com coração bordado cor-de-rosa e o nome Mafalda'],
                 ['seed/caixinha-bordada-nome-2.jpg', 'Caixinha branca com flor bordada cor-de-rosa e o nome Matilde'],
             ],
+        ]],
+        'Mini Caixinha' => ['Caixa', 'Uma caixinha pequena com o coração de filigrana na tampa; faz conjunto com a mini moldura.', ['Madeira'], [
+            'Rosa e Prateado' => [['seed/mini-caixinha-rosa.jpg', 'Mini caixinha cor-de-rosa com coração de filigrana prateado']],
         ]],
         'Caixa para Lenços de Papel' => ['Caixa', 'Caixa para lenços de papel, branca, com o coração de filigrana e as ramagens a azul.', ['Madeira'], [
             'Azul e Branco' => [['seed/caixa-lencos-papel-azul.jpg', 'Caixa branca para lenços de papel com filigrana azul']],
@@ -155,6 +160,9 @@ return [
             'Branco e Rosa' => [['moldura-rosa.jpg', 'Moldura branca de janela oval com filigrana rosa']],
             'Rosa e Branco' => [['seed/moldura-oval-rosa-branco.jpg', 'Moldura cor-de-rosa de janela oval com filigrana branca']],
         ]],
+        'Mini Moldura' => ['Moldura', 'Uma moldura pequenina, com as ramagens da filigrana à volta da fotografia; faz conjunto com a mini caixinha.', ['Madeira'], [
+            'Rosa e Prateado' => [['seed/mini-moldura-rosa.jpg', 'Mini moldura cor-de-rosa com ramagens prateadas']],
+        ]],
         'Moldura para Três Fotografias' => ['Moldura', 'Moldura para três fotografias, decorada com os motivos dos bordados em prateado.', ['Madeira'], [
             'Preto e Prateado' => [['seed/moldura-tres-fotos.jpg', 'Moldura preta para três fotografias com ramagens prateadas']],
         ]],
@@ -169,6 +177,13 @@ return [
             ],
             'Dourado e Azul' => [['seed/presepio-azul.jpg', 'Presépio minhoto com a Maria de lenço azul sobre um coração dourado']],
             'Dourado e Verde' => [['seed/presepio-verde.jpg', 'Presépio minhoto com a Maria de lenço verde sobre um coração dourado']],
+        ]],
+        'Presépio no Bastidor' => ['Presépio', 'O presépio desenhado à mão no tecido de um bastidor com 14 cm de diâmetro, com um laço para o pinheirinho.', ['Madeira', 'Tecido'], [
+            'Branco e Dourado' => [
+                ['seed/presepio-bastidor-dourado-1.jpg', 'Bastidor branco com o presépio desenhado a dourado e um laço vermelho'],
+                ['seed/presepio-bastidor-dourado-2.jpg', 'Bastidor branco com o presépio a dourado, envolto em asas'],
+            ],
+            'Vermelho e Branco' => [['seed/presepio-bastidor-vermelho.jpg', 'Bastidor vermelho com o presépio desenhado a branco']],
         ]],
         'Presépio de Pendurar' => ['Presépio', 'O Manel e a Maria dentro de um coração de Viana com a filigrana a dourado, com fio para pendurar.', ['Madeira', 'Pasta de modelar'], [
             'Branco e Dourado' => [['seed/presepio-pendurar.jpg', 'Coração branco e dourado de pendurar com o Manel e a Maria']],
@@ -199,6 +214,11 @@ return [
                 ['seed/coracao-nome-rosa-2.jpg', 'Coração de pendurar cor-de-rosa com o nome Francisca a branco'],
             ],
             'Azul e Branco' => [['seed/coracao-nome-azul-branco.jpg', 'Coração de pendurar azul com o nome Artur a branco']],
+            'Branco e Prateado' => [
+                ['seed/coracao-nome-prateado-1.jpg', 'Coração de pendurar branco com o nome Lucas a prateado'],
+                ['seed/coracao-nome-prateado-2.jpg', 'Coração de pendurar branco com o nome Mariana a prateado'],
+            ],
+            'Preto e Dourado' => [['seed/coracao-nome-preto-dourado.jpg', 'Coração de pendurar preto com o nome Isabel a dourado, no pinheiro']],
         ]],
         'Senhora d\'Agonia no Coração' => ['Coração de Viana', 'Devoção no coração: a Nossa Senhora da Agonia modelada à mão, sobre um coração de Viana branco com a filigrana a dourado.', ['Madeira', 'Pasta de modelar'], [
             'Branco e Dourado' => [
@@ -211,27 +231,33 @@ return [
         'Coração com Figura' => ['Coração de Viana', 'Coração de Viana de pé, com uma figura em traje modelada à mão e uma palavra escrita a dourado.', ['Madeira', 'Pasta de modelar'], [
             'Branco e Dourado' => [['coracao-mesa-figura.jpg', 'Coração de pé com uma figura em traje minhoto']],
         ]],
-        'Bastidor com Nome' => ['Bastidor', 'Bastidor com o coração de Viana e um nome pintados à mão sobre o tecido.', ['Madeira', 'Tecido'], [
+        'Mini Bastidor Minhoto' => ['Bastidor', 'O bastidor minhoto em pequenino, com 9 cm de diâmetro: o coração de Viana pintado à mão sobre o tecido, para pendurar no pinheirinho.', ['Madeira', 'Tecido'], [
+            'Vermelho e Branco' => [
+                ['seed/mini-bastidor-vermelho-1.jpg', 'Mini bastidor vermelho com o coração de Viana a branco'],
+                ['seed/mini-bastidor-vermelho-2.jpg', 'Três mini bastidores vermelhos pendurados numa árvore de luzes'],
+            ],
+            'Preto e Branco' => [['seed/mini-bastidor-preto-branco.jpg', 'Mini bastidor preto com o coração de Viana a branco']],
+            'Preto e Dourado' => [['seed/mini-bastidor-preto-dourado.jpg', 'Mini bastidor preto com o coração de Viana a dourado']],
+            'Azul-marinho e Dourado' => [['seed/mini-bastidor-azul-marinho.jpg', 'Mini bastidor azul-marinho com o coração de Viana a dourado, no pinheiro']],
+            'Branco e Dourado' => [['seed/mini-bastidor-dourado.jpg', 'Mini bastidor branco com o coração de Viana a dourado']],
+            'Rosa e Branco' => [['seed/mini-bastidor-rosa.jpg', 'Mini bastidor na mão, com coração de filigrana cor-de-rosa']],
+        ]],
+        'Bastidor com Nome' => ['Bastidor', 'Mini bastidor minhoto personalizado: escolha o nome ou uma pequena frase, e nós escrevemo-lo à mão entre as volutas.', ['Madeira', 'Tecido'], [
+            'Branco e Dourado' => [
+                ['seed/bastidor-nome-par.jpg', 'Dois bastidores brancos com os nomes Rodrigo e Tomás a dourado'],
+                ['seed/bastidor-nome-padrinhos.jpg', 'Bastidor branco com Padrinhos escrito a dourado'],
+                ['seed/bastidor-nome-educadora-1.jpg', 'Bastidor branco com Educadora Manuela escrito a dourado'],
+                ['seed/bastidor-nome-feliz-natal.jpg', 'Bastidor branco com Feliz Natal escrito a dourado'],
+            ],
             'Azul e Branco' => [['bastidor-azul-nome.jpg', 'Bastidor com coração azul e um nome']],
             'Branco e Prateado' => [['bastidor-nome.jpg', 'Bastidor com um nome ao centro entre ramagens prateadas']],
-            'Branco e Dourado' => [
-                ['seed/bastidor-nome-educadora-1.jpg', 'Bastidor branco com Educadora Manuela escrito a dourado'],
-                ['seed/bastidor-nome-educadora-2.jpg', 'Bastidor branco com Educadora Raquel escrito a dourado'],
-            ],
         ]],
         'Bastidor Viana é Amor' => ['Bastidor', 'Bastidor com "Viana é Amor" escrito à mão ao centro e as volutas da filigrana à volta.', ['Madeira', 'Tecido'], [
             'Branco e Dourado' => [['seed/bastidor-viana-amor.jpg', 'Bastidor branco com Viana é Amor escrito a dourado']],
         ]],
-        'Mini Bastidor' => ['Bastidor', 'Um bastidor pequenino, que cabe na palma da mão, com o coração de Viana pintado em cor-de-rosa.', ['Madeira', 'Tecido'], [
-            'Rosa e Branco' => [['seed/mini-bastidor-rosa.jpg', 'Mini bastidor na mão, com coração de filigrana cor-de-rosa']],
-        ]],
-        'Bastidor de Natal' => ['Enfeite de Natal', 'Pequeno bastidor para pendurar na árvore, com o coração de Viana pintado e um laço.', ['Madeira', 'Tecido'], [
-            'Branco e Dourado' => [
-                ['bastidor-dourado.jpg', 'Bastidor branco com coração dourado e laço vermelho'],
-                ['bola-natal-branco.jpg', 'Bastidor branco com coração dourado, na árvore'],
-            ],
-            'Azul-marinho e Dourado' => [['bola-natal-azul.jpg', 'Bastidor azul-escuro com coração dourado, pendurado na árvore']],
-            'Vermelho e Branco' => [['bola-natal-vermelho.jpg', 'Três bastidores vermelhos com coração branco']],
+        'Bastidor Minhoto' => ['Bastidor', 'O bastidor minhoto com 14 cm de diâmetro, para pôr no pinheirinho ou numa parede: o coração de Viana ou um "Feliz Natal" pintados à mão.', ['Madeira', 'Tecido'], [
+            'Branco e Dourado' => [['seed/bastidor-minhoto-dourado.jpg', 'Dois bastidores brancos a dourado, um com Feliz Natal e outro com o coração de Viana']],
+            'Branco e Prateado' => [['seed/bastidor-minhoto-prateado.jpg', 'Dois bastidores brancos a prateado, um com o coração de Viana e outro com Feliz Natal']],
         ]],
         'Escova de Cabelo' => ['Escova', 'Escova de cabelo com as costas pintadas à mão: a filigrana, os bordados ou as flores dos trajes, em muitas cores.', ['Madeira'], [
             'Preto e Prateado' => [['seed/escovas-cores.jpg', 'Escovas de cabelo pintadas em várias cores']],
