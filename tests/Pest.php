@@ -202,6 +202,36 @@ function putInCollection(array $product, array $collection, ?string $setName = n
     return $set;
 }
 
+/**
+ * The README's worked example: a "Caixa Redonda" in the Barra da Saia
+ * collection, offered in four colour sets.
+ */
+function makeRoundBox(): array
+{
+    $collection = makeCollection('Barra da Saia');
+    $colors = [];
+    foreach (['White', 'Green', 'Red', 'Blue', 'Gray'] as $name) {
+        $colors[$name] = makeColor($name)['id'];
+    }
+    $pairs = [
+        'White and Green' => ['White', 'Green'],
+        'Red and White' => ['Red', 'White'],
+        'Blue and White' => ['Blue', 'White'],
+        'White and Gray' => ['White', 'Gray'],
+    ];
+    $colorSets = [];
+    foreach ($pairs as $name => $members) {
+        $colorSets[] = makeColorSet($name, array_map(fn ($c) => $colors[$c], $members), [$collection['id']]);
+    }
+
+    $product = makeProduct('Caixa Redonda');
+    foreach ($colorSets as $set) {
+        makeVariant($product, $set);
+    }
+
+    return ['product' => $product, 'collection' => $collection, 'color_sets' => $colorSets, 'colors' => $colors];
+}
+
 /** The Pequeno / Médio / Grande rows the schema seeds, keyed by name. */
 function sizes(): array
 {

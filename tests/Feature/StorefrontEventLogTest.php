@@ -13,12 +13,12 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-function analyticsRepositoryRecord(array $body): void
+function storefrontEventLogRecord(array $body): void
 {
     test()->postJson('/api/storefront-events', $body, ['X-Requested-With' => 'fetch'])->assertNoContent();
 }
 
-function analyticsRepositoryRows(): array
+function storefrontEventLogRows(): array
 {
     return DB::table('storefront_events')->orderBy('id')->get()->map(fn ($row) => (array) $row)->all();
 }
@@ -42,9 +42,9 @@ describe('recording each kind', function () {
     it('stores the piece of a view and nothing else', function () {
         $piece = pieceWithVariant();
 
-        analyticsRepositoryRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
+        storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
 
-        [$row] = analyticsRepositoryRows();
+        [$row] = storefrontEventLogRows();
         expect($row['kind'])->toBe('view')
             ->and($row['product_id'])->toBe($piece['product']['id'])
             ->and([$row['variant_id'], $row['term'], $row['facet']])->toBe([null, null, null])
@@ -52,18 +52,18 @@ describe('recording each kind', function () {
     });
 
     it('accepts every declared kind', function (string $kind) {
-        analyticsRepositoryRecord(['kind' => $kind]);
+        storefrontEventLogRecord(['kind' => $kind]);
 
-        expect(analyticsRepositoryRows())->toHaveCount(1);
+        expect(storefrontEventLogRows())->toHaveCount(1);
     })->with(StorefrontEvent::KINDS);
 });
 
 // Two spellings of one search would split its count.
 describe('the search term', function () {
     it('collapses case and whitespace', function (string $raw, string $expected) {
-        analyticsRepositoryRecord(['kind' => 'search', 'term' => $raw, 'results' => 1]);
+        storefrontEventLogRecord(['kind' => 'search', 'term' => $raw, 'results' => 1]);
 
-        expect(analyticsRepositoryRows()[0]['term'])->toBe($expected);
+        expect(storefrontEventLogRows()[0]['term'])->toBe($expected);
     })->with([
         ['Caixa', 'caixa'],
         ['  caixa   redonda  ', 'caixa redonda'],
@@ -71,9 +71,9 @@ describe('the search term', function () {
     ]);
 
     it('cannot overflow the column', function () {
-        analyticsRepositoryRecord(['kind' => 'search', 'term' => str_repeat('a', 400), 'results' => 1]);
+        storefrontEventLogRecord(['kind' => 'search', 'term' => str_repeat('a', 400), 'results' => 1]);
 
-        expect(analyticsRepositoryRows()[0]['term'])->toHaveLength(120);
+        expect(storefrontEventLogRows()[0]['term'])->toHaveLength(120);
     });
 });
 
@@ -81,22 +81,22 @@ describe('when the catalogue changes', function () {
     // The views happened; cleaning up old pieces must not rewrite the past.
     it('keeps the history of a deleted piece, with its name', function () {
         $piece = pieceWithVariant();
-        analyticsRepositoryRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
+        storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
 
         DB::table('products')->where('id', $piece['product']['id'])->delete();
 
-        [$row] = analyticsRepositoryRows();
+        [$row] = storefrontEventLogRows();
         expect($row['product_id'])->toBeNull()->and($row['product_name'])->toBe('Caixa Redonda');
     });
 
     // The question was asked, and it still counts for the piece.
     it('keeps the enquiry when its colour is deleted', function () {
         $piece = pieceWithVariant();
-        analyticsRepositoryRecord(['kind' => 'enquiry', 'product_id' => $piece['product']['id'], 'variant_id' => $piece['variant']['id']]);
+        storefrontEventLogRecord(['kind' => 'enquiry', 'product_id' => $piece['product']['id'], 'variant_id' => $piece['variant']['id']]);
 
         DB::table('product_variants')->where('id', $piece['variant']['id'])->delete();
 
-        [$row] = analyticsRepositoryRows();
+        [$row] = storefrontEventLogRows();
         expect($row['product_id'])->toBe($piece['product']['id'])->and($row['variant_id'])->toBeNull();
     });
 
@@ -112,8 +112,8 @@ describe('when counting started', function () {
 
     it('is the first event', function () {
         $piece = pieceWithVariant();
-        analyticsRepositoryRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
-        analyticsRepositoryRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
+        storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
+        storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
 
         expect(StorefrontEvent::overview(7)['window']['counting_since'])->not->toBeNull();
     });

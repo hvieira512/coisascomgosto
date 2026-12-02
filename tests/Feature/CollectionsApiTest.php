@@ -7,12 +7,12 @@ use Illuminate\Http\UploadedFile;
 beforeEach(fn () => signIn());
 
 /** Drop the signed-in owner, so the next request is a stranger's. */
-function catalogApiAnonymous(): void
+function collectionsAnonymous(): void
 {
     app('auth')->forgetGuards();
 }
 
-function catalogApiUploadDir(string $folder): string
+function collectionsUploadDir(string $folder): string
 {
     return config('uploads.root')."/static/img/{$folder}";
 }
@@ -176,7 +176,7 @@ describe('the colour sets a collection gathers', function () {
 
     it('needs a token to change', function () {
         $collection = makeCollection('Filigrana');
-        catalogApiAnonymous();
+        collectionsAnonymous();
 
         ($this->gather)($collection['id'], [$this->sets['gold']['id']])->assertUnauthorized();
     });
@@ -184,7 +184,7 @@ describe('the colour sets a collection gathers', function () {
     // The storefront reads collections without signing in.
     it('does not need one to read', function () {
         $collection = makeCollection('Filigrana');
-        catalogApiAnonymous();
+        collectionsAnonymous();
 
         $this->getJson("/api/collections/{$collection['id']}/color-sets")->assertOk();
     });
@@ -195,7 +195,7 @@ describe('the colour sets a collection gathers', function () {
 describe('a collection cover', function () {
     beforeEach(function () {
         $this->upload = fn (int $collectionId, string $name = 'capa.jpg') => $this->post("/api/collections/{$collectionId}/cover", ['file' => photo($name)]);
-        $this->stored = fn (string $url) => is_file(catalogApiUploadDir('collections').'/'.basename($url));
+        $this->stored = fn (string $url) => is_file(collectionsUploadDir('collections').'/'.basename($url));
     });
 
     it('is absent on a new collection', function () {
@@ -225,7 +225,7 @@ describe('a collection cover', function () {
     it('is not stored with the pieces', function () {
         ($this->upload)(makeCollection('Filigrana')['id']);
 
-        expect(is_dir(catalogApiUploadDir('products')))->toBeFalse();
+        expect(is_dir(collectionsUploadDir('products')))->toBeFalse();
     });
 
     // Nothing in the application deletes a file; the sweep collects it once
@@ -241,7 +241,7 @@ describe('a collection cover', function () {
     });
 
     it('keeps a piece photograph it replaced', function () {
-        $piecePhoto = catalogApiUploadDir('products').'/caixa-abcd1234.jpg';
+        $piecePhoto = collectionsUploadDir('products').'/caixa-abcd1234.jpg';
         mkdir(dirname($piecePhoto), 0775, true);
         file_put_contents($piecePhoto, 'a real photograph as far as this test cares');
 
@@ -278,7 +278,7 @@ describe('a collection cover', function () {
 
     it('needs a token to upload', function () {
         $collection = makeCollection('Filigrana');
-        catalogApiAnonymous();
+        collectionsAnonymous();
 
         $this->post("/api/collections/{$collection['id']}/cover", ['file' => UploadedFile::fake()->createWithContent('capa.jpg', 'x')])
             ->assertUnauthorized();
@@ -345,213 +345,24 @@ describe('a borrowed cover', function () {
     });
 });
 
-describe('colours', function () {
-    it('creates one with a hex', function () {
-        $this->postJson('/api/colors/', ['name' => 'White', 'hex' => '#FFFFFF'])->assertCreated()->assertJsonPath('hex', '#FFFFFF');
+describe('pieces', function () {
+    // Two of a piece's colourways in one collection are still one piece in it.
+    it('counts each piece a collection reaches once', function () {
+        $collection = makeCollection('Filigrana');
+        $box = makeProduct('Caixa');
+        putInCollection($box, $collection, 'Preto e Branco');
+        putInCollection($box, $collection, 'Azul e Branco');
+        putInCollection(makeProduct('Moldura'), $collection, 'Verde e Dourado');
+
+        expect($this->getJson("/api/collections/{$collection['id']}")->json('pieces'))->toBe(2)
+            ->and($this->getJson('/api/collections/')->json('collections.0.pieces'))->toBe(2);
     });
 
-    it('makes the hex optional', function () {
-        $this->postJson('/api/colors/', ['name' => 'Green'])->assertCreated()->assertJsonPath('hex', null);
+    it('counts nothing for an empty collection or set', function () {
+        $collection = makeCollection('Vazia');
+        $set = makeColorSet('Ninguém');
+
+        expect($this->getJson("/api/collections/{$collection['id']}")->json('pieces'))->toBe(0)
+            ->and($this->getJson("/api/color-sets/{$set['id']}")->json('pieces'))->toBe(0);
     });
-
-    it('refuses a name already taken with 409', function () {
-        makeColor('White');
-
-        $this->postJson('/api/colors/', ['name' => 'White'])->assertStatus(409);
-    });
-
-    it('answers 404 for an unknown id', function () {
-        $this->getJson('/api/colors/9999')->assertNotFound();
-    });
-
-    it('leaves the sets it was in when deleted', function () {
-        $white = makeColor('White');
-        $green = makeColor('Green');
-        $set = makeColorSet('White and Green', [$white['id'], $green['id']]);
-
-        $this->deleteJson("/api/colors/{$green['id']}");
-
-        expect($this->getJson("/api/color-sets/{$set['id']}")->json('colors.*.name'))->toBe(['White']);
-    });
-});
-
-describe('colour sets', function () {
-    it('keeps the colours in order', function () {
-        $white = makeColor('White');
-        $green = makeColor('Green');
-
-        $response = $this->postJson('/api/color-sets/', ['name' => 'White and Green', 'color_ids' => [$white['id'], $green['id']]])->assertCreated();
-        expect($response->json('colors.*.name'))->toBe(['White', 'Green']);
-    });
-
-    it('can be in no collection', function () {
-        $white = makeColor('White');
-
-        $this->postJson('/api/color-sets/', ['name' => 'Just White', 'color_ids' => [$white['id']]])
-            ->assertCreated()
-            ->assertJsonPath('collections', []);
-    });
-
-    it('nests its collections', function () {
-        $collection = makeCollection('Barra da Saia');
-        $white = makeColor('White');
-
-        $response = $this->postJson('/api/color-sets/', ['name' => 'White', 'color_ids' => [$white['id']], 'collection_ids' => [$collection['id']]]);
-        expect($response->json('collections.*.name'))->toBe(['Barra da Saia']);
-    });
-
-    it('answers 400 for an unknown colour', function () {
-        $this->postJson('/api/color-sets/', ['name' => 'Ghost', 'color_ids' => [9999]])->assertStatus(400);
-    });
-
-    it('answers 400 for an unknown collection', function () {
-        $white = makeColor('White');
-
-        $this->postJson('/api/color-sets/', ['name' => 'X', 'color_ids' => [$white['id']], 'collection_ids' => [9999]])->assertStatus(400);
-    });
-
-    // Which is why the name is not scoped to a collection: it is one set.
-    it('can be in several collections', function () {
-        $first = makeCollection('First');
-        $second = makeCollection('Second');
-        $white = makeColor('White');
-
-        $response = $this->postJson('/api/color-sets/', [
-            'name' => 'White and Green',
-            'color_ids' => [$white['id']],
-            'collection_ids' => [$first['id'], $second['id']],
-        ])->assertCreated();
-        expect(collect($response->json('collections.*.name'))->sort()->values()->all())->toBe(['First', 'Second']);
-    });
-
-    // Two collections each with their own "White and Green" was the old shape,
-    // and it made the same combination exist twice.
-    it('takes the name across the whole catalogue', function () {
-        $first = makeCollection('First');
-        $second = makeCollection('Second');
-        $white = makeColor('White');
-        $payload = ['name' => 'White and Green', 'color_ids' => [$white['id']]];
-
-        $this->postJson('/api/color-sets/', [...$payload, 'collection_ids' => [$first['id']]])->assertCreated();
-        $this->postJson('/api/color-sets/', [...$payload, 'collection_ids' => [$second['id']]])->assertStatus(409);
-    });
-
-    it('replaces its colours wholesale on update', function () {
-        $white = makeColor('White');
-        $green = makeColor('Green');
-        $red = makeColor('Red');
-        $made = makeColorSet('White and Green', [$white['id'], $green['id']]);
-
-        $response = $this->putJson("/api/color-sets/{$made['id']}", ['name' => 'Red only', 'color_ids' => [$red['id']]])->assertOk();
-        expect($response->json('colors.*.name'))->toBe(['Red']);
-    });
-
-    it('collapses repeated colour ids', function () {
-        $white = makeColor('White');
-
-        $this->postJson('/api/color-sets/', ['name' => 'Doubled', 'color_ids' => [$white['id'], $white['id']]])
-            ->assertCreated()
-            ->assertJsonCount(1, 'colors');
-    });
-
-    it('filters by collection', function () {
-        $collection = makeCollection('Barra da Saia');
-        $white = makeColor('White');
-        makeColorSet('Owned', [$white['id']], [$collection['id']]);
-        makeColorSet('Unowned', [$white['id']]);
-
-        $body = $this->getJson("/api/color-sets/?collection_id={$collection['id']}")->json();
-        expect(array_column($body['color_sets'], 'name'))->toBe(['Owned'])
-            ->and($body['pagination']['total'])->toBe(1);
-    });
-});
-
-describe('sizes', function () {
-    it('starts with the three the schema seeds', function () {
-        expect($this->getJson('/api/sizes/')->json('sizes.*.name'))->toBe(['Pequeno', 'Médio', 'Grande']);
-    });
-
-    it('orders by position, not name', function () {
-        $positions = $this->getJson('/api/sizes/')->json('sizes.*.position');
-        $sorted = $positions;
-        sort($sorted);
-
-        expect($positions)->toBe($sorted);
-    });
-
-    it('creates a new one', function () {
-        $this->postJson('/api/sizes/', ['name' => 'Extra grande', 'position' => 4])
-            ->assertCreated()
-            ->assertJsonPath('name', 'Extra grande');
-    });
-
-    it('refuses a name already taken with 409', function () {
-        $this->postJson('/api/sizes/', ['name' => 'Pequeno'])->assertStatus(409);
-    });
-
-    it('round-trips an accented name', function () {
-        $medium = collect($this->getJson('/api/sizes/')->json('sizes'))->firstWhere('position', 2);
-
-        expect($medium['name'])->toBe('Médio')
-            ->and($this->getJson("/api/sizes/{$medium['id']}")->json('name'))->toBe('Médio');
-    });
-
-    it('answers 404 for an unknown id', function () {
-        $this->getJson('/api/sizes/9999')->assertNotFound();
-    });
-});
-
-// Types are flat: the family is the type, the shape is the piece's name.
-describe('product types', function () {
-    it('creates one', function () {
-        $this->postJson('/api/product-types/', ['name' => 'Caixa'])->assertCreated()->assertJsonPath('name', 'Caixa');
-    });
-
-    it('has no hierarchy fields', function () {
-        $body = $this->getJson('/api/product-types/'.makeProductType('Caixa')['id'])->json();
-
-        expect($body)->not->toHaveKey('parent_id')->not->toHaveKey('sub_types');
-    });
-
-    it('ignores a parent_id in the payload', function () {
-        $parent = makeProductType('Caixa');
-
-        $response = $this->postJson('/api/product-types/', ['name' => 'Caixa redonda', 'parent_id' => $parent['id']])->assertCreated();
-        expect($response->json())->not->toHaveKey('parent_id');
-    });
-
-    it('refuses a name already taken with 409', function () {
-        makeProductType('Caixa');
-
-        $this->postJson('/api/product-types/', ['name' => 'Caixa'])->assertStatus(409);
-    });
-
-    it('refuses a rename onto a taken name with 409', function () {
-        makeProductType('Caixa');
-        $other = makeProductType('Moldura');
-
-        $this->putJson("/api/product-types/{$other['id']}", ['name' => 'Caixa'])->assertStatus(409);
-    });
-
-    it('searches by name', function () {
-        makeProductType('Caixa');
-        makeProductType('Moldura');
-
-        expect($this->getJson('/api/product-types/?q=Mold')->json('product_types.*.name'))->toBe(['Moldura']);
-    });
-
-    it('deletes', function () {
-        $made = makeProductType('Caixa');
-
-        $this->deleteJson("/api/product-types/{$made['id']}")->assertOk();
-        $this->getJson("/api/product-types/{$made['id']}")->assertNotFound();
-    });
-
-    it('answers 404 for an unknown id', function () {
-        $this->getJson('/api/product-types/9999')->assertNotFound();
-    });
-
-    it('refuses nonsense paging with 400', function (string $query) {
-        $this->getJson("/api/product-types/{$query}")->assertStatus(400);
-    })->with(['?page=abc', '?limit=0']);
 });

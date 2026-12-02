@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Process;
  * suite, and reseeding the catalogue leaves the accounts alone.
  */
 
-function initDbSeed(): void
+function seedCatalogue(): void
 {
     test()->artisan('db:seed', ['--force' => true])->assertSuccessful();
 }
@@ -49,7 +49,7 @@ describe('reseeding the catalogue', function () {
     it('keeps the accounts', function () {
         makeUser('hugo');
 
-        initDbSeed();
+        seedCatalogue();
 
         expect(User::pluck('username')->all())->toBe(['hugo']);
     });
@@ -58,7 +58,7 @@ describe('reseeding the catalogue', function () {
     it('keeps the password hash and the email', function () {
         $hugo = makeUser('hugo');
 
-        initDbSeed();
+        seedCatalogue();
 
         expect(DB::table('users')->where('username', 'hugo')->first())
             ->password->toBe($hugo->password)
@@ -69,7 +69,7 @@ describe('reseeding the catalogue', function () {
         $first = makeUser('hugo');
         $second = makeUser('maria');
 
-        initDbSeed();
+        seedCatalogue();
 
         expect(User::orderBy('id')->pluck('username', 'id')->all())->toBe([$first->id => 'hugo', $second->id => 'maria']);
     });
@@ -79,14 +79,14 @@ describe('reseeding the catalogue', function () {
         ProductType::create(['name' => 'Tipo de teste']);
         makeUser('hugo');
 
-        initDbSeed();
+        seedCatalogue();
 
         expect(ProductType::where('name', 'Tipo de teste')->exists())->toBeFalse()
             ->and(ProductType::where('name', 'Caixa')->exists())->toBeTrue();
     });
 
     it('does not mind an empty users table', function () {
-        initDbSeed();
+        seedCatalogue();
 
         expect(User::count())->toBe(0);
     });
