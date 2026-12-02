@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Support\Uploads;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 /*
  * The only thing in the project that deletes a photograph. Removing one in the
@@ -52,26 +53,19 @@ Artisan::command('app:create-user {username}', function (string $username) {
     $password = (string) $this->secret('Password');
     $repeat = (string) $this->secret('Repeat the password');
 
-    // The account can rewrite the whole catalogue, and the login lockout is
-    // the only other thing standing between it and a guess.
-    if (mb_strlen($password) < 12) {
-        $this->fail('The password is shorter than 12 characters.');
-    }
-    if ($password !== $repeat) {
-        $this->fail('The passwords do not match.');
-    }
-    if (mb_strlen($username) > 80) {
-        $this->fail('The username is longer than 80 characters.');
-    }
-    // Deliberately loose: it rejects typos, not exotic-but-valid addresses.
-    if (mb_strlen($email) > 190 || ! preg_match('/^([A-Za-z0-9]+[._-])*[A-Za-z0-9]+@[A-Za-z0-9-]+(\.[A-Za-z]{2,})+$/', $email)) {
-        $this->fail("The e-mail {$email} is not valid.");
-    }
-    if (User::where('username', $username)->exists()) {
-        $this->fail("The username {$username} is already taken.");
-    }
-    if (User::where('email', $email)->exists()) {
-        $this->fail("The e-mail {$email} is already taken.");
+    // The password is long because the account can rewrite the whole
+    // catalogue, and the login lockout is the only other thing standing
+    // between it and a guess.
+    $validator = Validator::make(
+        ['username' => $username, 'email' => $email, 'password' => $password, 'password_confirmation' => $repeat],
+        [
+            'username' => ['required', 'max:80', 'unique:users'],
+            'email' => ['required', 'email:filter', 'max:190', 'unique:users'],
+            'password' => ['required', 'min:12', 'confirmed'],
+        ],
+    );
+    if ($validator->fails()) {
+        $this->fail($validator->errors()->first());
     }
 
     User::create(['username' => $username, 'email' => $email, 'password' => $password]);
