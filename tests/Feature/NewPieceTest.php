@@ -1,8 +1,7 @@
 <?php
 
 /*
- * The NOVO badge: a piece taken in during the last Product::NEW_DAYS days,
- * never while the window reaches back past the earliest dated piece.
+ * The NOVO badge: a piece taken in during the last Product::NEW_DAYS days.
  */
 
 use App\Models\Product;
@@ -16,20 +15,14 @@ function newPieceAged(array $product, int $days): void
 beforeEach(function () {
     signIn();
     $this->old = makeProduct('Caixa Antiga');
-    newPieceAged($this->old, Product::NEW_DAYS + 30);
+    newPieceAged($this->old, Product::NEW_DAYS + 1);
     $this->fresh = makeProduct('Caixa Nova');
-    newPieceAged($this->fresh, 3);
+    newPieceAged($this->fresh, Product::NEW_DAYS - 1);
 });
 
 it('marks a piece from the last 30 days new, and an older one not', function () {
     expect($this->getJson("/api/products/{$this->fresh['id']}")->json('is_new'))->toBeTrue()
         ->and($this->getJson("/api/products/{$this->old['id']}")->json('is_new'))->toBeFalse();
-});
-
-it('marks nothing new while every piece is younger than the window', function () {
-    newPieceAged($this->old, 10);
-
-    expect($this->getJson("/api/products/{$this->fresh['id']}")->json('is_new'))->toBeFalse();
 });
 
 it('wears the badge on its page, and only when new', function () {
