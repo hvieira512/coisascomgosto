@@ -32,7 +32,6 @@ class CollectionController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $this->payload($request, self::RULES);
-        $this->rejectTakenName(Collection::class, 'Collection', $data['name']);
 
         $collection = Collection::create($data);
 
@@ -49,7 +48,6 @@ class CollectionController extends Controller
     {
         $data = $this->payload($request, self::RULES);
         $row = $this->find($collection);
-        $this->rejectTakenName(Collection::class, 'Collection', $data['name'], $row->id);
 
         $row->update([
             'name' => $data['name'],

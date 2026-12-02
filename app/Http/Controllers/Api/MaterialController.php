@@ -22,7 +22,6 @@ class MaterialController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $this->payload($request, self::RULES);
-        $this->rejectTakenName(Material::class, 'Material', $data['name']);
 
         return (new MaterialResource(Material::create($data)))->response()->setStatusCode(201);
     }
@@ -36,7 +35,6 @@ class MaterialController extends Controller
     {
         $data = $this->payload($request, self::RULES);
         $row = $this->findOr404(Material::class, $material, 'Material');
-        $this->rejectTakenName(Material::class, 'Material', $data['name'], $row->id);
 
         $row->update($data);
 

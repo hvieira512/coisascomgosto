@@ -25,7 +25,6 @@ class SizeController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $this->payload($request, self::RULES);
-        $this->rejectTakenName(Size::class, 'Size', $data['name']);
 
         $size = Size::create(['name' => $data['name'], 'position' => $data['position'] ?? 0]);
 
@@ -41,7 +40,6 @@ class SizeController extends Controller
     {
         $data = $this->payload($request, self::RULES);
         $row = $this->findOr404(Size::class, $size, 'Size');
-        $this->rejectTakenName(Size::class, 'Size', $data['name'], $row->id);
 
         $row->update(['name' => $data['name'], 'position' => $data['position'] ?? 0]);
 
