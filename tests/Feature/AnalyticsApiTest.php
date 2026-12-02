@@ -243,7 +243,29 @@ describe('the most viewed', function () {
 
         $overview = $this->getJson(ANALYTICS_URL)->json();
         expect($overview['totals'])->toMatchArray(['views' => 1, 'pieces' => 1, 'enquiries' => 1])
-            ->and($overview['top_products'])->toBe([['id' => null, 'name' => 'Caixa Redonda', 'removed' => true, 'views' => 1, 'enquiries' => 1]]);
+            ->and($overview['top_products'])->toBe([[
+                'id' => null, 'name' => 'Caixa Redonda', 'removed' => true, 'views' => 1, 'enquiries' => 1,
+                'primary_image' => null, 'type' => null,
+            ]]);
+    });
+
+    // The home page draws each row's picture from this, rather than asking for every piece again.
+    it('carries the picture the products list shows, or the drawing its type lends', function () {
+        $photographed = analyticsPiece();
+        $id = $photographed['product']['id'];
+        $this->postJson("/api/products/{$id}/images", ['variant_id' => $photographed['variant']['id'], 'url' => '/static/img/caixa.jpg'])
+            ->assertCreated();
+        $plain = makeProduct('Coração de Viana', typeId: makeProductType('Coração')['id']);
+        foreach ([$id, $id, $plain['id']] as $piece) {
+            analyticsRecord('view', 0, ['product_id' => $piece]);
+        }
+
+        $rows = $this->getJson(ANALYTICS_URL)->json('top_products');
+
+        expect($rows[0]['primary_image'])->toBe(['url' => '/static/img/caixa.jpg'])
+            ->and($this->getJson("/api/products/{$id}")->json('primary_image.url'))->toBe('/static/img/caixa.jpg')
+            ->and($rows[1]['primary_image'])->toBeNull()
+            ->and($rows[1]['type'])->toBe(['icon' => 'heart']);
     });
 });
 

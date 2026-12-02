@@ -208,6 +208,28 @@ describe('with something recorded', function () {
         expect($page->value('#filter-q'))->toBe('Caixa Redonda');
     });
 
+    // The overview carries each row's picture; the page used to fetch every piece again for it.
+    it('draws each piece\'s picture without asking for the piece', function () {
+        homeView(homePiece());
+        $page = homeOpen();
+
+        $page->assertPresent('#most-viewed li .dash-row-thumb');
+        expect($page->script("performance.getEntriesByType('resource').filter((e) => /\\/api\\/products\\/\\d/.test(e.name)).length"))->toBe(0);
+    });
+
+    it('shows a piece deleted since as removed, with nothing to open', function () {
+        $piece = homePiece();
+        // The beacon stores the name it had, which is what a removed row is listed under.
+        homeRecord('view', fields: ['product_id' => $piece['product']['id'], 'product_name' => 'Caixa Redonda']);
+        $this->deleteJson("/api/products/{$piece['product']['id']}")->assertOk();
+        $page = homeOpen();
+
+        expect(homeText($page, '#most-viewed li'))->toContain('Caixa Redonda')->toContain('peça removida');
+        $page->assertCount('#most-viewed a', 0)
+            ->assertCount('#most-viewed img', 0)
+            ->assertNoJavaScriptErrors();
+    });
+
     it('names the colour asked for', function () {
         $piece = homePiece();
         homeRecord('enquiry', fields: ['product_id' => $piece['product']['id'], 'variant_id' => $piece['variant']['id']]);

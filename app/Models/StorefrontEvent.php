@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\TypeIcons;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -43,6 +44,41 @@ class StorefrontEvent extends Model
     }
 
     /**
+     * A piece is counted by its id while it exists, under its current name; a
+     * deleted one by the name it had, and marked removed. Each row carries the
+     * picture the products list shows for it (or the drawing its type lends),
+     * so the home page asks nothing more per row.
+     */
+    private static function topProducts(int $days, int $top): array
+    {
+        $rows = self::window($days)
+            ->leftJoin('products as p', 'p.id', '=', 'e.product_id')
+            ->whereIn('e.kind', ['view', 'enquiry'])
+            ->groupBy('e.product_id', 'removed_name')
+            ->selectRaw("e.product_id AS id, IF(e.product_id IS NULL, e.product_name, NULL) AS removed_name, MAX(p.name) AS name, SUM(e.kind = 'view') AS views, SUM(e.kind = 'enquiry') AS enquiries")
+            ->orderByDesc('views')->orderByDesc('enquiries')->orderByRaw('COALESCE(name, removed_name)')
+            ->limit($top)->get();
+
+        $products = Product::with(['type', 'variants.images'])
+            ->findMany($rows->pluck('id')->filter())->keyBy('id');
+
+        return $rows->map(function ($r) use ($products) {
+            $product = $products->get($r->id);
+            $image = $product?->coverVariant()?->images->first();
+
+            return [
+                'id' => $r->id,
+                'name' => $r->name ?? $r->removed_name,
+                'removed' => $r->id === null,
+                'views' => (int) $r->views,
+                'enquiries' => (int) $r->enquiries,
+                'primary_image' => $image ? ['url' => $image->url] : null,
+                'type' => $product ? ['icon' => TypeIcons::for($product->type->icon, $product->type->name)] : null,
+            ];
+        })->all();
+    }
+
+    /**
      * Everything the dashboard's home page shows for the last $days days, with
      * the window before it so each figure can say which way it is going.
      * Aggregated in SQL: a GROUP BY has no hundred-row ceiling.
@@ -61,23 +97,7 @@ class StorefrontEvent extends Model
             'totals' => self::totals($days, 0),
             'daily' => self::daily($days),
             'previous' => self::totals($days, $days),
-            // A piece is counted by its id while it exists, under its current
-            // name; a deleted one by the name it had, and marked removed.
-            'top_products' => self::window($days)
-                ->leftJoin('products as p', 'p.id', '=', 'e.product_id')
-                ->whereIn('e.kind', ['view', 'enquiry'])
-                ->groupBy('e.product_id', 'removed_name')
-                ->selectRaw("e.product_id AS id, IF(e.product_id IS NULL, e.product_name, NULL) AS removed_name, MAX(p.name) AS name, SUM(e.kind = 'view') AS views, SUM(e.kind = 'enquiry') AS enquiries")
-                ->orderByDesc('views')->orderByDesc('enquiries')->orderByRaw('COALESCE(name, removed_name)')
-                ->limit($top)->get()
-                ->map(fn ($r) => [
-                    'id' => $r->id,
-                    'name' => $r->name ?? $r->removed_name,
-                    'removed' => $r->id === null,
-                    'views' => (int) $r->views,
-                    'enquiries' => (int) $r->enquiries,
-                ])
-                ->all(),
+            'top_products' => self::topProducts($days, $top),
             // Which colourways get asked about: the answer to "what next".
             'top_color_sets' => self::window($days)
                 ->join('product_variants as v', 'v.id', '=', 'e.variant_id')

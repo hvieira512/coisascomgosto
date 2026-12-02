@@ -80,19 +80,17 @@ function nothing(counting_since, text, name) {
     return counting_since ? quiet(text, name) : `<p class="text-body-secondary mb-0">—</p>`;
 }
 
-const thumbs = new Map();
+/* A piece deleted since keeps its counts under the name it had, with nothing to
+   open and no picture left to show. */
+const mostViewedPiece = (piece) => piece.removed
+    ? `<span class="dash-row-thumb" aria-hidden="true"></span>
+       <span class="flex-grow-1 min-w-0 text-body-secondary">${escapeHtml(piece.name)}
+         <span class="d-block fs-8">peça removida</span></span>`
+    : `${thumb(piece)}
+       <a class="flex-grow-1 fw-medium text-body min-w-0"
+          href="/dashboard/products?q=${encodeURIComponent(piece.name)}">${escapeHtml(piece.name)}</a>`;
 
-async function thumbOf(piece) {
-    if (!thumbs.has(piece.id)) {
-        thumbs.set(piece.id, request(API.products.get(piece.id)).then(
-            (product) => thumb(product),
-            () => `<span class="dash-row-thumb"></span>`,
-        ));
-    }
-    return thumbs.get(piece.id);
-}
-
-async function renderMostViewed({ top_products: pieces, window: win }, call) {
+function renderMostViewed({ top_products: pieces, window: win }) {
     const target = document.getElementById("most-viewed");
 
     if (!pieces.length) {
@@ -100,15 +98,11 @@ async function renderMostViewed({ top_products: pieces, window: win }, call) {
         return;
     }
 
-    const pictures = await Promise.all(pieces.map(thumbOf));
-    if (call !== latest) return;
     target.innerHTML = `
       <ul class="list-unstyled mb-0 dash-panel-rows">
-        ${pieces.map((piece, i) => `
+        ${pieces.map((piece) => `
           <li>
-            ${pictures[i]}
-            <a class="flex-grow-1 fw-medium text-body min-w-0"
-               href="/dashboard/products?q=${encodeURIComponent(piece.name)}">${escapeHtml(piece.name)}</a>
+            ${mostViewedPiece(piece)}
             <b class="tabular">${piece.views}</b>
             ${piece.enquiries
                 ? `<span class="badge rounded-pill bg-success-subtle text-success-emphasis">${plural(piece.enquiries, "pedido", "pedidos")}</span>`
@@ -234,7 +228,7 @@ async function load(days) {
     renderTotals(overview, days);
     renderAskedColors(overview);
     renderTopFilters(overview);
-    await renderMostViewed(overview, call);
+    renderMostViewed(overview);
 }
 
 document.querySelector("[data-days]")?.parentElement?.addEventListener("click", (event) => {
