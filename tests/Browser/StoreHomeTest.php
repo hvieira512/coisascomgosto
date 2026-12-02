@@ -110,7 +110,9 @@ it('drifts the row of pieces once it is in view, and stops it under the pointer'
     $page->wait(3);
     expect($page->script("{$row}.scrollLeft"))->toBe(0);
 
-    $page->script("{$row}.scrollIntoView()");
+    // Not to the top: Chromium on Linux keeps its unseen mouse at 0,0, and a row
+    // scrolled under it is hovered, which rightly holds the drift.
+    $page->script("{$row}.scrollIntoView({block: 'center'})");
     // Far enough along that the nearest card edge is not where it stops.
     waitUntil($page, "{$row}.scrollLeft > 400");
     // Captured ahead of the row's own listener: where it was the moment the pointer arrived.
