@@ -164,6 +164,12 @@ import { escapeHtml, icon } from "../core/html.js";
         gallery.render(variant.images || [], variant);
     }
 
+    // The catalogue keeps its filters in the address, so back to it means back to that address.
+    const from = document.referrer ? new URL(document.referrer) : null;
+    if (from?.origin === location.origin && from.pathname === "/products") {
+        document.querySelector(".product-crumb .back-pill").href = from.pathname + from.search;
+    }
+
     (async function init() {
         let product;
         try {
