@@ -194,9 +194,13 @@ What the production stack does differently, for whoever changes it:
   image, dumps the database to `~/backups/predeploy-SHA/`, migrates with the
   new image, and only then swaps the container, so a migration that fails
   leaves the old container serving, and one that rewrites data wrongly is
-  undone with `deploy/restore.sh ~/backups/predeploy-SHA`. `up --wait` then holds for the
-  healthcheck — the landing page, fetched over the container's own plain-HTTP
-  port — and fails the job if it never answers.
+  undone with `deploy/restore.sh ~/backups/predeploy-SHA`. `up --wait` then
+  holds for the healthcheck — the landing page, fetched over the container's
+  own plain-HTTP port. If it never answers, the script starts the last release
+  that did (the image tagged `coisascomgosto-web:previous`) and fails the job.
+- **Every deploy pulls the base images** (`build --pull`, `pull db`), so the
+  patch releases of PHP 8.4, FrankenPHP and MySQL 8.4 arrive with it; the tags
+  stay on their minor line.
 - PHP runs on its own `php.ini-production` in both stacks (`Dockerfile`), with
   `docker/php.ini` over it. Only production also stops opcache checking the
   scripts' mtime (`FRANKENPHP_CONFIG` in `compose.prod.yml`): the source is
