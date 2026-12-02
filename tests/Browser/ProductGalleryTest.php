@@ -44,8 +44,7 @@ function galleryPiece(): array
 function galleryOpen(array $product, int $width = 1280, int $height = 1000)
 {
     $page = visit("/products/{$product['id']}")->resize($width, $height);
-    // The loader too: a test that samples what is under a point would find it.
-    waitUntil($page, "document.querySelector('#thumb-strip .strip-thumb') !== null && !document.getElementById('page-loader')");
+    waitUntil($page, "document.querySelector('#thumb-strip .strip-thumb') !== null");
 
     return $page;
 }
@@ -54,7 +53,7 @@ function galleryOpen(array $product, int $width = 1280, int $height = 1000)
 function galleryOpenSpread(array $product)
 {
     $page = visit("/products/{$product['id']}")->resize(1280, 1000);
-    waitUntil($page, "document.querySelector('.variant-option[aria-pressed=\"true\"]') !== null");
+    waitUntil($page, "document.querySelector('.variant-option:has(:checked)') !== null");
 
     return $page;
 }
@@ -69,31 +68,36 @@ describe('a piece photographed twice in one colour', function () {
             galleryOpen($this->piece)->assertCount('.strip-thumb', 2)->assertNoJavaScriptErrors();
         });
 
-        // A row underneath cost height, and height is what forced the stage to crop.
-        it('runs down the left of the stage', function () {
+        // The stage is square now, so the row under it costs nothing it needs.
+        it('runs under the stage as a row', function () {
             $page = galleryOpen($this->piece);
             $stage = galleryBox($page, '#gallery-stage');
             $strip = galleryBox($page, '#thumb-strip');
 
-            expect($strip['x'] + $strip['width'])->toBeLessThanOrEqual($stage['x'] + 2, 'the strip is not beside it')
-                ->and($strip['height'])->toBeGreaterThan($strip['width'], 'the strip is not a column');
+            expect($strip['y'])->toBeGreaterThanOrEqual($stage['y'] + $stage['height'], 'the strip is not under it')
+                ->and($strip['width'])->toBeGreaterThan($strip['height'], 'the strip is not a row');
         });
 
         it('leaves the stage the rest of the column', function () {
             $fills = galleryOpen($this->piece)->script(<<<'JS'
                 (() => {
                     const el = document.getElementById('gallery-stage');
-                    const column = el.closest('[class*="col-"]');
-                    const style = getComputedStyle(column);
-                    const inner = column.clientWidth
-                        - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-                    const strip = document.getElementById('thumb-strip');
-                    const taken = strip.hidden ? 0 : strip.getBoundingClientRect().width + 10;
-                    return el.getBoundingClientRect().width >= inner - taken - 2;
+                    const column = el.closest('.gallery');
+                    return el.getBoundingClientRect().width >= column.clientWidth - 2;
                 })()
                 JS);
 
             expect($fills)->toBeTrue("something other than the photograph is taking the column's width");
+        });
+
+        // Marking the thumbnail used to scroll the page down to a strip below the fold.
+        it('leaves the page where it is when the strip is below the fold', function () {
+            $page = galleryOpen($this->piece, 1280, 700);
+            $page->script('window.scrollTo(0, 0)');
+            $page->click('[data-next]');
+            $page->wait(0.6);
+
+            expect($page->script('window.scrollY'))->toBe(0);
         });
 
         it('changes the photograph when a thumbnail is clicked', function () {
@@ -196,34 +200,28 @@ describe('a piece photographed twice in one colour', function () {
 
             $page->assertVisible('#stage-image')->assertCount('.strip-thumb', 2);
         });
+
+        it('takes the placeholder out of the tab order, and puts the photograph back in', function () {
+            $page = galleryOpen($this->piece);
+            $page->click(galleryOption('Preto e Branco'));
+            waitUntil($page, "document.querySelector('#gallery-stage .product-placeholder') !== null");
+            expect($page->script("document.getElementById('gallery-stage').tabIndex"))->toBe(-1);
+
+            $page->click(galleryOption('Branco e Dourado'));
+            waitUntil($page, "document.querySelector('#gallery-stage .product-placeholder') === null");
+            expect($page->script("document.getElementById('gallery-stage').tabIndex"))->toBe(0);
+        });
     });
 
     /*
-     * The stage used to take its height from the panel beside it, which turned a
-     * 4:5 photograph into a letterbox. It carries 4:5 now, and the columns are
-     * proportioned so a fully described piece comes out level.
+     * The stage used to take its height from the panel beside it, which turned
+     * the photograph into a letterbox. It carries its own square shape.
      */
     describe('the stage keeps its own shape', function () {
         it('never stretches the photograph', function () {
             $box = galleryBox(galleryOpen($this->piece), '#gallery-stage');
 
-            expect(abs($box['width'] / $box['height'] - 0.8))->toBeLessThan(0.01);
-        });
-
-        // The gallery may be the taller of the two, never the shorter.
-        it('comes out level for a described piece', function () {
-            $ends = galleryOpen($this->piece)->script(<<<'JS'
-                (() => {
-                    const columns = [...document.querySelectorAll('#product-detail > [class*="col-"]')];
-                    const lastVisible = (column) => [...column.children]
-                        .filter((child) => child.getBoundingClientRect().height > 0)
-                        .pop();
-                    return columns.map((column) =>
-                        Math.round(lastVisible(column).getBoundingClientRect().bottom));
-                })()
-                JS);
-
-            expect($ends[0])->toBeGreaterThanOrEqual($ends[1] - 2, 'the panel outran the photograph: '.json_encode($ends));
+            expect(abs($box['width'] / $box['height'] - 1))->toBeLessThan(0.01);
         });
 
         // Under `contain` a square photograph left a band of paper down each side.
@@ -255,11 +253,36 @@ describe('a piece photographed twice in one colour', function () {
         $page = galleryOpen($this->piece);
 
         foreach (['[data-prev]', '[data-next]'] as $control) {
-            $page->assertCount("{$control} i.fa-solid", 1);
+            $page->assertCount("{$control} svg.icon", 1);
             expect(trim($page->script("document.querySelector('{$control}').innerText")))->toBe('', "{$control} still has a glyph");
         }
-        $page->assertAttribute('[data-prev] i', 'class', 'fa-solid fa-chevron-left')
-            ->assertAttribute('[data-next] i', 'class', 'fa-solid fa-chevron-right');
+        $page->assertAttribute('[data-prev] use', 'href', '/static/icons/lucide.svg#chevron-left')
+            ->assertAttribute('[data-next] use', 'href', '/static/icons/lucide.svg#chevron-right');
+    });
+
+    // The arrows sit inside the stage, and its Enter used to open the lightbox over the arrow's own click.
+    it('turns the photograph with Enter on an arrow without opening it', function () {
+        $page = galleryOpen($this->piece);
+        $page->keys('[data-next]', 'Enter');
+        $page->wait(1);
+
+        $page->assertSeeIn('#stage-counter', '2 / 2')->assertMissing('.pswp');
+    });
+
+    // The lightbox takes a moment to open, and a second tap in it stacked a second one.
+    it('opens one lightbox for two quick taps, and opens again once closed', function () {
+        $page = galleryOpen($this->piece);
+        $tap = "(() => { const stage = document.getElementById('gallery-stage'); for (const type of ['pointerdown', 'pointerup']) stage.dispatchEvent(new PointerEvent(type, {bubbles: true, clientX: 300, clientY: 300})); })()";
+        $page->script($tap);
+        $page->script($tap);
+        waitUntil($page, "document.querySelector('.pswp--open') !== null");
+        $page->wait(0.5);
+        expect($page->script("document.querySelectorAll('.pswp').length"))->toBe(1);
+
+        $page->keys('.pswp', 'Escape');
+        waitUntil($page, "document.querySelector('.pswp') === null");
+        $page->script($tap);
+        waitUntil($page, "document.querySelector('.pswp--open') !== null");
     });
 
     describe('on a phone', function () {
@@ -267,7 +290,7 @@ describe('a piece photographed twice in one colour', function () {
         it('makes the strip a row the page does not scroll sideways for', function () {
             $state = galleryOpen($this->piece, 390, 780)->script(<<<'JS'
                 (() => {
-                    const strip = document.getElementById('thumb-strip');
+                    const strip = document.querySelector('#thumb-strip .strip-track');
                     return {
                         direction: getComputedStyle(strip).flexDirection,
                         overflowX: getComputedStyle(strip).overflowX,
@@ -282,6 +305,57 @@ describe('a piece photographed twice in one colour', function () {
         it('still fits the photograph', function () {
             expect(galleryBox(galleryOpen($this->piece, 390, 780), '#gallery-stage')['width'])->toBeLessThanOrEqual(390);
         });
+    });
+});
+
+// Every angle of one colour: the strip, the arrows, the counter and the lightbox all walk the same four.
+describe('a colour photographed from four angles', function () {
+    beforeEach(function () {
+        $this->piece = makeProduct('Moldura Filigrana');
+        $white = makeColor('Branco', '#FFFFFF');
+        $four = makeVariant($this->piece, makeColorSet('Preto e Dourado', [$white['id']]));
+        $one = makeVariant($this->piece, makeColorSet('Branco e Prateado', [$white['id']]));
+        foreach (range(1, 4) as $n) {
+            galleryUpload($this->piece, $four, "angulo-{$n}.jpg");
+        }
+        galleryUpload($this->piece, $one);
+    });
+
+    it('steps through all four by thumbnail and arrow', function () {
+        $page = galleryOpen($this->piece);
+        $page->assertCount('.strip-thumb', 4)->assertSeeIn('#stage-counter', '1 / 4');
+
+        $third = $page->attribute('.strip-thumb >> nth=2 >> img', 'src');
+        $page->click('.strip-thumb >> nth=2');
+        $page->assertSeeIn('#stage-counter', '3 / 4');
+        expect($page->attribute('#stage-image', 'src'))->toBe($third);
+
+        $page->click('[data-next]');
+        $page->assertSeeIn('#stage-counter', '4 / 4');
+        $page->click('[data-next]');
+        $page->assertSeeIn('#stage-counter', '1 / 4');
+        $page->click('[data-prev]');
+        $page->assertSeeIn('#stage-counter', '4 / 4')->assertNoJavaScriptErrors();
+    });
+
+    it('swaps the set with the colour, and drops the strip for a single photograph', function () {
+        $page = galleryOpen($this->piece);
+        $page->click(galleryOption('Branco e Prateado'));
+        waitUntil($page, "document.getElementById('thumb-strip').hidden");
+        $page->assertMissing('#stage-counter')->assertDisabled('[data-next]');
+
+        $page->click(galleryOption('Preto e Dourado'));
+        waitUntil($page, "document.querySelectorAll('.strip-thumb').length === 4");
+        $page->assertSeeIn('#stage-counter', '1 / 4');
+    });
+
+    it('opens the lightbox on the photograph on the stage', function () {
+        $page = galleryOpen($this->piece);
+        $page->click('.strip-thumb >> nth=2');
+        $page->click('#gallery-stage');
+        waitUntil($page, "document.querySelector('.pswp--open') !== null");
+
+        $page->assertSeeIn('.pswp__counter', '3 / 4');
     });
 });
 

@@ -1,14 +1,15 @@
-# The suite, on every push and pull request.
+# The suite, once for every pushed commit.
 #
 # The database is a real MySQL, because the suite is: the SQL uses window
 # functions and INTERVAL arithmetic, and the tests rely on TRUNCATE resetting
 # AUTO_INCREMENT. SQLite would pass and prove nothing.
 name: checks
 
+# Push on every branch and no pull_request trigger: a pull request shows the
+# push run of its head commit, and both triggers ran the suite twice per commit.
+# A pull request from a fork gets no run; this repository takes none.
 on:
   push:
-    branches: [main, dev]
-  pull_request:
 
 jobs:
   test:

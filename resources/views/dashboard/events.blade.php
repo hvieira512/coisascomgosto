@@ -1,32 +1,28 @@
 @extends('layouts.dashboard')
 
-@section('page_title', 'Feiras')
+@section('page_title', 'Eventos')
 
 @section('content')
-@include('dashboard.components.page-head', ['eyebrow' => 'Oficina', 'title' => 'Feiras',
-    'countId' => 'event-count', 'buttonId' => 'new-event', 'buttonLabel' => 'Nova feira'])
+@include('dashboard.components.page-head', ['eyebrow' => 'Oficina', 'title' => 'Eventos',
+    'countId' => 'event-count', 'buttonId' => 'new-event', 'buttonLabel' => 'Novo evento'])
 
-<div>
-    <div class="dash-table-wrap">
-        <table class="table dash-table is-wide table-hover" id="event-table">
-            <thead>
-                <tr>
-                    <th class="dash-col-name">Feira</th>
-                    <th>Local</th>
-                    <th>Datas</th>
-                    <th class="dash-col-actions"><span class="visually-hidden">Acções</span></th>
-                </tr>
-            </thead>
-            <tbody id="event-rows"></tbody>
-        </table>
-    </div>
+<div id="event-rows">
+    <ul class="dash-rows">@include('dashboard.components.rows-skeleton', ['rows' => 2])</ul>
 </div>
 
-<p class="help mt-3 mb-0">O que aparece em «Onde já estivemos», na página inicial da loja.</p>
+<section class="card mt-4 col-xl-7" id="event-store" aria-labelledby="event-store-title" hidden>
+    <div class="card-body">
+        <h2 class="h3 mb-1" id="event-store-title">Na loja</h2>
+        <p class="fs-7 text-body-secondary">Todos aparecem na página inicial, em «Por onde andamos».
+            Os anos do mesmo evento juntam-se quando o nome é igual tirando o número romano
+            do início, como em «XXIV Exposição…» e «XXV Exposição…».</p>
+        <div class="event-preview" id="event-store-preview"></div>
+    </div>
+</section>
 
-@include('dashboard.components.modal', ['id' => 'newEventModal', 'title' => 'Nova feira'])
-@include('dashboard.components.modal', ['id' => 'editEventModal', 'title' => 'Editar feira'])
-@include('dashboard.components.modal', ['id' => 'deleteEventModal', 'title' => 'Apagar feira'])
+@include('dashboard.components.modal', ['id' => 'newEventModal', 'title' => 'Novo evento', 'size' => ''])
+@include('dashboard.components.modal', ['id' => 'editEventModal', 'title' => 'Editar evento', 'size' => ''])
+@include('dashboard.components.modal', ['id' => 'deleteEventModal', 'title' => 'Apagar este evento?', 'size' => ''])
 @endsection
 
 @section('page_scripts')

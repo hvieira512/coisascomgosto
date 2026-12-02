@@ -46,7 +46,7 @@ describe('product type', function () {
 
         // Resolved, not passed through: "Hairbrush" matches the brush keyword.
         $this->getJson("/api/products/{$product['id']}")
-            ->assertJsonPath('type', ['id' => $type['id'], 'name' => 'Hairbrush', 'icon' => 'fa-brush']);
+            ->assertJsonPath('type', ['id' => $type['id'], 'name' => 'Hairbrush', 'icon' => 'brush']);
     });
 
     it('is required', function () {
@@ -312,7 +312,7 @@ describe('collections and filters', function () {
     });
 
     it('puts a piece whose colours are in none in none', function () {
-        $product = makeProduct('Sem colecção');
+        $product = makeProduct('Sem coleção');
         makeVariant($product, makeColorSet('Cor solta', [makeColor('Tom')['id']]));
 
         $this->getJson("/api/products/{$product['id']}")->assertJsonPath('collections', []);

@@ -1,75 +1,59 @@
 @extends('layouts.dashboard')
 
-@section('page_title', 'Cores')
+@section('page_title', 'Cores e conjuntos')
 
 @section('content')
 @include('dashboard.components.page-head', ['eyebrow' => 'Catálogo', 'title' => 'Cores e conjuntos',
     'countId' => 'set-count', 'buttonId' => 'new-set', 'buttonLabel' => 'Novo conjunto'])
 
 <div class="row g-4">
-    <div class="col-lg-8">
-        <div class="row row-cols-2 row-cols-lg-4 g-2 align-items-end mb-3" role="search">
-            @include('dashboard.components.filter-field', ['id' => 'set-filter-q', 'label' => 'Pesquisar',
+    <div class="col-xl-8">
+        <div class="dash-filters" role="search" aria-label="Filtrar conjuntos">
+            @include('dashboard.components.filter', ['id' => 'set-filter-q', 'label' => 'Pesquisar',
                 'placeholder' => 'Nome do conjunto'])
-            @include('dashboard.components.filter-field', ['id' => 'set-filter-collection', 'label' => 'Colecção',
+            @include('dashboard.components.filter', ['id' => 'set-filter-collection', 'label' => 'Coleção',
                 'options' => [['', 'Todas']]])
-            @include('dashboard.components.filter-field', ['id' => 'set-filter-pieces', 'label' => 'Peças',
+            @include('dashboard.components.filter', ['id' => 'set-filter-pieces', 'label' => 'Peças',
                 'options' => [['', 'Todos'], ['none', 'Sem peças'], ['some', 'Com peças']]])
-
-            <div class="col d-flex align-items-end">
-                <button class="btn btn-sm btn-ghost" id="set-filter-clear" hidden>
-                    <span class="icon"><i class="fa-solid fa-xmark"></i></span>
-                    <span>Limpar</span>
-                </button>
-            </div>
+            <button class="btn btn-link" id="set-filter-clear" type="button" hidden>Limpar filtros</button>
         </div>
 
-        <div>
-            <div class="dash-table-wrap">
-                <table class="table dash-table table-hover">
-                    <thead>
-                        <tr>
-                            <th class="dash-col-name">Conjunto</th>
-                            <th>Cores</th>
-                            <th>Colecção</th>
-                            <th class="dash-col-photos">Peças</th>
-                            <th class="dash-col-actions"><span class="visually-hidden">Acções</span></th>
-                        </tr>
-                    </thead>
-                    <tbody id="set-rows"></tbody>
-                </table>
-            </div>
+        <div class="dash-rows-head" aria-hidden="true" style="--dash-cols: var(--set-cols)">
+            <span>Conjunto</span><span>Coleções</span><span>Peças</span><span></span>
         </div>
+        <ul class="dash-rows" id="set-rows" style="--dash-cols: var(--set-cols)">
+            @include('dashboard.components.rows-skeleton')
+        </ul>
     </div>
 
-    <div class="col-lg-4">
-        <div class="card dash-panel p-4 h-100">
-            <header class="d-flex justify-content-between align-items-baseline mb-3">
-                <h2 class="h6 mb-0">Cores</h2>
-                <span class="data text-body-secondary" id="color-count">—</span>
+    <div class="col-xl-4">
+        <section class="card dash-panel" aria-labelledby="colors-title">
+            <header class="d-flex justify-content-between align-items-baseline gap-2">
+                <h2 class="dash-panel-title" id="colors-title">Cores</h2>
+                <span class="fs-7 text-body-secondary" id="color-count"></span>
             </header>
 
-            <div id="color-rows" class="mb-3"></div>
+            <div id="color-rows" class="mb-3"><x-skeleton :rows="3"/></div>
 
-            <form id="color-form" class="mb-0">
-                <div class="input-group input-group-sm">
-                    <input class="form-control form-control-color color-swatch-input"
-                           type="color" id="color-hex" value="#4472C4" aria-label="Cor">
-                    <input class="form-control" id="color-name" required
-                           placeholder="Dourado" aria-label="Nome da cor">
-                    <button class="btn btn-outline-secondary" type="submit">Adicionar</button>
+            <form id="color-form">
+                <label class="form-label" for="color-name">Nova cor</label>
+                <div class="d-flex gap-2 mb-2">
+                    <input class="dash-swatch-input" type="color" id="color-hex" value="#4472C4"
+                           aria-label="Escolher a cor">
+                    <input class="form-control" id="color-name" required placeholder="Nome">
                 </div>
+                <button class="btn btn-secondary w-100" type="submit">Adicionar cor</button>
             </form>
-            <p class="help mt-2 mb-0">Cada cor pode entrar em vários conjuntos.</p>
-        </div>
+            <p class="help mb-0">O círculo abre o selector de cor. Cada cor pode entrar em vários conjuntos.</p>
+        </section>
     </div>
 </div>
 
 @include('dashboard.components.modal', ['id' => 'newSetModal', 'title' => 'Novo conjunto'])
 @include('dashboard.components.modal', ['id' => 'editSetModal', 'title' => 'Editar conjunto'])
-@include('dashboard.components.modal', ['id' => 'deleteSetModal', 'title' => 'Apagar conjunto'])
-@include('dashboard.components.modal', ['id' => 'editColorModal', 'title' => 'Editar cor'])
-@include('dashboard.components.modal', ['id' => 'deleteColorModal', 'title' => 'Apagar cor'])
+@include('dashboard.components.modal', ['id' => 'deleteSetModal', 'title' => 'Apagar este conjunto?', 'size' => ''])
+@include('dashboard.components.modal', ['id' => 'editColorModal', 'title' => 'Editar cor', 'size' => ''])
+@include('dashboard.components.modal', ['id' => 'deleteColorModal', 'title' => 'Apagar esta cor?', 'size' => ''])
 @endsection
 
 @section('page_scripts')

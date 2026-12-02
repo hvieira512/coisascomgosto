@@ -12,8 +12,8 @@ beforeEach(fn () => signIn());
 
 describe('a product type icon', function () {
     it('round-trips', function () {
-        $this->postJson('/api/product-types/', ['name' => 'Coração', 'icon' => 'fa-heart'])
-            ->assertCreated()->assertJsonPath('icon', 'fa-heart');
+        $this->postJson('/api/product-types/', ['name' => 'Coração', 'icon' => 'heart'])
+            ->assertCreated()->assertJsonPath('icon', 'heart');
     });
 
     it('is optional', function () {
@@ -23,15 +23,15 @@ describe('a product type icon', function () {
     it('can be updated', function () {
         $created = makeProductType('Moldura');
 
-        $this->putJson("/api/product-types/{$created['id']}", ['name' => 'Moldura', 'icon' => 'fa-image'])
-            ->assertJsonPath('icon', 'fa-image');
+        $this->putJson("/api/product-types/{$created['id']}", ['name' => 'Moldura', 'icon' => 'image'])
+            ->assertJsonPath('icon', 'image');
     });
 
     it("is exposed on the type's products", function () {
-        $type = makeProductType('Caixa', icon: 'fa-box');
+        $type = makeProductType('Caixa', icon: 'box');
         $product = makeProduct('Caixa Redonda', typeId: $type['id']);
 
-        $this->getJson("/api/products/{$product['id']}")->assertJsonPath('type.icon', 'fa-box');
+        $this->getJson("/api/products/{$product['id']}")->assertJsonPath('type.icon', 'box');
     });
 
     it('is always resolved on a product, guessed from the name when the type has none', function () {
@@ -40,14 +40,14 @@ describe('a product type icon', function () {
 
         $product = makeProduct('Coração de Viana', typeId: $type['id']);
 
-        $this->getJson("/api/products/{$product['id']}")->assertJsonPath('type.icon', 'fa-heart');
+        $this->getJson("/api/products/{$product['id']}")->assertJsonPath('type.icon', 'heart');
     });
 
     it('falls back to the default for an unrecognisable name', function () {
         $type = makeProductType('Qualquer coisa');
         $product = makeProduct('Uma peça', typeId: $type['id']);
 
-        $this->getJson("/api/products/{$product['id']}")->assertJsonPath('type.icon', 'fa-gift');
+        $this->getJson("/api/products/{$product['id']}")->assertJsonPath('type.icon', 'gift');
     });
 
     it('stays unresolved on the types endpoint', function () {
@@ -60,41 +60,42 @@ describe('a product type icon', function () {
 
 describe('guessing an icon', function () {
     it('lets an explicit icon win', function () {
-        expect(TypeIcons::for('fa-star', 'Caixa'))->toBe('fa-star');
+        expect(TypeIcons::for('star', 'Caixa'))->toBe('star');
     });
 
     it('guesses from the name', function () {
-        expect(TypeIcons::for(null, 'Coração de Viana'))->toBe('fa-heart')
-            ->and(TypeIcons::for(null, 'Moldura pequena'))->toBe('fa-image')
-            ->and(TypeIcons::for(null, 'Caixa'))->toBe('fa-box');
+        expect(TypeIcons::for(null, 'Coração de Viana'))->toBe('heart')
+            ->and(TypeIcons::for(null, 'Moldura pequena'))->toBe('image')
+            ->and(TypeIcons::for(null, 'Caixa'))->toBe('box');
     });
 
     it('ignores accents and case', function () {
-        expect(TypeIcons::for(null, 'CORACAO'))->toBe('fa-heart');
+        expect(TypeIcons::for(null, 'CORACAO'))->toBe('heart');
+    });
+
+    // Hugo's choice for the hoop; the dashed circle read as "loading".
+    it('draws a bastidor as a flower', function () {
+        expect(TypeIcons::for(null, 'Bastidor bordado'))->toBe('flower-2');
+    });
+
+    // An icon missing from the sprite draws nothing at all.
+    it('only offers icons the sprite has', function () {
+        $sprite = file_get_contents(public_path('static/icons/lucide.svg'));
+        preg_match_all('/\["([a-z0-9-]+)", "/', file_get_contents(public_path('static/js/dashboard/types/main.js')), $picker);
+        preg_match_all("/=> '([a-z0-9-]+)'/", file_get_contents(app_path('Support/TypeIcons.php')), $guesses);
+
+        foreach ([...$picker[1], ...$guesses[1], TypeIcons::DEFAULT] as $icon) {
+            expect($sprite)->toContain("<symbol id=\"{$icon}\"");
+        }
+        expect($picker[1])->toContain('flower-2')->not->toContain('circle-dashed');
     });
 
     it('gives an unknown name the default', function () {
-        expect(TypeIcons::for(null, 'Qualquer coisa'))->toBe('fa-gift');
+        expect(TypeIcons::for(null, 'Qualquer coisa'))->toBe('gift');
     });
 
     it('gives a missing type the default', function () {
-        expect(TypeIcons::for(null, null))->toBe('fa-gift');
-    });
-});
-
-// A family nobody has photographed gets its name and an honest line on the
-// landing page, not an icon in a blue disc.
-describe('a family with no photograph', function () {
-    it('shows its name and says so', function () {
-        makeProductType('Moldura', icon: 'fa-image');
-
-        $this->get('/')->assertSee('fotografia a caminho')->assertSee('Moldura');
-    });
-
-    it('gets no icon disc in place of a photograph', function () {
-        makeProductType('Coração de Viana');
-
-        $this->get('/')->assertDontSee('type-card-icon', false)->assertDontSee('fa-heart', false);
+        expect(TypeIcons::for(null, null))->toBe('gift');
     });
 });
 
@@ -132,4 +133,15 @@ it('styles the tile where both halves of the product load it', function () {
     $store = file_get_contents(base_path('public/static/css/store.css'));
     expect($store)->not->toMatch('/^\.product-placeholder \{/m')
         ->not->toMatch('/^\.product-placeholder-circle \{/m');
+});
+
+it('moves stored Font Awesome icons to their Lucide names', function () {
+    $heart = makeProductType('Coracao', icon: 'fa-heart');
+    $bottle = makeProductType('Abre', icon: 'fa-wine-bottle');
+    $odd = makeProductType('Outra', icon: 'fa-anchor');
+
+    (require database_path('migrations/2026_11_30_000001_move_type_icons_to_lucide.php'))->up();
+
+    expect(DB::table('product_types')->whereIn('id', [$heart['id'], $bottle['id'], $odd['id']])->orderBy('id')->pluck('icon')->all())
+        ->toBe(['heart', 'bottle-wine', null]);
 });

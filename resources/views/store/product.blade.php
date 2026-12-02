@@ -4,100 +4,228 @@
 @if ($product?->description)
 @section('description', $product->description)
 @endif
-@if ($photo)
+@isset($photo)
 @section('image', url($photo->url))
-@endif
+@endisset
+
+@php
+    $count = fn (int $n, string $one, string $many) => $n.' '.($n === 1 ? $one : $many);
+@endphp
 
 @section('content')
-<section class="section">
+<section class="section product-page">
     <div class="container">
 
-        <nav class="mb-4" aria-label="Onde está">
-            <ol class="breadcrumb fs-7 mb-0">
-                <li class="breadcrumb-item"><a href="{{ route('store.products', absolute: false) }}">Peças</a></li>
-                <li class="breadcrumb-item active" aria-current="page" id="crumb-name">…</li>
-            </ol>
+        <nav class="product-crumb" aria-label="Onde está">
+            <a class="back-pill" href="{{ route('store.products', absolute: false) }}">
+                <x-icon name="chevron-left" class="icon-sm"/>Peças
+            </a>
+            @if ($product)
+            <span class="d-none d-md-inline" aria-current="page">{{ $product->name }}</span>
+            <button class="copy-link" type="button" id="copy-link">
+                <x-icon name="link-2" class="icon-sm"/><span class="copy-link-label">Copiar ligação</span>
+            </button>
+            <span class="visually-hidden" aria-live="polite" id="copy-link-status"></span>
+            @endif
         </nav>
 
-        <div id="product-detail" class="row g-5" data-product-id="{{ $productId }}">
+        @if ($product)
+        @php
+            $images = $chosen?->images ?? collect();
+            $collections = $data['collections'];
+            // [icon, label, [[catalogue link or null, name], ...]]
+            $facts = array_filter([
+                [$data['type']['icon'], 'Tipo', [["/products?type_id={$product->type->id}&all=1", $product->type->name]]],
+                $product->materials->isNotEmpty() ? [
+                    'layers',
+                    $product->materials->count() === 1 ? 'Material' : 'Materiais',
+                    $product->materials->map(fn ($material) => ["/products?material_id={$material->id}", $material->name])->all(),
+                ] : null,
+                $collections ? [
+                    'bookmark',
+                    count($collections) === 1 ? 'Coleção' : 'Coleções',
+                    array_map(fn ($collection) => ["/products?collection_id={$collection['id']}", $collection['name']], $collections),
+                ] : null,
+                $product->defaultSize ? ['ruler', 'Tamanho base', [[null, $product->defaultSize->name]]] : null,
+            ]);
+        @endphp
+        <div id="product-detail" class="product-layout">
 
-            <div class="col-lg-7">
-                <div class="gallery">
-                    <figure class="gallery-stage mb-0" id="gallery-stage">
-                        <img id="stage-image" src="" alt="" width="720" height="720">
+            <section class="gallery" aria-label="Fotografias">
+                <figure class="gallery-stage mb-0" id="gallery-stage" tabindex="{{ $images->isEmpty() ? -1 : 0 }}"
+                        aria-label="Fotografias da peça: as setas mudam de fotografia, Enter amplia">
+                    <img id="stage-image" src="{{ $images->first()?->url }}" alt="{{ $images->first()?->alt }}"
+                         width="720" height="720" @if ($images->isEmpty()) hidden @endif>
 
-                        <button class="disc stage-arrow stage-arrow-left" data-prev type="button" aria-label="Imagem anterior">
-                            <i class="fa-solid fa-chevron-left"></i>
-                        </button>
-                        <button class="disc stage-arrow stage-arrow-right" data-next type="button" aria-label="Imagem seguinte">
-                            <i class="fa-solid fa-chevron-right"></i>
-                        </button>
+                    <button class="btn btn-secondary btn-icon stage-arrow stage-arrow-left" data-prev type="button"
+                            aria-label="Fotografia anterior" @disabled($images->count() < 2)>
+                        <x-icon name="chevron-left"/>
+                    </button>
+                    <button class="btn btn-secondary btn-icon stage-arrow stage-arrow-right" data-next type="button"
+                            aria-label="Fotografia seguinte" @disabled($images->count() < 2)>
+                        <x-icon name="chevron-right"/>
+                    </button>
 
-                        <span class="stage-zoom" id="stage-zoom" hidden>
-                            <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
-                            <span>Ampliar</span>
-                        </span>
+                    <span class="stage-zoom" id="stage-zoom" @if ($images->isEmpty()) hidden @endif>
+                        <x-icon name="zoom-in"/>
+                        <span class="stage-zoom-label">Ampliar</span>
+                    </span>
 
-                        <span class="stage-counter" id="stage-counter"></span>
-                    </figure>
+                    <span class="stage-counter tabular" id="stage-counter" @if ($images->count() < 2) hidden @endif>1 / {{ $images->count() }}</span>
+                </figure>
 
-                    <div class="thumb-strip" id="thumb-strip"></div>
+                <div class="thumb-strip" id="thumb-strip" @if ($images->count() < 2) hidden @endif>
+                    @if ($images->count() > 1)
+                    <div class="strip-group">
+                        <ul class="strip-track">
+                            @foreach ($images as $image)
+                            <li>
+                                <button class="strip-thumb @if ($loop->first) is-active @endif" type="button" data-index="{{ $loop->index }}"
+                                        aria-label="Ver imagem {{ $loop->iteration }}">
+                                    <img src="{{ $image->url }}" alt="{{ $image->alt }}" loading="lazy">
+                                </button>
+                            </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    @endif
                 </div>
+            </section>
 
-                <p id="gallery-empty" class="alert alert-light text-center mt-3" hidden>
-                Esta peça ainda não tem imagens.
-                </p>
-            </div>
+            <section class="product-info" aria-labelledby="product-name">
+                <h1 class="store-title" id="product-name">{{ $product->name }}</h1>
+                <p class="product-summary" id="product-summary">{{ implode(' · ', array_filter([
+                    $product->sizes->isNotEmpty() ? $count($product->sizes->count(), 'tamanho', 'tamanhos') : null,
+                    $product->variants->isNotEmpty() ? $count($product->variants->count(), 'conjunto de cores', 'conjuntos de cores') : null,
+                    'Preço sob consulta',
+                ])) }}</p>
 
-            <div class="col-lg-5">
-                <h1 class="h2 mb-3" id="product-name">…</h1>
+                <div class="product-choices">
+                    @if ($chosen)
+                    <fieldset id="variants-block">
+                        <legend class="form-label">Cores <span class="text-body" id="variant-chosen">· {{ $chosen->colorSet->name }}</span></legend>
+                        <div class="d-flex flex-wrap gap-2" id="variant-options">
+                            @foreach ($product->variants as $variant)
+                            <label class="variant-option" title="{{ $variant->colorSet->name }}">
+                                <input class="visually-hidden" type="radio" name="color-set" value="{{ $loop->index }}" @checked($variant->is($chosen))>
+                                @include('store.components.swatches', ['colorSet' => $variant->colorSet])
+                                <span>{{ $variant->colorSet->name }}</span>
+                                <x-icon name="check" class="variant-check"/>
+                            </label>
+                            @endforeach
+                        </div>
+                    </fieldset>
+                    @endif
 
-                <div class="mb-4" id="variants-block" hidden>
-                    <p class="eyebrow mb-2">Cores</p>
-                    <div class="d-flex flex-wrap align-items-center gap-2" id="variant-options"></div>
-                    <p class="fs-7 text-body-secondary mt-2 mb-0">
-                    Escolhida: <span class="fw-semibold text-body" id="variant-chosen"></span>
-                    </p>
+                    @if ($product->sizes->isNotEmpty())
+                    <fieldset id="sizes-block">
+                        <legend class="form-label">Tamanho</legend>
+                        <div class="segmented" id="size-options">
+                            @foreach ($product->sizes as $size)
+                            <label class="segment">
+                                <input class="visually-hidden" type="radio" name="size" value="{{ $loop->index }}" data-size="{{ $size->name }}">
+                                {{ $size->name }}
+                            </label>
+                            @endforeach
+                        </div>
+                    </fieldset>
+                    @endif
                 </div>
-
-                <div class="mb-4" id="sizes-block" hidden>
-                    <p class="eyebrow mb-2">Tamanhos</p>
-                    <div id="size-options"></div>
-                </div>
-
-                <p class="text-body-secondary border-top py-3 mb-0" id="product-description" hidden></p>
-
-                {{-- Below lg only: the material and the type in one line beside the photograph. --}}
-                <p class="fs-7 text-body-secondary d-lg-none mb-0" id="product-line"></p>
-
-                <dl class="spec-list" id="product-meta"></dl>
 
                 @if ($contact->whatsappUrl())
-                <div class="mt-4" id="enquiry-block">
-                    <a class="btn btn-dark btn-lg w-100" id="enquiry-link"
-                                                          href="{{ $contact->whatsappUrl() }}" target="_blank" rel="noopener">
-                        <span class="icon"><i class="fa-brands fa-whatsapp"></i></span>
+                <div class="product-enquiry" id="enquiry-block">
+                    <a class="btn btn-primary btn-lg w-100" id="enquiry-link"
+                       href="{{ $contact->whatsappUrl() }}" target="_blank" rel="noopener">
+                        <x-icon name="message-circle"/>
                         <span>Pedir informações</span>
                     </a>
-                    <p class="fs-7 text-body-secondary mt-3 mb-0">
-                    Cada peça é feita e pintada à mão, por isso não há duas
-                    exactamente iguais. Fale connosco para encomendas ou
-                    personalizações.
-                    </p>
+                    {{-- Written by the script, which knows what is chosen; the space holds its line. --}}
+                    <p class="product-enquiry-note" id="enquiry-note">&nbsp;</p>
                 </div>
                 @endif
-            </div>
+
+                <div class="product-details" id="product-details">
+                    @if ($product->description)
+                    <p class="prose mb-0" id="product-description">{{ $product->description }}</p>
+                    @endif
+
+                    {{-- Each value a way into the catalogue, filtered by it. --}}
+                    <section class="piece-facts" aria-labelledby="h-facts">
+                        <h2 class="piece-facts-title" id="h-facts">Sobre a peça</h2>
+                        <ul class="list-unstyled mb-0">
+                            {{-- Keys survive array_filter: 0 and 1 are the type and the materials, which share a row. --}}
+                            @foreach ($facts as $key => [$icon, $label, $values])
+                            <li @class(['piece-fact', 'piece-fact--half' => $key < 2])>
+                                <span class="piece-fact-icon"><x-icon :name="$icon"/></span>
+                                <span class="piece-fact-body">
+                                    <span class="piece-fact-label">{{ $label }}</span>
+                                    <span class="piece-fact-values">
+                                        @foreach ($values as [$href, $name])
+                                        @if ($href)
+                                        <a class="piece-fact-value" href="{{ $href }}">{{ $name }}</a>
+                                        @else
+                                        <span class="piece-fact-value">{{ $name }}</span>
+                                        @endif
+                                        @endforeach
+                                    </span>
+                                </span>
+                            </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                </div>
+
+                <div class="product-handmade">
+                    <x-icon name="brush" class="d-none d-md-block"/>
+                    <p class="mb-0">
+                        Cada peça é feita e pintada à mão, por isso não há duas
+                        exactamente iguais. Fale connosco para encomendas ou
+                        personalizações.
+                    </p>
+                </div>
+            </section>
         </div>
 
-        <div id="detail-error" class="alert alert-danger" hidden>
-            Peça não encontrada.
+        @if ($alongside)
+        <section class="alongside" aria-labelledby="h-alongside">
+            <div class="d-flex align-items-end justify-content-between gap-3 mb-3">
+                <header>
+                    <p class="eyebrow eyebrow-accent">Coleção {{ $alongside['collection']['name'] }}</p>
+                    <h2 class="store-heading" id="h-alongside">Mais da mesma coleção</h2>
+                </header>
+                <a class="btn btn-link px-0 d-none d-md-inline-flex text-nowrap" href="/products?collection_id={{ $alongside['collection']['id'] }}">
+                    Ver a coleção <x-icon name="arrow-right"/>
+                </a>
+            </div>
+            <div class="piece-row" role="region" aria-label="Mais da mesma coleção" tabindex="0">
+                <ul class="piece-row-list list-unstyled">
+                    @foreach ($alongside['pieces'] as $piece)
+                    @include('store.components.piece-card', ['piece' => $piece])
+                    @endforeach
+                </ul>
+            </div>
+            <a class="btn btn-link px-0 d-md-none" href="/products?collection_id={{ $alongside['collection']['id'] }}">
+                Ver a coleção <x-icon name="arrow-right"/>
+            </a>
+        </section>
+        @endif
+        @else
+        <div id="detail-error" class="card empty-state">
+            <span class="disc disc-lg disc-calm"><x-icon name="search-x"/></span>
+            <h1 class="h3">Peça não encontrada.</h1>
+            <p>Pode ter saído do catálogo. As outras continuam todas lá.</p>
+            <a class="btn btn-primary align-self-start" href="{{ route('store.products', absolute: false) }}">Ver as peças</a>
         </div>
+        @endif
 
     </div>
 </section>
 @endsection
 
+@if ($product)
 @section('page_scripts')
+<script type="application/json" id="product-data">@json($data)</script>
 <link rel="stylesheet" href="/static/photoswipe/photoswipe.css">
 <script type="module" src="/static/js/store/product.js"></script>
 @endsection
+@endif

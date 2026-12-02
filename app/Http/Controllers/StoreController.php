@@ -2,38 +2,76 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\ProductResource;
 use App\Models\Event;
 use App\Models\Product;
-use App\Models\ProductType;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class StoreController extends Controller
 {
-    // Seven families and the "ver tudo" tile fill two rows of four.
-    private const TYPES_LIMIT = 7;
+    // The hero's stack of cards, and the row of pieces under it.
+    private const STACK_LIMIT = 5;
 
-    private const TIMELINE_LIMIT = 12;
+    private const ROW_LIMIT = 10;
+
+    // "Mais da mesma coleção" under a piece: one row of four from lg.
+    private const ALONGSIDE_LIMIT = 4;
 
     public function home(): View
     {
-        $productTypes = ProductType::withPieces()->orderBy('id')->limit(self::TYPES_LIMIT)->get();
-        ProductType::attachCovers($productTypes);
+        $pieces = Product::showcase(self::ROW_LIMIT);
+
+        $series = Event::series();
+        // The tradition with the most editions leads, the newest of them on a tie; a one-off never does.
+        $featured = $series->filter(fn ($editions) => $editions->count() > 1)
+            ->sortByDesc(fn ($editions) => $editions->count())->first();
 
         return view('store.home', [
-            'productTypes' => $productTypes,
-            'events' => Event::orderByDesc('starts_on')->orderByDesc('id')->limit(self::TIMELINE_LIMIT)->get(),
+            'stack' => $pieces->take(self::STACK_LIMIT),
+            'pieces' => $pieces,
+            'featured' => $featured,
+            'series' => $series->reject(fn ($editions) => $editions === $featured)->values(),
+            // The shop's day: an event is current through its last day in Viana.
+            'today' => now('Europe/Lisbon')->toDateString(),
         ]);
     }
 
-    /** The page is filled by its script; the piece is loaded here for the link preview. */
-    public function product(int $product): View
+    /**
+     * Drawn here in full, so nothing moves when the script arrives; the script
+     * gets the same piece as JSON for choosing colours and sizes.
+     */
+    public function product(Request $request, int $product): Response
     {
-        $piece = Product::with('variants.images')->find($product);
+        $piece = Product::find($product)?->loadDetail();
 
-        return view('store.product', [
-            'productId' => $product,
+        // A missing piece keeps its own "not found" card, but says 404 so it leaves search results.
+        if (! $piece) {
+            return response()->view('store.product', ['product' => null], 404);
+        }
+
+        // ?cor= is the colour a shared link was copied in.
+        $chosen = $piece->variants->firstWhere('id', (int) $request->query('cor'))
+            ?? $piece->coverVariant()
+            ?? $piece->variants->first();
+
+        $data = (new ProductResource($piece))->resolve($request);
+
+        // The first of its collections, by name, with other pieces to show; asked one at a time.
+        $alongside = collect($data['collections'])->lazy()
+            ->map(fn (array $collection) => [
+                'collection' => $collection,
+                'pieces' => Product::alongside($collection['id'], $piece->id, self::ALONGSIDE_LIMIT),
+            ])
+            ->first(fn (array $row) => $row['pieces']->isNotEmpty());
+
+        return response()->view('store.product', [
             'product' => $piece,
-            'photo' => $piece?->variants->flatMap->images->first(),
+            'data' => $data,
+            'alongside' => $alongside,
+            'chosen' => $chosen,
+            'photo' => $chosen?->images->first() ?? $piece->variants->flatMap->images->first(),
         ]);
     }
 }

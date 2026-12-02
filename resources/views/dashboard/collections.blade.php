@@ -1,36 +1,24 @@
 @extends('layouts.dashboard')
 
-@section('page_title', 'Colecções')
+@section('page_title', 'Coleções')
 
 @section('content')
-@include('dashboard.components.page-head', ['eyebrow' => 'Catálogo', 'title' => 'Colecções',
-    'countId' => 'collection-count', 'buttonId' => 'new-collection', 'buttonLabel' => 'Nova colecção'])
+@include('dashboard.components.page-head', ['eyebrow' => 'Catálogo', 'title' => 'Coleções',
+    'countId' => 'collection-count', 'buttonId' => 'new-collection', 'buttonLabel' => 'Nova coleção'])
 
-<div>
-    <div class="dash-table-wrap">
-        <table class="table dash-table table-hover">
-            <thead>
-                <tr>
-                    <th class="dash-col-thumb"><span class="visually-hidden">Capa</span></th>
-                    <th class="dash-col-name">Colecção</th>
-                    <th>Descrição</th>
-                    <th class="dash-col-photos">Peças</th>
-                    <th class="dash-col-actions"><span class="visually-hidden">Acções</span></th>
-                </tr>
-            </thead>
-            <tbody id="collection-rows"></tbody>
-        </table>
-    </div>
+<div class="dash-rows-head" aria-hidden="true" style="--dash-cols: var(--collection-cols)">
+    <span>Capa</span><span>Coleção</span><span>Conjuntos de cor</span><span>Peças</span><span></span><span></span>
 </div>
+<ul class="dash-rows" id="collection-rows" style="--dash-cols: var(--collection-cols)">
+    @include('dashboard.components.rows-skeleton')
+</ul>
 
-<p class="help mt-3">
-    A capa é a fotografia que representa a colecção no catálogo. Sem capa, a
-    colecção aparece com o mesmo lugar reservado das peças sem fotografia.
-</p>
+<p class="dash-note"><x-icon name="info"/>A capa representa a coleção no catálogo. Toque no
+    quadrado tracejado para escolher uma.</p>
 
-@include('dashboard.components.modal', ['id' => 'newCollectionModal', 'title' => 'Nova colecção'])
-@include('dashboard.components.modal', ['id' => 'editCollectionModal', 'title' => 'Editar colecção'])
-@include('dashboard.components.modal', ['id' => 'deleteCollectionModal', 'title' => 'Apagar colecção'])
+@include('dashboard.components.modal', ['id' => 'newCollectionModal', 'title' => 'Nova coleção'])
+@include('dashboard.components.modal', ['id' => 'editCollectionModal', 'title' => 'Editar coleção'])
+@include('dashboard.components.modal', ['id' => 'deleteCollectionModal', 'title' => 'Apagar esta coleção?', 'size' => ''])
 @endsection
 
 @section('page_scripts')

@@ -27,14 +27,12 @@ beforeEach(function () {
 });
 
 /**
- * The Caixa entry itself, and the loader gone from over it. Waiting for any
- * entry let the click land while the types were still arriving, or on the
- * loader, which under a full suite outlasted the click's five seconds.
+ * The Caixa entry itself. Waiting for any entry let the click land while the
+ * types were still arriving.
  */
 function trackingWaitForCaixa($page): void
 {
-    waitUntil($page, "!document.getElementById('page-loader')"
-        ." && [...document.querySelectorAll('.filter-entry')].some(e => e.textContent.includes('Caixa'))");
+    waitUntil($page, "[...document.querySelectorAll('.filter-entry:not([hidden])')].some(e => e.textContent.includes('Caixa'))");
 }
 
 /**
@@ -81,7 +79,7 @@ function trackingAsk($page): void
 function trackingCatalogue()
 {
     $page = visit('/products')->resize(1280, 900);
-    waitUntil($page, "document.querySelector('#product-grid .product-card') !== null");
+    waitUntil($page, "document.querySelector('#product-results .product-card') !== null");
 
     return $page;
 }
@@ -185,9 +183,9 @@ describe('an enquiry', function () {
 
     it('carries the size too', function () {
         $page = visit("/products/{$this->piece['id']}");
-        waitUntil($page, "document.querySelector('#size-options button') !== null");
+        waitUntil($page, "document.querySelector('#size-options .segment') !== null");
 
-        $page->click('#size-options button >> nth=0');
+        $page->click('#size-options .segment >> nth=0');
         trackingAsk($page);
 
         $row = trackingOnly($page, 'enquiry');
@@ -211,7 +209,7 @@ describe('an enquiry', function () {
         waitUntil($page, "document.querySelector('.variant-option') !== null");
 
         $page->click('.variant-option[title="Branco e Dourado"]');
-        $page->click('#size-options button >> nth=0');
+        $page->click('#size-options .segment >> nth=0');
 
         expect(urldecode($page->attribute('#enquiry-link', 'href')))
             ->toContain('Branco e Dourado')
@@ -288,15 +286,15 @@ describe('a filter', function () {
         trackingNoMoreThan($page, 'filter', 1);
     });
 
-    // Opening a collection is choosing one; the piece gets there through a colourway.
-    it('counts opening a collection', function () {
+    // The piece gets into a collection through a colourway.
+    it('counts ticking a collection', function () {
         putInCollection($this->piece, makeCollection('Filigrana'));
 
         $page = visit('/products');
-        waitUntil($page, "document.querySelector('.collection-tile') !== null");
-        $page->click('.collection-tile:has-text("Filigrana") >> nth=0');
+        waitUntil($page, "document.querySelector('[data-group=\"collection_id\"] .filter-entry:not([hidden])') !== null");
+        $page->click('[data-group="collection_id"] .filter-entry:has-text("Filigrana") >> nth=0');
 
         $row = trackingOnly($page, 'filter');
-        expect([$row->facet, $row->facet_label])->toBe(['Colecção', 'Filigrana']);
+        expect([$row->facet, $row->facet_label])->toBe(['Coleção', 'Filigrana']);
     });
 });

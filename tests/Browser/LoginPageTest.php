@@ -1,57 +1,61 @@
 <?php
 
 /*
- * The login page asks for the username first, and asks for the password only
- * when that account exists.
+ * The login page asks for the username and the password together, in one
+ * form, and says which of the two was wrong.
  */
 
-function loginPageAsk(string $username)
+function loginPageSubmit(string $username, string $password)
 {
     $page = visit('/auth');
     $page->fill('#usernameField', $username);
+    $page->fill('#passwordField', $password);
     $page->click('#submitBtn');
 
     return $page;
 }
 
-it('asks an existing account for its password, and signs it in', function () {
+it('signs an account in with its name and password', function () {
     makeUser('alice', 'Passw0rd!');
 
-    $page = loginPageAsk('alice');
-    $page->assertSee('Olá, alice!')->assertPresent('#passwordField')->assertMissing('#emailField');
-
-    $page->fill('#passwordField', 'Passw0rd!');
-    $page->click('#submitBtn');
-
-    $page->assertPathIs('/dashboard/home')->assertSee('Olá, alice')->assertNoJavaScriptErrors();
+    loginPageSubmit('alice', 'Passw0rd!')
+        ->assertPathIs('/dashboard/home')->assertSee('Olá, alice')->assertNoJavaScriptErrors();
 });
 
 it('says so when the password is wrong', function () {
     makeUser('alice', 'Passw0rd!');
 
-    $page = loginPageAsk('alice');
-    $page->fill('#passwordField', 'errada');
-    $page->click('#submitBtn');
-
-    $page->assertSee('Palavra-passe errada.')->assertPathIs('/auth');
+    loginPageSubmit('alice', 'errada')->assertSee('Palavra-passe errada.')->assertPathIs('/auth');
 });
 
 // Accounts are made from the console; the page used to offer anyone one.
 it('tells an unknown name there is no such account, and offers nothing else', function () {
-    $page = loginPageAsk('bea');
-
-    $page->assertSee('Não há nenhuma conta com esse nome.')
-        ->assertMissing('#passwordField')
+    loginPageSubmit('bea', 'qualquer')
+        ->assertSee('Não há nenhuma conta com esse nome.')
         ->assertMissing('#emailField')
         ->assertPathIs('/auth')
         ->assertNoJavaScriptErrors();
 });
 
-// The name is written into the greeting, which is HTML.
-it('greets an account by name without running it as markup', function () {
-    makeUser('<b>alice</b>', 'Passw0rd!', 'alice@example.com');
+it('asks for the password before sending anything', function () {
+    $page = visit('/auth');
+    $page->fill('#usernameField', 'alice');
+    $page->click('#submitBtn');
 
-    $page = loginPageAsk('<b>alice</b>');
+    expect($page->script('document.activeElement.id'))->toBe('passwordField');
+    $page->assertPathIs('/auth');
+});
 
-    $page->assertSee('Olá, <b>alice</b>!')->assertCount('#form-header b', 0);
+it('shows and hides the password on request', function () {
+    $page = visit('/auth');
+    $page->fill('#passwordField', 'segredo');
+
+    $page->click('#revealPassword');
+    $page->assertAttribute('#passwordField', 'type', 'text')
+        ->assertAttribute('#revealPassword', 'aria-pressed', 'true')
+        ->assertAttribute('#revealPassword', 'aria-label', 'Esconder palavra-passe');
+
+    $page->click('#revealPassword');
+    $page->assertAttribute('#passwordField', 'type', 'password')
+        ->assertAttribute('#revealPassword', 'aria-pressed', 'false');
 });

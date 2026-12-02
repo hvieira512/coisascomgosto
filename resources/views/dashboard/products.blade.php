@@ -6,57 +6,44 @@
 @include('dashboard.components.page-head', ['eyebrow' => 'Catálogo', 'title' => 'Peças',
     'countId' => 'product-count', 'buttonId' => 'new-product', 'buttonLabel' => 'Nova peça'])
 
-<div class="row row-cols-2 row-cols-lg-5 g-2 align-items-end mb-4" role="search">
-    @include('dashboard.components.filter-field', ['id' => 'filter-q', 'label' => 'Pesquisar',
+<div class="dash-filters" role="search" aria-label="Filtrar peças">
+    @include('dashboard.components.filter', ['id' => 'filter-q', 'label' => 'Pesquisar',
         'placeholder' => 'Nome da peça'])
-    @include('dashboard.components.filter-field', ['id' => 'filter-type', 'label' => 'Tipo',
+    @include('dashboard.components.filter', ['id' => 'filter-type', 'label' => 'Tipo',
         'options' => [['', 'Todos']]])
-    @include('dashboard.components.filter-field', ['id' => 'filter-collection', 'label' => 'Colecção',
+    @include('dashboard.components.filter', ['id' => 'filter-collection', 'label' => 'Coleção',
         'options' => [['', 'Todas']]])
-    @include('dashboard.components.filter-field', ['id' => 'filter-photos', 'label' => 'Fotografias',
+    @include('dashboard.components.filter', ['id' => 'filter-photos', 'label' => 'Fotografias',
         'options' => [['', 'Todas'], ['none', 'Sem fotografia'], ['some', 'Com fotografia']]])
-
-    <div class="col d-flex align-items-end">
-        <button class="btn btn-sm btn-ghost" id="filter-clear" hidden>
-            <span class="icon"><i class="fa-solid fa-xmark"></i></span>
-            <span>Limpar</span>
-        </button>
-    </div>
+    <button class="btn btn-link" id="filter-clear" type="button" hidden>Limpar filtros</button>
+    <span class="dash-filters-note d-none d-lg-inline" id="product-shown" aria-live="polite"></span>
 </div>
 
-<div>
-    <div class="dash-table-wrap">
-        <table class="table dash-table is-wide table-hover">
-            <thead>
-                <tr>
-                    <th class="dash-col-thumb"><span class="visually-hidden">Fotografia</span></th>
-                    <th class="dash-col-name">Peça</th>
-                    <th>Cores</th>
-                    <th class="dash-col-photos">Fotografias</th>
-                    <th class="dash-col-actions"><span class="visually-hidden">Acções</span></th>
-                </tr>
-            </thead>
-            <tbody id="product-list"></tbody>
-        </table>
-    </div>
-
-    {{-- d-flex on the inner element: on the nav itself it outranks [hidden]. --}}
-    <nav id="product-pager" class="mt-3" aria-label="Páginas" hidden>
-        <div class="d-flex align-items-center justify-content-end gap-2">
-            <button class="btn btn-sm btn-ghost" id="pager-prev" type="button" aria-label="Página anterior">
-                <span class="icon"><i class="fa-solid fa-chevron-left"></i></span>
-            </button>
-            <span class="fs-7 text-body-secondary data" id="pager-label"></span>
-            <button class="btn btn-sm btn-ghost" id="pager-next" type="button" aria-label="Página seguinte">
-                <span class="icon"><i class="fa-solid fa-chevron-right"></i></span>
-            </button>
-        </div>
-    </nav>
+<div class="dash-rows-head" aria-hidden="true" style="--dash-cols: var(--product-cols)">
+    <span></span><span>Peça</span><span>Conjuntos de cor</span><span>Coleções</span><span>Fotografias</span><span></span>
 </div>
+<ul class="dash-rows" id="product-list" style="--dash-cols: var(--product-cols)">
+    @include('dashboard.components.rows-skeleton')
+</ul>
 
-@include('dashboard.components.modal', ['id' => 'newProductModal', 'title' => 'Nova peça'])
+{{-- d-flex on the inner element: on the nav itself it outranks [hidden]. --}}
+<nav id="product-pager" aria-label="Páginas" hidden>
+    <div class="dash-pager">
+        <span id="pager-label"></span>
+        <span class="d-flex gap-2">
+            <button class="btn btn-icon" id="pager-prev" type="button" aria-label="Página anterior">
+                <x-icon name="chevron-left"/>
+            </button>
+            <button class="btn btn-icon" id="pager-next" type="button" aria-label="Página seguinte">
+                <x-icon name="chevron-right"/>
+            </button>
+        </span>
+    </div>
+</nav>
+
+@include('dashboard.components.modal', ['id' => 'newProductModal', 'title' => 'Nova peça', 'size' => ''])
 @include('dashboard.components.modal', ['id' => 'editProductModal', 'title' => 'Editar peça'])
-@include('dashboard.components.modal', ['id' => 'deleteProductModal', 'title' => 'Apagar peça'])
+@include('dashboard.components.modal', ['id' => 'deleteProductModal', 'title' => 'Apagar esta peça?', 'size' => ''])
 @endsection
 
 @section('page_scripts')

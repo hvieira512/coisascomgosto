@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ContactResource;
 use App\Models\Contact;
+use App\Rules\PortugueseNif;
 use Illuminate\Http\Request;
 
 /**
@@ -14,7 +15,7 @@ use Illuminate\Http\Request;
 class ContactController extends Controller
 {
     // Each field and the length of its column.
-    private const FIELDS = ['address' => 255, 'email' => 190, 'whatsapp' => 40, 'maps_url' => 500, 'facebook_url' => 500, 'instagram_url' => 500];
+    private const FIELDS = ['seller_name' => 120, 'seller_nif' => 9, 'address' => 255, 'email' => 190, 'whatsapp' => 40, 'maps_url' => 500, 'facebook_url' => 500, 'instagram_url' => 500];
 
     public function show(): ContactResource
     {
@@ -24,7 +25,9 @@ class ContactController extends Controller
     /** Replace them. Every field is optional, and omitting one clears it. */
     public function update(Request $request): ContactResource
     {
-        $data = $this->payload($request, array_map(fn ($length) => ['sometimes', 'string', "max:{$length}"], self::FIELDS));
+        $rules = array_map(fn ($length) => ['sometimes', 'string', "max:{$length}"], self::FIELDS);
+        $rules['seller_nif'][] = new PortugueseNif;
+        $data = $this->payload($request, $rules);
 
         // An upsert, so the row exists even if the schema's seed was skipped.
         Contact::updateOrCreate(['id' => 1], array_merge(array_fill_keys(array_keys(self::FIELDS), null), $data));

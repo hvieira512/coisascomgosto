@@ -1,5 +1,5 @@
 import { Notify } from "./notify.js";
-import { escapeHtml } from "./html.js";
+import { escapeHtml, icon } from "./html.js";
 
 export const PhotoPicker = (function () {
     const ACCEPT = "image/jpeg,image/png,image/webp";
@@ -25,10 +25,8 @@ export const PhotoPicker = (function () {
     } = {}) {
         const items = initial.map((item) => ({ ...item }));
 
-        container.classList.add("photo-tray", "row", "g-2");
-        container.classList.add(...(multiple
-            ? ["row-cols-3", "row-cols-md-5"]
-            : ["row-cols-1"]));
+        container.classList.add("photo-tray");
+        container.classList.toggle("is-single", !multiple);
 
         function preview(item) {
             if (item.url) return item.url;
@@ -42,28 +40,22 @@ export const PhotoPicker = (function () {
 
         function draw() {
             const slots = items.map((item, index) => `
-                <div class="col">
-                  <button type="button" class="photo-slot is-filled" data-photo-remove="${index}"
-                          title="Remover" aria-label="Remover esta fotografia">
-                    <img src="${escapeHtml(preview(item))}" alt="">
-                    <span class="photo-slot-x disc" aria-hidden="true">
-                      <i class="fa-solid fa-xmark"></i>
-                    </span>
-                  </button>
-                </div>`);
+                <button type="button" class="photo-slot is-filled" data-photo-remove="${index}"
+                        title="Remover" aria-label="Remover esta fotografia">
+                  <img src="${escapeHtml(preview(item))}" alt="">
+                  <span class="photo-slot-x disc" aria-hidden="true">${icon("x", "icon-sm")}</span>
+                </button>`);
 
             if (multiple || items.length === 0) {
                 slots.push(`
-                  <div class="col">
-                    <label class="photo-slot" data-photo-empty>
-                      <input type="file" accept="${ACCEPT}" capture="environment"
-                             ${multiple ? "multiple" : ""} aria-label="Escolher fotografia">
-                      <span class="photo-slot-prompt">
-                        <span class="photo-slot-icon"><i class="fa-solid fa-camera"></i></span>
-                        <span class="photo-slot-hint">${escapeHtml(hint)}</span>
-                      </span>
-                    </label>
-                  </div>`);
+                  <label class="photo-slot" data-photo-empty>
+                    <input type="file" accept="${ACCEPT}" capture="environment"
+                           ${multiple ? "multiple" : ""} aria-label="Escolher fotografia">
+                    <span class="photo-slot-prompt">
+                      ${icon("camera", "icon-lg")}
+                      <span>${escapeHtml(hint)}</span>
+                    </span>
+                  </label>`);
             }
 
             container.innerHTML = slots.join("");

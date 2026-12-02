@@ -1,59 +1,103 @@
 @php
     $talk = array_filter([
-        ['WhatsApp', 'fa-brands fa-whatsapp', $contact->whatsapp, $contact->whatsappUrl(), true],
-        ['E-mail', 'fa-solid fa-envelope', $contact->email, $contact->email ? 'mailto:'.$contact->email : null, false],
+        ['WhatsApp', 'message-circle', $contact->whatsapp, $contact->whatsappUrl(), true],
+        ['E-mail', 'mail', $contact->email, $contact->email ? 'mailto:'.$contact->email : null, false],
     ], fn ($way) => $way[3]);
     $follow = array_filter([
-        ['Instagram', 'fa-brands fa-instagram', \App\Support\Format::socialHandle($contact->instagram_url), $contact->instagram_url, true],
-        ['Facebook', 'fa-brands fa-facebook-f', \App\Support\Format::socialHandle($contact->facebook_url), $contact->facebook_url, true],
+        ['Instagram', 'brand-instagram', \App\Support\Format::socialHandle($contact->instagram_url), $contact->instagram_url, true],
+        ['Facebook', 'brand-facebook', \App\Support\Format::socialHandle($contact->facebook_url), $contact->facebook_url, true],
     ], fn ($way) => $way[3]);
+    // DL 7/2004, art. 10: who sells, their NIF and where. A blank stays out.
+    $seller = implode(' · ', array_filter([
+        'CoisasComGosto®',
+        $contact->seller_name,
+        $contact->seller_nif ? 'NIF '.$contact->seller_nif : null,
+        $contact->address,
+    ]));
+    $legal = [
+        ['Encomendas e condições', route('store.terms', absolute: false), false],
+        ['Resolução de litígios', route('store.terms', absolute: false).'#disputes', false],
+        ['Privacidade', route('store.privacy', absolute: false), false],
+        ['Livro de Reclamações', 'https://www.livroreclamacoes.pt/', true],
+    ];
+    $site = [
+        ['Início', route('store.home', absolute: false)],
+        ['Peças', route('store.products', absolute: false)],
+        ['Área reservada', auth()->check() ? route('dashboard.home', absolute: false) : route('login', absolute: false)],
+    ];
 @endphp
 
-<footer class="bg-body text-body" id="contacts" data-bs-theme="dark">
-    <div class="container pt-5 pb-3">
-        <div class="row gy-4 gx-lg-5 pb-5">
-            <div class="col-lg-5">
-                <p class="font-display fs-3 fw-semibold lh-sm mb-0">Coisas com Gosto</p>
-                <p class="fs-7 text-body-secondary mb-0">Viana do Castelo · feito à mão</p>
+<footer class="store-footer" id="contacts">
+    <div class="container">
+        <div class="row gy-4 gx-lg-5 pb-4 pb-lg-5">
+            <div class="col-lg-4">
+                <a class="d-inline-flex align-items-center gap-2 store-footer-head store-footer-brand"
+                   href="{{ route('store.home', absolute: false) }}">
+                    <img src="/static/img/logo.png" alt="" width="44" height="44" class="store-logo">
+                    <span>
+                        <span class="d-block">Coisas com Gosto</span>
+                        <span class="d-block fs-7 fw-normal text-body-secondary">Viana do Castelo · feito à mão</span>
+                    </span>
+                </a>
                 @if ($contact->address)
-                <p class="font-display fs-5 lh-sm mt-4 mb-2">{{ $contact->address }}</p>
-                @endif
-                @if ($contact->maps_url)
-                <a class="fs-7 fw-semibold border-bottom" href="{{ $contact->maps_url }}"
-                   target="_blank" rel="noopener">Ver no mapa<i class="fa-solid fa-arrow-up-right-from-square fa-2xs ms-1" aria-hidden="true"></i></a>
+                <div class="list-rows">
+                    <{{ $contact->maps_url ? 'a' : 'div' }} class="list-row"@if ($contact->maps_url) href="{{ $contact->maps_url }}" target="_blank" rel="noopener"@endif>
+                        <span class="disc disc-md disc-calm"><x-icon name="map-pin"/></span>
+                        <span class="list-row-body">
+                            <span class="list-row-sub">Morada</span>
+                            <span class="list-row-title">{{ $contact->address }}</span>
+                            @if ($contact->maps_url)<span class="visually-hidden">(abre noutra janela)</span>@endif
+                        </span>
+                        @if ($contact->maps_url)
+                        <x-icon name="external-link" class="icon-sm"/>
+                        @endif
+                    </{{ $contact->maps_url ? 'a' : 'div' }}>
+                </div>
                 @endif
             </div>
 
             @foreach (['Fale connosco' => $talk, 'Siga-nos' => $follow] as $heading => $ways)
             @if ($ways)
-            <div class="col-12 col-sm-6 {{ $loop->last ? 'col-lg-4' : 'col-lg-3' }}">
-                <p class="eyebrow">{{ $heading }}</p>
-                <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+            <div class="col-lg-4">
+                <h2 class="eyebrow store-footer-head">{{ $heading }}</h2>
+                <div class="list-rows gap-2">
                     @foreach ($ways as [$label, $icon, $value, $href, $external])
-                    <li>
-                        <a class="d-inline-flex align-items-center gap-2 text-body" href="{{ $href }}"@if ($external) target="_blank" rel="noopener"@endif>
-                            <i class="{{ $icon }} fa-fw text-body-secondary" aria-hidden="true"></i>
-                            <span class="visually-hidden">{{ $label }}:</span>
-                            {{ $value }}
-                        </a>
-                    </li>
+                    <a class="list-row" href="{{ $href }}"@if ($external) target="_blank" rel="noopener"@endif>
+                        <span class="disc disc-md disc-calm"><x-icon :name="$icon"/></span>
+                        <span class="list-row-body">
+                            <span class="list-row-sub">{{ $label }}</span>
+                            <span class="list-row-title text-truncate">{{ $value }}</span>
+                        </span>
+                    </a>
                     @endforeach
-                </ul>
+                </div>
             </div>
             @endif
             @endforeach
         </div>
 
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 border-top pt-3 fs-7 text-body-secondary">
+        <div class="store-footer-legal">
+            <div>
+                <h2 class="eyebrow mb-0" id="footer-legal">Informação legal</h2>
+                <p class="mb-0">{{ $seller }}</p>
+            </div>
+
+            <nav class="d-flex flex-wrap column-gap-4" aria-labelledby="footer-legal">
+                @foreach ($legal as [$label, $href, $external])
+                <a href="{{ $href }}"@if ($external) target="_blank" rel="noopener"@endif>
+                    {{ $label }}@if ($external)<x-icon name="external-link" class="icon-sm ms-1"/><span class="visually-hidden">(abre noutra janela)</span>@endif
+                </a>
+                @endforeach
+            </nav>
+        </div>
+
+        <div class="store-footer-legal">
             <p class="mb-0">© {{ date('Y') }} Coisas com Gosto</p>
 
-            <nav class="d-flex flex-wrap gap-3" aria-label="rodapé">
-                <a class="text-body-secondary"
-                   href="{{ route('store.home', absolute: false) }}">Início</a>
-                <a class="text-body-secondary"
-                   href="{{ route('store.products', absolute: false) }}">Peças</a>
-                <a class="text-body-tertiary"
-                   href="{{ auth()->check() ? route('dashboard.home', absolute: false) : route('login', absolute: false) }}">Área reservada</a>
+            <nav class="d-flex flex-wrap column-gap-4" aria-label="rodapé">
+                @foreach ($site as [$label, $href])
+                <a href="{{ $href }}">{{ $label }}</a>
+                @endforeach
             </nav>
         </div>
     </div>

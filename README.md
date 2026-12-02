@@ -60,11 +60,6 @@ php artisan migrate:status
 There is no `down` in practice: a migration that turns out wrong is corrected by
 another one, which is the only undo that survives having already run somewhere.
 
-The first migration, `2026_10_04_000000_create_catalogue_schema.php`, builds the
-whole catalogue as the Flask app left it. Run against a database the Flask app
-built, it adopts it instead and changes nothing, provided that database had
-reached the Flask migration 0013; anything older is refused.
-
 ### Photographs are never deleted by the application
 
 Removing a photograph in the dashboard marks its row
@@ -302,12 +297,8 @@ that grepped a JavaScript file passed whether the page worked or not, and failed
 whenever a line moved. The dialogs, the catalogue, the gallery and the dashboard
 are driven for real with Pest's browser plugin, which runs Chromium through
 Playwright — the only reason the project has a `package.json`. The app itself has
-no Node build: Bootstrap, Font Awesome, PhotoSwipe and SweetAlert2 are vendored
-under `public/static/`.
-
-A browser rather than jsdom, because jsdom has no `HTMLDialogElement.showModal()`,
-which is what `core/modal.js` is built on, and no cascade — so it cannot see the
-bugs these dialogs actually hit.
+no Node build: Bootstrap, PhotoSwipe and SweetAlert2 are vendored under
+`public/static/`, and the icons are a Lucide sprite in `public/static/icons/`.
 
 #### CI
 
@@ -339,7 +330,7 @@ default size ──┴──► product ──► variant ──► colour set �
 | **Material** | What it is made *of*, and a piece may be made of several: Manel e Maria is a wooden base with figures of modelling paste. Maintained by the owners. | `Madeira`, `Pasta de modelar` |
 | **Collection** | A themed grouping. It gathers colour sets rather than owning them, and reaches a piece only through the colour sets that piece is offered in — there is no collection on a piece. | `Barra da Saia` |
 | **Colour** | A single named swatch, optionally with a hex code. | `Branco`, `Dourado` |
-| **Colour set** | A named combination of **two or more** colours, shared: it may be gathered by several collections, or by none. | `Preto e Branco`, `Preto Floral` |
+| **Colour set** | A named combination of **one or more** colours, shared: it may be gathered by several collections, or by none. | `Preto e Branco`, `Preto Floral` |
 | **Variant** | One product offered in one colour set. | A `Caixa Redonda` in `Red and White` |
 | **Size** | `Pequeno` / `Médio` / `Grande`, seeded by the schema. | — |
 
@@ -362,10 +353,8 @@ Caixa Redonda
 ### Storage model
 
 Relationships are integer columns with an index on each, and **every one of them
-carries a `FOREIGN KEY`**. Every cascade is also written in the models
-(`remove()` on `Product`, `ColorSet`, `ProductVariant` and `Collection`, and the
-controllers' deletes): the models are the behaviour, the constraints are the
-backstop for a direct `DELETE` that bypasses them.
+carries a `FOREIGN KEY`**. The constraints are the cascades: the controllers
+delete one row, and MySQL takes the rest with it.
 
 | Deleting… | …does this | and the constraint |
 |---|---|---|
@@ -413,7 +402,7 @@ The API uses **JWT bearer tokens**.
 
 ```
 POST /auth/login     { username, password }         -> { access_token, refresh_token, user }
-POST /auth/refresh   (REFRESH token in header)      -> { access_token }
+POST /auth/refresh   (REFRESH token in header)      -> { access_token, refresh_token: null, user }
 GET  /auth/me        (access token in header)       -> the caller's account
 POST /auth/logout                                   -> ends the browser's session
 ```
@@ -433,9 +422,9 @@ curl -H "Authorization: Bearer $ACCESS" localhost:5000/api/users/
 
 When the access token expires, the client POSTs to `/auth/refresh` with the
 **refresh** token and retries — no password prompt. An access token sent there is
-refused. Tokens are HS256 over `JWT_SECRET_KEY` (`app/Support/Jwt.php`) and carry
-the claims flask-jwt-extended wrote — `sub` as a string id, `type`, and
-`username` — so tokens issued before the move to Laravel kept working.
+refused. Tokens are HS256 over `JWT_SECRET_KEY` (`app/Support/Jwt.php`). Signing
+out bumps the account's `token_version`, which every token carries as `ver`, so
+it revokes every token issued before.
 
 Catalog **reads are public** — the storefront depends on that. Every **write**,
 plus all of `/users`, `/contacts` and `/analytics`, is guarded by
@@ -444,10 +433,8 @@ redirecting: its callers are API clients and `fetch()` requests.
 
 **There is one kind of account.** Two people run this workshop, both sign in to
 the same dashboard, and everything it does is something either of them may do —
-so there are no roles. Password hashes are never returned. Accounts created by
-the Flask app carry Werkzeug scrypt hashes; the first right password checks one
-the slow way (`app/Support/LegacyScrypt.php`, about three seconds) and replaces it
-with bcrypt.
+so there are no roles. Passwords are stored as bcrypt (the `hashed` cast on
+`User`), and hashes are never returned.
 
 > **Why the guard also accepts the session.** The dashboard's pages are rendered
 > server-side and gated by Laravel's session, because a page load cannot carry a
@@ -527,9 +514,9 @@ like any other wrong type: omit it instead.
   full replacement, so an omitted field is cleared. The WhatsApp number *is* the
   phone number; `whatsapp_url` is derived from it by stripping every non-digit.
 - **Events**: `starts_on`/`ends_on` are ISO dates and `ends_on` is omitted for a
-  one-day event. The timeline renders the range in Portuguese
-  (`App\Support\Format::eventDates`), collapsing shared parts — `12 - 20 de
-  Agosto de 2025`, but `28 de Julho - 3 de Agosto de 2025`.
+  one-day event. The landing page's "Por onde andamos" groups the editions of
+  one event by name, a leading Roman numeral ignored (`Event::series`), and
+  features the series with the most editions.
 - **`/storefront-events`** is the one public write outside `/auth`. It answers
   `204` and nothing else, drops ids that do not exist rather than refusing them,
   and stores no identifier of the visitor.
@@ -543,9 +530,10 @@ catalogue has a single source of truth.
 
 | Page | Route | What it does |
 |---|---|---|
-| Landing | `/` | Hero, story, product families, events timeline and contacts |
+| Landing | `/` | Hero, story, product families, upcoming and past events, and contacts |
 | Catalog | `/products` | Filter sidebar + product grid |
 | Product | `/products/<id>` | Image previewer + thumbnails + details |
+| Terms, Privacy | `/terms`, `/privacy` | The legal pages |
 | Not found | any unmatched path | Custom 404 keeping the site chrome |
 
 **Styling is [Bootstrap](https://getbootstrap.com/) 5.3.8**, vendored at
@@ -553,9 +541,7 @@ catalogue has a single source of truth.
 own `--bs-*` custom properties — no Sass build — and the store and dashboard
 stylesheets add only what Bootstrap does not ship. Layout is Bootstrap's own grid,
 and the navbar, offcanvas sidebar, dropdown, tabs, pagination and modal parts are
-the framework's; the one exception is the modal element itself, a native
-`<dialog>` wearing Bootstrap's `.modal-*` classes, because the browser's top layer
-keeps a confirmation raised from inside a dialog in front of it.
+the framework's.
 
 Error pages (`resources/views/errors/`) extend the storefront layout; anything
 under `/api` gets a JSON body instead.
@@ -567,13 +553,14 @@ under `/api` gets a JSON body instead.
 ```
 app/
   Http/Controllers/Api/ The REST API: validation, status codes, one per resource
-  Http/Controllers/     The storefront's home page; the base Controller has the
-                        paging, 404 and 409 helpers the API shares
+  Http/Controllers/     The storefront's home and product pages; the base
+                        Controller has the paging, 404 and 409 helpers the API
+                        shares
   Http/Middleware/      AuthenticateApi — bearer token or session, on every write
   Http/Resources/       The JSON shape of each resource
-  Models/               Eloquent models: relations, filters, and the deletes
-                        that must take rows with them
-  Support/              Jwt, Uploads, TypeIcons, Format, LegacyScrypt
+  Models/               Eloquent models: relations and filters
+  Rules/                PortugueseNif
+  Support/              Jwt, Uploads, UploadError, TypeIcons, Format
 bootstrap/app.php       Middleware and error rendering
 config/                 Only what differs from Laravel's defaults
 database/
@@ -586,5 +573,4 @@ routes/                 web.php, api.php, and console.php (the app:* commands)
 tests/
   Feature/              HTTP-level tests
   Browser/              Chromium-driven tests of the pages and dialogs
-docs/                   Written-down plans for work in progress
 ```

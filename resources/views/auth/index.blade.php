@@ -7,54 +7,59 @@
 @endsection
 
 @section('body')
-<main id="main" class="d-flex flex-column flex-md-row min-vh-100">
+<main id="main" class="auth-page">
 
-    <section class="auth-panel d-flex flex-column justify-content-between p-4 p-md-5" id="auth-container">
-        <a class="d-inline-flex align-items-center gap-2 text-body align-self-start"
-           href="{{ route('store.home', absolute: false) }}">
-            <img src="/static/img/logo.png" alt="" width="32" height="32" class="rounded-circle">
-            <span class="font-display fs-5 fw-semibold">Coisas com Gosto</span>
+    <section class="auth-panel">
+        <a class="auth-brand" href="{{ route('store.home', absolute: false) }}">
+            <img src="/static/img/logo.png" alt="" width="40" height="40">
+            <span>Coisas com Gosto</span>
         </a>
 
-        <form id="auth-form" class="auth-form w-100 mx-auto py-5">
-            <div id="form-header" class="mb-4">
-                <p class="eyebrow">Área reservada</p>
-                <h1 class="h2 font-display mb-2">Entrar no painel</h1>
-                <p class="text-body-secondary mb-0">Primeiro o nome de utilizador, depois a palavra-passe.</p>
+        <div class="auth-body">
+            <div>
+                <p class="eyebrow auth-eyebrow">Área reservada</p>
+                <h1 class="auth-title">Entrar no painel</h1>
             </div>
 
-            <div class="mb-3">
+            <form id="auth-form" class="card auth-form" novalidate>
                 <label class="form-label" for="usernameField">Utilizador</label>
-                <input type="text" class="form-control form-control-lg" name="username" id="usernameField"
-                       autocomplete="username" required autofocus>
-            </div>
+                <input type="text" class="form-control" name="username" id="usernameField"
+                       autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
 
-            <div class="d-grid mt-4">
-                <button type="submit" id="submitBtn" class="btn btn-dark btn-lg">
-                    <span>Continuar</span>
-                    <span class="icon"><i class="fa-solid fa-arrow-right"></i></span>
+                <label class="form-label mt-3" for="passwordField">Palavra-passe</label>
+                <div class="position-relative">
+                    <input type="password" class="form-control auth-password" name="password" id="passwordField"
+                           autocomplete="current-password" required>
+                    <button class="btn btn-ghost btn-icon auth-reveal" type="button" id="revealPassword"
+                            aria-label="Mostrar palavra-passe" aria-pressed="false">
+                        <x-icon name="eye"/>
+                    </button>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn btn-primary w-100 mt-4">
+                    <span>Entrar</span>
+                    <x-icon name="arrow-right"/>
                 </button>
-            </div>
+            </form>
 
-            <p class="help mt-3 mb-0">
+            <p class="fs-7 text-body-secondary mt-3 mx-1 mb-0">
                 As contas são criadas pela oficina. Se se esqueceu da palavra-passe, peça
                 uma nova a quem gere o painel.
             </p>
-        </form>
+        </div>
 
-        <p class="fs-7 mb-0">
-            <a href="{{ route('store.home', absolute: false) }}">← Voltar à loja</a>
-        </p>
+        <a class="btn btn-link px-0 align-self-start" href="{{ route('store.home', absolute: false) }}">
+            <x-icon name="arrow-left"/> Voltar à loja
+        </a>
     </section>
 
-    <aside class="auth-aside d-none d-md-block p-3" aria-hidden="true">
-        <div class="position-relative h-100 overflow-hidden rounded-4 bg-body-secondary">
-            <img class="w-100 h-100 object-fit-cover" src="/static/img/hero-lid.jpg" alt="">
-            <span class="position-absolute bottom-0 start-0 m-4 badge rounded-pill bg-body text-body-secondary fw-normal fs-7 px-3 py-2">
-                Caixa Redonda Filigrana · Branco e Dourado
-            </span>
-        </div>
-    </aside>
+    <figure class="auth-aside mb-0" aria-hidden="true">
+        <img src="/static/img/hero-lid.jpg" alt="">
+        <figcaption class="photo-pill">
+            <span class="swatch-set"><span class="swatch" style="background:#f5f3ef"></span><span class="swatch" style="background:#C9A227"></span></span>
+            Caixa Redonda Filigrana · Branco e Dourado
+        </figcaption>
+    </figure>
 
 </main>
 @endsection

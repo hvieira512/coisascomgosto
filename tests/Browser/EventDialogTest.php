@@ -48,7 +48,7 @@ it('edits in one form and saves the event it opened', function () {
     $page->keys(':focus', 'Escape');
     waitUntil($page, '!'.eventDialogVisible('#newEventModal'));
 
-    $page->click('#event-rows tr[data-event-id]');
+    $page->click('#event-rows li[data-event-id] .dash-row-name');
     waitUntil($page, eventDialogVisible('#editEventModal [name="name"]'));
     $page->assertCount('#editEventModal [data-step-label]', 0);
 
@@ -58,4 +58,31 @@ it('edits in one form and saves the event it opened', function () {
     waitUntil($page, '!'.eventDialogVisible('#editEventModal'));
 
     expect($this->getJson('/api/events/')->json('events.*.name'))->toBe(['Mercado de Natal de Braga']);
+});
+
+// "Na loja" was the old home-page row, a big "7–23" that wrapped; it is now the shop's own card.
+describe('the preview of the shop', function () {
+    it('draws the newest event as a card of «Por onde andamos»', function () {
+        foreach ([['XXIV Feira do Artesanato', '2024-07-05'], ['XXV Feira do Artesanato', '2025-07-04'], ['Mercado de Natal', '2023-12-01']] as [$name, $on]) {
+            $this->postJson('/api/events/', ['name' => $name, 'starts_on' => $on, 'location' => 'Jardim Público, Viana do Castelo'])->assertCreated();
+        }
+
+        $page = visit('/dashboard/events')->resize(1280, 900);
+        waitUntil($page, "document.querySelector('#event-store-preview .event-card') !== null");
+
+        $page->assertSeeIn('#event-store-preview .event-name', 'Feira do Artesanato')
+            ->assertSeeIn('#event-store-preview .event-place', 'Viana do Castelo')
+            ->assertSeeIn('#event-store-preview .event-times', '2 vezes')
+            ->assertCount('#event-store-preview .event-year', 2)
+            ->assertNoJavaScriptErrors();
+        // The shop's look, not the dashboard's: the card is the theme's, rounded and padded as on the home page.
+        expect($page->script("getComputedStyle(document.querySelector('#event-store-preview .event-card')).borderRadius"))->toBe('20px');
+    });
+
+    it('stays away while there is nothing to preview', function () {
+        $page = visit('/dashboard/events')->resize(1280, 900);
+        waitUntil($page, "document.querySelector('#event-rows .dash-rows') !== null && !document.querySelector('#event-rows .placeholder')");
+
+        $page->assertMissing('#event-store');
+    });
 });

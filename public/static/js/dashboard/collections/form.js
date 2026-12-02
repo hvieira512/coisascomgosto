@@ -2,7 +2,7 @@ import { API, request } from "../../core/api.js";
 import { ColorSet } from "../../core/color-set.js";
 import { Notify } from "../../core/notify.js";
 import { PhotoPicker } from "../../core/photo-picker.js";
-import { escapeHtml } from "../../core/html.js";
+import { escapeHtml, icon } from "../../core/html.js";
 import { formDialog, modal } from "../../core/modal.js";
 import { nameTaken } from "../errors.js";
 import { picked, wirePicks } from "../picks.js";
@@ -21,7 +21,7 @@ function markup(collection) {
           <div>
             <label class="form-label fs-7" for="cof-description">Descrição</label>
             <textarea class="form-control" id="cof-description" name="description" rows="6"
-                      placeholder="O que reúne esta colecção."
+                      placeholder="O que reúne esta coleção."
                       >${escapeHtml(collection?.description ?? "")}</textarea>
           </div>
         </div>
@@ -30,7 +30,7 @@ function markup(collection) {
           <label class="form-label fs-7">Capa</label>
           <div id="cof-cover"></div>
           <p class="help mb-0">
-            A fotografia que representa a colecção no catálogo. jpg, png ou webp,
+            A fotografia que representa a coleção no catálogo. jpg, png ou webp,
             até 5 MB.
           </p>
         </div>
@@ -40,8 +40,8 @@ function markup(collection) {
         <label class="form-label fs-7">Conjuntos de cores</label>
         <div class="d-flex flex-wrap gap-1" id="cof-sets"></div>
         <p class="help mb-0">
-          As combinações em que esta colecção se faz. Um conjunto pode estar em
-          várias colecções — escolher um aqui não o tira de nenhuma.
+          As combinações em que esta coleção se faz. Um conjunto pode estar em
+          várias coleções — escolher um aqui não o tira de nenhuma.
         </p>
       </div>
     </form>`;
@@ -67,11 +67,9 @@ function wireColorSets(modalId, collection, colorSets) {
                 ? `${set.name} — também em ${others.join(", ")}`
                 : set.name;
             return `
-              <button type="button" class="variant-choice${mine ? " is-active" : ""}"
+              <button type="button" class="variant-choice"
                       data-pick="${set.id}" aria-pressed="${mine}"
-                      title="${escapeHtml(title)}">
-                ${ColorSet.badge(set)}
-              </button>`;
+                      title="${escapeHtml(title)}">${ColorSet.badge(set)}${icon("check")}</button>`;
         })
         .join("");
 
@@ -103,7 +101,7 @@ export function openCollectionForm({ modalId, collection = null, colorSets, afte
     formDialog({
         id: modalId,
         body: markup(collection),
-        submitLabel: collection ? "Guardar alterações" : "Criar colecção",
+        submitLabel: collection ? "Guardar alterações" : "Criar coleção",
         afterRender: () => {
             chosenSets = wireColorSets(modalId, collection, colorSets);
             cover = wireCover(modalId, collection, after);
@@ -126,7 +124,7 @@ export function openCollectionForm({ modalId, collection = null, colorSets, afte
                       fallback: "Não foi possível guardar." }
                 );
             } catch (error) {
-                throw new Error(nameTaken(error, "uma colecção"));
+                throw new Error(nameTaken(error, "uma coleção"));
             }
 
             await request(API.collections.colorSets(saved.id), {
@@ -148,7 +146,7 @@ export function openCollectionForm({ modalId, collection = null, colorSets, afte
 
             return saved;
         },
-        success: collection ? "Colecção actualizada." : "Colecção criada.",
+        success: collection ? "Coleção actualizada." : "Coleção criada.",
         after,
     });
 }

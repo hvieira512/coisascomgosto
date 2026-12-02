@@ -10,11 +10,8 @@ use Throwable;
 
 /**
  * The API's bearer tokens: a short-lived access token and a long-lived refresh
- * token, HS256 over JWT_SECRET_KEY. The claims are the ones flask-jwt-extended
- * wrote — `sub` as a string id, `type` access or refresh, `username` — so a
- * token issued before the move to Laravel is still accepted after it. `ver` is
- * the account's token_version at issue: signing out bumps it, which revokes
- * every token issued before.
+ * token, HS256 over JWT_SECRET_KEY. `ver` is the account's token_version at
+ * issue: signing out bumps it, which revokes every token issued before.
  */
 class Jwt
 {
@@ -26,7 +23,6 @@ class Jwt
             : config('jwt.access_minutes') * 60;
 
         return FirebaseJwt::encode([
-            'fresh' => false,
             'iat' => $now,
             'jti' => (string) Str::uuid(),
             'type' => $type,
@@ -56,6 +52,8 @@ class Jwt
         $claims = self::decode($token, $type);
         $user = $claims ? User::find((int) $claims->sub) : null;
 
+        // ponytail: `?? 0` lets tokens issued before `ver` existed (2026-11-30) live out
+        // their 14-day refresh; drop it on or after 2026-12-14.
         return $user && ($claims->ver ?? 0) === $user->token_version ? $user : null;
     }
 

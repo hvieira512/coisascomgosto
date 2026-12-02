@@ -1,274 +1,852 @@
 /*
- * The dashboard is a workbench, not a shop window.
- *
- * It shares the storefront's palette and its two faces, but not its rhythm: the
- * shop is read, this is operated: the ground is white, the rail and the bar are
- * white with a hairline, and the accent that does the work — navigation, the
- * current page, the primary action, a row under the pointer — is the logo blue.
- * Gold marks "this one" and rules a section heading, and neither is a job this
- * half of the site has, so there is none of it here.
- *
- * Layout, spacing and borders are Bootstrap's utilities, in the markup. What is
- * here is only what Bootstrap has no vocabulary for: this palette on a dark
- * surface, the accent states it does not ship, the display face where it belongs,
- * and the positioning no utility expresses. Where a rule was unavoidable it sets
- * Bootstrap's own variables, so the component keeps its behaviour and only
- * changes its paint.
+ * The dashboard: the storefront's language — warm canvas, white borderless
+ * cards, navy pills — arranged as a workbench. Bootstrap and theme.css carry
+ * the components; what is here is the shell, the rows and the few shapes only
+ * the dashboard draws.
  */
 
-:root {
-    --dash-border: var(--ccg-line);
-    --dash-sidebar-width: 14.5rem;
-    --dash-navbar-height: 3.25rem;
-}
-
-/* From lg the bar is gone: the account menu lives in the rail. */
-@media screen and (min-width: 992px) {
-    .dashboard-body {
-        --dash-navbar-height: 0px;
-    }
-}
-
-/* Squarer than the shop, which is the difference between a page and a tool. Set
-   as Bootstrap's own radius so every card, button, badge and modal follows. */
 .dashboard-body {
-    --bs-border-radius: 4px;
-    --bs-border-radius-sm: 4px;
-    --bs-border-radius-lg: 8px;
-    --bs-heading-color: var(--ccg-ink);
-    --bs-emphasis-color: var(--ccg-ink);
-    --radius: 4px;
-    --radius-lg: 8px;
-
-    display: grid;
-    grid-template-columns: var(--dash-sidebar-width) 1fr;
+    --dash-rail-width: 256px;
+    --dash-tabbar-height: 72px;
+    /* Each list's columns, shared by its header and its rows. */
+    --product-cols: 64px minmax(0, 1.25fr) minmax(0, 1.55fr) minmax(0, 1fr) 140px 96px;
+    --type-cols: 56px minmax(0, 1fr) 96px 72px 96px;
+    --set-cols: minmax(0, 1.1fr) minmax(0, 1fr) 104px 96px;
+    --collection-cols: 72px minmax(0, 1fr) 120px 96px 104px 96px;
+    --event-cols: 88px minmax(0, 1fr) auto 96px;
     min-height: 100vh;
-    background: var(--ccg-white);
 }
 
-@media screen and (max-width: 991.98px) {
+@media (min-width: 992px) {
     .dashboard-body {
-        grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns: var(--dash-rail-width) minmax(0, 1fr);
     }
 }
 
-/* Bootstrap's display sizes are fixed steps; a page title that answers the
-   viewport needs a clamp, which no utility expresses. The face is .font-display. */
-.dash-title {
-    font-size: clamp(1.625rem, 3vw, 2.25rem);
-    letter-spacing: -.015em;
-}
-
-/* A grid item's min-width is auto, so the bar's own content — the burger, the
-   trail, the name — made this column 0.14px wider than a 390px phone and the
-   whole page scrolled sideways. Bootstrap ships no min-width utility. */
-.dash-work {
+.min-w-0 {
     min-width: 0;
 }
 
+.dash-work {
+    padding: 1.25rem 1.25rem calc(var(--dash-tabbar-height) + 2rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 992px) {
+    .dash-work {
+        padding: 2.5rem 3rem 4rem;
+    }
+}
+
 /* ----------------------------------------------------------------
-   The chrome: the rail down the side and the bar over the work
+   The rail
    ---------------------------------------------------------------- */
 
-/* !important because Bootstrap forces an .offcanvas-lg transparent above its
-   breakpoint, and the rail is a white surface. */
-.dash-sidebar {
-    background: var(--ccg-white) !important;
-    border-right: 1px solid var(--ccg-line);
-}
-
-.dash-sidebar .offcanvas-header {
-    border-bottom: 1px solid var(--ccg-line);
-}
-
-/* The rail runs the whole length of the page and the links stay put inside it.
-   Sticking the <aside> instead made it exactly one viewport tall and left the
-   column under it bare paper. */
-@media screen and (min-width: 992px) {
-    .dash-sidebar .offcanvas-body {
-        position: sticky;
-        top: 0;
-        max-height: 100vh;
-        overflow-y: auto;
-    }
+.dash-rail {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 1.5rem 1rem 1.25rem;
 }
 
 .dash-brand {
-    color: var(--ccg-blue-900);
+    padding: 0 .5rem;
+    margin-bottom: 1.75rem;
+    color: var(--ccg-heading);
 }
 
-/* The one flourish the wordmark gets, and the whole of the accent's budget on
-   the chrome. */
-.dash-brand span {
-    color: var(--ccg-blue-500);
-}
-
-.dash-rail-link {
-    color: var(--ccg-ink);
-    border-left: 2px solid transparent;
-    transition: color .16s ease, background-color .16s ease;
-}
-
-.dash-rail-link:hover {
-    color: var(--ccg-blue-800);
-    background: var(--ccg-blue-50);
-}
-
-/* A rule and a wash rather than a filled pill: the page you are on is stated
-   twice, quietly, in the colour that carries navigation everywhere else. */
-.dash-rail-link[aria-current] {
-    color: var(--ccg-blue-800);
-    background: var(--ccg-blue-50);
-    border-left-color: var(--ccg-blue-500);
-    font-weight: 600;
-}
-
-.dash-rail-link .count {
-    color: var(--ccg-ink-faint);
-}
-
-.dash-rail-link[aria-current] .count {
-    color: var(--ccg-blue-600);
-}
-
-.dash-navbar {
-    position: sticky;
-    top: 0;
-    z-index: 1020;
-    height: var(--dash-navbar-height);
-    min-height: var(--dash-navbar-height);
-    background: var(--ccg-white);
-    border-bottom: 1px solid var(--ccg-line);
-}
-
-.dash-where b {
-    color: var(--ccg-ink);
-    font-weight: 600;
-}
-
-.dash-where a {
-    color: var(--ccg-ink-soft);
-}
-
-.dash-where a:hover {
-    color: var(--ccg-blue-600);
-}
-
-.dash-user-dot {
-    width: 1.5rem;
-    height: 1.5rem;
-    place-items: center;
+.dash-brand img {
     border-radius: 50%;
-    background: var(--ccg-blue-500);
-    color: #FFFFFF;
-    font-size: .6875rem;
-    font-weight: 600;
+    background: var(--ccg-surface);
+    object-fit: contain;
 }
 
-@media screen and (max-width: 991.98px) {
-    /* Enough for a first name, which is what these two owners use. */
-    .dash-user-name {
-        max-width: 7rem;
-    }
+.dash-brand-name {
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
 
-    /* Touched, not clicked: the small controls keep their type and get a
-       fingertip's height. */
-    .dashboard-body .btn-sm,
-    .dashboard-body .btn-group-sm > .btn,
-    .dashboard-body .form-control-sm,
-    .dashboard-body .form-select-sm,
-    #sidebarToggle,
-    [data-dropdown-trigger] {
-        min-height: 44px;
-    }
+.dash-rail-nav {
+    --bs-nav-link-padding-x: .875rem;
+    gap: 2px;
+}
 
-    .dashboard-body .btn-sm,
-    .dashboard-body .btn-group-sm > .btn,
-    #sidebarToggle {
-        display: inline-flex;
+.dash-rail-nav .nav-link {
+    display: flex;
+    gap: .75rem;
+    font-size: .9375rem;
+}
+
+.dash-rail-nav .nav-link:not(.active) .icon {
+    color: var(--ccg-primary);
+}
+
+.dash-rail-group {
+    margin: 1.125rem 0 .375rem;
+    padding: 0 .875rem;
+    font-size: .75rem;
+    line-height: 1.33;
+    font-weight: 500;
+    color: var(--ccg-ink-muted);
+}
+
+.dash-rail-store {
+    justify-content: flex-start;
+    gap: .75rem;
+    width: 100%;
+    padding: 0 .875rem;
+    margin-bottom: .75rem;
+    font-weight: 500;
+}
+
+.dash-account {
+    gap: .625rem;
+    padding: .625rem .5rem .625rem .625rem;
+    background: var(--ccg-surface);
+    border-radius: var(--radius-card);
+    font-size: .9375rem;
+    white-space: nowrap;
+}
+
+.dash-account .disc {
+    width: 40px;
+    height: 40px;
+}
+
+.dash-account .btn-icon {
+    --bs-btn-color: var(--ccg-ink-muted);
+}
+
+/* ----------------------------------------------------------------
+   The phone's tab bar
+   ---------------------------------------------------------------- */
+
+.dash-tabbar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1030;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: .5rem .25rem calc(.5rem + env(safe-area-inset-bottom));
+    background: var(--ccg-surface);
+    border-top: 1px solid var(--ccg-line);
+}
+
+.dash-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 52px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ccg-ink-muted);
+    font-size: .75rem;
+    line-height: 1.33;
+    font-weight: 500;
+}
+
+.dash-tab-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 32px;
+    border-radius: 999px;
+    font-size: 1.125rem;
+}
+
+.dash-tab.active {
+    color: var(--ccg-primary);
+    font-weight: 700;
+}
+
+.dash-tab.active .dash-tab-icon {
+    background: var(--ccg-primary);
+    color: #FFFFFF;
+}
+
+/* ----------------------------------------------------------------
+   The page head: eyebrow, title, a count line, the page's one action
+   ---------------------------------------------------------------- */
+
+.dash-head {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    margin-bottom: 1.25rem;
+}
+
+.dash-head-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.dash-title {
+    margin: 0;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    letter-spacing: -.02em;
+}
+
+.dash-head-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .625rem;
+    margin: .5rem 0 0;
+    color: var(--ccg-ink-muted);
+    font-size: .875rem;
+}
+
+.dash-head-action {
+    min-height: 44px;
+    --bs-btn-padding-x: 1.125rem;
+}
+
+/* On a phone the title, the action and the account share the first line and the
+   count line runs under all three. */
+@media (max-width: 991.98px) {
+    .dash-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
         align-items: center;
-        justify-content: center;
+    }
+
+    .dash-head-text {
+        display: contents;
+    }
+
+    .dash-head-line {
+        grid-column: 1 / -1;
+        margin-top: -.25rem;
+    }
+
+    .dash-head-action {
+        grid-area: 1 / 2;
+    }
+
+    .dash-head-account {
+        grid-area: 1 / 3;
+    }
+}
+
+@media (min-width: 992px) {
+    .dash-head {
+        align-items: flex-end;
+        margin-bottom: 1.5rem;
+    }
+
+    .dash-title {
+        font-size: 2.5rem;
+        line-height: 1.15;
+    }
+
+    .dash-head-line {
+        font-size: 1rem;
+    }
+
+    .dash-head-action {
+        min-height: 52px;
+        --bs-btn-padding-x: 1.5rem;
     }
 }
 
 /* ----------------------------------------------------------------
-   Work surfaces
+   Filters: 44px pills, the label inside
    ---------------------------------------------------------------- */
 
-/* A panel is a hairline, not a card with a shadow: nothing on this surface is
-   floating above anything. */
-.dash-panel {
-    border: 1px solid var(--ccg-line);
-    background: var(--ccg-white);
-    border-radius: 6px;
+.dash-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: 1.25rem;
 }
 
-/* Bootstrap has no colour for the accent, and a sparkline drawn in currentColor
-   would otherwise be ink. The grid, the hairlines and the padding are utilities. */
-.dash-figure svg {
-    color: var(--ccg-blue-700);
+.dash-filter {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    height: 44px;
+    padding: 0 2.25rem 0 1rem;
+    border: 1px solid var(--ccg-line-control);
+    border-radius: 999px;
+    background: var(--ccg-surface);
+    font-size: .9375rem;
+    cursor: pointer;
 }
 
-/* The action that changes the catalogue is the one solid thing on the page, in
-   the accent that carries every other action: --bs-dark is already the navy, so
-   this only tightens the type and hollows the button out on hover. */
-.dashboard-body .btn-dark,
-.dashboard-body .btn-outline-secondary {
-    font-size: .8125rem;
+.dash-filter:focus-within {
+    border-color: var(--ccg-accent);
+    box-shadow: inset 0 0 0 1px var(--ccg-accent);
+}
+
+.dash-filter-label {
+    color: var(--ccg-ink-muted);
+}
+
+.dash-filter select,
+.dash-filter input {
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: var(--ccg-ink);
+    font: inherit;
+}
+
+.dash-filter select {
+    appearance: none;
     font-weight: 600;
-    letter-spacing: .02em;
+    cursor: pointer;
 }
 
-.dashboard-body .btn-outline-secondary {
-    --bs-btn-color: var(--ccg-ink);
-    --bs-btn-border-color: var(--ccg-line);
-    --bs-btn-hover-bg: transparent;
-    --bs-btn-hover-color: var(--ccg-blue-700);
-    --bs-btn-hover-border-color: var(--ccg-blue-400);
-    --bs-btn-active-bg: transparent;
-    --bs-btn-active-color: var(--ccg-blue-700);
-    font-weight: 400;
+/* The whole pill opens the menu: the select covers it, the words show through. */
+.dash-filter select::-ms-expand {
+    display: none;
 }
 
-/* Counts, dates and ids: a column of figures should line up, and should not be
-   mistaken for prose. */
-.data {
-    font-family: var(--font-data);
-    font-variant-numeric: tabular-nums;
-    font-size: .8125rem;
-    /* A date broken across two lines stops being one value. */
-    white-space: nowrap;
+.dash-filter > .icon {
+    position: absolute;
+    right: .875rem;
+    color: var(--ccg-ink-muted);
+    pointer-events: none;
 }
 
-/* State, as a shape and a colour rather than a sentence. Bootstrap's .badge
-   supplies the pill; these supply the meaning, from the semantic tokens in
-   theme.css. */
-.chip {
+.dash-filter-search {
+    flex: 1 1 100%;
+    padding-right: 1rem;
+    color: var(--ccg-ink-muted);
+    cursor: text;
+}
+
+.dash-filter-search > .icon {
+    position: static;
+}
+
+.dash-filter-search input {
+    flex: 1;
+}
+
+@media (min-width: 576px) {
+    .dash-filter-search {
+        flex: 0 1 260px;
+    }
+}
+
+/* On a phone a pill names its filter and shows the choice only once there is one;
+   the select lies over the whole pill so a tap anywhere opens it. */
+@media (max-width: 575.98px) {
+    .dash-filter:has(option[value=""]:checked) select {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+    }
+}
+
+.dash-filters-note {
+    margin-left: auto;
+    color: var(--ccg-ink-muted);
+    font-size: .875rem;
+}
+
+/* ----------------------------------------------------------------
+   Rows: a white card per record, columns from --dash-cols, a header
+   of column names above them
+   ---------------------------------------------------------------- */
+
+.dash-rows {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dash-rows-head,
+.dash-row {
+    display: grid;
+    grid-template-columns: var(--dash-cols);
+    align-items: center;
+    gap: 1rem;
+}
+
+.dash-rows-head {
+    padding: 0 .75rem .5rem .625rem;
     font-size: .75rem;
+    line-height: 1.33;
+    font-weight: 500;
+    color: var(--ccg-ink-muted);
+}
+
+.dash-row {
+    min-height: 76px;
+    padding: .625rem .75rem .625rem .625rem;
+    background: var(--ccg-surface);
+    border-radius: var(--radius-card);
+    cursor: pointer;
+}
+
+.dash-row:hover {
+    background: var(--ccg-surface-hover);
+}
+
+.dash-row-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-control);
+    object-fit: cover;
+    overflow: hidden;
+    background: var(--ccg-surface-muted);
+}
+
+.dash-row-thumb.product-placeholder {
+    background: var(--ccg-surface-muted);
+}
+
+.dash-row-thumb .product-placeholder-circle {
+    width: 60%;
+    background: none;
+    color: var(--ccg-ink-muted);
+    font-size: 1.25rem;
+}
+
+.dash-row-name {
+    display: block;
     font-weight: 600;
-    letter-spacing: .02em;
+    color: var(--ccg-ink);
+    overflow-wrap: anywhere;
 }
 
-.chip.is-attention {
-    background-color: var(--ccg-attention-wash);
-    color: var(--ccg-attention);
+.dash-row-sub {
+    display: block;
+    font-size: .8125rem;
+    line-height: 1.385;
+    color: var(--ccg-ink-muted);
 }
 
-.chip.is-ready {
-    background-color: var(--ccg-ready-wash);
-    color: var(--ccg-ready);
+.dash-row-cell {
+    min-width: 0;
+    font-size: .875rem;
+    color: var(--ccg-ink-muted);
 }
 
-.chip.is-quiet {
-    background-color: var(--ccg-mist);
-    color: var(--ccg-ink-soft);
+/* Colour-set pills cut at the column's edge; the "+N" names the rest. */
+.dash-row-sets {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    min-width: 0;
+    overflow: hidden;
 }
 
-/* A step group sliding in, in the direction of travel: --step-from is set by
-   core/steps.js before the group is un-hidden, and un-hiding is what restarts the
-   animation. Deliberately not a carousel track — the two groups are different
-   heights, and a track tall enough for both leaves the short one floating in
-   whitespace. Sliding each group in over its own height keeps the dialog snug. */
+.dash-row-sets > .color-set-badge {
+    flex: none;
+}
+
+.dash-row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .25rem;
+}
+
+.dash-row-actions .btn-icon,
+.dash-row .dash-row-go {
+    --bs-btn-color: var(--ccg-ink);
+    color: var(--ccg-ink);
+}
+
+.dash-row-go {
+    display: none;
+}
+
+/* Below lg a row is the picture, the name over its facts, and a way in. */
+@media (max-width: 991.98px) {
+    .dash-rows-head {
+        display: none;
+    }
+
+    .dash-row {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: .375rem .875rem;
+        padding: .625rem .75rem .625rem .625rem;
+    }
+
+    .dash-row > * {
+        grid-column: 2;
+    }
+
+    .dash-row > .dash-row-thumb,
+    .dash-row > .dash-date {
+        grid-column: 1;
+        grid-row: 1 / span 3;
+    }
+
+    .dash-row > .dash-row-actions,
+    .dash-row > .dash-row-go {
+        grid-column: 3;
+        grid-row: 1 / span 3;
+    }
+
+    .dash-row-go {
+        display: inline-flex;
+    }
+
+    .dash-row-wide {
+        display: none;
+    }
+
+    .dash-row-sets {
+        flex-wrap: wrap;
+        overflow: visible;
+    }
+}
+
+@media (min-width: 992px) {
+    .dash-row-narrow {
+        display: none;
+    }
+}
+
+/* The status pill that says "nothing here yet" in a row. */
+.badge-quiet {
+    background: var(--ccg-surface-muted);
+    color: var(--ccg-ink);
+}
+
+.dash-rows-loading .placeholder {
+    background-color: var(--ccg-surface-muted);
+}
+
+.dash-rows.is-loading {
+    opacity: .5;
+    transition: opacity .15s ease;
+}
+
+.dash-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-top: 1.5rem;
+    color: var(--ccg-ink-muted);
+    font-size: .875rem;
+}
+
+.dash-pager .btn-icon {
+    --bs-btn-bg: var(--ccg-surface);
+    --bs-btn-color: var(--ccg-ink);
+}
+
+/* A note under a list: an info icon and one line. */
+.dash-note {
+    display: flex;
+    gap: .5rem;
+    margin: .75rem 0 0;
+    color: var(--ccg-ink-muted);
+    font-size: .8125rem;
+    line-height: 1.38;
+}
+
+.dash-note > .icon {
+    margin-top: .1em;
+}
+
+/* ----------------------------------------------------------------
+   Side panels (Materiais, Cores) and their rows
+   ---------------------------------------------------------------- */
+
+.dash-panel {
+    padding: 1.25rem;
+}
+
+.dash-panel-title {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    margin: 0;
+}
+
+.dash-panel-rows {
+    margin: .5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dash-panel-rows > li {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 52px;
+    padding: .25rem 0;
+}
+
+.dash-panel-rows > li + li {
+    border-top: 1px solid var(--ccg-line);
+}
+
+.dash-panel-rows > li.is-flagged {
+    flex-wrap: wrap;
+    margin: .25rem -.5rem;
+    padding: .5rem;
+    border-top: 0;
+    border-radius: var(--radius-control);
+    background: var(--ccg-attention);
+}
+
+.dash-panel-rows > li.is-flagged + li {
+    border-top: 0;
+}
+
+.dash-flag-note {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--ccg-attention-ink);
+    font-size: .75rem;
+    line-height: 1.33;
+}
+
+.dash-swatch {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid rgb(29 42 58 / .25);
+}
+
+/* <input type="color"> drawn as the round swatch it picks. */
+.dash-swatch-input {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+}
+
+.dash-swatch-input::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.dash-swatch-input::-webkit-color-swatch {
+    border: 1px solid rgb(29 42 58 / .25);
+    border-radius: 50%;
+}
+
+.dash-swatch-input::-moz-color-swatch {
+    border: 1px solid rgb(29 42 58 / .25);
+    border-radius: 50%;
+}
+
+/* ----------------------------------------------------------------
+   Dialogs, and bottom sheets on a phone
+   ---------------------------------------------------------------- */
+
+.dash-modal {
+    --bs-modal-padding: 1.25rem;
+    --bs-modal-header-padding: 1.5rem 1.25rem .75rem;
+    --bs-modal-footer-gap: .5rem;
+}
+
+.dash-modal .modal-header {
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.dash-modal .modal-header > .min-w-0 {
+    flex: 1;
+}
+
+.dash-modal .modal-title {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -.015em;
+}
+
+.dash-modal .modal-header .btn-close {
+    margin: 0;
+    padding: 0;
+    flex: none;
+}
+
+.dash-modal .modal-body {
+    padding-top: .75rem;
+}
+
+.dash-modal .dash-periods {
+    background: var(--ccg-surface-muted);
+}
+
+.dash-modal-lead img,
+.dash-modal-lead .product-placeholder {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-control);
+    object-fit: cover;
+}
+
+.dash-modal .modal-footer {
+    padding: .75rem 1.25rem 1.25rem;
+}
+
+.dash-modal .modal-footer > * {
+    margin: 0;
+}
+
+/* The confirmation: a disc over the question, no close. */
+.dash-modal.is-confirm .modal-header {
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.dash-modal.is-confirm .btn-close {
+    display: none;
+}
+
+.dash-confirm-item {
+    display: flex;
+    align-items: center;
+    gap: .875rem;
+    padding: .625rem;
+    margin-bottom: 1rem;
+    background: var(--ccg-surface);
+    border-radius: var(--radius-control);
+}
+
+.dash-confirm-item img,
+.dash-confirm-item .product-placeholder {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    border-radius: var(--radius-control);
+    object-fit: cover;
+}
+
+.dash-confirm-item .dash-date {
+    width: 56px;
+    min-height: 56px;
+    padding: .25rem;
+}
+
+.dash-confirm-item .dash-date b {
+    font-size: 1rem;
+}
+
+.dash-confirm-item .dash-date span {
+    font-size: .6875rem;
+}
+
+.dash-confirm-thumbs {
+    display: flex;
+    gap: .375rem;
+    margin-top: 1rem;
+}
+
+.dash-confirm-thumbs img,
+.dash-confirm-thumbs .product-placeholder {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+@media (min-width: 576px) {
+    .dash-modal {
+        --bs-modal-padding: 2rem;
+        --bs-modal-header-padding: 1.75rem 2rem .75rem;
+    }
+
+    .dash-modal .modal-title {
+        font-size: 1.75rem;
+        line-height: 1.143;
+    }
+
+    .dash-modal .modal-footer {
+        padding: .75rem 2rem 1.75rem;
+    }
+
+    .dash-modal.is-confirm .modal-dialog {
+        max-width: 480px;
+    }
+}
+
+/* Below sm a dialog rises from the bottom edge, with the sheet's handle. */
+@media (max-width: 575.98px) {
+    .dash-modal .modal-dialog {
+        display: flex;
+        align-items: flex-end;
+        min-height: 100%;
+        height: auto;
+        margin: 0;
+    }
+
+    .dash-modal .modal-dialog-scrollable {
+        height: 100%;
+    }
+
+    .dash-modal .modal-content {
+        max-height: 94vh;
+        border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+        padding-top: .625rem;
+    }
+
+    .dash-modal .modal-content::before {
+        content: "";
+        display: block;
+        width: 40px;
+        height: 5px;
+        margin: 0 auto;
+        border-radius: 3px;
+        background: #C9C5B9;
+    }
+
+    .dash-modal.fade .modal-dialog {
+        transform: translateY(100%);
+    }
+
+    .dash-modal.show .modal-dialog {
+        transform: none;
+    }
+
+    .dash-modal .modal-footer {
+        border-top: 1px solid var(--ccg-line);
+        padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+    }
+}
+
+/* ----------------------------------------------------------------
+   Stepped dialogs: "Passo n de N" after one dash per step
+   ---------------------------------------------------------------- */
+
+.step-dashes {
+    display: inline-flex;
+    gap: 4px;
+    margin-right: .625rem;
+    vertical-align: middle;
+}
+
+.step-dashes > span {
+    width: 28px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--ccg-line);
+}
+
+.step-dashes > span.is-done {
+    background: var(--ccg-primary);
+}
+
+/* A step group slides in from the side it was reached from; --step-from is
+   set by core/steps.js before the group is un-hidden. */
 @keyframes step-in {
     from {
         opacity: 0;
@@ -286,76 +864,116 @@
     }
 }
 
-/* A colour you click to put into the set you are building. The chosen state
-   matches the storefront's variant buttons so the two read alike. */
-/* A bare .badge has no ground of its own — the colour ones bring theirs from the
-   set they show, and this one has to supply it. */
-.color-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: .35rem;
-    padding: .35rem .6rem;
-    border: 0;
-    background-color: var(--ccg-mist);
-    color: var(--ccg-ink);
-    font-size: .75rem;
-    cursor: pointer;
-}
-
-/* "Click to include", several at a time, wherever that question comes up: the
-   collections a colour set appears in, the materials a piece is made of. Built by
-   js/dashboard/picks.js. */
-.pick-chip {
-    border: 0;
-    padding: .35rem .6rem;
-    font-size: .75rem;
-    cursor: pointer;
-}
-
-.color-chip.is-active,
-.pick-chip.is-active {
-    background-color: var(--ccg-blue-50);
-    color: var(--ccg-blue-800);
-    box-shadow: inset 0 0 0 1px var(--ccg-blue-400);
+.dash-info {
+    display: flex;
+    gap: .875rem;
+    align-items: flex-start;
+    padding: 1rem;
+    background: var(--ccg-surface);
+    border-radius: var(--radius-control);
+    color: var(--ccg-ink-muted);
+    font-size: .875rem;
 }
 
 /* ----------------------------------------------------------------
-   Photographs: the picker, used wherever one is taken
+   Toggle pills: a colour set, a collection — chosen = navy ring and a tick
    ---------------------------------------------------------------- */
+
+.variant-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    min-height: 44px;
+    padding: 4px;
+    background: none;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    color: var(--ccg-primary);
+    cursor: pointer;
+}
+
+.variant-choice > .icon {
+    display: none;
+    margin-right: .375rem;
+}
+
+.variant-choice[aria-pressed="true"] {
+    border-color: var(--ccg-primary);
+}
+
+.variant-choice[aria-pressed="true"] > .icon {
+    display: inline;
+}
+
+/* The materials and sizes are checkboxes drawn as chips. */
+.choice-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+/* A colour you click to put into the set you are building. */
+.color-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 44px;
+    padding: 0 1rem 0 .75rem;
+    border: 1px solid var(--ccg-line);
+    border-radius: 999px;
+    background: var(--ccg-surface);
+    color: var(--ccg-ink);
+    font-size: .875rem;
+    font-weight: 500;
+}
+
+.color-chip.is-active {
+    background: var(--ccg-calm);
+    border-color: var(--ccg-primary);
+    color: var(--ccg-primary);
+}
+
+/* ----------------------------------------------------------------
+   Photographs: 120px tiles and the dashed tile that takes more
+   ---------------------------------------------------------------- */
+
+.photo-tray {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .625rem;
+}
 
 .photo-slot {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    padding: .4rem;
-    border: 1px dashed var(--ccg-line);
-    border-radius: var(--radius);
-    background: var(--ccg-mist);
+    width: 120px;
+    height: 120px;
+    padding: .5rem;
+    border: 1px dashed var(--ccg-line-control);
+    border-radius: var(--radius-control);
+    background: var(--ccg-canvas);
+    color: var(--ccg-ink-muted);
     cursor: pointer;
     overflow: hidden;
     text-align: center;
-    /* So the hint can stand down in a slot too narrow to read it. */
-    container-type: inline-size;
 }
 
-/* focus-within, because the input that opens the file dialog is visually hidden —
-   without it a keyboard user has no idea where they are. */
+.photo-tray.is-single .photo-slot {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+}
+
 .photo-slot:hover,
 .photo-slot:focus-within,
 .photo-slot.is-over {
-    border-color: var(--ccg-blue-400);
-    background: var(--ccg-blue-50);
+    border-color: var(--ccg-accent);
+    background: var(--ccg-calm);
 }
 
-.photo-slot.is-over {
-    border-color: var(--ccg-blue-400);
-}
-
-/* Hidden but still focusable. display: none would take it out of the tab order and
-   the picker would be mouse-only. */
+/* Hidden but still focusable, so the picker is not mouse-only. */
 .photo-slot input[type="file"] {
     position: absolute;
     width: 1px;
@@ -367,35 +985,16 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: .3rem;
-    pointer-events: none;
-}
-
-.photo-slot-icon {
-    font-size: 1.5rem;
-    line-height: 1;
-    color: var(--ccg-ink-faint);
-}
-
-.photo-slot-hint {
-    font-size: .68rem;
+    gap: .375rem;
+    font-size: .8125rem;
     line-height: 1.25;
-    color: var(--ccg-ink-soft);
-}
-
-/* A variant's slots are small. The camera says enough on its own there, and the
-   full sentence would overflow a 100px box. */
-@container (max-width: 8rem) {
-    .photo-slot-hint {
-        display: none;
-    }
+    font-weight: 500;
+    pointer-events: none;
 }
 
 .photo-slot.is-filled {
     padding: 0;
-    border-style: solid;
-    border-color: var(--ccg-line);
-    background: var(--ccg-mist);
+    border: 0;
 }
 
 .photo-slot.is-filled img {
@@ -406,436 +1005,311 @@
     object-fit: cover;
 }
 
-/* Enough shade for the × to read against a pale photograph. */
-.photo-slot.is-filled:hover::after,
-.photo-slot.is-filled:focus-visible::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: rgba(22, 39, 69, .22);
-}
-
 .photo-slot-x {
     position: absolute;
-    top: .35rem;
-    right: .35rem;
-    width: 26px;
-    height: 26px;
-    background: rgba(22, 39, 69, .78);
-    color: #fff;
-    font-size: .72rem;
-    opacity: 0;
-    transition: opacity .12s;
-    /* Above the scrim, which is the ::after of the same element. */
+    top: .5rem;
+    right: .5rem;
+    width: 28px;
+    height: 28px;
+    background: var(--ccg-surface);
+    color: var(--ccg-ink);
     z-index: 1;
 }
 
-.photo-slot.is-filled:hover .photo-slot-x,
-.photo-slot.is-filled:focus-visible .photo-slot-x {
-    opacity: 1;
-}
-
-/* Nothing hovers on a phone, so the way to remove a photograph must be visible. */
-@media (hover: none) {
-    .photo-slot-x {
-        opacity: 1;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .photo-slot-x {
-        transition: none;
-    }
-}
-
-/* A colour set the piece will be offered in, chosen in the create wizard. The
-   button is only a wrapper: the badge inside brings its own colours, so selection
-   has to show on the ring around it.
-
-   A border rather than the inset shadow .color-chip uses. The badge fills this
-   button, and an inset shadow paints beneath content — the same way it hid the ring
-   on the storefront's collection cards. Transparent at rest so the 2px never moves
-   anything. */
-/* 3px of gap, not 1: a colour set's badge carries its own 1px border in its own
-   colour, and a blue set's looked exactly like the chosen ring sitting right against
-   it. The gap is what makes the ring read as a ring. */
-.variant-choice {
-    padding: 3px;
-    background: none;
-    border: 2px solid transparent;
-    border-radius: 999px;
-    cursor: pointer;
-    /* The badge is inline; without this the button reserves a descender's worth of
-       space under it and the chips sit unevenly. */
-    line-height: 0;
-}
-
-.variant-choice.is-active {
-    border-color: var(--ccg-blue-400);
-}
-
-/* <input type="color"> only ever needs to be the swatch. Bootstrap's
-   .form-control-color sizes it, but inside an .input-group every .form-control is
-   `flex: 1 1 auto`, which stretched the swatch across the whole row — so it opts
-   out of the growing. */
-.color-swatch-input {
-    flex: 0 0 auto;
-    width: 3rem;
-}
-
-/* ----------------------------------------------------------------
-   The catalogue table
-   ---------------------------------------------------------------- */
-
-/* A wrapper with overflow-x would become the scrollport, and a sticky thead then
-   pins to the top of the container rather than the viewport — which put the
-   header 52px *below* the first row. The page has to be the scrollport for that
-   to work, so horizontal scrolling is only turned on at the widths that actually
-   need it. */
-.dash-table-wrap {
-    min-width: 0;
-}
-
-.dash-table {
-    --bs-table-hover-bg: var(--ccg-blue-50);
-    --bs-table-border-color: var(--ccg-line-soft);
-    --bs-table-bg: transparent;
-    font-size: .875rem;
-    margin-bottom: 0;
-}
-
-/* Rules, not cards. The row's height, one hairline and the photograph carry it,
-   and the name is set in the display face so the eye lands on the piece rather
-   than on the grid. */
-.dash-table .dash-col-name .fw-medium {
-    font-family: var(--font-display);
-    font-size: 1.0625rem;
-    font-weight: 600;
-    letter-spacing: -.01em;
-}
-
-.dash-table tbody tr:hover .dash-col-name .fw-medium {
-    color: var(--ccg-blue-700);
-}
-
-.dash-table > :not(caption) > * > * {
-    padding: .625rem .75rem;
-}
-
-/* Only the tables carrying colour chips need a floor: three chips alone want
-   ~25rem, and under auto table layout their intrinsic width beats the percentage
-   column widths, squeezing the name column until it breaks one word per line.
-   Below this such a table scrolls sideways instead, which is the better failure.
-   Applying it to every table pushed the narrow ones out of their column. */
-.dash-table.is-wide {
-    min-width: 56rem;
-}
-
-.dash-table thead th {
-    /* An operating surface gets scrolled past its own header, so the header
-       stays put under the fixed navbar. */
-    position: sticky;
-    top: var(--dash-navbar-height);
-    z-index: 2;
-    background: var(--ccg-white);
-    font-size: .75rem;
-    font-weight: 600;
-    color: var(--ccg-ink-faint);
-    white-space: nowrap;
-}
-
-.dash-table tbody tr {
-    cursor: pointer;
-}
-
-/* Rows waiting on a request: still there, a little quieter. */
-.dash-table tbody.is-loading {
-    opacity: .5;
-    transition: opacity .15s ease;
-}
-
-/* The placeholder rows of a first load, in the hairline's colour rather than ink. */
-.dash-table .placeholder {
-    color: var(--ccg-line);
-}
-
-.dash-table td {
-    vertical-align: middle;
-}
-
-/* Every row is the same height whatever it holds, so the eye can run down the
-   column without re-finding the baseline. */
-.dash-table .dash-thumb,
-.dash-table .product-placeholder {
-    width: 42px;
-    height: 52px;
-    object-fit: cover;
-    flex: none;
-    border-radius: 4px;
-    border: 0;
-    background: var(--ccg-mist);
-}
-
-/* The tile's glyph is sized in cqw with a 1rem floor, which a 42px thumbnail has
-   no room for: the circle came out 14px wide and 26px tall — an egg. */
-.dash-table .product-placeholder-circle {
-    width: 62%;
-    font-size: .62rem;
-}
-
-/* Column widths, so the colour chips cannot push the figures to the far edge of
-   a wide screen and break the scan down the column. */
-.dash-col-thumb {
-    width: 42px;
-}
-
-.dash-col-name {
-    width: 30%;
-    /* A percentage alone is only a suggestion to auto table layout. */
-    min-width: 12rem;
-}
-
-.dash-col-photos {
-    width: 9rem;
-}
-
-.dash-col-actions {
-    width: 1%;
-    white-space: nowrap;
-}
-
-/* Below the sidebar's breakpoint a record is a card, not a row.
- *
- * The table was 56rem wide inside a wrapper that scrolled sideways, with no
- * gradient or shadow to say so, and the actions column started off-screen: on a
- * 390px phone the only way to reach Apagar was to drag the table and hope. This
- * is CSS rather than a second renderer in JavaScript, so all five tables — pieces,
- * conjuntos, tipos, colecções, eventos — become cards from one place, and the
- * markup stays a table, which is what it is on a real screen.
- *
- * A flex row that wraps rather than a grid, because the five tables do not have
- * the same columns. The thumbnail, the name and the actions share the first line;
- * everything else takes a full line underneath, in the order the columns are in.
- */
-@media screen and (max-width: 991.98px) {
-    /* Nothing overflows any more, so the scrollport and the width floor that
-       caused it both go. */
-    .dash-table-wrap {
-        overflow-x: visible;
-    }
-
-    .dash-table.is-wide {
-        min-width: 0;
-    }
-
-    .dash-table,
-    .dash-table > tbody {
-        display: block;
-    }
-
-    /* The column names are on each card instead: a thumbnail, a name and two
-       buttons do not need labelling. */
-    .dash-table > thead {
-        display: none;
-    }
-
-    .dash-table > tbody > tr {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: .35rem .625rem;
-        padding: .75rem;
-        border: 1px solid var(--ccg-line-soft);
-        border-radius: var(--radius);
-    }
-
-    .dash-table > tbody > tr + tr {
-        margin-top: .5rem;
-    }
-
-    /* Bootstrap's striping and hover backgrounds are for rows in a table. On a
-       card they read as one card being selected. */
-    .dash-table > tbody > tr,
-    .dash-table > tbody > tr:hover > td {
-        --bs-table-accent-bg: transparent;
-        background: transparent;
-    }
-
-    .dash-table > tbody > tr > td {
-        display: block;
-        width: 100%;
-        padding: 0;
-        border: 0;
-        /* Bootstrap paints the cell, not the row, so without this each cell is a
-           pale panel of its own inside the card. */
-        background: transparent;
-    }
-
-    /* The first line: picture, name, buttons. */
-    .dash-table > tbody > tr > .dash-col-thumb {
-        width: auto;
-        order: 0;
-    }
-
-    .dash-table > tbody > tr > .dash-col-name {
-        flex: 1 1 6rem;
-        width: auto;
-        /* The table's 12rem floor plus the thumbnail plus the buttons is wider
-           than a 390px phone, so the buttons wrapped onto a line of their own
-           with nothing beside them. */
-        min-width: 0;
-        order: 1;
-    }
-
-    .dash-table > tbody > tr > .dash-col-actions {
-        width: auto;
-        order: 2;
-        margin-left: auto;
-    }
-
-    /* Always visible here. They are revealed on hover on a real screen, and a
-       phone has no hover — but @media (hover: none) is about the device, and a
-       narrow window on a laptop still reports a mouse, so it would leave an empty
-       box where the only route to Editar and Apagar should be. */
-    .dash-table > tbody > tr .dash-row-actions {
-        opacity: 1;
-    }
-
-    /* Room for three colour chips across a phone: on one line they truncated to
-       "Branco …", which is not a colour anyone can recognise. */
-    .dash-table > tbody > tr > td > .d-flex {
-        flex-wrap: wrap;
-    }
-
-    /* Everything else, full width, below. */
-    .dash-table > tbody > tr > td:not(.dash-col-thumb, .dash-col-name, .dash-col-actions) {
-        order: 3;
-    }
-
-    /* A count on its own line reads as a stray number; against the label it is a
-       fact about the piece. */
-    .dash-table > tbody > tr > .dash-col-photos::before {
-        content: attr(data-label);
-        color: var(--ccg-ink-faint);
-        font-size: .6875rem;
-        text-transform: uppercase;
-        letter-spacing: .08em;
-        margin-right: .4rem;
-    }
-}
-
-/* Quiet at rest, so a row of icons does not compete with the names; full on
-   hover, to the keyboard, and on touch, where there is no hover. */
-.dash-row-actions {
+.photo-tray.is-busy {
     opacity: .6;
-    transition: opacity .12s ease;
+    pointer-events: none;
 }
 
-/* Any row, not just a table's. The rule used to name .dash-table tbody tr, so the
-   materials list — list items, not table rows — kept its rename and delete
-   buttons at opacity 0 at every mouse position: present, clickable, invisible.
-   The owners could add a material and nothing else. */
-:is(tr, li):hover .dash-row-actions,
-.dash-row-actions:focus-within {
-    opacity: 1;
+/* A colour set's card in the editor. */
+.variant-card {
+    padding: 1.25rem;
+    background: var(--ccg-surface);
+    border-radius: var(--radius-card);
 }
 
-@media (hover: none) {
-    .dash-row-actions {
-        opacity: 1;
-    }
+.variant-card + .variant-card {
+    margin-top: .75rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .dash-row-actions,
-    .dash-rail-link {
-        transition: none;
-    }
+.variant-add {
+    margin-top: .75rem;
+    padding: 1.25rem;
+    border: 1px dashed var(--ccg-line-control);
+    border-radius: var(--radius-card);
 }
 
-/* ----------------------------------------------------------------
-   Modals
-   ---------------------------------------------------------------- */
-
-/* Bootstrap's modal, retinted. It brings the backdrop, the focus trap, Escape,
-   the scroll lock, the fade and the scrollable body; what is here is the density
-   and the palette. */
-.dash-modal {
-    --bs-modal-color: var(--ccg-ink);
-    --bs-modal-bg: var(--ccg-white);
-    --bs-modal-border-width: 0;
-    --bs-modal-border-radius: var(--radius-lg);
-    --bs-modal-inner-border-radius: var(--radius-lg);
-    --bs-modal-header-border-color: var(--dash-border);
-    --bs-modal-footer-border-color: var(--dash-border);
-    --bs-modal-footer-bg: var(--ccg-mist);
-    --bs-modal-footer-gap: .5rem;
-    /* Compact head and foot: on a form the words "Editar produto" should not have
-       more room than the fields under them. */
-    --bs-modal-header-padding: .9rem 1rem .9rem 1.25rem;
-    --bs-modal-padding: 1.25rem;
-    --bs-modal-title-line-height: 1.3;
+.dash-save-state {
+    display: inline-flex;
+    align-items: center;
+    gap: .625rem;
+    margin-right: auto;
+    color: var(--ccg-ink-muted);
+    font-size: .875rem;
 }
 
-.dash-modal .modal-content {
-    /* Two shadows: a tight one to seat the card, a broad soft one for depth. */
-    box-shadow:
-        0 1px 2px rgba(38, 34, 29, .08),
-        0 24px 48px -12px rgba(23, 22, 26, .28);
-}
-
-.dash-modal .modal-title {
-    font-family: var(--font-display);
-    font-size: 1.125rem;
-    font-weight: 600;
-    letter-spacing: -.01em;
-    color: var(--ccg-ink);
-}
-
-.dash-modal .modal-footer {
-    padding: .9rem 1.25rem;
-}
-
-/* Ink rather than Bootstrap's near-black, and a touch of blur so the desk behind
-   reads as out of focus rather than merely dark. The backdrop is a sibling of the
-   modal, not a descendant, so this cannot be scoped to .dash-modal. */
-.modal-backdrop {
-    --bs-backdrop-bg: rgba(22, 39, 69, .42);
-    --bs-backdrop-opacity: 1;
-    backdrop-filter: blur(2px);
-}
-
-/* ----------------------------------------------------------------
-   Tipos e materiais
-   ---------------------------------------------------------------- */
-
-.dash-type-icon {
-    width: 34px;
-    height: 34px;
-    background: var(--ccg-mist);
-    color: var(--ccg-ink-soft);
-    font-size: .8rem;
-}
-
-/* Beside the class name in the Tipos table, where it stands for the drawing
-   rather than for the type: small enough to read as a sample. */
-.dash-type-icon.is-small {
+.dash-save-state .disc {
     width: 24px;
     height: 24px;
-    font-size: .65rem;
+    background: var(--ccg-success-soft);
+    color: var(--ccg-success);
 }
 
-/* The wizard's progress bar. Bootstrap's default is 1rem tall, which next to a
-   .eyebrow reads as a second heading. */
-.step-progress {
-    height: .35rem;
-    --bs-progress-bar-bg: var(--ccg-blue-500);
+/* ----------------------------------------------------------------
+   Início
+   ---------------------------------------------------------------- */
+
+.dash-todo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    padding: 1.5rem;
+    background: var(--ccg-attention);
+    color: var(--ccg-attention-ink);
+    border-radius: var(--radius-card);
 }
 
-/* The signed-in name at the head of its own menu. Bootstrap's dropdown-header is
-   uppercase-grey small print, which reads as a section label; this is a value. */
-.dash-user-header {
-    font-size: .8rem;
-    font-weight: 600;
+.dash-todo .disc {
+    background: var(--ccg-surface);
+    color: var(--ccg-attention-ink);
+}
+
+.dash-todo h2 {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    color: var(--ccg-attention-ink);
+    margin: 0 0 .25rem;
+}
+
+.dash-todo a {
+    color: var(--ccg-attention-ink);
+    font-weight: 700;
+    text-decoration: underline;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+.dash-stat {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 100%;
+    padding: 1.25rem;
+    background: var(--ccg-surface);
+    border-radius: var(--radius-card);
     color: var(--ccg-ink);
+}
+
+.dash-stat:hover {
+    background: var(--ccg-surface-hover);
+    color: var(--ccg-ink);
+}
+
+.dash-stat b {
+    display: block;
+    font-size: 1.75rem;
+    line-height: 1.1;
+    color: var(--ccg-heading);
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-stat-dots {
+    display: inline-flex;
+}
+
+.dash-stat-dots .dash-swatch + .dash-swatch {
+    margin-left: -8px;
+}
+
+.dash-periods {
+    padding: 4px;
+    background: var(--ccg-canvas);
+    border-radius: 999px;
+    gap: 0;
+}
+
+.dash-figure {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1rem;
+    background: var(--ccg-canvas);
+    border-radius: var(--radius-control);
+}
+
+.dash-figure-value {
+    font-size: 2.5rem;
+    line-height: 1.15;
+    font-weight: 700;
+    color: var(--ccg-heading);
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-figure svg {
+    color: var(--ccg-accent);
+}
+
+/* A figure that stayed at zero draws its baseline, dashed. */
+.dash-figure-flat {
+    margin-top: auto;
+    border-top: 1.5px dashed var(--ccg-line-control);
+    opacity: .6;
+}
+
+.dash-defs {
+    margin: 1.25rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ccg-line);
+    font-size: .8125rem;
+}
+
+.dash-defs dt {
+    font-weight: 600;
+}
+
+.dash-defs dd {
+    margin: 0;
+    color: var(--ccg-ink-muted);
+}
+
+.dash-panel-rows .dash-row-thumb {
+    width: 48px;
+    height: 48px;
+}
+
+.dash-empty-inset {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem;
+    background: var(--ccg-canvas);
+    border-radius: var(--radius-control);
+    color: var(--ccg-ink-muted);
+    font-size: .875rem;
+}
+
+/* The shop's white event card on the shop's canvas, one column of its grid wide. */
+.event-preview {
+    padding: 1rem;
+    border-radius: var(--radius-card);
+    background: var(--ccg-canvas);
+}
+
+.event-preview .event-card {
+    max-width: 24rem;
+}
+
+/* ----------------------------------------------------------------
+   Eventos, Tipos
+   ---------------------------------------------------------------- */
+
+.dash-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    min-height: 88px;
+    padding: .5rem;
+    background: var(--ccg-calm);
+    border-radius: var(--radius-control);
+    color: var(--ccg-heading);
+    text-align: center;
+}
+
+.dash-date b {
+    font-size: 1.375rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-date span {
+    font-size: .8125rem;
+    font-weight: 500;
+}
+
+@media (max-width: 991.98px) {
+    .dash-date {
+        width: 64px;
+        min-height: 64px;
+    }
+
+    .dash-date b {
+        font-size: 1.0625rem;
+    }
+}
+
+.dash-type-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--ccg-surface-muted);
+    color: var(--ccg-ink);
+    font-size: 1.125rem;
+}
+
+.dash-icon-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.dash-icon-choices .btn {
+    --bs-btn-bg: var(--ccg-surface);
+    --bs-btn-color: var(--ccg-ink);
+    border: 1px solid var(--ccg-line);
+}
+
+.dash-icon-choices .btn-check:checked + .btn {
+    --bs-btn-active-bg: var(--ccg-calm);
+    --bs-btn-active-color: var(--ccg-primary);
+    --bs-btn-active-border-color: var(--ccg-primary);
+    border-width: 2px;
+}
+
+/* The cover a collection lacks, as a dashed tile that opens its editor. */
+.dash-cover-empty {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    border: 1px dashed var(--ccg-line-control);
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--ccg-ink-muted);
+    font-size: 1.25rem;
+}
+
+.dash-row .dash-cover {
+    width: 72px;
+    height: 72px;
+}
+
+/* ----------------------------------------------------------------
+   Contactos
+   ---------------------------------------------------------------- */
+
+.dash-preview-row {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .5rem;
+    background: var(--ccg-canvas);
+    border-radius: var(--radius-control);
+}
+
+.dash-preview-row + .dash-preview-row {
+    margin-top: .5rem;
+}
+
+.dash-preview-row small {
+    display: block;
+    color: var(--ccg-ink-muted);
+    font-size: .75rem;
 }

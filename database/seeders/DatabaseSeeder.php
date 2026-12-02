@@ -73,13 +73,13 @@ class DatabaseSeeder extends Seeder
 
     // name => [icon, description]
     private const PRODUCT_TYPES = [
-        'Caixa' => ['fa-box', 'Caixas de madeira pintadas à mão, de guardar joias, missangas ou recordações.'],
-        'Coração' => ['fa-heart', 'O coração de Viana recortado em madeira, de pendurar ou de pé.'],
-        'Moldura' => ['fa-image', 'Molduras de fotografia com janela recta ou oval.'],
-        'Bastidor' => ['fa-circle-notch', 'O bastidor de bordar, pintado ou com letras à mão.'],
-        'Enfeite de Natal' => ['fa-gift', 'Enfeites de árvore, personalizados com o nome.'],
-        'Presépio Minhoto' => ['fa-star', 'O presépio em traje minhoto — Manel e Maria sobre uma base recortada.'],
-        'Abre-cápsulas' => ['fa-wine-bottle', 'Abre-cápsulas de madeira com pega decorada.'],
+        'Caixa' => ['box', 'Caixas de madeira pintadas à mão, de guardar joias, missangas ou recordações.'],
+        'Coração' => ['heart', 'O coração de Viana recortado em madeira, de pendurar ou de pé.'],
+        'Moldura' => ['image', 'Molduras de fotografia com janela recta ou oval.'],
+        'Bastidor' => ['flower-2', 'O bastidor de bordar, pintado ou com letras à mão.'],
+        'Enfeite de Natal' => ['gift', 'Enfeites de árvore, personalizados com o nome.'],
+        'Presépio Minhoto' => ['star', 'O presépio em traje minhoto — Manel e Maria sobre uma base recortada.'],
+        'Abre-cápsulas' => ['bottle-wine', 'Abre-cápsulas de madeira com pega decorada.'],
     ];
 
     // name => [type, description, colour sets, sizes]

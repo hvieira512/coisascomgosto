@@ -1,44 +1,70 @@
 import { API, list, request } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
-import { confirmDialog, formDialog, modal } from "../../core/modal.js";
+import { confirmDialog, confirmItem, formDialog, modal } from "../../core/modal.js";
 import { stepDialog } from "../../core/steps.js";
-import { escapeHtml } from "../../core/html.js";
-import { eventDates, stateChip } from "./dates.js";
-import { plural, rowActions } from "../format.js";
+import { escapeHtml, icon } from "../../core/html.js";
+import { dateParts, stateChip } from "./dates.js";
+import { emptyState, onRowClick, plural, rowMenu } from "../format.js";
+
+function eventRow(event) {
+    const { days, month } = dateParts(event);
+    const link = event.url
+        ? `<a href="${escapeHtml(event.url)}" target="_blank" rel="noopener">Ligação do evento</a>`
+        : "";
+
+    return `
+      <li class="dash-row" data-event-id="${event.id}">
+        <span class="dash-date"><b>${days}</b><span>${month}</span></span>
+        <div class="min-w-0">
+          <span class="dash-row-name">${escapeHtml(event.name)}</span>
+          ${event.location
+              ? `<span class="dash-row-sub">${icon("map-pin", "icon-sm")} ${escapeHtml(event.location)}</span>` : ""}
+          ${event.description || link
+              ? `<span class="dash-row-sub dash-row-wide">${[escapeHtml(event.description ?? ""), link]
+                    .filter(Boolean).join(" · ")}</span>` : ""}
+        </div>
+        <div>${stateChip(event)}</div>
+        ${rowMenu("event", event.id, event.name, { deleteLabel: "Apagar evento…" })}
+      </li>`;
+}
+
+// Drawn by the shop's own template, so it groups the years and names the town as the home page does.
+async function renderStore(events) {
+    document.getElementById("event-store").hidden = !events.length;
+    if (!events.length) return;
+
+    const response = await fetch("/dashboard/events/preview", { headers: { Accept: "text/html" } });
+    if (response.ok) document.getElementById("event-store-preview").innerHTML = await response.text();
+}
 
 async function loadEvents() {
     let events;
     try {
-        events = await list(API.events.list, "events", { fallback: "Erro ao buscar feiras." });
+        events = await list(API.events.list, "events", { fallback: "Erro ao buscar eventos." });
     } catch (error) {
         Notify.error(error.message);
         return;
     }
 
-    const rows = document.getElementById("event-rows");
+    const years = new Map();
+    events.forEach((event) => {
+        const year = dateParts(event).year;
+        years.set(year, [...(years.get(year) ?? []), event]);
+    });
 
-    rows.innerHTML = events.length
-        ? events.map((event) => `
-            <tr data-event-id="${event.id}">
-              <td class="dash-col-name">
-                <p class="fw-medium mb-0">
-                  ${escapeHtml(event.name)}
-                  ${stateChip(event, { extraClass: "ms-2" })}
-                </p>
-                ${event.description
-                    ? `<p class="fs-7 text-body-secondary mb-0">${escapeHtml(event.description)}</p>`
-                    : ""}
-              </td>
-              <td class="fs-7 text-body-secondary">${escapeHtml(event.location ?? "—")}</td>
-              <td class="data text-body-secondary">${escapeHtml(eventDates(event))}</td>
-              <td class="dash-col-actions">${rowActions("event", event.id, event.name)}
-              </td>
-            </tr>`).join("")
-        : `<tr><td colspan="4" class="text-center text-body-secondary py-5">
-             Ainda não há feiras.</td></tr>`;
+    document.getElementById("event-rows").innerHTML = events.length
+        ? [...years].map(([year, those]) => `
+            <h2 class="eyebrow mt-3">${year}</h2>
+            <ul class="dash-rows" style="--dash-cols: var(--event-cols)">${those.map(eventRow).join("")}</ul>`).join("")
+        : `<ul class="dash-rows">${emptyState({
+            icon: "calendar",
+            title: "Ainda sem eventos",
+            text: "Junte o primeiro com «Novo evento». Aparece na página inicial da loja.",
+        })}</ul>`;
 
+    renderStore(events);
     document.getElementById("event-count").textContent =
-        plural(events.length, "feira", "feiras");
+        `${plural(events.length, "evento", "eventos")} · Aparecem na página inicial da loja.`;
 }
 
 const EVENT_STEPS = ["Quando", "Detalhes"];
@@ -130,7 +156,7 @@ async function openEdit(id) {
         body: eventForm(event),
         submitLabel: "Guardar alterações",
         onSubmit: () => submitEventForm("editEventModal"),
-        success: "Feira actualizada.",
+        success: "Evento actualizado.",
         after: loadEvents,
     });
 }
@@ -141,42 +167,41 @@ function openCreate(id) {
         body: eventForm(),
         titles: EVENT_STEPS,
         validate: [validateWhen, validateWhen],
-        finishLabel: "Criar feira",
+        finishLabel: "Criar evento",
         onFinish: () => submitEventForm(id),
-        success: "Feira criada.",
+        success: "Evento criado.",
         after: loadEvents,
     });
 }
 
 const getEvent = (id) =>
-    request(API.events.get(id), { fallback: "Feira não encontrada." });
+    request(API.events.get(id), { fallback: "Evento não encontrado." });
 
 async function openDelete(id) {
     const event = await getEvent(id);
 
+    const { days, month } = dateParts(event);
+
     confirmDialog({
         id: "deleteEventModal",
-        body: `<p>Apagar <strong>${escapeHtml(event.name)}</strong>?</p>
-               <p class="text-body-secondary fs-7 mt-2">
-                 Deixa de aparecer no percurso da página inicial.</p>`,
+        title: "Apagar este evento?",
+        body: `${confirmItem(`<span class="dash-date"><b>${days}</b><span>${month}</span></span>`,
+                             escapeHtml(event.name), escapeHtml(event.location ?? ""))}
+               <p class="text-body-secondary mb-0">Deixa de aparecer na
+                 página inicial da loja.</p>`,
+        confirmLabel: "Apagar evento",
         onConfirm: () => request(API.events.delete(id),
                                 { method: "DELETE", fallback: "Não foi possível apagar." }),
-        success: "Feira apagada.",
+        success: "Evento apagado.",
         after: loadEvents,
     });
 }
 
-document.addEventListener("click", (clicked) => {
-    const trigger = clicked.target.closest("[data-event-action]");
-    if (trigger) {
-        const { eventAction: action, eventId: id } = trigger.dataset;
-        if (action === "edit") openEdit(id).catch((e) => Notify.error(e.message));
-        if (action === "delete") openDelete(id).catch((e) => Notify.error(e.message));
-        return;
-    }
+const failed = (e) => Notify.error(e.message);
 
-    const row = clicked.target.closest("#event-rows tr[data-event-id]");
-    if (row) openEdit(row.dataset.eventId).catch((e) => Notify.error(e.message));
+onRowClick(document.getElementById("event-rows"), "event", {
+    edit: (id) => openEdit(id).catch(failed),
+    delete: (id) => openDelete(id).catch(failed),
 });
 
 document.getElementById("new-event")
