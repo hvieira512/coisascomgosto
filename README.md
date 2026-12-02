@@ -63,10 +63,11 @@ another one, which is the only undo that survives having already run somewhere.
 ### Photographs are never deleted by the application
 
 Removing a photograph in the dashboard marks its row
-(`product_images.deleted_at`, Eloquent's soft delete) and leaves the file where
-it is. Deleting a piece or a colour removes the rows — a marked photograph of a
-colour that no longer exists is a state nothing could present — and still leaves
-the files. Replacing a collection cover leaves the one it replaced.
+(`product_images.deleted_at` or `event_photos.deleted_at`, Eloquent's soft
+delete) and leaves the file where it is. Deleting a piece, a colour or an event
+removes the rows — a marked photograph of a colour that no longer exists is a
+state nothing could present — and still leaves the files. Replacing a
+collection cover leaves the one it replaced.
 
 The reason is that the owners' only copy of a photograph may be the one they
 uploaded from a phone two years ago. A mis-tap must be recoverable; the
@@ -96,7 +97,8 @@ compares against) are pruned by their own command, safe to run from cron:
 docker compose exec web php artisan app:prune-events
 ```
 
-Putting a photograph back is `ProductImage::withTrashed()->find($id)->restore()`.
+Putting a photograph back is `ProductImage::withTrashed()->find($id)->restore()`
+(`EventPhoto::` for an event's).
 There is no button for it yet: the row is kept so that recovery is possible at
 all.
 
@@ -219,7 +221,8 @@ What the production stack does differently, for whoever changes it:
   header put anywhere else reaches one stack only.
 - `APP_KEY` and a `JWT_SECRET_KEY` of its own, 32 bytes or more. The app refuses
   to serve on the placeholder.
-- **Volumes on `public/static/img/products` and `public/static/img/collections`.**
+- **Volumes on `public/static/img/products`, `public/static/img/collections` and
+  `public/static/img/events`.**
   Uploaded photographs are written there; in a container without one they are
   gone at the next deploy. One more on `storage/framework/cache`, so the login
   and storefront-events rate limits survive a deploy.
@@ -268,7 +271,7 @@ installed on the server.
 
 `deploy/backup.sh` runs every night at 03:30 as `deploy` — a cron that
 `deploy/setup-server.sh` installs — and writes `~/backups/DATE/` on the server:
-a `mysqldump --single-transaction` of the database and a tar of the two
+a `mysqldump --single-transaction` of the database and a tar of the three
 photograph volumes. Fourteen nights are kept there. Set `BACKUP_REMOTE` in
 `.env` to an rclone remote (`b2crypt:`) and each night is also copied off the
 server. Unset, the copy stays on the server and the log, `~/backups.log`, says
@@ -428,6 +431,7 @@ delete one row, and MySQL takes the rest with it.
 | product type | refused while any piece uses it — `409` with the count | `RESTRICT` |
 | product | deletes its photographs' rows, sizes, materials and variants; its storefront events stay, under the name it had | `CASCADE`, `SET NULL` |
 | variant | deletes its photographs' rows | `CASCADE` |
+| event | deletes its photographs' rows | `CASCADE` |
 
 `RESTRICT` on `products.type_id` is the one that is not a cascade: `type_id` is
 `NOT NULL`, so there is no unfiled-piece state to fall back on.
@@ -579,6 +583,14 @@ like any other wrong type: omit it instead.
   one-day event. The landing page's "Por onde andamos" groups the editions of
   one event by name, a leading Roman numeral ignored (`Event::series`), and
   features the series with the most editions.
+- **Event photographs** are a sub-resource too: `POST /events/<id>/photos`
+  (`multipart/form-data`, the same checks and re-encoding as a piece's, stored
+  under `public/static/img/events/`) adds one after the others,
+  `PUT /events/<id>/photos/order` with `{"ids": [...]}` naming every one of
+  them reorders, and `DELETE /events/<id>/photos/<photo>` marks one removed.
+  `GET /events/<id>` lists them in order. On the landing page a card shows the
+  first four of its series, newest edition first, and the rest as "+N"; a tap
+  opens them all in the lightbox. Their alt text is the event's name and year.
 - **`/storefront-events`** is the one public write outside `/auth`. It answers
   `204` and nothing else, drops ids that do not exist rather than refusing them,
   and stores no identifier of the visitor.
