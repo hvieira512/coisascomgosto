@@ -22,8 +22,17 @@ export const photoFilter = () => state.photos;
 
 export const isFiltered = () => Object.values(state).some(Boolean);
 
-function syncClearButton() {
+/* Also writes the filters to the address, in the words applyUrlFilters reads,
+   so a reload or Back from the shop keeps them. */
+function reflectState() {
     control("filter-clear").hidden = !isFiltered();
+
+    const url = new URL(window.location.href);
+    [["q", state.q], ["tipo", state.type_id], ["colecao", state.collection_id], ["fotos", state.photos]].forEach(([key, value]) => {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+    });
+    history.replaceState(null, "", url);
 }
 
 export async function mountFilters(handler) {
@@ -49,7 +58,7 @@ export async function mountFilters(handler) {
     control("filter-q").addEventListener("input", (event) => {
         clearTimeout(timer);
         state.q = event.target.value.trim();
-        syncClearButton();
+        reflectState();
         timer = setTimeout(() => onChange(1), 250);
     });
 
@@ -57,7 +66,7 @@ export async function mountFilters(handler) {
      ["filter-photos", "photos"]].forEach(([id, key]) => {
         control(id).addEventListener("change", (event) => {
             state[key] = event.target.value;
-            syncClearButton();
+            reflectState();
             onChange(1);
         });
     });
@@ -68,7 +77,7 @@ export async function mountFilters(handler) {
         ["filter-type", "filter-collection", "filter-photos"].forEach((id) => {
             control(id).value = "";
         });
-        syncClearButton();
+        reflectState();
         onChange(1);
     };
     control("filter-clear").addEventListener("click", clear);
@@ -80,7 +89,7 @@ export async function mountFilters(handler) {
             event.preventDefault();
             state.photos = "none";
             control("filter-photos").value = "none";
-            syncClearButton();
+            reflectState();
             onChange(1);
         }
     });
@@ -103,11 +112,13 @@ function applyUrlFilters() {
         control("filter-q").value = q;
     }
 
-    const type = params.get("tipo");
-    if (type && control("filter-type").querySelector(`option[value="${CSS.escape(type)}"]`)) {
-        state.type_id = type;
-        control("filter-type").value = type;
-    }
+    [["tipo", "filter-type", "type_id"], ["colecao", "filter-collection", "collection_id"]].forEach(([key, id, field]) => {
+        const value = params.get(key);
+        if (value && control(id).querySelector(`option[value="${CSS.escape(value)}"]`)) {
+            state[field] = value;
+            control(id).value = value;
+        }
+    });
 
-    syncClearButton();
+    reflectState();
 }
