@@ -243,3 +243,17 @@ describe('signing out', function () {
         $this->postJson('/api/auth/logout')->assertOk()->assertJsonPath('message', 'No user logged in');
     });
 });
+
+describe('a stored password', function () {
+    it('is hashed whatever code writes it', function () {
+        $bea = User::create(['username' => 'bea', 'email' => 'bea@example.com', 'password' => 'Passw0rd!']);
+
+        expect($bea->refresh()->password)->toStartWith('$2y$');
+        authLogin('bea')->assertOk();
+    });
+
+    it('refuses a hash made some other way', function () {
+        expect(fn () => User::create(['username' => 'bea', 'email' => 'bea@example.com', 'password' => password_hash('x', PASSWORD_ARGON2ID)]))
+            ->toThrow(RuntimeException::class);
+    });
+});

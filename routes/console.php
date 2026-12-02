@@ -4,7 +4,6 @@ use App\Models\User;
 use App\Support\Uploads;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 
 /*
  * The only thing in the project that deletes a photograph. Removing one in the
@@ -75,6 +74,6 @@ Artisan::command('app:create-user {username}', function (string $username) {
         $this->fail("The e-mail {$email} is already taken.");
     }
 
-    User::create(['username' => $username, 'email' => $email, 'password' => Hash::make($password)]);
+    User::create(['username' => $username, 'email' => $email, 'password' => $password]);
     $this->info("Account created: {$username}");
 })->purpose('Create an account for the dashboard');
