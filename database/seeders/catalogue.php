@@ -36,7 +36,8 @@ return [
         'Azul e Branco' => [['Azul', 'Branco'], ['Filigrana', 'Bordados']],
         'Vermelho e Branco' => [['Vermelho', 'Branco'], ['Bordados']],
         'Branco, Vermelho e Azul' => [['Branco', 'Vermelho', 'Azul'], ['Bordados']],
-        'Preto, Branco e Vermelho' => [['Preto', 'Branco', 'Vermelho'], ['Bordados']],
+        'Preto, Branco e Vermelho' => [['Preto', 'Branco', 'Vermelho'], ['Bordados', 'Trajes']],
+        'Preto, Branco e Azul' => [['Preto', 'Branco', 'Azul'], ['Bordados', 'Trajes']],
         'Preto Floral' => [['Preto', 'Vermelho', 'Verde', 'Amarelo'], ['Trajes']],
         'Fúcsia e Branco' => [['Fúcsia', 'Branco'], ['Filigrana']],
         'Rosa e Branco' => [['Rosa', 'Branco'], ['Filigrana']],
@@ -116,6 +117,7 @@ return [
             ],
             'Branco e Rosa' => [['seed/caixa-redonda-branco-rosa.jpg', 'Duas caixas redondas brancas com coração de filigrana cor-de-rosa']],
             'Preto Floral' => [['seed/caixa-redonda-floral.jpg', 'Caixa redonda preta com uma flor laranja e ramagens verdes, peça única']],
+            'Preto, Branco e Azul' => [['seed/caixa-redonda-trajes-azul.jpg', 'Duas caixas redondas pretas com coração rendado branco, uma de base azul às riscas']],
             'Preto, Branco e Vermelho' => [['seed/caixa-redonda-bordada.jpg', 'Caixa redonda preta com coração rendado branco e base vermelha, nas mãos']],
         ]],
         'Caixa Bordada' => ['Caixa', 'Tampa preta com um coração rendado a branco, como os bordados de Viana, sobre uma base vermelha às riscas.', ['Madeira'], [
@@ -133,6 +135,22 @@ return [
                 ['seed/caixinha-bordada-nome-2.jpg', 'Caixinha branca com flor bordada cor-de-rosa e o nome Matilde'],
             ],
         ]],
+        'Caixa de Chá' => ['Caixa', 'Caixa branca com a filigrana a dourado e oito divisões no interior: serve para chá, como guarda-joias ou para o que quiser guardar.', ['Madeira'], [
+            'Branco e Dourado' => [
+                ['seed/caixa-cha-1.jpg', 'Caixa branca com filigrana dourada, fechada'],
+                ['seed/caixa-cha-2.jpg', 'A caixa aberta, com oito divisões e rosas pintadas por dentro da tampa'],
+            ],
+        ]],
+        'Caixa Quadrada Baixa Bordada' => ['Caixa', 'Caixa quadrada, baixinha, decorada com os bordados a três cores: um trevo de corações rendados ao centro e as ramagens a vermelho e azul.', ['Madeira'], [
+            'Branco, Vermelho e Azul' => [['seed/caixa-quadrada-baixa-bordada.jpg', 'Tampa branca com um trevo de corações rendados e ramagens a vermelho e azul']],
+        ]],
+        'Caixa Pequena Quadrada' => ['Caixa', 'Caixa pequena e quadrada, com o coração de Viana a prateado em relevo na tampa.', ['Madeira'], [
+            'Branco e Prateado' => [['seed/caixa-pequena-branco-prateado.jpg', 'Caixa pequena branca com coração de filigrana prateado']],
+            'Cinzento e Prateado' => [['seed/caixa-pequena-cinzento-prateado.jpg', 'Caixa pequena cinzenta com coração de filigrana prateado']],
+        ]],
+        'Caixa para a Vela de Batismo' => ['Caixa', 'Caixa comprida para guardar a vela do batismo, com "A Vela do Meu Batismo" escrito à mão; faz conjunto com uma moldura com o nome do bebé.', ['Madeira'], [
+            'Branco e Prateado' => [['seed/caixa-vela-batismo.jpg', 'Conjunto de batizado: moldura branca com o nome Noah e caixa para a vela, a prateado']],
+        ]],
         'Mini Caixinha' => ['Caixa', 'Uma caixinha pequena com o coração de filigrana na tampa; faz conjunto com a mini moldura.', ['Madeira'], [
             'Rosa e Prateado' => [['seed/mini-caixinha-rosa.jpg', 'Mini caixinha cor-de-rosa com coração de filigrana prateado']],
         ]],
@@ -147,6 +165,7 @@ return [
         ]],
         'Moldura Filigrana' => ['Moldura', 'Moldura de fotografia com o coração de filigrana e as volutas a subir pela madeira.', ['Madeira'], [
             'Preto e Dourado' => [['seed/moldura-preto-dourado.jpg', 'Moldura preta com coração de filigrana dourado']],
+            'Branco e Dourado' => [['seed/moldura-filigrana-branco-dourado.jpg', 'Moldura branca com coração de filigrana dourado, para as Bodas de Ouro de Manuela e João']],
             'Branco e Prateado' => [
                 ['seed/moldura-filigrana-branco-prateado.jpg', 'Duas molduras brancas com coração de filigrana prateado'],
                 ['moldura-branco.jpg', 'Moldura branca com filigrana prateada'],
@@ -263,12 +282,14 @@ return [
             'Preto e Prateado' => [['seed/escovas-cores.jpg', 'Escovas de cabelo pintadas em várias cores']],
             'Preto Floral' => [['seed/escova-trajes-preto.jpg', 'Escovas de cabelo pretas com flores pintadas']],
             'Azul e Branco' => [['seed/escova-azul-branco.jpg', 'Escova de cabelo azul com coração de filigrana branco']],
+            'Branco, Vermelho e Azul' => [['seed/escovas-bordados.jpg', 'Duas escovas brancas com os bordados a vermelho e azul']],
         ]],
-        'Íman Coração Viana é Amor' => ['Íman', 'Íman em forma de coração de Viana, com "Viana é Amor" escrito à mão.', ['Madeira'], [
+        'Íman Coração Viana é Amor' => ['Íman', 'Íman em forma de coração de Viana, pintado à mão: com "Viana é Amor" escrito entre a filigrana, ou com os motivos dos trajes.', ['Madeira'], [
             'Vermelho e Dourado' => [
                 ['seed/imanes-coracao-2.jpg', 'Doze ímanes em coração de Viana, em várias cores'],
                 ['seed/imanes-coracao.jpg', 'Ímanes em coração de Viana em várias cores'],
             ],
+            'Preto, Branco e Vermelho' => [['seed/iman-trajes.jpg', 'Íman em coração com os motivos do traje: preto em cima e riscas vermelhas e brancas em baixo']],
         ]],
         'Abre-cápsulas Filigrana' => ['Abre-cápsulas', 'Abre-cápsulas de madeira com as volutas da filigrana pintadas na pega.', ['Madeira'], [
             'Preto e Dourado' => [
