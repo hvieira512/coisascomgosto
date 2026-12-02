@@ -195,11 +195,11 @@ describe('the colour in the address', function () {
 
     it('is what the copy button copies, and it says so', function () {
         $page = productPageOpen($this->piece);
-        $page->script("navigator.clipboard.writeText = async (text) => { window.copied = text; }");
+        $page->script('navigator.clipboard.writeText = async (text) => { window.copied = text; }');
         $page->click('.variant-option[title="Azul e Branco"]');
         $page->click('#copy-link');
 
-        waitUntil($page, "window.copied !== undefined");
+        waitUntil($page, 'window.copied !== undefined');
         expect($page->script('window.copied'))->toBe($page->url());
         $page->assertSeeIn('#copy-link-status', 'Ligação copiada');
     });
