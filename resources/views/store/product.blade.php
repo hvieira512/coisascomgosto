@@ -4,9 +4,18 @@
 @if ($product?->description)
 @section('description', $product->description)
 @endif
-@if ($photo)
+@isset($photo)
 @section('image', url($photo->url))
-@endif
+@endisset
+
+@php
+    // "a e b", and with three "a, b e c": a string of "e"s reads as a list nobody finished writing.
+    $join = fn (array $parts) => count($parts) > 2
+        ? implode(', ', array_slice($parts, 0, -1)).' e '.end($parts)
+        : implode(' e ', $parts);
+    $count = fn (int $n, string $one, string $many) => $n.' '.($n === 1 ? $one : $many);
+    $link = fn (string $href, string $name) => '<a href="'.e($href).'">'.e($name).'</a>';
+@endphp
 
 @section('content')
 <section class="section product-page">
@@ -16,53 +25,100 @@
             <a class="back-pill" href="{{ route('store.products', absolute: false) }}">
                 <x-icon name="chevron-left" class="icon-sm"/>Peças
             </a>
-            <span class="d-none d-lg-inline" aria-current="page" id="crumb-name">…</span>
+            @if ($product)
+            <span class="d-none d-lg-inline" aria-current="page">{{ $product->name }}</span>
+            @endif
         </nav>
 
-        <div id="product-detail" class="product-layout" data-product-id="{{ $productId }}">
+        @if ($product)
+        @php
+            $images = $chosen?->images ?? collect();
+            $materials = $product->materials->pluck('name')->all();
+            $collections = $data['collections'];
+        @endphp
+        <div id="product-detail" class="product-layout">
 
             <section class="gallery" aria-label="Fotografias">
-                <figure class="gallery-stage mb-0" id="gallery-stage">
-                    <span class="placeholder-glow" data-skeleton aria-hidden="true"><span class="placeholder position-absolute top-0 start-0 w-100 h-100"></span></span>
-                    <img id="stage-image" src="" alt="" width="720" height="720" hidden>
+                <figure class="gallery-stage mb-0" id="gallery-stage" tabindex="{{ $images->isEmpty() ? -1 : 0 }}"
+                        aria-label="Fotografias da peça: as setas mudam de fotografia, Enter amplia">
+                    <img id="stage-image" src="{{ $images->first()?->url }}" alt="{{ $images->first()?->alt }}"
+                         width="720" height="720" @if ($images->isEmpty()) hidden @endif>
 
-                    <button class="btn btn-secondary btn-icon stage-arrow stage-arrow-left" data-prev type="button" aria-label="Fotografia anterior">
+                    <button class="btn btn-secondary btn-icon stage-arrow stage-arrow-left" data-prev type="button"
+                            aria-label="Fotografia anterior" @disabled($images->count() < 2)>
                         <x-icon name="chevron-left"/>
                     </button>
-                    <button class="btn btn-secondary btn-icon stage-arrow stage-arrow-right" data-next type="button" aria-label="Fotografia seguinte">
+                    <button class="btn btn-secondary btn-icon stage-arrow stage-arrow-right" data-next type="button"
+                            aria-label="Fotografia seguinte" @disabled($images->count() < 2)>
                         <x-icon name="chevron-right"/>
                     </button>
 
-                    <span class="stage-zoom" id="stage-zoom" hidden>
+                    <span class="stage-zoom" id="stage-zoom" @if ($images->isEmpty()) hidden @endif>
                         <x-icon name="zoom-in"/>
                         <span class="stage-zoom-label">Ampliar</span>
                     </span>
 
-                    <span class="stage-counter tabular" id="stage-counter"></span>
+                    <span class="stage-counter tabular" id="stage-counter" @if ($images->count() < 2) hidden @endif>1 / {{ $images->count() }}</span>
                 </figure>
 
-                <div class="thumb-strip" id="thumb-strip"></div>
-
-                <p id="gallery-empty" class="text-body-secondary text-center mt-3 mb-0" hidden>
-                    Esta peça ainda não tem imagens.
-                </p>
+                <div class="thumb-strip" id="thumb-strip" @if ($images->count() < 2) hidden @endif>
+                    @if ($images->count() > 1)
+                    <div class="strip-group">
+                        <ul class="strip-track">
+                            @foreach ($images as $image)
+                            <li>
+                                <button class="strip-thumb @if ($loop->first) is-active @endif" type="button" data-index="{{ $loop->index }}"
+                                        aria-label="Ver imagem {{ $loop->iteration }}">
+                                    <img src="{{ $image->url }}" alt="{{ $image->alt }}" loading="lazy">
+                                </button>
+                            </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    @endif
+                </div>
             </section>
 
             <section class="product-info" aria-labelledby="product-name">
-                <p class="eyebrow eyebrow-accent mb-1" id="product-type"></p>
-                <h1 class="store-title placeholder-glow" id="product-name"><span class="placeholder col-8"></span></h1>
-                <p class="product-summary" id="product-summary"></p>
+                <p class="eyebrow eyebrow-accent mb-1" id="product-type">{{ $product->type->name }}</p>
+                <h1 class="store-title" id="product-name">{{ $product->name }}</h1>
+                <p class="product-summary" id="product-summary">{{ implode(' · ', array_filter([
+                    $materials ? $join($materials) : null,
+                    $product->sizes->isNotEmpty() ? $count($product->sizes->count(), 'tamanho', 'tamanhos') : null,
+                    $product->variants->isNotEmpty() ? $count($product->variants->count(), 'conjunto de cores', 'conjuntos de cores') : null,
+                    'Preço sob consulta',
+                ])) }}</p>
 
                 <div class="product-choices">
-                    <fieldset id="variants-block" hidden>
-                        <legend class="form-label">Cores <span class="text-body" id="variant-chosen"></span></legend>
-                        <div class="d-flex flex-wrap gap-2" id="variant-options"></div>
+                    @if ($chosen)
+                    <fieldset id="variants-block">
+                        <legend class="form-label">Cores <span class="text-body" id="variant-chosen">· {{ $chosen->colorSet->name }}</span></legend>
+                        <div class="d-flex flex-wrap gap-2" id="variant-options">
+                            @foreach ($product->variants as $variant)
+                            <label class="variant-option" title="{{ $variant->colorSet->name }}">
+                                <input class="visually-hidden" type="radio" name="color-set" value="{{ $loop->index }}" @checked($variant->is($chosen))>
+                                @include('store.components.swatches', ['colorSet' => $variant->colorSet])
+                                <span>{{ $variant->colorSet->name }}</span>
+                                <x-icon name="check" class="variant-check"/>
+                            </label>
+                            @endforeach
+                        </div>
                     </fieldset>
+                    @endif
 
-                    <fieldset id="sizes-block" hidden>
+                    @if ($product->sizes->isNotEmpty())
+                    <fieldset id="sizes-block">
                         <legend class="form-label">Tamanho</legend>
-                        <div class="segmented" id="size-options"></div>
+                        <div class="segmented" id="size-options">
+                            @foreach ($product->sizes as $size)
+                            <label class="segment">
+                                <input class="visually-hidden" type="radio" name="size" value="{{ $loop->index }}" data-size="{{ $size->name }}">
+                                {{ $size->name }}
+                            </label>
+                            @endforeach
+                        </div>
                     </fieldset>
+                    @endif
                 </div>
 
                 @if ($contact->whatsappUrl())
@@ -72,13 +128,39 @@
                         <x-icon name="message-circle"/>
                         <span>Pedir informações</span>
                     </a>
-                    <p class="product-enquiry-note" id="enquiry-note"></p>
+                    {{-- Written by the script, which knows what is chosen; the space holds its line. --}}
+                    <p class="product-enquiry-note" id="enquiry-note">&nbsp;</p>
                 </div>
                 @endif
 
                 <div class="product-details" id="product-details">
-                    <p class="prose mb-0" id="product-description" hidden></p>
-                    <dl class="spec-list mb-0" id="product-meta"></dl>
+                    @if ($product->description)
+                    <p class="prose mb-0" id="product-description">{{ $product->description }}</p>
+                    @endif
+                    <dl class="spec-list mb-0" id="product-meta">
+                        @if ($materials)
+                        <div class="spec-row">
+                            <dt>{{ count($materials) === 1 ? 'Material' : 'Materiais' }}</dt>
+                            <dd class="mb-0">{{ $join($materials) }}</dd>
+                        </div>
+                        @endif
+                        <div class="spec-row">
+                            <dt>Tipo</dt>
+                            <dd class="mb-0">{!! $link("/products?type_id={$product->type->id}&all=1", $product->type->name) !!}</dd>
+                        </div>
+                        @if ($collections)
+                        <div class="spec-row">
+                            <dt>{{ count($collections) === 1 ? 'Colecção' : 'Colecções' }}</dt>
+                            <dd class="mb-0">{!! $join(array_map(fn ($c) => $link("/products?collection_id={$c['id']}", $c['name']), $collections)) !!}</dd>
+                        </div>
+                        @endif
+                        @if ($product->defaultSize)
+                        <div class="spec-row">
+                            <dt>Tamanho base</dt>
+                            <dd class="mb-0">{{ $product->defaultSize->name }}</dd>
+                        </div>
+                        @endif
+                    </dl>
                 </div>
 
                 <div class="product-handmade">
@@ -91,19 +173,23 @@
                 </div>
             </section>
         </div>
-
-        <div id="detail-error" class="card empty-state" hidden>
+        @else
+        <div id="detail-error" class="card empty-state">
             <span class="disc disc-lg disc-calm"><x-icon name="search-x"/></span>
             <h1 class="h3">Peça não encontrada.</h1>
             <p>Pode ter saído do catálogo. As outras continuam todas lá.</p>
             <a class="btn btn-primary align-self-start" href="{{ route('store.products', absolute: false) }}">Ver as peças</a>
         </div>
+        @endif
 
     </div>
 </section>
 @endsection
 
+@if ($product)
 @section('page_scripts')
+<script type="application/json" id="product-data">@json($data)</script>
 <link rel="stylesheet" href="/static/photoswipe/photoswipe.css">
 <script type="module" src="/static/js/store/product.js"></script>
 @endsection
+@endif
