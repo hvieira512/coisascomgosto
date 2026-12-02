@@ -31,6 +31,9 @@ class Product extends Model
         'variants.images',
     ];
 
+    /** What a storefront card shows. */
+    public const CARD = ['type', 'variants.colorSet.colors', 'variants.images'];
+
     public function type(): BelongsTo
     {
         return $this->belongsTo(ProductType::class, 'type_id');
@@ -118,7 +121,7 @@ class Product extends Model
     public static function showcase(int $limit): EloquentCollection
     {
         return self::query()->photographed()
-            ->with(['type', 'variants.colorSet.colors', 'variants.images'])
+            ->with(self::CARD)
             ->orderByDesc('id')->limit($limit)->get();
     }
 
@@ -126,11 +129,8 @@ class Product extends Model
     public static function alongside(int $collectionId, int $exceptId, int $limit): EloquentCollection
     {
         return self::query()->photographed()->whereKeyNot($exceptId)
-            ->whereExists(fn ($q) => $q->select(DB::raw(1))->from('product_variants as v')
-                ->join('collection_color_sets as ccs', 'ccs.color_set_id', '=', 'v.color_set_id')
-                ->whereColumn('v.product_id', 'products.id')
-                ->where('ccs.collection_id', $collectionId))
-            ->with(['type', 'variants.colorSet.colors', 'variants.images'])
+            ->filtered(null, [], [$collectionId])
+            ->with(self::CARD)
             ->orderByDesc('id')->limit($limit)->get();
     }
 
