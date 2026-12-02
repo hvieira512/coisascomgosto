@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Validator;
  * The only thing in the project that deletes a photograph. Removing one in the
  * dashboard marks its row; deleting a piece or a colour removes rows and leaves
  * the files, because the owners' only copy of a photograph may be the one they
- * uploaded. A file goes once it has been unused for --days. It also prunes the event log, which otherwise grows forever. Run it
- * by hand, or from cron; nothing calls it automatically.
+ * uploaded. A file goes once it has been unused for --days. Run it by hand,
+ * or from cron; nothing calls it automatically.
  */
 Artisan::command('app:sweep {--days=30 : How long a file must have been unreferenced} {--dry-run : List what would go, delete nothing}', function () {
     $days = (int) $this->option('days');
@@ -24,9 +24,6 @@ Artisan::command('app:sweep {--days=30 : How long a file must have been unrefere
         ->whereNotNull('deleted_at')
         ->where('deleted_at', '<=', now()->subDays($days))
         ->delete();
-
-    // A year of events plus the window before it, which the dashboard compares against.
-    $pruned = $dryRun ? 0 : DB::table('storefront_events')->whereRaw('created_at < NOW() - INTERVAL 400 DAY')->delete();
 
     // Removed photographs included: they are restorable, so still in use.
     $referenced = DB::table('product_images')->pluck('url')
@@ -53,8 +50,19 @@ Artisan::command('app:sweep {--days=30 : How long a file must have been unrefere
     }
     $this->info($dryRun
         ? count($removed).' file(s) would go; nothing was changed.'
-        : "Rows purged: {$purged}. Events pruned: {$pruned}. Files removed: ".count($removed).'.');
-})->purpose('Delete uploaded files no row points at any more, and storefront events older than 400 days');
+        : "Rows purged: {$purged}. Files removed: ".count($removed).'.');
+})->purpose('Delete uploaded files no row has pointed at for --days');
+
+/*
+ * The event log otherwise grows forever. Apart from app:sweep so it can run
+ * from cron without deciding anything about photographs.
+ */
+Artisan::command('app:prune-events', function () {
+    // A year of events plus the window before it, which the dashboard compares against.
+    $pruned = DB::table('storefront_events')->whereRaw('created_at < NOW() - INTERVAL 400 DAY')->delete();
+
+    $this->info("Events pruned: {$pruned}.");
+})->purpose('Delete storefront events older than 400 days');
 
 /*
  * The only way an account is made: every account can rewrite the whole
