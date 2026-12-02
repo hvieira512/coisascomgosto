@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
+
 /*
  * The product page arrives drawn. It used to be filled in by its script after
  * an API call, and on a slow phone everything under the photograph jumped.
@@ -25,6 +27,15 @@ it('draws the facts on the server', function () {
         ->assertSee('<h1 class="store-title" id="product-name">Caixa Redonda</h1>', false)
         ->assertSee('1 tamanho · 2 conjuntos de cores · Preço sob consulta')
         ->assertSee('Com a filigrana na tampa.');
+});
+
+// The page composes itself and the footer, and both want the shop's details.
+it('reads the shop\'s details once', function () {
+    DB::enableQueryLog();
+
+    $this->get("/products/{$this->piece['id']}")->assertOk();
+
+    expect(collect(DB::getQueryLog())->filter(fn ($query) => str_contains($query['query'], '`contacts`')))->toHaveCount(1);
 });
 
 // Sobre a peça: each value a pill into the catalogue filtered by it, after the description.

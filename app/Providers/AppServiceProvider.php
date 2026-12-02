@@ -76,16 +76,19 @@ class AppServiceProvider extends ServiceProvider
         // and the first migration: the person setting the project up should see a
         // shop, not a stack trace. Anything else propagates — a shop quietly
         // serving no contact details is worse than an error that says so.
+        // Once per request: the product page composes itself and the footer.
         View::composer(['store.components.footer', 'store.product', 'store.terms', 'store.privacy'], function ($view) {
-            try {
-                $contact = Contact::shop();
-            } catch (QueryException $error) {
-                if (($error->errorInfo[1] ?? null) !== self::NO_SUCH_TABLE) {
-                    throw $error;
+            $view->with('contact', once(function () {
+                try {
+                    return Contact::shop() ?? new Contact;
+                } catch (QueryException $error) {
+                    if (($error->errorInfo[1] ?? null) !== self::NO_SUCH_TABLE) {
+                        throw $error;
+                    }
+
+                    return new Contact;
                 }
-                $contact = null;
-            }
-            $view->with('contact', $contact ?? new Contact);
+            }));
         });
 
         // migrate:fresh, migrate:reset, migrate:refresh and db:wipe drop the
