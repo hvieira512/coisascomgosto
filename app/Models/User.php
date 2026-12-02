@@ -17,7 +17,7 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return ['created_at' => 'datetime', 'token_version' => 'integer'];
+        return ['created_at' => 'datetime', 'token_version' => 'integer', 'password' => 'hashed'];
     }
 
     public function checkPassword(string $password): bool
