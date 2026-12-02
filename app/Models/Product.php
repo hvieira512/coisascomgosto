@@ -115,14 +115,20 @@ class Product extends Model
     }
 
     /**
-     * The newest pieces with a photograph, loaded with what a card shows. A
-     * piece keeps no timestamps, so the newest is the highest id.
+     * Newest first, as Collection's cover reckons it too. Pieces made in the
+     * same second (a seed, an import) tie on the timestamp, so the id decides.
      */
+    public function scopeNewest(Builder $query): void
+    {
+        $query->orderByDesc('products.created_at')->orderByDesc('products.id');
+    }
+
+    /** The newest pieces with a photograph, loaded with what a card shows. */
     public static function showcase(int $limit): EloquentCollection
     {
         return self::query()->photographed()
             ->with(self::CARD)
-            ->orderByDesc('id')->limit($limit)->get();
+            ->newest()->limit($limit)->get();
     }
 
     /** Other photographed pieces offered in a colour set of the collection, newest first, loaded for a card. */
@@ -131,7 +137,7 @@ class Product extends Model
         return self::query()->photographed()->whereKeyNot($exceptId)
             ->filtered(null, [], [$collectionId])
             ->with(self::CARD)
-            ->orderByDesc('id')->limit($limit)->get();
+            ->newest()->limit($limit)->get();
     }
 
     /** The colourway a card shows: the first one with a photograph. */
