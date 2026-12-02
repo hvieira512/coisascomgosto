@@ -262,10 +262,20 @@ installed on the server.
 `deploy/setup-server.sh` installs — and writes `~/backups/DATE/` on the server:
 a `mysqldump --single-transaction` of the database and a tar of the two
 photograph volumes. Fourteen nights are kept there. Set `BACKUP_REMOTE` in
-`.env` to an rclone remote and path (`b2:coisascomgosto/backups`, after
-`rclone config` as `deploy` on the server) and each night is also copied off
-the server, where it stays until something deletes it there. Unset, the copy
-stays on the server and the log, `~/backups.log`, says so every night.
+`.env` to an rclone remote (`b2crypt:`) and each night is also copied off the
+server. Unset, the copy stays on the server and the log, `~/backups.log`, says
+so every night.
+
+The copy off the server is encrypted: the dumps hold the accounts' password
+hashes and the contacts. `b2crypt` is an rclone `crypt` remote wrapping the
+`b2` remote (`b2:coisascomgosto-backups/crypt`), both made with `rclone config`
+as `deploy` on the server. Its password is chosen by hand when the remote is
+made and kept in the password manager as well: rclone's config on the server
+holds it only obscured, and with the server gone that copy is the only way to
+read a backup. The bucket ages the copies out itself (lifecycle: hidden 90 days
+after upload, deleted 30 days after hiding), and the B2 key on the server has
+no delete capability, so whoever takes the server can hide the backups but not
+erase them for another 30 days.
 
 A night that fails leaves no folder behind, exits non-zero, and pings
 `BACKUP_PING_URL` with `/fail`; a good night pings it plain. Point that at a
@@ -280,8 +290,12 @@ ssh deploy@ADDRESS
 cd /srv/coisascomgosto && deploy/restore.sh ~/backups/2026-11-27
 ```
 
-A night that is only on the remote comes back first with
-`rclone copy BACKUP_REMOTE/2026-11-27 ~/backups/2026-11-27`. The database is
+A night that is only on the remote comes back first, decrypted on the way, with
+`rclone copy b2crypt:2026-11-27 ~/backups/2026-11-27`. On a new server, make
+the two remotes again first (`rclone config`: the `b2` remote with a B2 key,
+then `b2crypt` of type `crypt` over `b2:coisascomgosto-backups/crypt`, standard
+filename encryption, the password from the password manager, no salt password
+unless one was set). The database is
 dropped, recreated from the dump and migrated up to the running code, so a
 table a later migration made does not linger to block the next deploy; the
 photographs are extracted over the ones there, so a photograph uploaded since

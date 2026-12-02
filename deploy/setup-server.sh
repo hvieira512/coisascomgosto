@@ -102,7 +102,10 @@ install -m 600 -o deploy -g deploy $AUTH.new $AUTH && rm $AUTH.new
 su deploy -c "cd $DIR && deploy/deploy.sh"
 
 # The nightly backup (deploy/backup.sh) as the deploy user, into ~/backups, and
-# rclone for its off-site copy once BACKUP_REMOTE in .env names a remote.
+# rclone for its off-site copy once BACKUP_REMOTE in .env names a remote. The
+# remotes (b2, and the b2crypt that encrypts over it) are made by hand with
+# `rclone config` as deploy: the crypt password is typed by a person, never
+# generated here (README, "Backups").
 command -v rclone >/dev/null || { apt-get update -q && apt-get install -y -q rclone; }
 command -v crontab >/dev/null || { apt-get update -q && apt-get install -y -q cron; }
 su deploy -c "crontab -l 2>/dev/null | grep -q deploy/backup.sh \
