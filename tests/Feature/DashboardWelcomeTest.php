@@ -5,6 +5,8 @@
  * hour, the week's enquiries first, and a calm word when nothing is missing.
  */
 
+use App\Models\ColorSet;
+use App\Models\ProductVariant;
 use Illuminate\Support\Carbon;
 
 beforeEach(function () {
@@ -57,4 +59,21 @@ it('drops the calm word when something is missing', function () {
     $this->get('/dashboard/home')->assertOk()
         ->assertSee('id="todo"', false)
         ->assertDontSee('Tudo em dia');
+});
+
+it('names the piece asked about most in all its colours, then its colour asked most', function () {
+    $box = pieceWithVariant('Caixa Redonda', 'Branco e Dourado');
+    $blue = ProductVariant::create(['product_id' => $box['product']['id'], 'color_set_id' => ColorSet::create(['name' => 'Azul e Branco'])->id]);
+    $heart = pieceWithVariant('Coração', 'Vermelho');
+    foreach ([[$box['variant']['id'], 3], [$blue->id, 2]] as [$variant, $times]) {
+        foreach (range(1, $times) as $_) {
+            recordEvent('enquiry', 1, ['product_id' => $box['product']['id'], 'variant_id' => $variant]);
+        }
+    }
+    foreach (range(1, 4) as $_) {
+        recordEvent('enquiry', 1, ['product_id' => $heart['product']['id'], 'variant_id' => $heart['variant']['id']]);
+    }
+
+    $this->get('/dashboard/home')->assertOk()
+        ->assertSee('A peça por que mais perguntam: Caixa Redonda, em Branco e Dourado.');
 });
