@@ -21,7 +21,6 @@ class CollectionController extends Controller
     private const RULES = [
         'name' => ['required', 'string', 'max:120'],
         'description' => ['sometimes', 'string', 'max:5000'],
-        'image_url' => ['sometimes', 'string', 'max:500'],
     ];
 
     /** List collections, searched by name with ?q=. */
@@ -45,6 +44,7 @@ class CollectionController extends Controller
         return new CollectionResource($this->find($collection));
     }
 
+    /** Its name and description. The cover has endpoints of its own and is left alone. */
     public function update(Request $request, int $collection): CollectionResource
     {
         $data = $this->payload($request, self::RULES);
@@ -54,7 +54,6 @@ class CollectionController extends Controller
         $row->update([
             'name' => $data['name'],
             'description' => $data['description'] ?? null,
-            'image_url' => $data['image_url'] ?? null,
         ]);
 
         return new CollectionResource($this->find($row->id));

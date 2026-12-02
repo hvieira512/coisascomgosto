@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Collection;
 use App\Models\ColorSet;
 use Illuminate\Http\UploadedFile;
 
@@ -201,10 +202,13 @@ describe('a collection cover', function () {
         expect(makeCollection('Filigrana')['image_url'])->toBeNull();
     });
 
-    // A path placed by hand still works, the way product images do.
-    it('can be set as a plain url', function () {
-        $this->postJson('/api/collections/', ['name' => 'Filigrana', 'image_url' => '/static/img/logo.png'])
-            ->assertJsonPath('image_url', '/static/img/logo.png');
+    // The cover endpoints are its only writer, so a rename cannot drop it.
+    it('is kept when the collection is renamed', function () {
+        $collection = makeCollection('Filigrana');
+        $url = ($this->upload)($collection['id'])->json('image_url');
+
+        $this->putJson("/api/collections/{$collection['id']}", ['name' => 'Filigranas', 'image_url' => null])
+            ->assertOk()->assertJsonPath('image_url', $url);
     });
 
     it('is stored on upload and the collection points at it', function () {
@@ -242,7 +246,7 @@ describe('a collection cover', function () {
         file_put_contents($piecePhoto, 'a real photograph as far as this test cares');
 
         $collection = makeCollection('Filigrana');
-        $this->putJson("/api/collections/{$collection['id']}", ['name' => 'Filigrana', 'image_url' => '/static/img/products/caixa-abcd1234.jpg']);
+        Collection::whereKey($collection['id'])->update(['image_url' => '/static/img/products/caixa-abcd1234.jpg']);
         ($this->upload)($collection['id']);
 
         expect(is_file($piecePhoto))->toBeTrue();
