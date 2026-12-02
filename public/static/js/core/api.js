@@ -153,6 +153,9 @@ export const API = {
         create: "/api/events/",
         update: (id) => `/api/events/${id}`,
         delete: (id) => `/api/events/${id}`,
+        photos: (id) => `/api/events/${id}/photos`,
+        photo: (id, photoId) => `/api/events/${id}/photos/${photoId}`,
+        photoOrder: (id) => `/api/events/${id}/photos/order`,
     },
     auth: {
         login: "/api/auth/login",
