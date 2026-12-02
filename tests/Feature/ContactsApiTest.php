@@ -192,16 +192,18 @@ describe('the landing page', function () {
             ->toContain('<symbol id="brand-instagram"')->toContain('<symbol id="brand-facebook"');
     });
 
-    it('links the address to the map', function () {
-        expect(contactsSection())->toContain('https://maps.app.goo.gl/bAYkhcE3gvaKDw5W9')->toContain('rel="noopener"');
+    // The address is a tile like the other contacts, the whole tile the map link.
+    it('links the address tile to the map', function () {
+        expect(contactsSection())->toMatch('~<a class="list-row" href="https://maps.app.goo.gl/bAYkhcE3gvaKDw5W9" target="_blank" rel="noopener">\s*<span class="disc[^>]*><svg[^>]*><use href="/static/icons/lucide.svg#map-pin">~')
+            ->toContain('<span class="list-row-sub">Morada</span>');
     });
 
     // PUT is a full replacement, so omitting maps_url is how it is cleared.
-    it('renders the address as plain text without a map link', function () {
+    it('renders the address as a plain tile without a map link', function () {
         $this->putJson('/api/contacts/', ['address' => 'Viana do Castelo']);
 
         expect(contactsSection())->not->toContain('maps.app.goo.gl')
-            ->not->toContain('Ver no mapa')
+            ->toMatch('~<div class="list-row">\s*<span class="disc[^>]*><svg[^>]*><use href="/static/icons/lucide.svg#map-pin">~')
             ->toContain('Viana do Castelo');
     });
 

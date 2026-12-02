@@ -31,27 +31,35 @@
     <div class="container">
         <div class="row gy-4 gx-lg-5 pb-4 pb-lg-5">
             <div class="col-lg-4">
-                <a class="d-inline-flex align-items-center gap-2 gap-lg-3 store-footer-brand"
+                <a class="d-inline-flex align-items-center gap-2 store-footer-head store-footer-brand"
                    href="{{ route('store.home', absolute: false) }}">
-                    <img src="/static/img/logo.png" alt="" width="48" height="48" class="store-logo">
-                    <span>Coisas com Gosto</span>
+                    <img src="/static/img/logo.png" alt="" width="44" height="44" class="store-logo">
+                    <span>
+                        <span class="d-block">Coisas com Gosto</span>
+                        <span class="d-block fs-7 fw-normal text-body-secondary">Viana do Castelo · feito à mão</span>
+                    </span>
                 </a>
-                <p class="fs-7 text-body-secondary mt-2 mb-3 mb-lg-4">Viana do Castelo · feito à mão</p>
                 @if ($contact->address)
-                <p class="store-footer-address mb-0">{{ $contact->address }}</p>
-                @endif
-                @if ($contact->maps_url)
-                <a class="d-inline-flex align-items-center gap-1 fw-bold store-footer-map" href="{{ $contact->maps_url }}" target="_blank" rel="noopener">
-                    Ver no mapa <x-icon name="external-link" class="icon-sm"/>
-                    <span class="visually-hidden">(abre noutra janela)</span>
-                </a>
+                <div class="list-rows">
+                    <{{ $contact->maps_url ? 'a' : 'div' }} class="list-row"@if ($contact->maps_url) href="{{ $contact->maps_url }}" target="_blank" rel="noopener"@endif>
+                        <span class="disc disc-md disc-calm"><x-icon name="map-pin"/></span>
+                        <span class="list-row-body">
+                            <span class="list-row-sub">Morada</span>
+                            <span class="list-row-title">{{ $contact->address }}</span>
+                            @if ($contact->maps_url)<span class="visually-hidden">(abre noutra janela)</span>@endif
+                        </span>
+                        @if ($contact->maps_url)
+                        <x-icon name="external-link" class="icon-sm"/>
+                        @endif
+                    </{{ $contact->maps_url ? 'a' : 'div' }}>
+                </div>
                 @endif
             </div>
 
             @foreach (['Fale connosco' => $talk, 'Siga-nos' => $follow] as $heading => $ways)
             @if ($ways)
             <div class="col-lg-4">
-                <h2 class="eyebrow mb-2">{{ $heading }}</h2>
+                <h2 class="eyebrow store-footer-head">{{ $heading }}</h2>
                 <div class="list-rows gap-2">
                     @foreach ($ways as [$label, $icon, $value, $href, $external])
                     <a class="list-row" href="{{ $href }}"@if ($external) target="_blank" rel="noopener"@endif>
