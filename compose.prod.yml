@@ -84,6 +84,9 @@ services:
       # Uploaded photographs outlive the container.
       - product_photos:/app/public/static/img/products
       - collection_photos:/app/public/static/img/collections
+      # The file cache, so the login and storefront-events rate limits are
+      # not reset by every deploy.
+      - app_cache:/app/storage/framework/cache
       # Caddy's certificates and state.
       - caddy_data:/data
       - caddy_config:/config
@@ -92,5 +95,6 @@ volumes:
   mysql_data:
   product_photos:
   collection_photos:
+  app_cache:
   caddy_data:
   caddy_config:
