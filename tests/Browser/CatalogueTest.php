@@ -363,6 +363,16 @@ describe('on a phone', function () {
         $page->assertVisible('#filter-search')->assertSeeIn('#filters-show', 'Ver 4 peças');
     });
 
+    it('stops the sheet short of the top, so the page shows behind it', function () {
+        $page = catalogueOpen('/products', 390, 780);
+        catalogueWaitFor($page, 4);
+        $page->script("document.querySelector('#catalogue-filters .filter-options').insertAdjacentHTML('beforeend', '<p style=\"height:2000px\"></p>')");
+
+        $page->click('#filters-open');
+        waitUntil($page, "document.getElementById('catalogue-filters').classList.contains('show')");
+        expect($page->script("document.getElementById('catalogue-filters').getBoundingClientRect().height"))->toBeLessThanOrEqual(780 * 0.9);
+    });
+
     it('counts the pieces it will show, and closes on "Ver N peças"', function () {
         $page = catalogueOpen('/products', 390, 780);
         catalogueWaitFor($page, 4);
