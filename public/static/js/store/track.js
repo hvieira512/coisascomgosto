@@ -86,9 +86,11 @@ export const Track = {
         send({ kind: "search", term: text, results: Number(results) || 0 });
     },
 
-    filter(facet, label) {
-        if (!facet || !label) return;
+    // The catalogue's query key and the item's id: names change, these do not.
+    filter(group, id) {
+        const facetId = Number(id);
+        if (!group || !facetId) return;
 
-        send({ kind: "filter", facet: String(facet), facet_label: String(label) });
+        send({ kind: "filter", facet: String(group), facet_id: facetId });
     },
 };

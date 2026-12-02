@@ -223,7 +223,7 @@ describe('with something recorded', function () {
     });
 
     it('shows the filter group and the option', function () {
-        homeRecord('filter', fields: ['facet' => 'Tipo', 'facet_label' => 'Caixa']);
+        homeRecord('filter', fields: ['facet' => 'type_id', 'facet_id' => makeProductType('Caixa')['id']]);
 
         expect(homeText(homeOpen(), '#top-filters'))->toContain('Tipo')->toContain('Caixa');
     });

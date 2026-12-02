@@ -114,7 +114,7 @@ describe('what each kind stores', function () {
 
         $rows = storefrontEventsRows();
         expect($rows)->toHaveCount(1)->and($rows[0]['kind'])->toBe('visit');
-        foreach (['product_id', 'variant_id', 'size_id', 'facet', 'facet_label', 'term', 'results'] as $column) {
+        foreach (['product_id', 'variant_id', 'size_id', 'facet', 'facet_id', 'term', 'results'] as $column) {
             expect($rows[0][$column])->toBeNull();
         }
     });
@@ -136,11 +136,27 @@ describe('what each kind stores', function () {
         expect($rows[0]['term'])->toBe('caixa azul')->and($rows[0]['results'])->toBe(0);
     });
 
-    it('stores the facet and label of a filter', function () {
-        storefrontEventsSend(['kind' => 'filter', 'facet' => 'Tipo', 'facet_label' => 'Caixa']);
+    // Keys and ids, not words: a copy edit or a rename would split the count.
+    it('stores the group key and the item id of a filter', function () {
+        $type = ProductType::create(['name' => 'Caixa']);
+
+        storefrontEventsSend(['kind' => 'filter', 'facet' => 'type_id', 'facet_id' => $type->id])->assertNoContent();
 
         $rows = storefrontEventsRows();
-        expect([$rows[0]['facet'], $rows[0]['facet_label']])->toBe(['Tipo', 'Caixa']);
+        expect([$rows[0]['facet'], $rows[0]['facet_id']])->toBe(['type_id', $type->id]);
+    });
+
+    it('drops a filter on an item that does not exist', function (array $body) {
+        storefrontEventsSend(['kind' => 'filter', ...$body])->assertNoContent();
+
+        expect(storefrontEventsRows())->toBe([]);
+    })->with([
+        'invented id' => [['facet' => 'collection_id', 'facet_id' => 9999]],
+        'no id' => [['facet' => 'material_id']],
+    ]);
+
+    it('refuses a group the catalogue does not filter by', function () {
+        storefrontEventsSend(['kind' => 'filter', 'facet' => 'Tipo', 'facet_id' => 1])->assertStatus(400);
     });
 });
 

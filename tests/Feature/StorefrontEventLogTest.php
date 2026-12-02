@@ -40,7 +40,7 @@ describe('the privacy promise is in the schema', function () {
     it('has no column that could hold an identifier', function () {
         expect(Schema::getColumnListing('storefront_events'))->toEqualCanonicalizing([
             'id', 'kind', 'product_id', 'product_name', 'variant_id', 'size_id',
-            'facet', 'facet_label', 'term', 'results', 'created_at',
+            'facet', 'facet_id', 'term', 'results', 'created_at',
         ]);
     });
 
@@ -60,14 +60,6 @@ describe('recording each kind', function () {
             ->and($row['product_id'])->toBe($piece['product_id'])
             ->and([$row['variant_id'], $row['term'], $row['facet']])->toBe([null, null, null])
             ->and($row['created_at'])->not->toBeNull();
-    });
-
-    // A label is a name the owners gave something: "filigrana" would read as a typo.
-    it('trims a filter label but keeps its case', function () {
-        analyticsRepositoryRecord(['kind' => 'filter', 'facet' => 'Tipo', 'facet_label' => '  Caixa  ']);
-
-        [$row] = analyticsRepositoryRows();
-        expect([$row['facet'], $row['facet_label']])->toBe(['Tipo', 'Caixa']);
     });
 
     it('accepts every declared kind', function (string $kind) {

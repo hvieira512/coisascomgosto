@@ -19,7 +19,15 @@ class StorefrontEvent extends Model
 
     public const TERM_MAX = 120;
 
-    protected $fillable = ['kind', 'product_id', 'product_name', 'variant_id', 'size_id', 'facet', 'facet_label', 'term', 'results'];
+    protected $fillable = ['kind', 'product_id', 'product_name', 'variant_id', 'size_id', 'facet', 'facet_id', 'term', 'results'];
+
+    // A filter is recorded by the catalogue's query key and the item's id; the
+    // owners' words for them are read when the dashboard asks.
+    public const FACETS = [
+        'collection_id' => ['collections', 'Coleção'],
+        'type_id' => ['product_types', 'Tipo'],
+        'material_id' => ['materials', 'Material'],
+    ];
 
     // The figures the dashboard shows, in its order. Shared by the totals and the
     // daily series behind each, so a new figure is added once.
@@ -81,13 +89,18 @@ class StorefrontEvent extends Model
                 ->limit($top)->get()
                 ->map(fn ($r) => ['id' => $r->id, 'name' => $r->name, 'enquiries' => (int) $r->enquiries])
                 ->all(),
+            // Named as the item is called now; one deleted since is left out.
             'top_filters' => self::window($days)
-                ->where('kind', 'filter')->whereNotNull('facet_label')
-                ->groupBy('facet', 'facet_label')
-                ->selectRaw('facet, facet_label AS label, COUNT(*) AS count')
-                ->orderByDesc('count')->orderBy('facet')->orderBy('facet_label')
+                ->leftJoin('collections as c', fn ($join) => $join->on('c.id', '=', 'e.facet_id')->where('e.facet', 'collection_id'))
+                ->leftJoin('product_types as t', fn ($join) => $join->on('t.id', '=', 'e.facet_id')->where('e.facet', 'type_id'))
+                ->leftJoin('materials as m', fn ($join) => $join->on('m.id', '=', 'e.facet_id')->where('e.facet', 'material_id'))
+                ->where('e.kind', 'filter')
+                ->groupBy('e.facet', 'e.facet_id', 'label')
+                ->havingNotNull('label')
+                ->selectRaw('e.facet, COALESCE(c.name, t.name, m.name) AS label, COUNT(*) AS count')
+                ->orderByDesc('count')->orderBy('e.facet')->orderBy('label')
                 ->limit($top)->get()
-                ->map(fn ($r) => ['facet' => $r->facet, 'label' => $r->label, 'count' => (int) $r->count])
+                ->map(fn ($r) => ['facet' => self::FACETS[$r->facet][1], 'label' => $r->label, 'count' => (int) $r->count])
                 ->all(),
         ];
     }

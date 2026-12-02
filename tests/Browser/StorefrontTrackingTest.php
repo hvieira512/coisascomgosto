@@ -269,8 +269,8 @@ describe('a filter', function () {
         $page->click('.filter-entry:has-text("Caixa") >> nth=0');
 
         $row = trackingOnly($page, 'filter');
-        expect($row->facet)->toBe('Tipo', "the owners' word, not the API's type_id")
-            ->and($row->facet_label)->toBe('Caixa');
+        expect($row->facet)->toBe('type_id')
+            ->and($row->facet_id)->toBe(DB::table('product_types')->where('name', 'Caixa')->value('id'));
         $page->assertNoJavaScriptErrors();
     });
 
@@ -288,13 +288,13 @@ describe('a filter', function () {
 
     // The piece gets into a collection through a colourway.
     it('counts ticking a collection', function () {
-        putInCollection($this->piece, makeCollection('Filigrana'));
+        putInCollection($this->piece, $collection = makeCollection('Filigrana'));
 
         $page = visit('/products');
         waitUntil($page, "document.querySelector('[data-group=\"collection_id\"] .filter-entry:not([hidden])') !== null");
         $page->click('[data-group="collection_id"] .filter-entry:has-text("Filigrana") >> nth=0');
 
         $row = trackingOnly($page, 'filter');
-        expect([$row->facet, $row->facet_label])->toBe(['Coleção', 'Filigrana']);
+        expect([$row->facet, $row->facet_id])->toBe(['collection_id', $collection['id']]);
     });
 });
