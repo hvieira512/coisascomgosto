@@ -34,6 +34,8 @@ services:
 
   web:
     build: .
+    # Named, so deploy/deploy.sh can put the previous release back under it.
+    image: coisascomgosto-web
     restart: unless-stopped
     logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
     depends_on:
@@ -64,8 +66,8 @@ services:
             -Server
         }
     # The landing page, which also proves the database answers. `up --wait`
-    # holds for this, so a deploy whose container never serves fails instead
-    # of leaving a dead site.
+    # holds for this, and deploy/deploy.sh puts the previous image back when
+    # it never passes.
     healthcheck:
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8000/"]
       interval: 10s
