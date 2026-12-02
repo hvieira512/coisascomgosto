@@ -101,7 +101,9 @@ describe('the landing page', function () {
     });
 
     it('leads with the pieces, then tells the story', function () {
-        makeProductType('Caixa');
+        $piece = makeProduct('Caixa Redonda');
+        $variant = makeVariant($piece);
+        created("/api/products/{$piece['id']}/images", ['url' => '/static/img/products/caixa-redonda-dourado.jpg', 'variant_id' => $variant['id']]);
         $html = $this->get('/')->getContent();
 
         // Each section's own heading, not the navbar links or the hero's CTA,
@@ -155,15 +157,6 @@ describe('the landing page', function () {
         expect($html)->not->toContain('data-bs-theme="dark"')
             ->not->toContain('bg-body-secondary')
             ->and($tag[0])->toContain('store-footer');
-    });
-
-    // The 4:5 frame is the tile's own, so a missing photograph keeps the row level.
-    it('keeps every family tile on one baseline', function () {
-        makeProductType('Caixa');
-        makeProductType('Moldura');
-
-        $html = $this->get('/')->getContent();
-        expect(substr_count($html, 'class="photo-card-media"'))->toBe(2);
     });
 
     it('shows the contact values, not just the labels', function () {
@@ -229,26 +222,6 @@ describe('the landing page', function () {
             ->assertSee('geral@coisascomgosto.pt', false)
             ->assertSee('wa.me/939320334', false)
             ->assertSee('facebook.com/coisascomgosto.vianadocastelo', false);
-    });
-
-    it('lists the product types', function () {
-        makeProductType('Caixa redonda');
-
-        $this->get('/')->assertSee('Caixa redonda', false);
-    });
-
-    it('links each type to the filtered catalogue', function () {
-        $type = makeProductType('Moldura');
-
-        $this->get('/')->assertSee("/products?type_id={$type['id']}", false);
-    });
-
-    it('links each type card from the range section', function () {
-        $type = makeProductType('Coracao');
-        $html = $this->get('/')->getContent();
-        $start = strpos($html, 'As peças');
-
-        expect(substr($html, $start, strpos($html, 'id="contacts"') - $start))->toContain("/products?type_id={$type['id']}");
     });
 
     it('omits the range section on an empty catalogue', function () {

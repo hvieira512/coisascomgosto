@@ -3,86 +3,101 @@
 @section('page_title', 'Início')
 
 @section('content')
-<header class="container hero">
-    <div class="hero-text">
-        <p class="eyebrow eyebrow-accent">Viana do Castelo · feito à mão</p>
-        <h1 class="store-display">Artesanato com<br> alma minhota</h1>
-        <p class="lead-text measure-narrow mb-0">
-            Madeira e tecido trabalhados um a um, com os motivos que
-            atravessam gerações no Alto Minho.
-        </p>
+<section class="hero" aria-labelledby="h-hero" data-hero>
+    {{-- Gold filigree on the canvas: around the stack and the edges, never on a photograph or behind the words. --}}
+    <div class="hero-filigree" aria-hidden="true">
+        <svg class="hero-heart hero-heart-1" viewBox="0 0 200 200" focusable="false"><use class="filigree-draw" href="/static/img/filigree.svg#heart"/></svg>
+        <svg class="hero-heart hero-heart-2" viewBox="0 0 200 200" focusable="false"><use class="filigree-draw" href="/static/img/filigree.svg#heart"/></svg>
+        <svg class="hero-heart hero-heart-3" viewBox="0 0 200 200" focusable="false"><use class="filigree-draw" href="/static/img/filigree.svg#heart"/></svg>
+        <span class="hero-glint hero-glint-1"></span>
+        <span class="hero-glint hero-glint-2"></span>
+        <span class="hero-glint hero-glint-3"></span>
+        <span class="hero-glint hero-glint-4"></span>
     </div>
 
-    <figure class="hero-figure mb-0">
-        <img class="hero-photo" src="/static/img/hero-lid.jpg" width="1200" height="960"
-             alt="Caixa redonda em madeira branca, a tampa pintada com a filigrana de Viana a dourado">
-        <figcaption class="photo-pill-wrap">
-            @php($pill = '<span class="swatch-set"><span class="swatch" style="background:#f5f3ef"></span><span class="swatch" style="background:#C9A227"></span></span><span class="text-truncate">Caixa Redonda Filigrana<span class="d-none d-lg-inline"> · Branco e Dourado</span></span>')
-            @if ($heroPieceId)
-            <a class="photo-pill" href="{{ route('store.product', $heroPieceId, false) }}">{!! $pill !!}</a>
-            @else
-            <span class="photo-pill">{!! $pill !!}</span>
+    <div class="container hero-grid">
+        <div class="hero-text">
+            <p class="eyebrow eyebrow-accent">Viana do Castelo · feito à mão</p>
+            <h1 class="store-display" id="h-hero">Artesanato com<br> alma minhota</h1>
+            <p class="lead-text measure-narrow mb-0">
+                Madeira e tecido trabalhados um a um, com os motivos que
+                atravessam gerações no Alto Minho.
+            </p>
+        </div>
+
+        @if ($stack->isNotEmpty())
+        <div class="showcase" role="region" aria-roledescription="carrossel" aria-label="Peças da oficina" data-showcase>
+            <div class="showcase-stage">
+                <svg class="showcase-ornament" viewBox="0 0 640 640" aria-hidden="true" focusable="false">
+                    <circle class="showcase-ring" cx="320" cy="320" r="286"/>
+                    <use class="filigree-draw" href="/static/img/filigree.svg#scrolls"/>
+                    <use class="filigree-beads" href="/static/img/filigree.svg#beads"/>
+                </svg>
+                <div class="showcase-deck">
+                    @foreach ($stack as $piece)
+                    @include('store.components.showcase-card', ['piece' => $piece, 'slot' => $loop->index])
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="showcase-caption">
+                @foreach ($stack as $piece)
+                @php($variant = $piece->coverVariant())
+                <a class="photo-pill showcase-pill" href="{{ route('store.product', $piece->id, false) }}" @if (! $loop->first) hidden @endif>
+                    @include('store.components.swatches', ['colorSet' => $variant->colorSet])
+                    <span class="text-truncate">{{ $piece->name }} · {{ $variant->colorSet->name }}</span>
+                </a>
+                @endforeach
+            </div>
+
+            @if ($stack->count() > 1)
+            <div class="showcase-controls" hidden>
+                @foreach ($stack as $piece)
+                <button class="showcase-dot" type="button" aria-label="Peça {{ $loop->iteration }} de {{ $loop->count }}: {{ $piece->name }}"
+                        aria-current="{{ $loop->first ? 'true' : 'false' }}"><span></span></button>
+                @endforeach
+                <button class="btn btn-icon showcase-pause" type="button" aria-label="Pausar a montra" aria-pressed="false">
+                    <x-icon name="pause" class="when-playing"/><x-icon name="play" class="when-paused"/>
+                </button>
+            </div>
             @endif
-        </figcaption>
-    </figure>
+        </div>
+        @endif
 
-    <div class="hero-actions">
-        <a class="btn btn-primary" href="{{ route('store.products', absolute: false) }}">
-            <span>Ver as peças</span>
-            <x-icon name="arrow-right"/>
-        </a>
-        <a class="btn btn-secondary bg-white" href="#origem">A nossa história</a>
+        <div class="hero-actions">
+            <a class="btn btn-primary" href="{{ route('store.products', absolute: false) }}">
+                <span>Ver as peças</span>
+                <x-icon name="arrow-right"/>
+            </a>
+            <a class="btn btn-secondary bg-white" href="#origem">A nossa história</a>
+        </div>
     </div>
-</header>
+</section>
 
-@if ($productTypes->isNotEmpty())
-<section class="container store-band" id="pecas" aria-labelledby="h-pecas">
-    <div class="d-flex align-items-end justify-content-between gap-4 mb-4">
+@if ($pieces->isNotEmpty())
+<section class="store-band" id="pecas" aria-labelledby="h-pecas">
+    <div class="container d-flex align-items-end justify-content-between gap-3 mb-3 mb-lg-4">
         <header>
             <p class="eyebrow eyebrow-accent">As peças</p>
             <h2 class="store-heading" id="h-pecas">O que sai da oficina</h2>
-            <p class="lead-text-sm mb-0">Escolha uma família de peças para ver tudo o que temos dela.</p>
         </header>
-        <a class="btn btn-link px-0 d-none d-lg-inline-flex text-nowrap" href="{{ route('store.products', absolute: false) }}">
-            Ver o catálogo <x-icon name="arrow-right"/>
-        </a>
+        <div class="d-flex align-items-center gap-3">
+            <a class="btn btn-link px-0 d-none d-lg-inline-flex text-nowrap" href="{{ route('store.products', absolute: false) }}">
+                Ver o catálogo <x-icon name="arrow-right"/>
+            </a>
+            <button class="btn btn-icon piece-row-pause" type="button" aria-label="Pausar a fila de peças" aria-pressed="false" hidden>
+                <x-icon name="pause" class="when-playing"/><x-icon name="play" class="when-paused"/>
+            </button>
+        </div>
     </div>
 
-    <ul class="row row-cols-2 row-cols-lg-4 g-2 g-lg-3 list-unstyled mb-0">
-        @foreach ($productTypes as $type)
-        @php($cover = $type->getRelation('cover'))
-        <li class="col">
-            <a class="photo-card h-100" href="{{ route('store.products', ['type_id' => $type->id, 'all' => 1], false) }}">
-                <span class="photo-card-media">
-                    @if ($cover)
-                    <img src="{{ $cover['url'] }}" alt="" width="720" height="900" loading="lazy">
-                    @else
-                    <span class="photo-card-empty">fotografia a caminho</span>
-                    @endif
-                </span>
-                <span class="photo-card-name">{{ $type->name }}</span>
-                <span class="photo-card-sub">{{ $type->pieces }} {{ $type->pieces === 1 ? 'peça' : 'peças' }}</span>
-            </a>
-        </li>
-        @endforeach
-
-        <li class="col">
-            <a class="photo-card photo-card-all h-100" href="{{ route('store.products', absolute: false) }}">
-                @if ($mosaic->count() === 4)
-                <span class="photo-mosaic d-none d-lg-grid">
-                    @foreach ($mosaic as $url)
-                    <img src="{{ $url }}" alt="" width="240" height="240" loading="lazy">
-                    @endforeach
-                </span>
-                @endif
-                <span class="d-flex flex-column-reverse flex-lg-row align-items-start align-items-lg-center justify-content-between gap-2 mt-auto">
-                    <span class="photo-card-name">Ver tudo</span>
-                    <span class="disc disc-arrow"><x-icon name="arrow-right"/></span>
-                </span>
-                <span class="photo-card-sub">O catálogo, {{ $pieces }} {{ $pieces === 1 ? 'peça' : 'peças' }}</span>
-            </a>
-        </li>
-    </ul>
+    <div class="piece-row" role="region" aria-label="Peças" tabindex="0" data-piece-row>
+        <ul class="piece-row-list list-unstyled">
+            @foreach ($pieces as $piece)
+            @include('store.components.piece-card', ['piece' => $piece])
+            @endforeach
+        </ul>
+    </div>
 </section>
 @endif
 
@@ -135,4 +150,9 @@
 @include('store.components.events')
 @endif
 
+@endsection
+
+@section('page_scripts')
+<script type="module" src="/static/js/store/showcase.js"></script>
+<script type="module" src="/static/js/store/piece-row.js"></script>
 @endsection
