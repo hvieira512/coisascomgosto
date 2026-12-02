@@ -258,6 +258,22 @@ describe('a piece photographed twice in one colour', function () {
         $page->assertSeeIn('#stage-counter', '2 / 2')->assertMissing('.pswp');
     });
 
+    // The lightbox takes a moment to open, and a second tap in it stacked a second one.
+    it('opens one lightbox for two quick taps, and opens again once closed', function () {
+        $page = galleryOpen($this->piece);
+        $tap = "(() => { const stage = document.getElementById('gallery-stage'); for (const type of ['pointerdown', 'pointerup']) stage.dispatchEvent(new PointerEvent(type, {bubbles: true, clientX: 300, clientY: 300})); })()";
+        $page->script($tap);
+        $page->script($tap);
+        waitUntil($page, "document.querySelector('.pswp--open') !== null");
+        $page->wait(0.5);
+        expect($page->script("document.querySelectorAll('.pswp').length"))->toBe(1);
+
+        $page->keys('.pswp', 'Escape');
+        waitUntil($page, "document.querySelector('.pswp') === null");
+        $page->script($tap);
+        waitUntil($page, "document.querySelector('.pswp--open') !== null");
+    });
+
     describe('on a phone', function () {
         // A row at every width, which is why the media query that turned the column into one could go.
         it('makes the strip a row the page does not scroll sideways for', function () {
