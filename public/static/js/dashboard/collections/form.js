@@ -4,7 +4,7 @@ import { Notify } from "../../core/notify.js";
 import { PhotoPicker } from "../../core/photo-picker.js";
 import { escapeHtml, icon } from "../../core/html.js";
 import { formDialog, modal } from "../../core/modal.js";
-import { nameTaken } from "../errors.js";
+import { nameTaken } from "../format.js";
 import { picked, wirePicks } from "../picks.js";
 
 function markup(collection) {
@@ -14,7 +14,7 @@ function markup(collection) {
         <div class="col-md">
           <div class="mb-3">
             <label class="form-label fs-7" for="cof-name">Nome</label>
-            <input class="form-control" id="cof-name" name="name" required
+            <input class="form-control" id="cof-name" name="name" required maxlength="180"
                    value="${escapeHtml(collection?.name ?? "")}" placeholder="Filigrana">
           </div>
 
@@ -124,7 +124,7 @@ export function openCollectionForm({ modalId, collection = null, colorSets, afte
                       fallback: "Não foi possível guardar." }
                 );
             } catch (error) {
-                throw new Error(nameTaken(error, "uma coleção"));
+                throw nameTaken(error, "uma coleção");
             }
 
             await request(API.collections.colorSets(saved.id), {

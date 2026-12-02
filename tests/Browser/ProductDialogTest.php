@@ -714,3 +714,30 @@ it('runs a busy button\'s work once, however often Enter or Space reach it', fun
 
     expect($runs)->toBe(1);
 });
+
+describe('the owner hears why a save failed', function () {
+    it('says a piece by that name exists', function () {
+        makeProduct('Caixa Redonda');
+        $page = productDialogVisit();
+        productDialogToColourStep($page);
+        $page->click('#newProductModal [data-step-next]');
+
+        productDialogWaitFor($page, "document.querySelector('#toasts')?.innerText.includes('Já existe uma peça com esse nome.')");
+    });
+
+    it('gives the server\'s reason for a photograph it refuses', function () {
+        // A .gif passes the browser's image/* check; only the server knows it can't keep it.
+        makeColorSet('Branco e Dourado', [makeColor('Branco', '#FFFFFF')['id']]);
+        $page = productDialogOpenColours();
+        productDialogShown($page, 'editProductModal');
+
+        $encoding = mb_internal_encoding();
+        mb_internal_encoding('8bit');
+        try {
+            productDialogPutPhoto($page, '#editProductModal [data-variant-block]', 'caixa.gif');
+            productDialogWaitFor($page, "document.querySelector('#toasts')?.innerText.includes('Formato não suportado')");
+        } finally {
+            mb_internal_encoding($encoding);
+        }
+    });
+});

@@ -30,7 +30,7 @@
             <form id="material-form">
                 <label class="form-label" for="material-name">Novo material</label>
                 <div class="d-flex gap-2">
-                    <input class="form-control" id="material-name" required placeholder="Cortiça">
+                    <input class="form-control" id="material-name" required maxlength="180" placeholder="Cortiça">
                     <button class="btn btn-secondary" type="submit">Adicionar</button>
                 </div>
             </form>

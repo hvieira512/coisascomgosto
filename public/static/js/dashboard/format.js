@@ -2,6 +2,12 @@ import { escapeHtml, icon } from "../core/html.js";
 
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
+/** The same error, so the fields it names can still be marked. */
+export function nameTaken(error, what) {
+    if (error.status === 409) error.message = `Já existe ${what} com esse nome.`;
+    return error;
+}
+
 /** "N peças", or a quiet pill when there are none. */
 export const piecesCell = (pieces) => pieces
     ? plural(pieces, "peça", "peças")

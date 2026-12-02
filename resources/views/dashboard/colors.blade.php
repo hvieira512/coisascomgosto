@@ -40,7 +40,7 @@
                 <div class="d-flex gap-2 mb-2">
                     <input class="dash-swatch-input" type="color" id="color-hex" value="#4472C4"
                            aria-label="Escolher a cor">
-                    <input class="form-control" id="color-name" required placeholder="Nome">
+                    <input class="form-control" id="color-name" required maxlength="180" placeholder="Nome">
                 </div>
                 <button class="btn btn-secondary w-100" type="submit">Adicionar cor</button>
             </form>

@@ -2,9 +2,8 @@ import { API, request } from "../../core/api.js";
 import { ColorSet } from "../../core/color-set.js";
 import { confirmDialog, formDialog, modal } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
-import { nameTaken } from "../errors.js";
 import { picked, pickChip, wirePicks } from "../picks.js";
-import { piecesCell, plural, rowMenu } from "../format.js";
+import { nameTaken, piecesCell, plural, rowMenu } from "../format.js";
 
 export function setRow(set, pieces) {
     const collections = (set.collections ?? []).map((c) => escapeHtml(c.name)).join(" · ");
@@ -31,7 +30,7 @@ function setForm(set, colors, collections) {
     <form id="set-form" data-set-id="${set?.id ?? ""}">
       <div class="mb-3">
         <label class="form-label" for="sf-name">Nome</label>
-        <input class="form-control" id="sf-name" name="name" required
+        <input class="form-control" id="sf-name" name="name" required maxlength="180"
                value="${escapeHtml(set?.name ?? "")}" placeholder="Branco e Dourado">
       </div>
 
@@ -124,7 +123,7 @@ export function openSetForm({ modalId, set = null, colors, collections, after })
                                      { method: id ? "PUT" : "POST", body: payload,
                                        fallback: "Não foi possível guardar." });
             } catch (error) {
-                throw new Error(nameTaken(error, "um conjunto"));
+                throw nameTaken(error, "um conjunto");
             }
         },
         success: set ? "Conjunto actualizado." : "Conjunto criado.",
