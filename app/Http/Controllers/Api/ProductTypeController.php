@@ -31,7 +31,6 @@ class ProductTypeController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $this->payload($request, self::RULES);
-        $this->rejectTaken($data['name']);
 
         $type = ProductType::create($data);
 
@@ -47,7 +46,6 @@ class ProductTypeController extends Controller
     {
         $data = $this->payload($request, self::RULES);
         $type = $this->find($productType);
-        $this->rejectTaken($data['name'], $type->id);
 
         $type->update([
             'name' => $data['name'],
@@ -81,10 +79,5 @@ class ProductTypeController extends Controller
         ProductType::attachCovers([$type]);
 
         return $type;
-    }
-
-    private function rejectTaken(string $name, ?int $except = null): void
-    {
-        $this->rejectTakenName(ProductType::class, 'Product type', $name, $except, "The product type '{$name}' already exists.");
     }
 }

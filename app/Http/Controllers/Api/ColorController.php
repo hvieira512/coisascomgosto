@@ -22,7 +22,6 @@ class ColorController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $this->payload($request, self::RULES);
-        $this->rejectTakenName(Color::class, 'Colour', $data['name']);
 
         return (new ColorResource(Color::create($data)))->response()->setStatusCode(201);
     }
@@ -36,7 +35,6 @@ class ColorController extends Controller
     {
         $data = $this->payload($request, self::RULES);
         $row = $this->findOr404(Color::class, $color, 'Colour');
-        $this->rejectTakenName(Color::class, 'Colour', $data['name'], $row->id);
 
         $row->update(['name' => $data['name'], 'hex' => $data['hex'] ?? null]);
 

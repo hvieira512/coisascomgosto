@@ -42,7 +42,6 @@ class ColorSetController extends Controller
     {
         $data = $this->payload($request, self::RULES);
         $this->checkReferences($data);
-        $this->rejectTaken($data['name']);
 
         $set = DB::transaction(function () use ($data) {
             $set = ColorSet::create(['name' => $data['name']]);
@@ -66,7 +65,6 @@ class ColorSetController extends Controller
         $data = $this->payload($request, self::RULES);
         $set = $this->find($colorSet);
         $this->checkReferences($data);
-        $this->rejectTaken($data['name'], $set->id);
 
         DB::transaction(function () use ($set, $data) {
             $set->update(['name' => $data['name']]);
@@ -90,11 +88,6 @@ class ColorSetController extends Controller
     {
         $this->rejectUnknownIds(Collection::class, $data['collection_ids'] ?? [], 'collection');
         $this->rejectUnknownIds(Color::class, $data['color_ids'], 'colour');
-    }
-
-    private function rejectTaken(string $name, ?int $except = null): void
-    {
-        $this->rejectTakenName(ColorSet::class, 'Colour set', $name, $except, "The colour set '{$name}' already exists.");
     }
 
     private function find(int $id): ColorSet
