@@ -4,6 +4,7 @@ use App\Models\ProductImage;
 use App\Support\Uploads;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 
@@ -315,6 +316,45 @@ describe('the sweep is the only thing that deletes', function () {
 
         $this->artisan('app:sweep', ['--days' => 0])->expectsOutputToContain('Rows purged: 1.')->assertSuccessful();
         expect(uploadsPathOf($made['url']))->not->toBeFile();
+    });
+
+    // A cascade leaves no deleted_at behind, and the file's mtime is its upload
+    // date: the thirty days count from the first sweep that finds it unused.
+    it('keeps a photograph of a deleted piece for thirty days from the deletion', function () {
+        $product = uploadsProduct();
+        $made = uploadsPost($product)->json();
+        uploadsAge($made['url'], 400);
+        $this->deleteJson("/api/products/{$product['id']}")->assertOk();
+
+        $this->artisan('app:sweep')->expectsOutputToContain('Files removed: 0.')->assertSuccessful();
+        $this->travel(29)->days();
+        $this->artisan('app:sweep')->expectsOutputToContain('Files removed: 0.')->assertSuccessful();
+        expect(uploadsPathOf($made['url']))->toBeFile();
+
+        $this->travel(2)->days();
+        $this->artisan('app:sweep')->expectsOutputToContain('Files removed: 1.')->assertSuccessful();
+        expect(uploadsPathOf($made['url']))->not->toBeFile()
+            ->and(DB::table('unreferenced_files')->count())->toBe(0);
+    });
+
+    // Restoring a deleted piece from the backup must not find its clock running.
+    it('forgets the mark of a file that is used again', function () {
+        $path = uploadsOrphan(400);
+        $this->artisan('app:sweep')->assertSuccessful();
+
+        $product = uploadsProduct();
+        ProductImage::create(['product_id' => $product['id'], 'variant_id' => $product['variant_id'], 'url' => '/'.Uploads::PRODUCTS.'/'.basename($path)]);
+        $this->artisan('app:sweep')->assertSuccessful();
+
+        expect(DB::table('unreferenced_files')->count())->toBe(0);
+    });
+
+    it('marks nothing on a dry run', function () {
+        uploadsOrphan(400);
+
+        $this->artisan('app:sweep', ['--dry-run' => true])->expectsOutputToContain('0 file(s) would go')->assertSuccessful();
+
+        expect(DB::table('unreferenced_files')->count())->toBe(0);
     });
 
     // The sweep only looks inside the two upload folders, so files placed by

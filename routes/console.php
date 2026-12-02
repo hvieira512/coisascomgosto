@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Validator;
  * The only thing in the project that deletes a photograph. Removing one in the
  * dashboard marks its row; deleting a piece or a colour removes rows and leaves
  * the files, because the owners' only copy of a photograph may be the one they
- * uploaded. It also prunes the event log, which otherwise grows forever. Run it
+ * uploaded. A file goes once it has been unused for --days. It also prunes the event log, which otherwise grows forever. Run it
  * by hand, or from cron; nothing calls it automatically.
  */
 Artisan::command('app:sweep {--days=30 : How long a file must have been unreferenced} {--dry-run : List what would go, delete nothing}', function () {
@@ -33,7 +33,20 @@ Artisan::command('app:sweep {--days=30 : How long a file must have been unrefere
         ->merge(DB::table('collections')->whereNotNull('image_url')->pluck('image_url'))
         ->all();
 
-    $removed = Uploads::sweep($referenced, $days, $dryRun);
+    // A cascade drops photograph rows without marking them, and a file's mtime
+    // is its upload date, so the grace counts from the first sweep that finds a
+    // file unused. A file used again loses its mark.
+    $unused = Uploads::sweep($referenced, 0, dryRun: true);
+    if (! $dryRun) {
+        DB::table('unreferenced_files')->whereNotIn('url', $unused)->delete();
+        DB::table('unreferenced_files')->insertOrIgnore(array_map(fn ($url) => ['url' => $url, 'since' => now()], $unused));
+    }
+    $expired = DB::table('unreferenced_files')->where('since', '<=', now()->subDays($days))->pluck('url')->all();
+
+    $removed = Uploads::sweep([...$referenced, ...array_diff($unused, $expired)], $days, $dryRun);
+    if (! $dryRun) {
+        DB::table('unreferenced_files')->whereIn('url', $removed)->delete();
+    }
 
     foreach ($removed as $url) {
         $this->line(($dryRun ? 'would remove ' : 'removed ').$url);
