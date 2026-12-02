@@ -1016,49 +1016,116 @@ h3 {
     }
 }
 
-/* An upcoming event: its days in a navy block, then what and where. */
-.event-card {
-    padding: 1rem;
+/* The events: one record. The tradition with the most editions leads in
+   its own card with every year since it began; the rest follow as cards. */
+.events-header {
+    margin-bottom: 1.25rem;
 }
 
-.event-date {
-    display: inline-flex;
-    align-items: baseline;
-    gap: .625rem;
-    align-self: flex-start;
-    margin-bottom: .875rem;
-    padding: .625rem .875rem;
-    border-radius: var(--radius-control);
-    background: var(--ccg-primary);
-    color: #FFFFFF;
+.events-featured {
+    position: relative;
+    margin-bottom: 1rem;
+    padding: 1.25rem;
+    border-radius: 24px;
 }
 
-.event-days {
-    font-size: 1.75rem;
-    line-height: 1.143;
-    font-weight: 700;
-    letter-spacing: -.02em;
+.events-featured-head {
+    display: flex;
+    flex-direction: column;
+    gap: .875rem;
+    margin-bottom: 1.25rem;
 }
 
-.event-month {
+/* Clear of the filigree heart in the top corner. */
+.events-featured-title {
+    padding-right: 3rem;
+}
+
+.events-recurs {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    margin-bottom: .5rem;
+    font-size: .8125rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--ccg-accent);
+}
+
+.events-featured-name {
+    margin-bottom: .375rem;
+    font-size: 1.25rem;
+    line-height: 1.3;
+}
+
+.events-count {
+    margin: 0;
     font-size: .875rem;
     line-height: 1.43;
     font-weight: 500;
+    color: var(--ccg-ink-muted);
+}
+
+.events-count-number {
+    display: block;
+    font-size: 2.5rem;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    color: var(--ccg-heading);
+}
+
+.events-missed {
+    margin: .75rem 0 0;
+    font-size: .8125rem;
+    line-height: 1.4;
+    color: var(--ccg-ink-muted);
+}
+
+.events-heart {
+    position: absolute;
+    top: .875rem;
+    right: 1rem;
+    width: 48px;
+    height: 48px;
+    overflow: visible;
+    opacity: .4;
+    rotate: 14deg;
+    pointer-events: none;
+}
+
+.event-card {
+    gap: .75rem;
+    padding: 1.125rem;
+    border-radius: 20px;
+}
+
+.event-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.event-card-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .event-name {
-    font-size: 1.125rem;
-    line-height: 1.33;
-    margin-bottom: .5rem;
+    margin-bottom: .125rem;
+    font-size: 1rem;
+    line-height: 1.375;
 }
 
+.events-featured-name a,
 .event-name a {
     color: var(--ccg-heading);
-    text-decoration: underline;
     text-decoration-color: #B9C6DE;
     text-underline-offset: 4px;
 }
 
+.events-featured-name a:hover,
 .event-name a:hover {
     text-decoration-color: currentColor;
 }
@@ -1067,87 +1134,147 @@ h3 {
     display: flex;
     align-items: center;
     gap: .375rem;
-    margin-bottom: .5rem;
     font-size: .875rem;
     line-height: 1.43;
     font-weight: 500;
     color: var(--ccg-ink-muted);
 }
 
-@media (min-width: 992px) {
-    .event-card {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        gap: 1.75rem;
-        align-items: start;
-        padding: 1.75rem;
-    }
-
-    .event-date {
-        flex-direction: column;
-        align-items: center;
-        gap: .125rem;
-        width: 120px;
-        margin: 0;
-        padding: 1.125rem 0 1rem;
-        border-radius: var(--radius-card);
-        text-align: center;
-    }
-
-    .event-days {
-        font-size: 2.5rem;
-        line-height: 1.15;
-    }
-
-    .event-name {
-        font-size: 1.25rem;
-        line-height: 1.3;
-    }
+.event-times {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: .3125rem;
+    padding: .1875rem .5625rem;
+    border-radius: 999px;
+    background: var(--ccg-calm);
+    color: var(--ccg-heading);
+    font-size: .75rem;
+    line-height: 1.5;
+    font-weight: 600;
 }
 
-/* Past events: a quiet list, one ruled row each. */
-.past-event {
-    padding: 1rem 0;
-    border-bottom: 1px solid var(--ccg-line);
+.event-years {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
 }
 
-.past-event:first-child {
-    padding-top: 0;
-}
-
-.past-event-date {
-    margin-bottom: .25rem;
+.event-year {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 .75rem;
+    border: 1.5px solid var(--ccg-calm-hover);
+    border-radius: 999px;
+    background: var(--ccg-surface);
+    color: var(--ccg-heading);
     font-size: .875rem;
-    font-weight: 500;
+    font-weight: 600;
+}
+
+.event-year-latest {
+    border-color: var(--ccg-primary);
+    background: var(--ccg-primary);
+    color: #FFFFFF;
+}
+
+.event-year-missed {
+    border-style: dashed;
+    color: var(--ccg-ink-muted);
+}
+
+.event-tag {
+    font-size: .75rem;
+    line-height: 1.5;
+    font-weight: 600;
     color: var(--ccg-accent);
 }
 
-.past-event-name {
-    margin-bottom: .125rem;
-    font-size: 1rem;
-    line-height: 1.5;
+.event-tag-running {
+    color: var(--ccg-success-ink);
 }
 
-.past-event-name a {
-    color: var(--ccg-heading);
-    text-decoration-color: #B9C6DE;
-    text-underline-offset: 4px;
+.events-more {
+    margin-top: 1rem;
 }
 
-.past-event-name a:hover {
-    text-decoration-color: currentColor;
+.events-more summary {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: 1rem;
+    list-style: none;
+}
+
+.events-more summary::-webkit-details-marker {
+    display: none;
+}
+
+.events-more[open] summary .icon {
+    rotate: 180deg;
 }
 
 @media (min-width: 768px) {
-    .past-event {
-        display: grid;
-        grid-template-columns: 13rem 1fr;
-        gap: 1.5rem;
+    .events-more summary {
+        width: fit-content;
+        margin-inline: auto;
+    }
+}
+
+@media (min-width: 992px) {
+    .events-header {
+        margin-bottom: 2rem;
     }
 
-    .past-event-date {
-        margin: 0;
-        line-height: 1.5rem;
+    .events-featured {
+        margin-bottom: 1.25rem;
+        padding: 2rem 2.25rem;
+    }
+
+    .events-featured-head {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 2rem;
+    }
+
+    .events-featured-title {
+        padding-right: 0;
+    }
+
+    .events-featured-name {
+        font-size: 1.625rem;
+        line-height: 1.23;
+        letter-spacing: -.01em;
+    }
+
+    .events-count {
+        flex: none;
+        text-align: right;
+    }
+
+    .events-count-number {
+        font-size: 3.5rem;
+    }
+
+    .events-heart {
+        top: auto;
+        bottom: 1.5rem;
+        right: 2.5rem;
+        width: 80px;
+        height: 80px;
+    }
+
+    .event-card {
+        padding: 1.375rem;
+    }
+
+    .event-name {
+        font-size: 1.0625rem;
     }
 }
 
