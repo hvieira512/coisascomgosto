@@ -741,3 +741,21 @@ describe('the owner hears why a save failed', function () {
         }
     });
 });
+
+it('keeps the filters in the address, so a reload keeps them', function () {
+    $type = makeProductType('Moldura');
+    makeProduct('Caixa Redonda');
+    $page = productDialogVisit();
+
+    $page->select('#filter-type', 'Moldura');
+    $page->select('#filter-photos', 'none');
+    productDialogWaitFor($page, "location.search.includes('fotos=none')");
+    expect(productDialogJs($page, 'location.search'))->toBe("?tipo={$type['id']}&fotos=none");
+
+    $page->script('() => location.reload()');
+    productDialogWaitFor($page, "document.getElementById('filter-photos').value === 'none'");
+    expect($page->value('#filter-type'))->toBe((string) $type['id']);
+
+    $page->click('#filter-clear');
+    expect(productDialogJs($page, 'location.search'))->toBe('');
+});
