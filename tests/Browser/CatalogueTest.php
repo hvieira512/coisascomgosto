@@ -307,6 +307,13 @@ describe('old links', function () {
             ->and($page->script("document.getElementById('result-count').textContent"))->toBe('3 peças');
     });
 
+    it('drops an id that is not a number rather than showing a chip that filters nothing', function () {
+        $page = catalogueOpen("/products?type_id=abc&material_id={$this->ids['cloth']['id']}");
+        catalogueWaitFor($page, 1);
+
+        expect(catalogueChips($page))->toBe(['Material Tecido']);
+    });
+
     it('ignores the old all=1', function () {
         $page = catalogueOpen('/products?all=1');
         catalogueWaitFor($page, 4);
