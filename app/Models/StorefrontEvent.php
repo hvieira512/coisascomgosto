@@ -19,7 +19,7 @@ class StorefrontEvent extends Model
 
     public const TERM_MAX = 120;
 
-    protected $fillable = ['kind', 'product_id', 'variant_id', 'size_id', 'facet', 'facet_label', 'term', 'results'];
+    protected $fillable = ['kind', 'product_id', 'product_name', 'variant_id', 'size_id', 'facet', 'facet_label', 'term', 'results'];
 
     // The figures the dashboard shows, in its order. Shared by the totals and the
     // daily series behind each, so a new figure is added once.
@@ -27,7 +27,7 @@ class StorefrontEvent extends Model
 
     private const FIGURES = "SUM(kind = 'visit') AS visits, SUM(kind = 'view') AS views, "
         ."SUM(kind = 'enquiry') AS enquiries, SUM(kind = 'search') AS searches, "
-        ."COUNT(DISTINCT CASE WHEN kind = 'view' THEN product_id END) AS pieces";
+        ."COUNT(DISTINCT CASE WHEN kind = 'view' THEN COALESCE(product_id, product_name) END) AS pieces";
 
     public static function tidy(string $text): string
     {
@@ -53,14 +53,22 @@ class StorefrontEvent extends Model
             'totals' => self::totals($days, 0),
             'daily' => self::daily($days),
             'previous' => self::totals($days, $days),
+            // A piece is counted by its id while it exists, under its current
+            // name; a deleted one by the name it had, and marked removed.
             'top_products' => self::window($days)
-                ->join('products as p', 'p.id', '=', 'e.product_id')
+                ->leftJoin('products as p', 'p.id', '=', 'e.product_id')
                 ->whereIn('e.kind', ['view', 'enquiry'])
-                ->groupBy('p.id', 'p.name')
-                ->selectRaw("p.id, p.name, SUM(e.kind = 'view') AS views, SUM(e.kind = 'enquiry') AS enquiries")
-                ->orderByDesc('views')->orderByDesc('enquiries')->orderBy('p.name')
+                ->groupBy('e.product_id', 'removed_name')
+                ->selectRaw("e.product_id AS id, IF(e.product_id IS NULL, e.product_name, NULL) AS removed_name, MAX(p.name) AS name, SUM(e.kind = 'view') AS views, SUM(e.kind = 'enquiry') AS enquiries")
+                ->orderByDesc('views')->orderByDesc('enquiries')->orderByRaw('COALESCE(name, removed_name)')
                 ->limit($top)->get()
-                ->map(fn ($r) => ['id' => $r->id, 'name' => $r->name, 'views' => (int) $r->views, 'enquiries' => (int) $r->enquiries])
+                ->map(fn ($r) => [
+                    'id' => $r->id,
+                    'name' => $r->name ?? $r->removed_name,
+                    'removed' => $r->id === null,
+                    'views' => (int) $r->views,
+                    'enquiries' => (int) $r->enquiries,
+                ])
                 ->all(),
             // Which colourways get asked about: the answer to "what next".
             'top_color_sets' => self::window($days)

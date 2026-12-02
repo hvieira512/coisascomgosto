@@ -39,7 +39,7 @@ function analyticsRepositoryRows(): array
 describe('the privacy promise is in the schema', function () {
     it('has no column that could hold an identifier', function () {
         expect(Schema::getColumnListing('storefront_events'))->toEqualCanonicalizing([
-            'id', 'kind', 'product_id', 'variant_id', 'size_id',
+            'id', 'kind', 'product_id', 'product_name', 'variant_id', 'size_id',
             'facet', 'facet_label', 'term', 'results', 'created_at',
         ]);
     });
@@ -97,14 +97,15 @@ describe('the search term', function () {
 });
 
 describe('when the catalogue changes', function () {
-    // A view count for a piece that no longer exists answers nothing.
-    it('takes the history with a deleted piece', function () {
+    // The views happened; cleaning up old pieces must not rewrite the past.
+    it('keeps the history of a deleted piece, with its name', function () {
         $piece = analyticsRepositoryPiece();
         analyticsRepositoryRecord(['kind' => 'view', 'product_id' => $piece['product_id']]);
 
         DB::table('products')->where('id', $piece['product_id'])->delete();
 
-        expect(analyticsRepositoryRows())->toBe([]);
+        [$row] = analyticsRepositoryRows();
+        expect($row['product_id'])->toBeNull()->and($row['product_name'])->toBe('Caixa Redonda');
     });
 
     // The question was asked, and it still counts for the piece.

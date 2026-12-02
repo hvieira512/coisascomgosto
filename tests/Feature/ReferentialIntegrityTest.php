@@ -27,9 +27,9 @@ const REFERENTIAL_EXPECTED_RULES = [
     'product_sizes.size_id' => 'CASCADE',
     'product_materials.product_id' => 'CASCADE',
     'product_materials.material_id' => 'CASCADE',
-    // A view count for a deleted piece answers nothing; a deleted colour or size
-    // does not take the enquiry, which still counts for the piece.
-    'storefront_events.product_id' => 'CASCADE',
+    // Deleting a piece, a colour or a size does not take the views and
+    // enquiries with it: they still happened.
+    'storefront_events.product_id' => 'SET NULL',
     'storefront_events.variant_id' => 'SET NULL',
     'storefront_events.size_id' => 'SET NULL',
 ];
