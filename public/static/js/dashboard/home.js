@@ -59,12 +59,6 @@ const FIGURES = [
     ["searches", "Procuras"],
 ];
 
-const DEFINITIONS = [
-    ["Visita", "Alguém a abrir a loja. Conta uma vez por visita."],
-    ["Abertura", "A página de uma peça. Também uma vez por visita."],
-    ["Pedido", "Um clique em «Pedir informações»."],
-];
-
 function renderTotals({ totals, previous, daily, window: win }, days) {
     const hasHistory = Boolean(win.counting_since);
     const since = hasHistory
@@ -72,17 +66,11 @@ function renderTotals({ totals, previous, daily, window: win }, days) {
         : "";
     document.getElementById("window-line").textContent = `Últimos ${days} dias${since}`;
 
-    const cards = FIGURES.map(([key, label]) =>
+    document.getElementById("totals").innerHTML = FIGURES.map(([key, label]) =>
         figure(key, label, totals[key], previous[key], { hasHistory, series: daily[key] })
     ).join("");
-
-    document.getElementById("totals").innerHTML = `
-      <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-2">${cards}</div>
-      ${hasHistory
-          ? `<dl class="dash-defs row row-cols-1 row-cols-md-3 g-2 mb-0">${DEFINITIONS.map(([term, text]) => `
-               <div class="col"><dt>${term}</dt><dd>${text}</dd></div>`).join("")}</dl>`
-          : `<p class="dash-defs mb-0 text-body-secondary">Ainda não há nada registado. A contagem
-               começa quando alguém visitar a loja.</p>`}`;
+    document.getElementById("totals-defs").hidden = !hasHistory;
+    document.getElementById("totals-none").hidden = hasHistory;
 }
 
 const quiet = (text, name = "message-circle") => `

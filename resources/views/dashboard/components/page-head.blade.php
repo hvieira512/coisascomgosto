@@ -1,10 +1,11 @@
-{{-- With $countId the line under the title is the page script's to fill; with $buttonId the head carries the page's one action. --}}
+{{-- With $countId the line under the title is the page script's to fill, holding $subtitle until then
+     so it starts near its final height; with $buttonId the head carries the page's one action. --}}
 <header class="dash-head">
     <div class="dash-head-text">
         <p class="eyebrow d-none d-lg-block mb-1">{{ $eyebrow }}</p>
         <h1 class="dash-title">{{ $title }}</h1>
         @isset($countId)
-        <p class="dash-head-line" id="{{ $countId }}" aria-live="polite">&nbsp;</p>
+        <p class="dash-head-line" id="{{ $countId }}" aria-live="polite">{{ $subtitle ?? "\u{00A0}" }}</p>
         @elseif (! empty($subtitle))
         <p class="dash-head-line">{{ $subtitle }}</p>
         @endisset

@@ -203,6 +203,12 @@
     font-size: .875rem;
 }
 
+/* A count the script fills may carry a pill ("3 sem capa"); its height is held
+   from the first paint so the page under it does not jump when it comes. */
+.dash-head-line[aria-live] {
+    min-height: 1.75rem;
+}
+
 .dash-head-action {
     min-height: 44px;
     --bs-btn-padding-x: 1.125rem;

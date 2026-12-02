@@ -4,7 +4,8 @@
 
 @section('content')
 @include('dashboard.components.page-head', ['eyebrow' => 'Catálogo', 'title' => 'Cores e conjuntos',
-    'countId' => 'set-count', 'buttonId' => 'new-set', 'buttonLabel' => 'Novo conjunto'])
+    'countId' => 'set-count', 'buttonId' => 'new-set', 'buttonLabel' => 'Novo conjunto',
+    'subtitle' => 'Um conjunto é a combinação em que uma peça se faz.'])
 
 <div class="row g-4">
     <div class="col-xl-8">
