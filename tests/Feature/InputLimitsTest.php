@@ -16,7 +16,7 @@ it('refuses text longer than its column with 400', function (string $uri, array 
     'size name' => ['/api/sizes/', ['name' => str_repeat('a', 41)]],
     'collection name' => ['/api/collections/', ['name' => str_repeat('a', 121)]],
     'type icon' => ['/api/product-types/', ['name' => 'Caixa', 'icon' => str_repeat('a', 61)]],
-    'colour set name' => ['/api/color-sets/', ['name' => str_repeat('a', 121), 'color_ids' => []]],
+    'colour set name' => fn () => ['/api/color-sets/', ['name' => str_repeat('a', 121), 'color_ids' => [makeColor()['id']]]],
     'event location' => ['/api/events/', ['name' => 'Feira', 'starts_on' => '2026-01-01', 'location' => str_repeat('a', 181)]],
 ]);
 
@@ -86,7 +86,7 @@ describe('malformed input', function () {
         'size' => ['/api/sizes/', ['name' => ' ']],
         'collection' => ['/api/collections/', ['name' => ' ']],
         'type' => ['/api/product-types/', ['name' => ' ']],
-        'colour set' => ['/api/color-sets/', ['name' => ' ', 'color_ids' => []]],
+        'colour set' => fn () => ['/api/color-sets/', ['name' => ' ', 'color_ids' => [makeColor()['id']]]],
         'event' => ['/api/events/', ['name' => ' ', 'starts_on' => '2026-01-01']],
         'event date' => ['/api/events/', ['name' => 'Feira', 'starts_on' => '']],
     ]);
@@ -95,7 +95,7 @@ describe('malformed input', function () {
         $this->postJson($uri, $payload)->assertStatus(400);
     })->with([
         'colour ids' => ['/api/color-sets/', ['name' => 'Azul e branco', 'color_ids' => '']],
-        'collection ids' => ['/api/color-sets/', ['name' => 'Azul e branco', 'color_ids' => [], 'collection_ids' => ' ']],
+        'collection ids' => fn () => ['/api/color-sets/', ['name' => 'Azul e branco', 'color_ids' => [makeColor()['id']], 'collection_ids' => ' ']],
         'size position' => ['/api/sizes/', ['name' => 'XL', 'position' => '']],
         'event end' => ['/api/events/', ['name' => 'Feira', 'starts_on' => '2026-01-01', 'ends_on' => '']],
     ]);
@@ -108,6 +108,11 @@ describe('malformed input', function () {
         'collection' => ['/api/collections/', ['name' => 'Filigrana']],
         'event' => ['/api/events/', ['name' => 'Feira', 'starts_on' => '2026-01-01']],
     ]);
+
+    it('refuses a colour set with no colours', function () {
+        $this->postJson('/api/color-sets/', ['name' => 'Nenhuma', 'color_ids' => []])
+            ->assertStatus(400)->assertJsonValidationErrors('color_ids');
+    });
 
     it('refuses an event that ends before it starts', function () {
         $this->postJson('/api/events/', ['name' => 'Feira', 'starts_on' => '2026-12-10', 'ends_on' => '2026-12-01'])
