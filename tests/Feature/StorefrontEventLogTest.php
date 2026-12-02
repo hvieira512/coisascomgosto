@@ -169,7 +169,7 @@ describe('pieces added', function () {
     });
 });
 
-// A table that only ever grew: the sweep keeps a year plus the window before it.
+// A table that only ever grew: pruning keeps a year plus the window before it.
 describe('pruning', function () {
     it('drops events older than 400 days and keeps the rest', function () {
         DB::table('storefront_events')->insert([
@@ -177,15 +177,16 @@ describe('pruning', function () {
             ['kind' => 'visit', 'created_at' => DB::raw('NOW() - INTERVAL 399 DAY')],
         ]);
 
-        $this->artisan('app:sweep')->expectsOutputToContain('Events pruned: 1.')->assertSuccessful();
+        $this->artisan('app:prune-events')->expectsOutputToContain('Events pruned: 1.')->assertSuccessful();
 
         expect(DB::table('storefront_events')->count())->toBe(1);
     });
 
-    it('prunes nothing on a dry run', function () {
+    // So cron can prune events without also sweeping photographs, and the other way round.
+    it('is not part of the photograph sweep', function () {
         DB::table('storefront_events')->insert(['kind' => 'visit', 'created_at' => DB::raw('NOW() - INTERVAL 401 DAY')]);
 
-        $this->artisan('app:sweep', ['--dry-run' => true])->assertSuccessful();
+        $this->artisan('app:sweep')->assertSuccessful();
 
         expect(DB::table('storefront_events')->count())->toBe(1);
     });
