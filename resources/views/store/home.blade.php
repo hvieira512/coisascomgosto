@@ -146,7 +146,7 @@
     </ol>
 </section>
 
-@if ($upcoming->isNotEmpty() || $past->isNotEmpty())
+@if ($featured || $series->isNotEmpty())
 @include('store.components.events')
 @endif
 

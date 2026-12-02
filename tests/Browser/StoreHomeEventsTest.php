@@ -4,12 +4,22 @@ use App\Models\Event;
 use Illuminate\Support\Carbon;
 
 /*
- * The landing page's events: what is still to come as highlighted cards under
- * "Próximos eventos", what is over as a quiet list under "Onde já estivemos".
+ * The landing page's events: one record, the tradition with the most editions
+ * in its own card, six more cards and the rest behind a native disclosure.
  */
 
 beforeEach(function () {
-    $this->travelTo(Carbon::parse('2026-08-15 12:00', 'Europe/Lisbon'));
+    $this->travelTo(Carbon::parse('2026-12-02 12:00', 'Europe/Lisbon'));
+
+    foreach ([2016 => 'XIV', 2017 => 'XV', 2018 => 'XVI', 2019 => 'XVII', 2021 => 'XIX', 2022 => 'XX',
+        2023 => 'XXI', 2024 => 'XXII', 2025 => 'XXIII', 2026 => 'XXIV'] as $year => $numeral) {
+        Event::create(['name' => "{$numeral} Exposição/Feira de Artesanato da Romaria d'Agonia",
+            'location' => 'Jardim Público, Viana do Castelo', 'starts_on' => "{$year}-08-07", 'ends_on' => "{$year}-08-23"]);
+    }
+    foreach (range(1, 8) as $month) {
+        Event::create(['name' => "Mostra de Artesanato de Arcos de Valdevez, edição de {$month}",
+            'location' => 'Praça Municipal, Arcos de Valdevez', 'starts_on' => sprintf('2025-%02d-01', $month)]);
+    }
 });
 
 function storeHomeEvents(int $width = 1440)
@@ -17,39 +27,27 @@ function storeHomeEvents(int $width = 1440)
     return visit('/#events')->resize($width, 900);
 }
 
-it('draws upcoming events as cards with a navy date tile, the running one marked', function () {
-    Event::create(['name' => 'Feira de Artesanato', 'starts_on' => '2026-08-07', 'ends_on' => '2026-08-23', 'location' => 'Viana do Castelo']);
-    Event::create(['name' => 'Mercado de Natal', 'starts_on' => '2026-12-05']);
+const STORE_EVENT_CARDS_SHOWN = "[...document.querySelectorAll('#events .event-card')].filter((card) => card.checkVisibility()).length";
 
+it('keeps the older events behind «Ver mais» until it is opened', function () {
     $page = storeHomeEvents();
 
-    $page->assertSeeIn('#events-upcoming h2', 'Próximos eventos')
-        ->assertSeeIn('#events-upcoming .event-card >> nth=0', 'A decorrer')
-        ->assertDontSeeIn('#events-upcoming .event-card >> nth=1', 'A decorrer')
-        ->assertMissing('#events-past');
-    expect($page->script("[...document.querySelectorAll('#events-upcoming .event-date')].map(e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color])"))
-        ->toBe(array_fill(0, 2, ['rgb(31, 56, 100)', 'rgb(255, 255, 255)']));
+    $page->assertSeeIn('#events .events-featured', '10')
+        ->assertSeeIn('#events summary', 'Ver mais 2 eventos');
+    expect($page->script(STORE_EVENT_CARDS_SHOWN))->toBe(6);
+
+    $page->click('#events summary');
+
+    expect($page->script(STORE_EVENT_CARDS_SHOWN))->toBe(8)
+        ->and($page->script("document.querySelector('#events details').open"))->toBeTrue();
     $page->assertNoJavaScriptErrors();
 });
 
-it('lists past events after the upcoming ones, as rows without a date tile', function () {
-    Event::create(['name' => 'Mercado de Natal', 'starts_on' => '2026-12-05']);
-    Event::create(['name' => 'Mostra de Inverno', 'starts_on' => '2026-01-10', 'location' => 'Ponte de Lima']);
+it('fits a phone, closed and open', function (int $width) {
+    $page = storeHomeEvents($width);
+    $overflows = 'document.documentElement.scrollWidth > window.innerWidth';
 
-    $page = storeHomeEvents();
-
-    $page->assertSeeIn('#events-past h2', 'Onde já estivemos')
-        ->assertSeeIn('#events-past .past-event', 'Mostra de Inverno')
-        ->assertSeeIn('#events-past .past-event', '10 de Janeiro de 2026');
-    expect($page->script("document.querySelector('#events-upcoming').compareDocumentPosition(document.querySelector('#events-past')) & Node.DOCUMENT_POSITION_FOLLOWING"))->toBeTruthy()
-        ->and($page->script("document.querySelectorAll('#events-past .event-date').length"))->toBe(0);
-});
-
-it('fits a phone', function () {
-    Event::create(['name' => 'Feira de Artesanato', 'starts_on' => '2026-08-07', 'ends_on' => '2026-08-23']);
-    Event::create(['name' => 'Mostra de Inverno', 'starts_on' => '2026-01-10']);
-
-    $page = storeHomeEvents(390);
-
-    expect($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
-});
+    expect($page->script($overflows))->toBeFalse();
+    $page->click('#events summary');
+    expect($page->script($overflows))->toBeFalse();
+})->with([320, 390]);

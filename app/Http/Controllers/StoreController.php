@@ -14,23 +14,22 @@ class StoreController extends Controller
 
     private const ROW_LIMIT = 10;
 
-    private const PAST_EVENTS_LIMIT = 6;
-
     public function home(): View
     {
-        // The shop's day: an event stays upcoming through its last day in Viana.
-        $today = now('Europe/Lisbon')->toDateString();
-
         $pieces = Product::showcase(self::ROW_LIMIT);
+
+        $series = Event::series();
+        // The tradition with the most editions leads, the newest of them on a tie; a one-off never does.
+        $featured = $series->filter(fn ($editions) => $editions->count() > 1)
+            ->sortByDesc(fn ($editions) => $editions->count())->first();
 
         return view('store.home', [
             'stack' => $pieces->take(self::STACK_LIMIT),
             'pieces' => $pieces,
-            'upcoming' => Event::whereRaw('coalesce(ends_on, starts_on) >= ?', [$today])
-                ->orderBy('starts_on')->orderBy('id')->get(),
-            'past' => Event::whereRaw('coalesce(ends_on, starts_on) < ?', [$today])
-                ->orderByDesc('starts_on')->orderByDesc('id')->limit(self::PAST_EVENTS_LIMIT)->get(),
-            'today' => $today,
+            'featured' => $featured,
+            'series' => $series->reject(fn ($editions) => $editions === $featured)->values(),
+            // The shop's day: an event is current through its last day in Viana.
+            'today' => now('Europe/Lisbon')->toDateString(),
         ]);
     }
 

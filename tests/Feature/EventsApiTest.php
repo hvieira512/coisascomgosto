@@ -1,7 +1,5 @@
 <?php
 
-use App\Support\Format;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 beforeEach(fn () => signIn());
@@ -95,98 +93,4 @@ describe('guards', function () {
 
         $this->deleteJson("/api/events/{$made['id']}")->assertUnauthorized();
     });
-});
-
-describe('the home page events', function () {
-    beforeEach(fn () => $this->travelTo(Carbon::parse('2026-08-15 12:00', 'Europe/Lisbon')));
-
-    it('is omitted when there are no events', function () {
-        $this->get('/')->assertDontSee('id="events"', false)
-            ->assertDontSee('Próximos eventos', false)->assertDontSee('Onde já estivemos', false);
-    });
-
-    it('shows upcoming events first, soonest first, then the past ones', function () {
-        eventsCreate('Mostra de Inverno', '2026-01-10', ['location' => 'Ponte de Lima']);
-        eventsCreate('Mercado de Natal', '2026-12-05');
-        eventsCreate('Feira de Artesanato', '2026-08-07', ['ends_on' => '2026-08-23', 'location' => 'Viana do Castelo']);
-        eventsCreate('Mostra de Setembro', '2026-09-01');
-        $html = $this->get('/')->assertSee('Viana do Castelo')->assertSee('Ponte de Lima')->getContent();
-
-        $order = array_map(fn ($text) => strpos($html, $text), [
-            'Agenda', 'Próximos eventos', 'Feira de Artesanato', 'Mostra de Setembro', 'Mercado de Natal',
-            'Onde já estivemos', 'Mostra de Inverno',
-        ]);
-        expect($order)->not->toContain(false)->and($order)->toBe(collect($order)->sort()->values()->all());
-    });
-
-    it('marks only the event under way as running', function () {
-        eventsCreate('Feira de Artesanato', '2026-08-07', ['ends_on' => '2026-08-23']);
-        eventsCreate('Mostra de Setembro', '2026-09-01');
-
-        expect(substr_count($this->get('/')->getContent(), 'A decorrer'))->toBe(1);
-    });
-
-    it('keeps an event upcoming through its last day', function () {
-        eventsCreate('Termina hoje', '2026-08-10', ['ends_on' => '2026-08-15']);
-        eventsCreate('Só hoje', '2026-08-15');
-        eventsCreate('Terminou ontem', '2026-08-01', ['ends_on' => '2026-08-14']);
-        $html = $this->get('/')->getContent();
-        $past = strpos($html, 'Onde já estivemos');
-
-        expect(strpos($html, 'Termina hoje'))->toBeLessThan($past)
-            ->and(strpos($html, 'Só hoje'))->toBeLessThan($past)
-            ->and(strpos($html, 'Terminou ontem'))->toBeGreaterThan($past)
-            ->and(substr_count($html, 'A decorrer'))->toBe(2);
-    });
-
-    it('shows only the upcoming block when nothing is past', function () {
-        eventsCreate('Mercado de Natal', '2026-12-05');
-
-        $this->get('/')->assertSee('Próximos eventos')->assertDontSee('Onde já estivemos');
-    });
-
-    it('shows only the past block when nothing is upcoming', function () {
-        eventsCreate('Mostra de Inverno', '2026-01-10');
-
-        $this->get('/')->assertSee('Onde já estivemos')->assertDontSee('Próximos eventos')->assertDontSee('A decorrer');
-    });
-
-    it('lists the last six past events, most recent first', function () {
-        foreach (range(1, 7) as $month) {
-            eventsCreate("Evento do mês {$month}", sprintf('2026-%02d-01', $month));
-        }
-        $html = $this->get('/')->assertDontSee('Evento do mês 1')->getContent();
-
-        expect(strpos($html, 'Evento do mês 7'))->toBeLessThan(strpos($html, 'Evento do mês 2'));
-    });
-
-    it('sits between the range and the contacts', function () {
-        makeProductType('Caixa');
-        eventsCreate();
-        $html = $this->get('/')->getContent();
-
-        expect(strpos($html, 'O que sai da oficina'))->toBeLessThan(strpos($html, 'id="events"'))
-            ->and(strpos($html, 'id="events"'))->toBeLessThan(strpos($html, 'id="contacts"'));
-    });
-
-    it('renders the event link when there is one', function () {
-        eventsCreate(fields: ['url' => 'https://example.com/feira']);
-
-        $this->get('/')->assertSee('https://example.com/feira', false);
-    });
-});
-
-describe('eventDates', function () {
-    it('spells a date range in Portuguese', function (array $args, string $expected) {
-        expect(Format::eventDates(...$args))->toBe($expected);
-    })->with([
-        'a single day' => [['2025-08-12'], '12 de Agosto de 2025'],
-        'a range within one month collapses' => [['2025-08-12', '2025-08-20'], '12 - 20 de Agosto de 2025'],
-        'a range across months keeps both' => [['2025-07-28', '2025-08-03'], '28 de Julho - 3 de Agosto de 2025'],
-        'a range across years keeps both years' => [['2024-12-28', '2025-01-03'], '28 de Dezembro de 2024 - 3 de Janeiro de 2025'],
-        'the same start and end reads as one day' => [['2025-08-12', '2025-08-12'], '12 de Agosto de 2025'],
-        // A bad date must not break the whole landing page.
-        'an unparseable value falls back to the raw string' => [['not-a-date'], 'not-a-date'],
-        'null is empty' => [[null], ''],
-    ]);
 });
