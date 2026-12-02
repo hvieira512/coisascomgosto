@@ -16,8 +16,8 @@ use Illuminate\Http\Request;
 class ProductTypeController extends Controller
 {
     private const RULES = [
-        'name' => ['present', 'string', 'max:120'],
-        'description' => ['sometimes', 'string'],
+        'name' => ['required', 'string', 'max:120'],
+        'description' => ['sometimes', 'string', 'max:5000'],
         'icon' => ['sometimes', 'string', 'max:60'],
     ];
 

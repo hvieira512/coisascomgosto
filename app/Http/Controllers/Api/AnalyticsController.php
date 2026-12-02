@@ -24,7 +24,7 @@ class AnalyticsController extends Controller
      */
     public function overview(Request $request): array
     {
-        $days = filter_var($request->query('days'), FILTER_VALIDATE_INT, ['flags' => FILTER_NULL_ON_FAILURE]) ?? self::DEFAULT_DAYS;
+        $days = filter_var($request->query->get('days'), FILTER_VALIDATE_INT, ['flags' => FILTER_NULL_ON_FAILURE]) ?? self::DEFAULT_DAYS;
         $days = max(1, min($days, self::MAX_DAYS));
 
         return StorefrontEvent::overview($days) + [

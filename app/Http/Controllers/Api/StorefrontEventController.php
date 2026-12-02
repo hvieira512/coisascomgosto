@@ -47,14 +47,14 @@ class StorefrontEventController extends Controller
         }
 
         $data = $this->payload($request, [
-            'kind' => ['present', 'string', Rule::in(StorefrontEvent::KINDS)],
-            'product_id' => ['sometimes', 'integer:strict'],
-            'variant_id' => ['sometimes', 'integer:strict'],
-            'size_id' => ['sometimes', 'integer:strict'],
+            'kind' => ['required', 'string', Rule::in(StorefrontEvent::KINDS)],
+            'product_id' => ['sometimes', 'filled', 'integer:strict'],
+            'variant_id' => ['sometimes', 'filled', 'integer:strict'],
+            'size_id' => ['sometimes', 'filled', 'integer:strict'],
             'facet' => ['sometimes', 'string', 'max:20'],
             'facet_label' => ['sometimes', 'string'],
             'term' => ['sometimes', 'string'],
-            'results' => ['sometimes', 'integer:strict', 'max:2147483647'],
+            'results' => ['sometimes', 'filled', 'integer:strict', 'max:2147483647'],
         ], ['kind.in' => 'kind must be one of: '.implode(', ', StorefrontEvent::KINDS).'.']);
 
         $productId = $data['product_id'] ?? null;

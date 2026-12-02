@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 /** What a piece is made of. A lookup the owners maintain themselves. */
 class MaterialController extends Controller
 {
-    private const RULES = ['name' => ['present', 'string', 'max:100']];
+    private const RULES = ['name' => ['required', 'string', 'max:100']];
 
     /** List materials, searched by name with ?q=. */
     public function index(Request $request): array

@@ -52,7 +52,7 @@ class StoreController extends Controller
         }
 
         // ?cor= is the colour a shared link was copied in.
-        $chosen = $piece->variants->firstWhere('id', (int) $request->query('cor'))
+        $chosen = $piece->variants->firstWhere('id', (int) $request->query->get('cor'))
             ?? $piece->coverVariant()
             ?? $piece->variants->first();
 

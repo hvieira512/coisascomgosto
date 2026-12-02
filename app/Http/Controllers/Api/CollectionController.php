@@ -19,8 +19,8 @@ use Illuminate\Http\Request;
 class CollectionController extends Controller
 {
     private const RULES = [
-        'name' => ['present', 'string', 'max:120'],
-        'description' => ['sometimes', 'string'],
+        'name' => ['required', 'string', 'max:120'],
+        'description' => ['sometimes', 'string', 'max:5000'],
         'image_url' => ['sometimes', 'string', 'max:500'],
     ];
 
@@ -98,9 +98,10 @@ class CollectionController extends Controller
     /** Upload the photograph that stands for this collection. */
     public function storeCover(Request $request, int $collection): CollectionResource|JsonResponse
     {
+        $file = $request->validate(['file' => ['required', 'file']])['file'];
         $row = $this->find($collection);
         $replacing = $row->image_url !== null;
-        $url = Uploads::save($request->file('file'), Uploads::COLLECTIONS);
+        $url = Uploads::save($file, Uploads::COLLECTIONS);
 
         // The file it replaces is left for the sweep. A cover pointed at one of
         // the pieces' own photographs cannot take that photograph with it.
