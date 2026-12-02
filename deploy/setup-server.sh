@@ -73,11 +73,29 @@ fi
 
 # A key of its own for the deploy job. The private half goes into the GitHub
 # secret DEPLOY_SSH_KEY; it is printed once, below, and otherwise never leaves
-# the server.
-if [ ! -f /home/deploy/.ssh/github-deploy ]; then
-    su deploy -c "ssh-keygen -q -t ed25519 -N '' -C github-deploy -f /home/deploy/.ssh/github-deploy"
-    cat /home/deploy/.ssh/github-deploy.pub >> /home/deploy/.ssh/authorized_keys
-fi
+# the server. It may run one thing, `deploy SHA`, for a commit on main: no
+# shell, no forwarding. The command lives outside the checkout, so a rollback
+# to an older commit cannot take it away.
+[ -f /home/deploy/.ssh/github-deploy ] \
+    || su deploy -c "ssh-keygen -q -t ed25519 -N '' -C github-deploy -f /home/deploy/.ssh/github-deploy"
+cat > /usr/local/bin/coisascomgosto-deploy <<EOF
+#!/bin/sh
+set -euf
+set -- \${SSH_ORIGINAL_COMMAND:-}
+[ \$# = 2 ] && [ "\$1" = deploy ] && printf %s "\$2" | grep -Eqx '[0-9a-f]{40}' \\
+    || { echo "usage: deploy SHA" >&2; exit 2; }
+cd $DIR
+git fetch -q origin main
+git merge-base --is-ancestor "\$2" origin/main || { echo "\$2 is not on main" >&2; exit 1; }
+git checkout -q --detach "\$2"
+exec deploy/deploy.sh
+EOF
+chmod 755 /usr/local/bin/coisascomgosto-deploy
+AUTH=/home/deploy/.ssh/authorized_keys
+{ grep -v ' github-deploy$' $AUTH || true
+  printf 'restrict,command="/usr/local/bin/coisascomgosto-deploy" %s\n' "$(cat /home/deploy/.ssh/github-deploy.pub)"
+} > $AUTH.new
+install -m 600 -o deploy -g deploy $AUTH.new $AUTH && rm $AUTH.new
 
 su deploy -c "cd $DIR && deploy/deploy.sh"
 
