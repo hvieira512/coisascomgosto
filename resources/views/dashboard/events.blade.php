@@ -16,7 +16,7 @@
         <p class="fs-7 text-body-secondary">Todos aparecem na página inicial, em «Por onde andamos».
             Os anos do mesmo evento juntam-se quando o nome é igual tirando o número romano
             do início, como em «XXIV Exposição…» e «XXV Exposição…».</p>
-        <div class="dash-empty-inset" id="event-store-preview"></div>
+        <div class="event-preview" id="event-store-preview"></div>
     </div>
 </section>
 

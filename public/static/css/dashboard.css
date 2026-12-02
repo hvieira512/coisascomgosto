@@ -1190,6 +1190,17 @@
     font-size: .875rem;
 }
 
+/* The shop's white event card on the shop's canvas, one column of its grid wide. */
+.event-preview {
+    padding: 1rem;
+    border-radius: var(--radius-card);
+    background: var(--ccg-canvas);
+}
+
+.event-preview .event-card {
+    max-width: 24rem;
+}
+
 /* ----------------------------------------------------------------
    Eventos, Tipos
    ---------------------------------------------------------------- */

@@ -1,24 +1,21 @@
-const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
-                "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
-const short = (month) => MONTHS[month].slice(0, 3);
+const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
 const parse = (iso) => new Date(`${iso}T00:00:00`);
 const midnight = () => new Date(new Date().toDateString());
 
 /** The days in large type and the month under them: "7–23" over "Ago 2026". */
-export function dateParts(event, { long = false } = {}) {
+export function dateParts(event) {
     const from = parse(event.starts_on);
     const to = parse(event.ends_on || event.starts_on);
-    const name = long ? (m) => MONTHS[m] : short;
 
     const days = from.getTime() === to.getTime() ? `${from.getDate()}` : `${from.getDate()}–${to.getDate()}`;
     let month;
     if (from.getFullYear() !== to.getFullYear()) {
-        month = `${name(from.getMonth())} ${from.getFullYear()} – ${name(to.getMonth())} ${to.getFullYear()}`;
+        month = `${MONTHS[from.getMonth()]} ${from.getFullYear()} – ${MONTHS[to.getMonth()]} ${to.getFullYear()}`;
     } else if (from.getMonth() !== to.getMonth()) {
-        month = `${name(from.getMonth())}–${name(to.getMonth())} ${to.getFullYear()}`;
+        month = `${MONTHS[from.getMonth()]}–${MONTHS[to.getMonth()]} ${to.getFullYear()}`;
     } else {
-        month = `${name(from.getMonth())} ${from.getFullYear()}`;
+        month = `${MONTHS[from.getMonth()]} ${from.getFullYear()}`;
     }
     return { days, month, year: from.getFullYear() };
 }

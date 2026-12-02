@@ -1121,3 +1121,116 @@ button.list-row:hover {
     width: 100%;
     height: 2.75rem;
 }
+
+/* An event as the home page's "Por onde andamos" draws it, and the dashboard's
+   Eventos page previews it. */
+.event-card {
+    gap: .75rem;
+    padding: 1.125rem;
+    border-radius: 20px;
+}
+
+.event-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.event-card-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.event-name {
+    margin-bottom: .125rem;
+    font-size: 1rem;
+    line-height: 1.375;
+}
+
+.event-name a {
+    color: var(--ccg-heading);
+    text-decoration-color: #B9C6DE;
+    text-underline-offset: 4px;
+}
+
+.event-name a:hover {
+    text-decoration-color: currentColor;
+}
+
+.event-place {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    font-size: .875rem;
+    line-height: 1.43;
+    font-weight: 500;
+    color: var(--ccg-ink-muted);
+}
+
+.event-times {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: .3125rem;
+    padding: .1875rem .5625rem;
+    border-radius: 999px;
+    background: var(--ccg-calm);
+    color: var(--ccg-heading);
+    font-size: .75rem;
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+.event-years {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+}
+
+.event-year {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 .75rem;
+    border: 1.5px solid var(--ccg-calm-hover);
+    border-radius: 999px;
+    background: var(--ccg-surface);
+    color: var(--ccg-heading);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.event-year-latest {
+    border-color: var(--ccg-primary);
+    background: var(--ccg-primary);
+    color: #FFFFFF;
+}
+
+.event-year-missed {
+    border-style: dashed;
+    color: var(--ccg-ink-muted);
+}
+
+.event-tag {
+    font-size: .75rem;
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--ccg-accent);
+}
+
+.event-tag-running {
+    color: var(--ccg-success-ink);
+}
+
+@media (min-width: 992px) {
+    .event-card {
+        padding: 1.375rem;
+    }
+
+    .event-name {
+        font-size: 1.0625rem;
+    }
+}
