@@ -129,17 +129,12 @@ function validateWhen(root) {
 }
 
 async function submitEventForm(modalId) {
+    validateWhen(modal(modalId));
     const form = modal(modalId).querySelector("#event-form");
     const id = form.dataset.eventId;
     const payload = Object.fromEntries(
         [...new FormData(form)].map(([field, raw]) => [field, raw.trim()]).filter(([, value]) => value)
     );
-
-    if (!payload.name) throw new Error("O nome é obrigatório.");
-    if (!payload.starts_on) throw new Error("A data de início é obrigatória.");
-    if (payload.ends_on && payload.ends_on < payload.starts_on) {
-        throw new Error("O fim não pode ser anterior ao início.");
-    }
 
     await request(id ? API.events.update(id) : API.events.create, {
         method: id ? "PUT" : "POST",
