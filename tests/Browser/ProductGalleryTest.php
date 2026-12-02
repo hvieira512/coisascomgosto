@@ -249,6 +249,15 @@ describe('a piece photographed twice in one colour', function () {
             ->assertAttribute('[data-next] use', 'href', '/static/icons/lucide.svg#chevron-right');
     });
 
+    // The arrows sit inside the stage, and its Enter used to open the lightbox over the arrow's own click.
+    it('turns the photograph with Enter on an arrow without opening it', function () {
+        $page = galleryOpen($this->piece);
+        $page->keys('[data-next]', 'Enter');
+        $page->wait(1);
+
+        $page->assertSeeIn('#stage-counter', '2 / 2')->assertMissing('.pswp');
+    });
+
     describe('on a phone', function () {
         // A row at every width, which is why the media query that turned the column into one could go.
         it('makes the strip a row the page does not scroll sideways for', function () {
