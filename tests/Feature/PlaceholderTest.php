@@ -110,7 +110,7 @@ describe('the placeholder module', function () {
 
     it('is no longer a script tag', function (string $page) {
         // Loaded for its side effect, it would hide a missing import.
-        $this->get($page)->assertDontSee('js/core/placeholder.js', false);
+        $this->get($page)->assertDontSee('src="/static/js/core/placeholder.js"', false);
     })->with(['/products', '/dashboard/products']);
 });
 

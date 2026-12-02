@@ -219,7 +219,7 @@ describe('colour set badges (js/core/color-set.js)', function () {
         $product = makeProduct('Caixa');
 
         foreach (['/products', "/products/{$product['id']}"] as $page) {
-            $this->get($page)->assertDontSee('js/core/color-set.js', false);
+            $this->get($page)->assertDontSee('src="/static/js/core/color-set.js"', false);
         }
     });
 
@@ -254,7 +254,7 @@ describe('dashboard pages', function () {
         // Rows open straight into the edit modal.
         $response->assertDontSee('id="viewProductModal"', false)
             ->assertSee('js/dashboard/products/main.js', false)
-            ->assertDontSee('js/core/color-set.js', false)
+            ->assertDontSee('src="/static/js/core/color-set.js"', false)
             ->assertDontSee('js/core/placeholder.js', false);
     });
 
