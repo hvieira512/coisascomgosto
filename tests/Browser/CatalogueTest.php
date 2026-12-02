@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Product;
+
 /*
  * The catalogue is always the pieces. From lg the filters are a sidebar
  * (search, Coleção, Tipo, Material) beside them; below lg a bottom sheet
@@ -31,7 +33,7 @@ beforeEach(function () {
 function catalogueOpen(string $path = '/products', int $width = 1280, int $height = 900)
 {
     $page = visit($path)->resize($width, $height);
-    waitUntil($page, "document.querySelector('#product-results .product-card, #product-results .product-row') !== null || !document.getElementById('grid-empty').hidden");
+    waitUntil($page, "document.querySelector('#product-results :is(.product-card, .product-row):not(.product-skeleton)') !== null || !document.getElementById('grid-empty').hidden");
     waitUntil($page, "document.querySelector('.filter-entry:not([hidden]) input') !== null");
 
     return $page;
@@ -66,6 +68,19 @@ describe('the pieces', function () {
         $page->assertSeeIn('#result-count', '4 peças')
             ->assertSee('Tudo o que fazemos')
             ->assertNoJavaScriptErrors();
+    });
+
+    it('fetches the first row of photographs at once, and leaves their names to the link', function () {
+        foreach (['Bastidor', 'Caixa Redonda', 'Caixa de Joias'] as $i => $name) {
+            $variant = Product::where('name', $name)->first()->variants()->first();
+            $this->post("/api/products/{$variant->product_id}/images/upload", ['variant_id' => $variant->id, 'file' => photo("p{$i}.jpg")], ['Accept' => 'application/json'])->assertCreated();
+        }
+
+        $page = catalogueOpen();
+        catalogueWaitFor($page, 4);
+
+        expect($page->script("[...document.querySelectorAll('#product-results img')].map(i => [i.getAttribute('fetchpriority'), i.getAttribute('loading'), i.alt])"))
+            ->toBe([['high', null, ''], ['high', null, ''], [null, 'lazy', '']]);
     });
 
     it('offers the collections, types and materials with their counts', function () {
