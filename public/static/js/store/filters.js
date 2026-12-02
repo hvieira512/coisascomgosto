@@ -62,6 +62,13 @@ export const StoreFilters = (function () {
         changed({ push: false });
     }
 
+    function clearGroup(group) {
+        if (!state[group]) return;
+        delete state[group];
+        page = 1;
+        changed();
+    }
+
     function clearAll() {
         state = {};
         page = 1;
@@ -89,6 +96,7 @@ export const StoreFilters = (function () {
         isSelected,
         toggle,
         search,
+        clearGroup,
         clearAll,
         goTo,
         reload,

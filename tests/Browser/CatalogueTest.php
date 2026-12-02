@@ -397,4 +397,134 @@ describe('on a phone', function () {
         waitUntil($page, "document.getElementById('filters-chosen').hidden === true");
         catalogueWaitFor($page, 4);
     });
+
+    it('filters by type in one tap from the row of pills', function () {
+        $page = catalogueOpen('/products', 390, 780);
+        catalogueWaitFor($page, 4);
+        waitUntil($page, "document.querySelectorAll('#type-pills .type-pill[aria-pressed]').length === 3");
+        expect(catalogueTypePills($page))->toBe(['Todas*', 'Caixa 3', 'Moldura 1']);
+
+        $page->click('#type-pills .type-pill:has-text("Moldura")');
+        catalogueWaitFor($page, 1);
+        expect($page->url())->toContain("type_id={$this->ids['frame']['id']}")
+            ->and(catalogueTypePills($page))->toBe(['Todas', 'Caixa 3', 'Moldura 1*']);
+
+        $page->click('#type-pills .type-pill:has-text("Todas")');
+        catalogueWaitFor($page, 4);
+        expect($page->url())->not->toContain('type_id')
+            ->and(catalogueTypePills($page))->toBe(['Todas*', 'Caixa 3', 'Moldura 1']);
+    });
+
+    it('keeps the pills to phones and tablets', function () {
+        $page = catalogueOpen();
+        catalogueWaitFor($page, 4);
+
+        expect($page->script("document.getElementById('type-pills').checkVisibility()"))->toBeFalse();
+    });
+
+    it('names the type under each card', function () {
+        $page = catalogueOpen('/products', 390, 780);
+        catalogueWaitFor($page, 4);
+
+        expect($page->script("[...document.querySelectorAll('.product-card-type')].map(e => e.checkVisibility() ? e.textContent : '').sort()"))
+            ->toBe(['Caixa', 'Caixa', 'Caixa', 'Moldura']);
+    });
+
+    it('shows a row\'s first colourway whole, and leaves its sizes for the computer', function () {
+        $sizes = sizes();
+        $piece = makeProduct('Bola', typeId: $this->ids['box']['id'], materialIds: [$this->ids['wood']['id']]);
+        test()->putJson("/api/products/{$piece['id']}/sizes", ['size_ids' => [$sizes['Pequeno']['id'], $sizes['Médio']['id']]])->assertOk();
+        // The longest colourway the shop has.
+        putInCollection($piece, $this->ids['filigree'], 'Azul-marinho e Dourado');
+        putInCollection($piece, $this->ids['filigree'], 'Branco');
+
+        $page = catalogueOpen('/products?q=Bola', 390, 780);
+        $page->click('label[for="view-list"]');
+        waitUntil($page, "document.querySelectorAll('#product-results .product-row').length === 1");
+
+        $name = '#product-results .product-row .color-set-name';
+        expect($page->script("document.querySelector('{$name}').textContent.trim()"))->toBe('Azul-marinho e Dourado')
+            ->and($page->script("document.querySelector('{$name}').scrollWidth <= document.querySelector('{$name}').clientWidth"))->toBeTrue('the colourway must not be cut short')
+            ->and($page->script("document.querySelector('#product-results .list-row-sub').innerText"))->toBe('Caixa · Madeira');
+
+        $page->resize(1280, 900);
+        expect($page->script("document.querySelector('#product-results .list-row-sub').innerText"))->toBe('Caixa · Madeira · Pequeno, Médio');
+    });
+});
+
+function catalogueTypePills($page): array
+{
+    return $page->script("[...document.querySelectorAll('#type-pills .type-pill')].map(e => e.textContent.replace(/\\s+/g, ' ').trim() + (e.getAttribute('aria-pressed') === 'true' ? '*' : ''))");
+}
+
+describe('when nothing matches', function () {
+    it('says what was searched for and offers to clear it', function () {
+        $page = catalogueOpen("/products?type_id={$this->ids['box']['id']}&q=nada");
+        waitUntil($page, "!document.getElementById('grid-empty').hidden");
+
+        $page->assertSeeIn('#grid-empty h2', 'Nenhuma peça com “nada”')
+            ->assertSeeIn('#grid-empty', 'Experimente outra palavra, ou veja todas as peças.');
+
+        $page->click('#grid-empty [data-clear-filters]');
+        catalogueWaitFor($page, 4);
+        expect($page->url())->not->toContain('?')
+            ->and($page->script("document.getElementById('grid-empty').hidden"))->toBeTrue()
+            ->and($page->script('document.activeElement.id'))->toBe('result-count');
+    });
+
+    it('says the filters match nothing when there is no search', function () {
+        $page = catalogueOpen("/products?type_id={$this->ids['box']['id']}&material_id={$this->ids['cloth']['id']}");
+        waitUntil($page, "!document.getElementById('grid-empty').hidden");
+
+        $page->assertSeeIn('#grid-empty h2', 'Nenhuma peça corresponde aos filtros escolhidos.')
+            ->assertVisible('#grid-empty [data-clear-filters]');
+    });
+});
+
+describe('a piece with no photograph', function () {
+    it('shows the house calm blue and says the photograph is coming', function () {
+        $page = catalogueOpen();
+        catalogueWaitFor($page, 4);
+        $tile = '#product-results .product-card .product-placeholder';
+
+        expect($page->script("document.querySelector('{$tile}').getAttribute('style')"))->toBeNull()
+            ->and($page->script("getComputedStyle(document.querySelector('{$tile}')).backgroundColor"))->toBe('rgb(230, 236, 246)')
+            ->and($page->script("document.querySelector('{$tile} .product-placeholder-note').textContent"))->toBe('Fotografia em breve');
+
+        $page->click('label[for="view-list"]');
+        waitUntil($page, "document.querySelectorAll('#product-results .product-row').length === 4");
+        expect($page->script("document.querySelector('.list-row-thumb .product-placeholder-note').checkVisibility()"))->toBeFalse();
+    });
+});
+
+describe('paging', function () {
+    it('counts the pieces above and says the page below, with words on the arrows from lg', function () {
+        foreach (range(1, 10) as $n) {
+            makeProduct("Peça {$n}");
+        }
+        $page = catalogueOpen();
+        catalogueWaitFor($page, 12);
+
+        expect($page->script("document.getElementById('result-count').textContent"))->toBe('14 peças')
+            ->and($page->script("document.getElementById('page-status').textContent"))->toBe('Página 1 de 2')
+            ->and($page->script("[...document.querySelectorAll('.page-word')].filter(e => e.checkVisibility()).map(e => e.textContent)"))->toBe(['Anterior', 'Seguinte']);
+
+        $page->resize(390, 780);
+        expect($page->script("[...document.querySelectorAll('.page-word')].some(e => e.checkVisibility())"))->toBeFalse();
+    });
+});
+
+describe('the sidebar on a short screen', function () {
+    it('stays beside the pieces and scrolls its own options', function () {
+        $page = catalogueOpen('/products', 1280, 600);
+        catalogueWaitFor($page, 4);
+        // More options than a 600px screen has room for.
+        $page->script("document.querySelector('[data-facet=\"materials\"]').insertAdjacentHTML('beforeend', '<p style=\"height:900px\"></p>')");
+
+        $page->script('window.scrollTo(0, 400)');
+        waitUntil($page, 'Math.round(document.querySelector(".filters").getBoundingClientRect().top) === 24');
+
+        expect($page->script('document.querySelector(".filters").getBoundingClientRect().bottom <= window.innerHeight'))->toBeTrue('the whole sidebar must be on screen')
+            ->and($page->script("(g => g.scrollHeight > g.clientHeight && getComputedStyle(g).overflowY === 'auto')(document.getElementById('filter-groups'))"))->toBeTrue('the options must scroll inside the sidebar');
+    });
 });

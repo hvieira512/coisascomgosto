@@ -1244,6 +1244,93 @@ h3 {
     }
 }
 
+/* The types as pills under the toolbar, below lg: one row that slides
+   sideways, out to the screen's edges. */
+.type-pills {
+    display: flex;
+    order: 2;
+    flex-basis: calc(100% + var(--bs-gutter-x));
+    gap: .5rem;
+    margin: .25rem calc(var(--bs-gutter-x) * -.5) 0;
+    padding: .25rem calc(var(--bs-gutter-x) * .5);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.type-pill {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--ccg-line);
+    border-radius: 999px;
+    background: var(--ccg-surface);
+    color: var(--ccg-ink);
+    font-size: .9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.type-pill[aria-pressed="true"] {
+    border-color: var(--ccg-primary);
+    background: var(--ccg-primary);
+    color: #fff;
+    font-weight: 700;
+}
+
+.type-pill:focus-visible {
+    outline: 2px solid var(--ccg-accent);
+    outline-offset: 2px;
+}
+
+.type-pill-count {
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--ccg-ink-muted);
+}
+
+.type-pill[aria-pressed="true"] .type-pill-count {
+    color: inherit;
+}
+
+.type-pill-skeleton {
+    background-color: var(--ccg-surface-muted);
+    border-color: transparent;
+}
+
+/* From lg the arrows carry their words and grow into pills. */
+.page-word {
+    display: none;
+}
+
+.page-status {
+    margin: .625rem 0 0;
+    font-size: .875rem;
+    color: var(--ccg-ink-muted);
+}
+
+@media (min-width: 992px) {
+    .page-word {
+        display: inline;
+    }
+
+    /* As specific as Bootstrap's first/last-child corners, which it must beat. */
+    .pagination .page-item .page-link-word {
+        gap: .375rem;
+        width: auto;
+        padding: 0 1rem 0 .75rem;
+        border-radius: 999px;
+    }
+
+    .pagination .page-item:last-child .page-link-word {
+        padding: 0 .75rem 0 1rem;
+        color: var(--ccg-primary);
+        font-weight: 700;
+    }
+}
+
 .active-filters {
     display: flex;
     flex-wrap: wrap;
