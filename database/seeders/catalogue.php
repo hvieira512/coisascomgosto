@@ -115,8 +115,8 @@ return [
             'Preto, Branco e Azul' => [['seed/caixa-redonda-trajes-azul.jpg', 'Duas caixas redondas pretas com coração rendado branco, uma de base azul às riscas']],
             'Preto, Branco e Vermelho' => [['seed/caixa-redonda-bordada.jpg', 'Caixa redonda preta com coração rendado branco e base vermelha, nas mãos']],
         ]],
-        'Caixa Bordada' => ['Caixa', 'Tampa preta com um coração rendado a branco, como os bordados de Viana, sobre uma base vermelha às riscas.', ['Madeira'], [
-            'Preto, Branco e Vermelho' => [['seed/caixa-bordado-preto-vermelho.jpg', 'Caixa de tampa preta com coração rendado branco e base vermelha']],
+        'Guarda-joias Rectangular Trajes' => ['Caixa', 'Guarda-joias rectangular decorado com os motivos da barra da saia do traje regional vermelho: tampa preta com um coração rendado a branco, base vermelha às riscas.', ['Madeira'], [
+            'Preto, Branco e Vermelho' => [['seed/caixa-bordado-preto-vermelho.jpg', 'Guarda-joias de tampa preta com coração rendado branco e base vermelha às riscas']],
         ]],
         'Caixa Coração' => ['Caixa', 'Caixa em forma de coração, com a tampa pintada à mão: o coração de filigrana, ou um coração rendado como os bordados. Juntas, quatro fazem um trevo.', ['Madeira'], [
             'Azul e Branco' => [['seed/caixa-coracao-azul-branco.jpg', 'Caixa branca em forma de coração com o coração de filigrana a azul']],
@@ -163,7 +163,7 @@ return [
             'Branco e Dourado' => [['seed/moldura-filigrana-branco-dourado.jpg', 'Moldura branca com coração de filigrana dourado, para as Bodas de Ouro de Manuela e João']],
             'Branco e Prateado' => [
                 ['seed/moldura-filigrana-branco-prateado.jpg', 'Duas molduras brancas com coração de filigrana prateado'],
-                ['moldura-branco.jpg', 'Moldura branca com filigrana prateada'],
+                ['seed/moldura-filigrana-branco-prateado-2.jpg', 'Moldura branca com o coração de Viana a prateado, para fotografia 10x15'],
             ],
             'Azul e Branco' => [['seed/moldura-filigrana-azul.jpg', 'Moldura branca com coração de filigrana azul, com uma caixa e uma caixa redonda a condizer']],
             'Fúcsia e Branco' => [['seed/moldura-filigrana-fucsia.jpg', 'Moldura fúcsia com coração de filigrana branco']],
@@ -180,8 +180,9 @@ return [
         'Moldura para Três Fotografias' => ['Moldura', 'Moldura para três fotografias, decorada com os motivos dos bordados em prateado.', ['Madeira'], [
             'Preto e Prateado' => [['seed/moldura-tres-fotos.jpg', 'Moldura preta para três fotografias com ramagens prateadas']],
         ]],
-        'Moldura Manel e Maria' => ['Moldura', 'Moldura vermelha com ramagens brancas e, ao canto, o Manel e a Maria sobre um coração.', ['Madeira', 'Pasta de modelar'], [
+        'Moldura Manel e Maria' => ['Moldura', 'Moldura pintada à mão com o Manel e a Maria em traje, modelados à mão: ao canto, sobre um coração, ou ao centro, com o Menino.', ['Madeira', 'Pasta de modelar'], [
             'Vermelho e Branco' => [['seed/moldura-manel-maria-vermelho.jpg', 'Moldura vermelha com o Manel e a Maria em traje sobre um coração branco']],
+            'Branco e Dourado' => [['seed/moldura-manel-maria-branco-dourado.jpg', 'Moldura branca com ramagens douradas e o Manel e a Maria com o Menino ao centro']],
         ]],
         'Presépio Minhoto' => ['Presépio', 'O Manel e a Maria em traje, com o Menino, sobre um coração de Viana em filigrana dourada. Com o traje em vermelho, azul ou verde.', ['Madeira', 'Pasta de modelar'], [
             'Dourado e Vermelho' => [
@@ -190,6 +191,9 @@ return [
             ],
             'Dourado e Azul' => [['seed/presepio-azul.jpg', 'Presépio minhoto com a Maria de lenço azul sobre um coração dourado']],
             'Dourado e Verde' => [['seed/presepio-verde.jpg', 'Presépio minhoto com a Maria de lenço verde sobre um coração dourado']],
+        ]],
+        'Presépio Três Corações' => ['Presépio', 'Três corações de Viana em filigrana dourada, de pé sobre uma base redonda branca com as ramagens pintadas à mão.', ['Madeira'], [
+            'Branco e Dourado' => [['seed/presepio-tres-coracoes.jpg', 'Três corações de filigrana dourada de pé sobre uma base redonda branca']],
         ]],
         'Presépio no Bastidor' => ['Presépio', 'O presépio desenhado à mão no tecido de um bastidor com 14 cm de diâmetro, com um laço para o pinheirinho.', ['Madeira', 'Tecido'], [
             'Branco e Dourado' => [
