@@ -28,6 +28,16 @@ function productPageOpen(array $piece, int $width = 1280, int $height = 900)
     return $page;
 }
 
+/** A moment after resizing, for the gallery to decide whether it fits to be pinned. */
+function pinnedOpen(array $piece, int $height)
+{
+    $page = visit("/products/{$piece['id']}")->resize(1280, $height);
+    waitUntil($page, "document.querySelector('.variant-option') !== null");
+    $page->wait(0.3);
+
+    return $page;
+}
+
 function productPageNote($page): string
 {
     return $page->script("[...document.querySelectorAll('#enquiry-note span')].find(s => s.offsetParent !== null)?.textContent.trim() ?? ''");
@@ -193,4 +203,26 @@ it('puts the photograph beside the facts on a tablet', function () {
     [$nameLeft, , $nameTop] = $box('product-name');
 
     expect($nameLeft)->toBeGreaterThan($galleryRight)->and($nameTop)->toBeLessThan(400);
+});
+
+describe('the photograph beside a long column of facts', function () {
+    beforeEach(function () {
+        $this->long = makeProduct('Caixa Contada', str_repeat('Pintada à mão, camada a camada, e seca ao ar durante uma semana. ', 20));
+        makeVariant($this->long);
+    });
+
+    it('stays on screen while the facts scroll past', function () {
+        $page = pinnedOpen($this->long, 900);
+        $page->script('window.scrollTo(0, 400)');
+        $page->wait(0.2);
+
+        expect($page->script("Math.round(document.getElementById('gallery-stage').getBoundingClientRect().top)"))->toBe(24);
+    });
+
+    // Pinned taller than the screen, the bottom of the strip would be out of reach until the end of the page.
+    it('scrolls with the page when it does not fit the screen', function () {
+        $page = pinnedOpen($this->long, 600);
+
+        expect($page->script("document.querySelector('.gallery').classList.contains('is-pinned')"))->toBeFalse();
+    });
 });
