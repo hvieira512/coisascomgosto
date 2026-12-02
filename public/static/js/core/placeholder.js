@@ -56,5 +56,16 @@ export const ProductPlaceholder = (function () {
           </div>`;
     }
 
-    return { markup };
+    // The catalogue's: the house calm blue rather than the colourway's wash,
+    // and a word saying the photograph is still to come.
+    function house(product) {
+        return `
+          <div class="product-placeholder product-placeholder--house"
+               role="img" aria-label="${escapeHtml(product.name)} — sem fotografia">
+            <span class="disc product-placeholder-circle">${icon(iconFor(product))}</span>
+            <span class="product-placeholder-note">Fotografia em breve</span>
+          </div>`;
+    }
+
+    return { markup, house };
 })();
