@@ -2283,7 +2283,8 @@ h3 {
     box-shadow: 0 0 0 2px var(--ccg-canvas), 0 0 0 4px var(--ccg-primary);
 }
 
-@media (min-width: 992px) {
+/* Side by side from md: on a tablet the photograph alone used to fill the screen. */
+@media (min-width: 768px) {
     .product-page {
         padding: 1rem 0 7rem;
     }
@@ -2315,9 +2316,16 @@ h3 {
 
     .product-layout {
         display: grid;
-        grid-template-columns: 7fr 5fr;
-        gap: 2rem;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
         align-items: start;
+    }
+
+    /* product.js pins the photograph beside the facts only while it fits the
+       screen; a taller gallery scrolls, so its strip is never out of reach. */
+    .gallery.is-pinned {
+        position: sticky;
+        top: 1.5rem;
     }
 
     .product-info {
@@ -2433,6 +2441,13 @@ h3 {
         grid-template-columns: repeat(6, 1fr);
         gap: .625rem;
         overflow: visible;
+    }
+}
+
+@media (min-width: 992px) {
+    .product-layout {
+        grid-template-columns: 7fr 5fr;
+        gap: 2rem;
     }
 }
 
