@@ -37,6 +37,16 @@ it('describes a piece by its name, its description and its first photograph', fu
         ->assertSee('<meta property="og:image" content="http://localhost'.$image['url'].'">', false);
 });
 
+// A shared link may carry a colour or a filter; the page it names is the one without.
+it('names its own address, without the query, as canonical and for link previews', function () {
+    signIn();
+    $product = makeProduct('Caixa Redonda');
+
+    $this->get("/products/{$product['id']}?cor=3")->assertOk()
+        ->assertSee("<link rel=\"canonical\" href=\"http://localhost/products/{$product['id']}\">", false)
+        ->assertSee("<meta property=\"og:url\" content=\"http://localhost/products/{$product['id']}\">", false);
+});
+
 it('falls back to the shop line and the lid for a piece without either', function () {
     signIn();
     $product = makeProduct('Caixa Muda', '');
