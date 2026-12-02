@@ -1153,6 +1153,21 @@
     min-height: 44px;
 }
 
+/* The same strip with nothing to ask of anyone: good news, or all in order. */
+.dash-todo.is-calm {
+    background: var(--ccg-surface);
+    color: var(--ccg-ink-muted);
+}
+
+.dash-todo.is-calm .disc {
+    background: var(--ccg-calm);
+    color: var(--ccg-heading);
+}
+
+.dash-todo.is-calm h2 {
+    color: var(--ccg-heading);
+}
+
 .dash-stat {
     display: flex;
     align-items: center;

@@ -1,5 +1,4 @@
 import { API, request } from "../core/api.js";
-import { Notify } from "../core/notify.js";
 import { escapeHtml, icon } from "../core/html.js";
 import { plural, thumb } from "./format.js";
 
@@ -73,8 +72,11 @@ function renderTotals({ totals, previous, daily, window: win }, days) {
 const quiet = (text, name = "message-circle") => `
     <p class="dash-empty-inset mb-0"><span class="disc disc-sm disc-calm">${icon(name)}</span>${escapeHtml(text)}</p>`;
 
-function nothing(counting_since, text, name) {
-    return counting_since ? quiet(text, name) : `<p class="text-body-secondary mb-0">—</p>`;
+// "Ainda ninguém … nestes 7 dias.", and where a longer window exists, a nudge to it.
+function nothing(counting_since, days, what, name) {
+    if (!counting_since) return `<p class="text-body-secondary mb-0">—</p>`;
+    const longer = WINDOWS.find((window_) => window_ > days);
+    return quiet(`Ainda ninguém ${what} nestes ${days} dias.${longer ? ` Experimente os ${longer} dias.` : ""}`, name);
 }
 
 /* A piece deleted since keeps its counts under the name it had, with nothing to
@@ -87,11 +89,11 @@ const mostViewedPiece = (piece) => piece.removed
        <a class="flex-grow-1 fw-medium text-body min-w-0"
           href="/dashboard/products?q=${encodeURIComponent(piece.name)}">${escapeHtml(piece.name)}</a>`;
 
-function renderMostViewed({ top_products: pieces, window: win }) {
+function renderMostViewed({ top_products: pieces, window: win }, days) {
     const target = document.getElementById("most-viewed");
 
     if (!pieces.length) {
-        target.innerHTML = nothing(win.counting_since, "Ninguém abriu uma peça neste período.", "eye");
+        target.innerHTML = nothing(win.counting_since, days, "abriu uma peça", "eye");
         return;
     }
 
@@ -108,17 +110,17 @@ function renderMostViewed({ top_products: pieces, window: win }) {
       </ul>`;
 }
 
-function renderAskedColors({ top_color_sets: sets, window: win }) {
+function renderAskedColors({ top_color_sets: sets, window: win }, days) {
     const target = document.getElementById("asked-colors");
 
     target.innerHTML = sets.length
         ? `<ul class="list-unstyled mb-0 dash-panel-rows">${sets.map((set) => `
               <li><span class="flex-grow-1">${escapeHtml(set.name)}</span>
                   <b class="tabular">${set.enquiries}</b></li>`).join("")}</ul>`
-        : nothing(win.counting_since, "Ninguém perguntou por uma cor neste período.");
+        : nothing(win.counting_since, days, "perguntou por uma cor");
 }
 
-function renderTopFilters({ top_filters: filters, window: win }) {
+function renderTopFilters({ top_filters: filters, window: win }, days) {
     const target = document.getElementById("top-filters");
 
     target.innerHTML = filters.length
@@ -128,7 +130,7 @@ function renderTopFilters({ top_filters: filters, window: win }) {
                 <span class="flex-grow-1">${escapeHtml(filter.label)}</span>
                 <b class="tabular">${filter.count}</b>
               </li>`).join("")}</ul>`
-        : nothing(win.counting_since, "Ninguém filtrou neste período.", "sliders-horizontal");
+        : nothing(win.counting_since, days, "filtrou o catálogo", "sliders-horizontal");
 }
 
 function renderCatalogue({ catalogue }) {
@@ -157,6 +159,20 @@ function markWindow(days) {
     });
 }
 
+// In place of the figures, with a way to ask again; the panels below stop pulsing.
+function failed(days) {
+    document.getElementById("totals").innerHTML = `
+      <div class="col-12">
+        <p class="dash-empty-inset mb-0"><span class="disc disc-sm disc-calm">${icon("triangle-alert")}</span>
+          Não conseguimos abrir os números da loja. Veja se a internet está ligada.</p>
+        <button class="btn btn-secondary mt-3" type="button" data-retry>Tentar outra vez</button>
+      </div>`;
+    ["most-viewed", "asked-colors", "top-filters"].forEach((id) => {
+        document.getElementById(id).innerHTML = `<p class="text-body-secondary mb-0">—</p>`;
+    });
+    document.querySelector("#totals [data-retry]").addEventListener("click", () => load(days), { once: true });
+}
+
 let latest = 0;
 
 async function load(days) {
@@ -169,17 +185,16 @@ async function load(days) {
         overview = await request(API.analytics.overview, { params: { days } });
     } catch (error) {
         if (call !== latest) return;
-        Notify.error("Não foi possível carregar o painel.");
-        console.error(error);
+        failed(days);
         return;
     }
     if (call !== latest) return;
 
     renderCatalogue(overview);
     renderTotals(overview, days);
-    renderAskedColors(overview);
-    renderTopFilters(overview);
-    renderMostViewed(overview);
+    renderAskedColors(overview, days);
+    renderTopFilters(overview, days);
+    renderMostViewed(overview, days);
 }
 
 document.querySelector("[data-days]")?.parentElement?.addEventListener("click", (event) => {

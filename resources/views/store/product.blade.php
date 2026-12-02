@@ -138,10 +138,19 @@
                     <a class="btn btn-primary btn-lg w-100" id="enquiry-link"
                        href="{{ $contact->whatsappUrl() }}" target="_blank" rel="noopener">
                         <x-icon name="message-circle"/>
-                        <span>Pedir informações</span>
+                        <span>Perguntar por esta peça</span>
                     </a>
-                    {{-- Written by the script, which knows what is chosen; the space holds its line. --}}
-                    <p class="product-enquiry-note" id="enquiry-note">&nbsp;</p>
+                    {{-- The script rewrites it as the choices change; drawn here so its two lines don't arrive late. --}}
+                    <p class="product-enquiry-note" id="enquiry-note"><span class="d-none d-md-inline">Abre o WhatsApp com {{ $chosen ? 'a peça e a cor já escritas' : 'a peça já escrita' }}. Sem compromisso: perguntar não é encomendar.</span>&nbsp;</p>
+                </div>
+                @elseif ($contact->email)
+                <div class="product-enquiry" id="enquiry-block">
+                    <a class="btn btn-primary btn-lg w-100" id="enquiry-mail"
+                       href="mailto:{{ $contact->email }}?subject={{ rawurlencode($product->name) }}">
+                        <x-icon name="mail"/>
+                        <span>Escrever-nos por e-mail</span>
+                    </a>
+                    <p class="product-enquiry-note">Sem compromisso: perguntar não é encomendar.</p>
                 </div>
                 @endif
 
@@ -179,9 +188,9 @@
                 <div class="product-handmade">
                     <x-icon name="brush" class="d-none d-md-block"/>
                     <p class="mb-0">
-                        Cada peça é feita e pintada à mão, por isso não há duas
-                        exactamente iguais. Fale connosco para encomendas ou
-                        personalizações.
+                        Cada peça é feita e pintada à mão, por isso nenhuma sai
+                        igual a outra. Quer outra cor, um nome ou outro tamanho?
+                        Pergunte-nos: muitas vezes é possível.
                     </p>
                 </div>
             </section>
@@ -213,8 +222,8 @@
         @else
         <div id="detail-error" class="card empty-state">
             <span class="disc disc-lg disc-calm"><x-icon name="search-x"/></span>
-            <h1 class="h3">Peça não encontrada.</h1>
-            <p>Pode ter saído do catálogo. As outras continuam todas lá.</p>
+            <h1 class="h3">Esta peça já não está no catálogo.</h1>
+            <p>Se a viu numa feira, pergunte-nos por ela; as outras continuam todas aqui.</p>
             <a class="btn btn-primary align-self-start" href="{{ route('store.products', absolute: false) }}">Ver as peças</a>
         </div>
         @endif

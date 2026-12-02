@@ -9,11 +9,11 @@ export const PhotoPicker = (function () {
 
     function acceptable(file) {
         if (!file.type.startsWith("image/")) {
-            Notify.error(`"${file.name}" não é uma imagem.`);
+            Notify.error(`“${file.name}” não é uma fotografia. Escolha uma imagem (JPG, PNG ou WebP).`);
             return false;
         }
         if (file.size > MAX_BYTES) {
-            Notify.error(`"${file.name}" passa dos ${MAX_BYTES / 1024 / 1024} MB.`);
+            Notify.error(`Esta fotografia é grande demais (mais de ${MAX_BYTES / 1024 / 1024} MB). Escolha outra, ou tire-a de novo com menos qualidade.`);
             return false;
         }
         return true;

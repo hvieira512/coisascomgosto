@@ -3,8 +3,23 @@
 @section('page_title', 'Início')
 
 @section('content')
-@include('dashboard.components.page-head', ['eyebrow' => 'Painel',
-    'title' => 'Olá, '.auth()->user()->username, 'subtitle' => 'O que os visitantes andam a ver.'])
+@php($hour = $now->hour)
+@include('dashboard.components.page-head', ['eyebrow' => ucfirst($now->locale('pt')->translatedFormat('l, j \d\e F')),
+    'title' => match (true) { $hour >= 6 && $hour < 12 => 'Bom dia', $hour >= 12 && $hour < 20 => 'Boa tarde', default => 'Boa noite' },
+    'subtitle' => 'Eis o que se passou na loja.'])
+
+{{-- The good news first; nothing at all in a week without one. --}}
+@if ($asked['count'])
+<section class="dash-todo is-calm mb-3" id="asked-week" aria-labelledby="asked-week-title">
+    <span class="disc disc-lg"><x-icon name="message-circle" class="icon-lg"/></span>
+    <div class="flex-grow-1 min-w-0">
+        <h2 id="asked-week-title">{{ $asked['count'] === 1 ? '1 pedido de informação' : $asked['count'].' pedidos de informação' }} esta semana</h2>
+        @if ($asked['piece'])
+        <p class="mb-0">A peça por que mais perguntam: {{ $asked['piece'] }}@if ($asked['colour']), em {{ $asked['colour'] }}@endif.</p>
+        @endif
+    </div>
+</section>
+@endif
 
 {{-- What the shop is missing, each linked to its fix. Drawn here rather than by home.js: it sits
      above everything, so arriving late it pushed the whole page down. --}}
@@ -29,6 +44,15 @@
     <div class="d-flex flex-wrap gap-3">
         @if ($pieces)<a href="/dashboard/products?fotos=none">{{ $pieces === 1 ? 'Fotografar a peça' : 'Fotografar as peças' }}</a>@endif
         @if ($covers)<a href="/dashboard/collections">Ver coleções</a>@endif
+    </div>
+</section>
+@else
+<section class="dash-todo is-calm mb-3" id="all-done" aria-labelledby="all-done-title">
+    <span class="disc disc-lg"><x-icon name="check" class="icon-lg"/></span>
+    <div class="flex-grow-1 min-w-0">
+        <p class="fs-7 mb-1">Tudo em dia</p>
+        <h2 id="all-done-title">Todas as peças têm fotografia e todas as coleções têm capa</h2>
+        <p class="mb-0">Quando houver algo por fazer, aparece aqui.</p>
     </div>
 </section>
 @endif
@@ -85,7 +109,7 @@
         <dl class="dash-defs row row-cols-1 row-cols-md-3 g-2 mb-0" id="totals-defs">
             <div class="col"><dt>Visita</dt><dd>Alguém a abrir a loja. Conta uma vez por visita.</dd></div>
             <div class="col"><dt>Abertura</dt><dd>A página de uma peça. Também uma vez por visita.</dd></div>
-            <div class="col"><dt>Pedido</dt><dd>Um clique em «Pedir informações».</dd></div>
+            <div class="col"><dt>Pedido</dt><dd>Um clique em «Perguntar por esta peça».</dd></div>
         </dl>
         <p class="dash-defs mb-0 text-body-secondary" id="totals-none" hidden>Ainda não há nada registado.
             A contagem começa quando alguém visitar a loja.</p>

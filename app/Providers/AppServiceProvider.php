@@ -70,14 +70,14 @@ class AppServiceProvider extends ServiceProvider
 
         JsonResource::withoutWrapping();
 
-        // The shop's own details, for the footer, the enquiry button and the
+        // The shop's own details, for the footer, the enquiry buttons and the
         // legal pages.
         // The one failure swallowed is the table not existing yet, between a clone
         // and the first migration: the person setting the project up should see a
         // shop, not a stack trace. Anything else propagates — a shop quietly
         // serving no contact details is worse than an error that says so.
         // Once per request: the product page composes itself and the footer.
-        View::composer(['store.components.footer', 'store.product', 'store.terms', 'store.privacy'], function ($view) {
+        View::composer(['store.components.footer', 'store.home', 'store.products', 'store.product', 'store.terms', 'store.privacy'], function ($view) {
             $view->with('contact', once(function () {
                 try {
                     return Contact::shop() ?? new Contact;

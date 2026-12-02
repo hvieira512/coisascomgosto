@@ -26,16 +26,20 @@ import { Track } from "./track.js";
         const colour = chosen.variant?.color_set?.name;
         const size = chosen.size?.name;
 
-        const parts = [`Olá! Gostaria de saber mais sobre "${product.name}"`];
+        const parts = [`Olá! Vi no site a peça "${product.name}"`];
         if (colour) parts.push(`em ${colour}`);
         if (size) parts.push(`tamanho ${size}`);
 
+        // The piece's own address, so the reply starts from the right photograph.
+        const page = new URL(`/products/${product.id}`, location.origin);
+        if (chosen.variant) page.searchParams.set("cor", chosen.variant.id);
+
         const base = link.getAttribute("href").split("?")[0];
-        link.href = `${base}?text=${encodeURIComponent(`${parts.join(", ")}.`)}`;
+        link.href = `${base}?text=${encodeURIComponent(`${parts.join(", ")}, e gostava de saber mais.\n${page}`)}`;
 
         const carried = ["a peça", colour ? "a cor" : null, size ? "o tamanho" : null].filter(Boolean);
         document.getElementById("enquiry-note").innerHTML = `
-            <span class="d-none d-md-inline">Abre o WhatsApp com ${list(carried)} já ${size ? "escritos" : carried.length > 1 ? "escritas" : "escrita"}.</span>
+            <span class="d-none d-md-inline">Abre o WhatsApp com ${list(carried)} já ${size ? "escritos" : carried.length > 1 ? "escritas" : "escrita"}. Sem compromisso: perguntar não é encomendar.</span>
             <span class="enquiry-choice d-md-none">${colour ? ColorSet.dots(chosen.variant.color_set) : ""}${escapeHtml(colour ? [colour, size].filter(Boolean).join(" · ") : [product.name, size].filter(Boolean).join(" · "))}</span>`;
     }
 

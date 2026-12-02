@@ -1,4 +1,4 @@
-import { bodyOf, close, footOf, head, modal, open, submitting } from "./modal.js";
+import { bodyOf, close, done, fieldError, footOf, head, modal, open, submitting } from "./modal.js";
 import { Notify } from "./notify.js";
 import { escapeHtml, icon } from "./html.js";
 
@@ -49,21 +49,23 @@ export function stepDialog({
 
     back.onclick = () => show(current - 1, { from: "left" });
 
-    next.onclick = (event) => {
+    next.onclick = () => {
         if (!last()) {
             try {
                 validate[current]?.(root);
             } catch (error) {
-                Notify.error(error.message);
+                if (!fieldError(root, error)) Notify.error(error.message);
                 return;
             }
+            fieldError(root, null);
             show(current + 1);
             return;
         }
 
-        return submitting(event.currentTarget, async () => {
+        return submitting(next, async () => {
             validate[current]?.(root);
             const result = await onFinish(root);
+            await done(next);
             await close(id);
             if (success) Notify.success(success);
             await after?.(result);

@@ -8,7 +8,7 @@ import {
 } from "./variants.js";
 import { reference } from "./reference.js";
 import {
-    bodyOf, close, confirmDialog, confirmItem, footOf, head, modal, open, submitting,
+    bodyOf, close, confirmDialog, confirmItem, done, footOf, head, modal, open, submitting,
 } from "../../core/modal.js";
 import { escapeHtml, icon } from "../../core/html.js";
 import { onRowClick, plural, thumb } from "../format.js";
@@ -48,7 +48,7 @@ async function openCreate() {
             await addVariants(id, picks);
             return { id, withColours: picks.length > 0 };
         },
-        success: "Peça criada.",
+        success: "Peça criada. Já aparece no catálogo; junte-lhe cores e fotografias quando puder.",
         after: async ({ id, withColours }) => {
             await fetchProducts();
             await openEdit(id, withColours ? "variants" : "details");
@@ -114,8 +114,9 @@ async function openEdit(id, showing = "details", focus) {
         submitting(event.currentTarget, async () => {
             await submitProductForm(modal("editProductModal"));
             listStale = true;
+            await done(document.getElementById("edit-submit"));
             await close("editProductModal");
-            Notify.success("Peça actualizada.");
+            Notify.success("Pronto, ficou guardado. A loja já mostra a versão nova.");
         });
 
     document.getElementById("edit-delete").onclick = async () => {
@@ -250,12 +251,12 @@ async function openDelete(id) {
         body: `
             ${confirmItem(thumb(product, ""), escapeHtml(product.name),
                 `${plural(colours, "conjunto de cor", "conjuntos de cor")} · ${plural(photos, "fotografia", "fotografias")}`)}
-            <p class="text-body-secondary mb-0">Remove também as suas ${plural(colours, "cor", "cores")} e
-              ${plural(photos, "fotografia", "fotografias")}. Não pode ser anulado.</p>`,
+            <p class="text-body-secondary mb-0">Sai da loja de imediato, com as ${plural(colours, "cor", "cores")} e as
+              ${plural(photos, "fotografia", "fotografias")}. Depois não há forma de a recuperar.</p>`,
         confirmLabel: "Apagar peça",
         onConfirm: () => request(API.products.delete(id),
-                               { method: "DELETE", fallback: "Não foi possível apagar." }),
-        success: "Peça apagada.",
+                               { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
+        success: "A peça saiu da loja.",
         after: () => fetchProducts(),
     });
 }
