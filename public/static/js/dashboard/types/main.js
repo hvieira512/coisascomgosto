@@ -1,7 +1,6 @@
 import { API, list, request } from "../../core/api.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { ProductPlaceholder } from "../../core/placeholder.js";
-import { emptyState, nameTaken, onRowClick, piecesCell, plural, rowMenu } from "../format.js";
+import { emptyState, nameTaken, onRowClick, piecesCell, plural, rowMenu, thumb } from "../format.js";
 import { blockedDialog, confirmDialog, formDialog } from "../../core/modal.js";
 import { Notify } from "../../core/notify.js";
 import { mountMaterials } from "./materials.js";
@@ -147,9 +146,7 @@ async function openDeleteType(id) {
         const { products } = await request(API.products.list, {
             params: { type_id: type.id, limit: 4 }, partial: true,
         });
-        const thumbs = products.map((product) => product.primary_image
-            ? `<img src="${escapeHtml(product.primary_image.url)}" alt="">`
-            : ProductPlaceholder.markup(product)).join("");
+        const thumbs = products.map((product) => thumb(product, "")).join("");
 
         blockedDialog({
             id: "deleteTypeModal",

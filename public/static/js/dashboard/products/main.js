@@ -11,8 +11,8 @@ import {
     bodyOf, close, confirmDialog, confirmItem, footOf, head, modal, open, submitting,
 } from "../../core/modal.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { onRowClick, plural } from "../format.js";
-import { fetchProducts, thumb } from "./fetch.js";
+import { onRowClick, plural, thumb } from "../format.js";
+import { fetchProducts } from "./fetch.js";
 import { mountFilters } from "./filters.js";
 import { newProductStep, productForm, submitProductForm, validateIdentity } from "./form.js";
 import { stepDialog } from "../../core/steps.js";
@@ -66,7 +66,7 @@ const tab = (key, label, active) => `
 const heading = (product) => head("editProductModal", {
     title: product.name,
     eyebrow: `Editar peça · ${escapeHtml(product.type.name)}`,
-    lead: thumb(product).replace("dash-row-thumb", ""),
+    lead: thumb(product, ""),
 });
 
 // Colour and photo changes save at once but the list is redrawn only when the editor closes.
@@ -248,7 +248,7 @@ async function openDelete(id) {
         id: "deleteProductModal",
         title: "Apagar esta peça?",
         body: `
-            ${confirmItem(thumb(product).replace("dash-row-thumb", ""), escapeHtml(product.name),
+            ${confirmItem(thumb(product, ""), escapeHtml(product.name),
                 `${plural(colours, "conjunto de cor", "conjuntos de cor")} · ${plural(photos, "fotografia", "fotografias")}`)}
             <p class="text-body-secondary mb-0">Remove também as suas ${plural(colours, "cor", "cores")} e
               ${plural(photos, "fotografia", "fotografias")}. Não pode ser anulado.</p>`,

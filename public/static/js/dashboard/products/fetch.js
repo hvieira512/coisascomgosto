@@ -1,20 +1,15 @@
 import { API, request } from "../../core/api.js";
 import { ColorSet } from "../../core/color-set.js";
 import { Notify } from "../../core/notify.js";
-import { ProductPlaceholder } from "../../core/placeholder.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { emptyState, plural, rowMenu } from "../format.js";
+import { emptyState, plural, rowMenu, thumb } from "../format.js";
 import { filterParams, isFiltered, photoFilter } from "./filters.js";
 
 const productList = document.getElementById("product-list");
 
-export const photoCount = (product) =>
+const photoCount = (product) =>
     (product.images ?? []).length
     + product.variants.reduce((n, v) => n + (v.images ?? []).length, 0);
-
-export const thumb = (product) => product.primary_image
-    ? `<img class="dash-row-thumb" src="${escapeHtml(product.primary_image.url)}" alt="">`
-    : ProductPlaceholder.markup(product, "dash-row-thumb");
 
 const noPhoto = `<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">${icon("image-off")}Sem fotografia</span>`;
 

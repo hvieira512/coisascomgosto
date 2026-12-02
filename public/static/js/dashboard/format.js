@@ -1,6 +1,12 @@
 import { escapeHtml, icon } from "../core/html.js";
+import { ProductPlaceholder } from "../core/placeholder.js";
 
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/** A piece's first photograph, or the drawing its type lends. */
+export const thumb = (product, className = "dash-row-thumb") => product.primary_image
+    ? `<img class="${className}" src="${escapeHtml(product.primary_image.url)}" alt="">`
+    : ProductPlaceholder.markup(product, className);
 
 /** The same error, so the fields it names can still be marked. */
 export function nameTaken(error, what) {

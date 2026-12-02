@@ -1,8 +1,7 @@
 import { API, list, request } from "../core/api.js";
 import { Notify } from "../core/notify.js";
 import { escapeHtml, icon } from "../core/html.js";
-import { ProductPlaceholder } from "../core/placeholder.js";
-import { plural } from "./format.js";
+import { plural, thumb } from "./format.js";
 
 const WINDOWS = [7, 30, 90];
 const DEFAULT_DAYS = 7;
@@ -13,9 +12,7 @@ function chosenDays() {
 }
 
 /** "Filigrana, Bordados e Lenços" */
-const names = (all) => all.length > 1
-    ? `${all.slice(0, -1).join(", ")} e ${all.at(-1)}`
-    : all.join("");
+const names = (all) => new Intl.ListFormat("pt-PT").format(all);
 
 function sparkline(series) {
     const peak = Math.max(0, ...(series ?? []));
@@ -100,9 +97,7 @@ const thumbs = new Map();
 async function thumbOf(piece) {
     if (!thumbs.has(piece.id)) {
         thumbs.set(piece.id, request(API.products.get(piece.id)).then(
-            (product) => product.primary_image
-                ? `<img class="dash-row-thumb" src="${escapeHtml(product.primary_image.url)}" alt="">`
-                : ProductPlaceholder.markup(product, "dash-row-thumb"),
+            (product) => thumb(product),
             () => `<span class="dash-row-thumb"></span>`,
         ));
     }
