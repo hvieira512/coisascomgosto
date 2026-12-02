@@ -39,3 +39,4 @@ if ! $COMPOSE up -d --wait --wait-timeout 120 --remove-orphans; then
 fi
 docker tag $IMAGE $IMAGE:previous
 docker image prune -f
+docker builder prune -f --filter until=168h
