@@ -177,6 +177,30 @@
                 </div>
             </section>
         </div>
+
+        @if ($alongside)
+        <section class="alongside" aria-labelledby="h-alongside">
+            <div class="d-flex align-items-end justify-content-between gap-3 mb-3">
+                <header>
+                    <p class="eyebrow eyebrow-accent">Colecção {{ $alongside['collection']['name'] }}</p>
+                    <h2 class="store-heading" id="h-alongside">Mais da mesma colecção</h2>
+                </header>
+                <a class="btn btn-link px-0 d-none d-md-inline-flex text-nowrap" href="/products?collection_id={{ $alongside['collection']['id'] }}">
+                    Ver a colecção <x-icon name="arrow-right"/>
+                </a>
+            </div>
+            <div class="piece-row" role="region" aria-label="Mais da mesma colecção" tabindex="0">
+                <ul class="piece-row-list list-unstyled">
+                    @foreach ($alongside['pieces'] as $piece)
+                    @include('store.components.piece-card', ['piece' => $piece])
+                    @endforeach
+                </ul>
+            </div>
+            <a class="btn btn-link px-0 d-md-none" href="/products?collection_id={{ $alongside['collection']['id'] }}">
+                Ver a colecção <x-icon name="arrow-right"/>
+            </a>
+        </section>
+        @endif
         @else
         <div id="detail-error" class="card empty-state">
             <span class="disc disc-lg disc-calm"><x-icon name="search-x"/></span>

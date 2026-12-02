@@ -16,6 +16,9 @@ class StoreController extends Controller
 
     private const ROW_LIMIT = 10;
 
+    // "Mais da mesma colecção" under a piece: one row of four from lg.
+    private const ALONGSIDE_LIMIT = 4;
+
     public function home(): View
     {
         $pieces = Product::showcase(self::ROW_LIMIT);
@@ -53,9 +56,20 @@ class StoreController extends Controller
             ?? $piece->coverVariant()
             ?? $piece->variants->first();
 
+        $data = (new ProductResource($piece))->resolve($request);
+
+        // The first of its collections, by name, with other pieces to show; asked one at a time.
+        $alongside = collect($data['collections'])->lazy()
+            ->map(fn (array $collection) => [
+                'collection' => $collection,
+                'pieces' => Product::alongside($collection['id'], $piece->id, self::ALONGSIDE_LIMIT),
+            ])
+            ->first(fn (array $row) => $row['pieces']->isNotEmpty());
+
         return response()->view('store.product', [
             'product' => $piece,
-            'data' => (new ProductResource($piece))->resolve($request),
+            'data' => $data,
+            'alongside' => $alongside,
             'chosen' => $chosen,
             'photo' => $chosen?->images->first() ?? $piece->variants->flatMap->images->first(),
         ]);

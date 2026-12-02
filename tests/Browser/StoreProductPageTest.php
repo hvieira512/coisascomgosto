@@ -237,3 +237,20 @@ describe('the photograph beside a long column of facts', function () {
         expect($page->script("document.querySelector('.gallery').classList.contains('is-pinned')"))->toBeFalse();
     });
 });
+
+// A long name held a card at its own width and pushed the row past a tablet's edge.
+it('fits more from the same collection on a tablet, long names and all', function () {
+    $filigree = makeCollection('Filigrana');
+    $mine = makeProduct('Caixa Pequena');
+    makeVariant($mine, makeColorSet('Branco Liso', [makeColor('Liso', '#FFFFFF')['id']], [$filigree['id']]));
+    foreach (range(1, 4) as $n) {
+        $other = makeProduct("Coração de Mesa com Filigrana Pintada à Mão número {$n}");
+        $variant = makeVariant($other, makeColorSet("Cores {$n}", [makeColor("Cor {$n}", '#C9A227')['id']], [$filigree['id']]));
+        $this->post("/api/products/{$other['id']}/images/upload", ['variant_id' => $variant['id'], 'file' => photo()], ['Accept' => 'application/json'])->assertCreated();
+    }
+
+    $page = visit("/products/{$mine['id']}")->resize(768, 1000);
+    $page->assertCount('.alongside .piece-card', 4);
+
+    expect($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
+});
