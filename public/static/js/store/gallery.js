@@ -71,6 +71,8 @@ export const StoreGallery = (function () {
             if (existing) existing.remove();
 
             stageImage.hidden = !hasImages;
+            // A placeholder has nothing to turn or enlarge, so it is no stop on the way to the colours.
+            stage.tabIndex = hasImages ? 0 : -1;
 
             if (!hasImages) {
                 prevButton.disabled = true;
@@ -120,7 +122,6 @@ export const StoreGallery = (function () {
                 openLightbox();
             }
         });
-        stage.tabIndex = 0;
         stage.setAttribute("aria-label", "Fotografias da peça: as setas mudam de fotografia, Enter amplia");
 
         const openLightbox = () => StoreLightbox.open(images, index);
