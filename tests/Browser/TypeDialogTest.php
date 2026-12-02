@@ -198,3 +198,21 @@ it('picks the drawing from drawn choices and saves it', function () {
 
     expect($this->getJson('/api/product-types/')->json('product_types.0.icon'))->toBe('bottle-wine');
 });
+
+it('keeps what was typed when the session ends mid-edit, and says how to go on', function () {
+    // It used to reload into the login page and drop the form.
+    $page = typeDialogVisit();
+    typeDialogOpenNew($page);
+    $page->fill('#newTypeModal #tf-name', 'Bastidor');
+
+    $page->script(<<<'JS'
+        () => fetch('/api/auth/logout', { method: 'POST', headers: { 'X-Requested-With': 'fetch' } })
+        JS);
+    $page->click('#newTypeModal [data-dialog-submit]');
+    typeDialogWaitFor($page, "visible('#toasts .toast a[href=\"/auth\"]')");
+
+    $page->assertVisible('#newTypeModal')
+        ->assertValue('#newTypeModal #tf-name', 'Bastidor')
+        ->assertPathIs('/dashboard/types')
+        ->assertSeeIn('#toasts', 'A sessão terminou');
+});

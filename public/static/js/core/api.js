@@ -1,3 +1,5 @@
+import { Notify } from "./notify.js";
+
 function query(path, params) {
     const url = new URL(path, window.location.origin);
 
@@ -29,9 +31,14 @@ export async function request(url, { method = "GET", body, params, fallback, par
     });
 
     if (response.status === 401 && window.location.pathname.startsWith("/dashboard")) {
-        // The session has expired; the auth middleware turns the reload into /auth.
-        window.location.reload();
-        return new Promise(() => {});
+        // Reloading would throw away whatever is being typed. Signing in in
+        // another tab renews the cookie, and Guardar here then just works.
+        Notify.error("A sessão terminou. Entre de novo noutro separador e volte a guardar — o que escreveu continua aqui.",
+                     { href: "/auth", label: "Entrar de novo" });
+        // Empty, so the caller's own toast stays silent and its dialog stays open.
+        const error = new Error("");
+        error.status = 401;
+        throw error;
     }
 
     if (!response.ok) {
