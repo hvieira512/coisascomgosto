@@ -209,6 +209,13 @@ What the production stack does differently, for whoever changes it:
   `docker/php.ini` over it. Only production also stops opcache checking the
   scripts' mtime (`FRANKENPHP_CONFIG` in `compose.prod.yml`): the source is
   baked into the image there, and bind-mounted in development.
+- **Headers.** `docker/headers.caddy` holds what both stacks send
+  (`Cache-Control` on `/static/`, and a Content-Security-Policy that allows only
+  the site's own scripts, styles, fonts and images, everywhere but `/api/docs`,
+  whose viewer comes from a CDN). The Dockerfile imports it, and
+  `compose.prod.yml` imports it again, since its `CADDY_SERVER_EXTRA_DIRECTIVES`
+  replaces the Dockerfile's, then adds HSTS and the other HTTPS headers. A
+  header put anywhere else reaches one stack only.
 - `APP_KEY` and a `JWT_SECRET_KEY` of its own, 32 bytes or more. The app refuses
   to serve on the placeholder.
 - **Volumes on `public/static/img/products` and `public/static/img/collections`.**

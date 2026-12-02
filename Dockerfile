@@ -35,12 +35,11 @@ USER app
 # it fetches and renews itself.
 ENV SERVER_NAME=:8000
 
-# The scripts are ES modules importing each other by plain path, so nothing
-# busts their cache: without this a browser kept running last deploy's JS.
-# no-cache still caches, it just asks first — a 304 when nothing changed.
+# Cache-Control and the Content-Security-Policy, from the source in both
+# stacks (development bind-mounts it over /app).
 # ponytail: photographs revalidate too though their names never repeat; give
 # /static/img its own immutable rule if those 304s ever show up.
-ENV CADDY_SERVER_EXTRA_DIRECTIVES='header /static/* Cache-Control "no-cache"'
+ENV CADDY_SERVER_EXTRA_DIRECTIVES='import /app/docker/headers.caddy'
 EXPOSE 8000
 
 ENTRYPOINT ["docker/entrypoint.sh"]
