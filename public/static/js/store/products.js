@@ -135,8 +135,8 @@ const pagination = mountPagination((wanted) => {
     resultCount.focus({ preventScroll: true });
 });
 
-function pick(group, value, label) {
-    if (!StoreFilters.isSelected(group, value)) Track.filter(StoreFilters.GROUPS[group], label);
+function pick(group, value) {
+    if (!StoreFilters.isSelected(group, value)) Track.filter(group, value);
     StoreFilters.toggle(group, value);
 }
 
