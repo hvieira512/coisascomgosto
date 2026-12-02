@@ -1,7 +1,8 @@
 #!/bin/sh
 # A night's copy of what is not in git: the database and the photographs. Lands
 # in ~/backups/DATE, kept fourteen nights here, and copied to the rclone remote
-# BACKUP_REMOTE names when there is one. Each run pings BACKUP_PING_URL, a
+# BACKUP_REMOTE names when there is one: b2crypt:, which encrypts on the way to
+# B2 (README, "Backups"). Each run pings BACKUP_PING_URL, a
 # dead-man's switch that emails when a night's ping is missing or says /fail.
 # Both are read from the environment, else .env. deploy/setup-server.sh runs it
 # nightly as the deploy user; deploy/restore.sh puts a night back.

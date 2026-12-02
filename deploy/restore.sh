@@ -7,8 +7,8 @@
 #
 #     deploy/restore.sh ~/backups/2026-11-27
 #
-# A night that is only on the remote comes back first with
-# `rclone copy BACKUP_REMOTE/2026-11-27 ~/backups/2026-11-27`.
+# A night that is only on the remote comes back first, decrypted, with
+# `rclone copy b2crypt:2026-11-27 ~/backups/2026-11-27`.
 set -eu
 cd "$(dirname "$0")/.."
 FROM=${1:?usage: restore.sh BACKUP_FOLDER}
