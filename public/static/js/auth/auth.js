@@ -20,7 +20,8 @@ function say(field, message) {
         const feedback = document.getElementById(each.getAttribute("aria-describedby"));
         const mine = each === field;
         feedback.textContent = mine ? message : "";
-        each.toggleAttribute("aria-invalid", mine && Boolean(message));
+        if (mine && message) each.setAttribute("aria-invalid", "true");
+        else each.removeAttribute("aria-invalid");
     }
 }
 

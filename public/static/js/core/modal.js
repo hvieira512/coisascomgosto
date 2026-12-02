@@ -143,12 +143,13 @@ export const missing = (field, message) => Object.assign(new Error(message), { f
 /** Clears the scope's field messages, then says `error`'s under its field. False when it names none there. */
 export function fieldError(scope, error) {
     scope.querySelectorAll("[aria-invalid]").forEach((field) => field.removeAttribute("aria-invalid"));
-    scope.querySelectorAll(".field-error").forEach((message) => message.remove());
+    scope.querySelectorAll(".field-error[data-made]").forEach((message) => message.remove());
     const field = error?.field && scope.querySelector(`[name="${error.field}"]`);
     if (!field) return false;
 
     const message = document.createElement("p");
     message.className = "field-error";
+    message.dataset.made = "";
     message.id = `${field.id || error.field}-error`;
     message.textContent = error.message;
     // After the field's wrapper when it has one (a field with a button inside it).
