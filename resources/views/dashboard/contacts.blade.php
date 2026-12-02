@@ -52,6 +52,23 @@
                            placeholder="https://www.facebook.com/...">
                 </div>
 
+                <h2 class="h3 border-top pt-4 mb-1">Informação legal</h2>
+                <p class="help mb-3">Quem vende e passa as faturas. A lei pede o nome e o NIF no rodapé da loja.</p>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-7">
+                        <label class="form-label" for="cf-seller_name">Nome do vendedor</label>
+                        <input class="form-control" id="cf-seller_name" name="seller_name" maxlength="120"
+                               autocomplete="off">
+                    </div>
+                    <div class="col-sm-5">
+                        <label class="form-label" for="cf-seller_nif">NIF</label>
+                        <input class="form-control" id="cf-seller_nif" name="seller_nif" inputmode="numeric"
+                               maxlength="11" autocomplete="off" aria-describedby="cf-seller_nif-help">
+                        <p class="help mb-0" id="cf-seller_nif-help">Nove algarismos.</p>
+                    </div>
+                </div>
+
                 <div class="d-flex flex-wrap align-items-center gap-2">
                     <button class="btn btn-primary" id="contact-save" type="submit">Guardar alterações</button>
                     <button class="btn btn-secondary" id="contact-reset" type="button" disabled>Desfazer alterações</button>
