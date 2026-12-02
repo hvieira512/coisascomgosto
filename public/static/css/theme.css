@@ -901,8 +901,10 @@ button.list-row:hover {
     --bs-offcanvas-padding-y: 1rem;
 }
 
-/* The bottom sheet: auto height, 28px top corners and a grab handle. */
-.offcanvas-bottom {
+/* The bottom sheet: auto height, 28px top corners and a grab handle. Bootstrap
+   gives a responsive one (offcanvas-lg) max-height: 100%, hence the second selector. */
+.offcanvas-bottom,
+.offcanvas-lg.offcanvas-bottom {
     --bs-offcanvas-height: auto;
     max-height: 90vh;
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
