@@ -523,6 +523,10 @@ html {
     animation: ccg-arrive var(--t-fast) var(--e-out);
 }
 
+.field-error:empty {
+    display: none;
+}
+
 .btn-close {
     --bs-btn-close-focus-shadow: none;
     --bs-btn-close-opacity: .7;

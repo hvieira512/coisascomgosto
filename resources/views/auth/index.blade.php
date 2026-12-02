@@ -24,17 +24,21 @@
             <form id="auth-form" class="card auth-form" novalidate>
                 <label class="form-label" for="usernameField">Utilizador</label>
                 <input type="text" class="form-control" name="username" id="usernameField"
-                       autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+                       autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus
+                       aria-describedby="username-error">
+                <p class="field-error" id="username-error" role="alert"></p>
 
                 <label class="form-label mt-3" for="passwordField">Palavra-passe</label>
                 <div class="position-relative">
                     <input type="password" class="form-control auth-password" name="password" id="passwordField"
-                           autocomplete="current-password" required>
+                           autocomplete="current-password" required
+                           aria-describedby="password-error">
                     <button class="btn btn-ghost btn-icon auth-reveal" type="button" id="revealPassword"
                             aria-label="Mostrar palavra-passe" aria-pressed="false">
                         <x-icon name="eye"/>
                     </button>
                 </div>
+                <p class="field-error" id="password-error" role="alert"></p>
 
                 <button type="submit" id="submitBtn" class="btn btn-primary w-100 mt-4">
                     <span>Entrar</span>
