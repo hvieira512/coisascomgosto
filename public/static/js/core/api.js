@@ -67,23 +67,12 @@ function assertWholeList(url, payload) {
     if (envelope.total <= received) return;
     if (new URL(url, window.location.origin).searchParams.has("page")) return;
 
-    const error = new Error(
+    throw new Error(
         `${url} answered ${received} of ${envelope.total} records. This screen ` +
         `works out its counts and filters from the whole list, so it would be ` +
         `built on part of one. The API caps limit at 100: this now needs a ` +
         `server-side filter or real pagination.`
     );
-    error.truncated = true;
-    throw error;
-}
-
-export async function requestOr(url, fallbackValue, options = {}) {
-    try {
-        return await request(url, options);
-    } catch (error) {
-        if (error.truncated) throw error;
-        return fallbackValue;
-    }
 }
 
 /** The whole list, however many pages the API cuts it into. */
@@ -106,7 +95,6 @@ export async function list(url, key, { fallback, orEmpty = false, limit = 100 } 
 export const API = {
     materials: {
         list: "/api/materials/",
-        get: (id) => `/api/materials/${id}`,
         create: "/api/materials/",
         update: (id) => `/api/materials/${id}`,
         delete: (id) => `/api/materials/${id}`,
@@ -121,13 +109,11 @@ export const API = {
         sizes: (id) => `/api/products/${id}/sizes`,
         variants: (id) => `/api/products/${id}/variants`,
         variant: (id, variantId) => `/api/products/${id}/variants/${variantId}`,
-        images: (id) => `/api/products/${id}/images`,
         uploadImage: (id) => `/api/products/${id}/images/upload`,
         image: (id, imageId) => `/api/products/${id}/images/${imageId}`,
     },
     productTypes: {
         list: "/api/product-types/",
-        get: (id) => `/api/product-types/${id}`,
         create: "/api/product-types/",
         update: (id) => `/api/product-types/${id}`,
         delete: (id) => `/api/product-types/${id}`,

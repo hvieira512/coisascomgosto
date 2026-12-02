@@ -20,7 +20,7 @@ export function dateParts(event) {
     return { days, month, year: from.getFullYear() };
 }
 
-export function eventState(event) {
+function eventState(event) {
     const today = midnight();
     if (parse(event.ends_on || event.starts_on) < today) return "past";
     return parse(event.starts_on) <= today ? "running" : "upcoming";
