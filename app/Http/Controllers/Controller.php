@@ -58,6 +58,8 @@ abstract class Controller
 
         $term = trim((string) $request->query->get('q'));
         if ($term !== '') {
+            // Searched for as typed: % and _ are LIKE's wildcards.
+            $term = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
             $query->where(function ($q) use ($term, $searchColumns) {
                 foreach ($searchColumns as $column) {
                     $q->orWhere($column, 'like', "%{$term}%");
