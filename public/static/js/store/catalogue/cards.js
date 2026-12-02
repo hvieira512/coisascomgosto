@@ -15,11 +15,12 @@ function cardColourways(product) {
     return `<span class="product-card-sets">${ColorSet.badge(sets[0])}${moreColours(sets.length - 1)}</span>`;
 }
 
-export function productCard(product) {
+// The first row is the page's largest paint; only the cards below it wait to be scrolled to.
+export function productCard(product, index) {
     const image = product.primary_image;
+    const loading = index < 2 ? 'fetchpriority="high"' : 'loading="lazy"';
     const media = image
-        ? `<img src="${escapeHtml(image.url)}"
-                alt="${escapeHtml(image.alt || product.name)}" width="720" height="720" loading="lazy">`
+        ? `<img src="${escapeHtml(image.url)}" alt="" width="720" height="720" ${loading}>`
         : ProductPlaceholder.house(product);
 
     return `
@@ -64,17 +65,8 @@ export function productRow(product) {
       </a>`;
 }
 
-// The skeletons wear the real cards' classes, so they take the same room.
-export const cardSkeleton = `
-      <div class="col" aria-hidden="true">
-        <div class="photo-card product-card product-skeleton placeholder-glow h-100">
-          <span class="photo-card-media placeholder"></span>
-          <span class="photo-card-name"><span class="placeholder col-8"></span></span>
-          <span class="photo-card-sub product-card-type"><span class="placeholder col-4"></span></span>
-          <span class="product-card-sets"><span class="placeholder skeleton-pill"></span></span>
-        </div>
-      </div>`;
-
+// The skeletons wear the real cards' classes, so they take the same room. The
+// grid's is served in store/products.blade.php.
 export const rowSkeleton = `
       <div class="list-row product-row product-skeleton placeholder-glow" aria-hidden="true">
         <span class="list-row-thumb placeholder"></span>

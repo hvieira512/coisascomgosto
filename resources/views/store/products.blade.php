@@ -110,7 +110,19 @@
 
                 <ul id="active-filters" class="active-filters list-unstyled" aria-label="Filtros escolhidos" hidden></ul>
 
-                <div id="product-results"></div>
+                {{-- Served full so the page doesn't jump when the pieces arrive; products.js copies a card to draw later skeletons. --}}
+                <div id="product-results" class="row row-cols-2 row-cols-xl-3 g-2 g-lg-3" aria-busy="true">
+                    @for ($i = 0; $i < 12; $i++)
+                        <div class="col" aria-hidden="true">
+                            <div class="photo-card product-card product-skeleton placeholder-glow h-100">
+                                <span class="photo-card-media placeholder"></span>
+                                <span class="photo-card-name"><span class="placeholder col-8"></span></span>
+                                <span class="photo-card-sub product-card-type"><span class="placeholder col-4"></span></span>
+                                <span class="product-card-sets"><span class="placeholder skeleton-pill"></span></span>
+                            </div>
+                        </div>
+                    @endfor
+                </div>
 
                 <div id="grid-empty" class="card empty-state" hidden>
                     <span class="disc disc-lg disc-calm"><x-icon name="search-x"/></span>
@@ -127,6 +139,13 @@
         </div>
     </div>
 </section>
+@endsection
+
+{{-- The pieces wait on a chain four imports deep; fetching every link at once saves about half a second on a slow phone. --}}
+@section('head')
+@foreach (['core/api.js', 'core/html.js', 'core/color-set.js', 'core/placeholder.js', 'store/filters.js', 'store/track.js', 'store/catalogue/cards.js', 'store/catalogue/facets.js', 'store/catalogue/pagination.js', 'store/catalogue/type-pills.js'] as $module)
+<link rel="modulepreload" href="/static/js/{{ $module }}">
+@endforeach
 @endsection
 
 @section('page_scripts')

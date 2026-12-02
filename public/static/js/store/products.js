@@ -4,7 +4,7 @@ import { StoreFilters } from "./filters.js";
 import { mountFacets } from "./catalogue/facets.js";
 import { mountPagination } from "./catalogue/pagination.js";
 import { mountTypePills } from "./catalogue/type-pills.js";
-import { cardSkeleton, productCard, productRow, rowSkeleton } from "./catalogue/cards.js";
+import { productCard, productRow, rowSkeleton } from "./catalogue/cards.js";
 import { Track } from "./track.js";
 
 // Fills whole rows of two (phone, lg) and of three (xl).
@@ -36,6 +36,7 @@ function storeView(view) {
 }
 
 const results = document.getElementById("product-results");
+const cardSkeleton = results.firstElementChild.outerHTML;
 const main = document.querySelector(".catalogue-main");
 const emptyNotice = document.getElementById("grid-empty");
 const emptyMessage = emptyNotice.querySelector("[data-empty-message]");
@@ -254,7 +255,7 @@ searchInput.addEventListener("input", (event) => {
 window.addEventListener("popstate", () => StoreFilters.reload());
 StoreFilters.onChange(draw);
 
-layout();
+if (view === "list") skeleton();
 draw();
 // A link's filters are drawn as chips before their names have loaded.
 facetPanel.ready.then(renderChips);
