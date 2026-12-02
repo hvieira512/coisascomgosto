@@ -11,7 +11,7 @@ use Tests\BrowserTestCase;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
-pest()->extend(BrowserTestCase::class)->in('Browser');
+pest()->extend(BrowserTestCase::class)->in('Browser', 'Appearance');
 
 /*
  * How long a browser test waits for the page to do something. Five seconds
