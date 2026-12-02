@@ -120,6 +120,9 @@ describe('the storefront (js/store/*.js)', function () {
     it('has the product page gallery hooks', function () {
         signIn();
         $product = makeProduct('Caixa');
+        // The page draws the colour and size choices only for a piece that has them.
+        makeVariant($product);
+        $this->putJson("/api/products/{$product['id']}/sizes", ['size_ids' => [array_values(sizes())[0]['id']]])->assertOk();
 
         $response = $this->get("/products/{$product['id']}");
         foreach (['gallery-stage', 'stage-image', 'thumb-strip', 'stage-counter', 'stage-zoom', 'variant-options', 'size-options', 'product-type', 'product-summary', 'enquiry-note'] as $id) {
