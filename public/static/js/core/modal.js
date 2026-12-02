@@ -142,8 +142,19 @@ export const missing = (field, message) => Object.assign(new Error(message), { f
 
 /** Clears the scope's field messages, then says `error`'s under its field. False when it names none there. */
 export function fieldError(scope, error) {
+    // A field's own hint stays in its description; only the message's id comes and goes.
+    const describe = (field, id, on) => {
+        const ids = (field.getAttribute("aria-describedby") ?? "").split(/\s+/).filter((each) => each && each !== id);
+        if (on) ids.push(id);
+        if (ids.length) field.setAttribute("aria-describedby", ids.join(" "));
+        else field.removeAttribute("aria-describedby");
+    };
+
     scope.querySelectorAll("[aria-invalid]").forEach((field) => field.removeAttribute("aria-invalid"));
-    scope.querySelectorAll(".field-error[data-made]").forEach((message) => message.remove());
+    scope.querySelectorAll(".field-error[data-made]").forEach((message) => {
+        scope.querySelectorAll(`[aria-describedby~="${message.id}"]`).forEach((field) => describe(field, message.id, false));
+        message.remove();
+    });
     const field = error?.field && scope.querySelector(`[name="${error.field}"]`);
     if (!field) return false;
 
@@ -155,7 +166,7 @@ export function fieldError(scope, error) {
     // After the field's wrapper when it has one (a field with a button inside it).
     (field.parentElement.matches(".position-relative, .field-icon") ? field.parentElement : field).after(message);
     field.setAttribute("aria-invalid", "true");
-    field.setAttribute("aria-describedby", message.id);
+    describe(field, message.id, true);
     field.focus();
     return true;
 }
