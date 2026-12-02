@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\File;
+
 // The catalogue is drawn by JS; a crawler reaches the pieces through the sitemap.
 
 it('lists the public pages and every piece', function () {
@@ -24,4 +26,15 @@ it('keeps crawlers out of the dashboard and points them at the sitemap', functio
     $robots = file_get_contents(public_path('robots.txt'));
 
     expect($robots)->toContain("Disallow: /dashboard\n", "Disallow: /api\n", 'Sitemap: https://coisascomgosto.pt/sitemap.xml');
+});
+
+// The FrankenPHP image runs with short_open_tag on, which makes Blade read a
+// literal "<?" as PHP and leave that line uncompiled; the test PHP has it off.
+it('keeps a literal "<?" out of every Blade template', function () {
+    $offenders = collect(File::allFiles(resource_path('views')))
+        ->filter(fn ($file) => str_contains($file->getContents(), '<?'))
+        ->map(fn ($file) => $file->getRelativePathname())
+        ->values()->all();
+
+    expect($offenders)->toBe([]);
 });
