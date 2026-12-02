@@ -300,6 +300,46 @@ describe('sizes', function () {
 
         $this->getJson("/api/products/{$product['id']}")->assertJsonPath('default_size', null);
     });
+
+    // The editor saves a piece in one request: its sizes either land with the rest or nothing does.
+    describe('saved with the piece', function () {
+        it('are replaced by the product PUT', function () {
+            $sizes = sizes();
+            $product = makeProduct('Caixa');
+
+            $this->putJson("/api/products/{$product['id']}", [
+                'name' => 'Caixa', 'description' => '', 'type_id' => $product['type']['id'],
+                'size_ids' => [$sizes['Grande']['id'], $sizes['Pequeno']['id']],
+            ])->assertOk()->assertJsonPath('sizes.*.name', ['Pequeno', 'Grande']);
+        });
+
+        it('are left alone when the PUT does not mention them', function () {
+            $sizes = sizes();
+            $product = makeProduct('Caixa');
+            $this->putJson("/api/products/{$product['id']}/sizes", ['size_ids' => [$sizes['Médio']['id']]]);
+
+            $this->putJson("/api/products/{$product['id']}", ['name' => 'Caixa Nova', 'description' => '', 'type_id' => $product['type']['id']])
+                ->assertOk()->assertJsonPath('sizes.*.name', ['Médio']);
+        });
+
+        it('keep the rest of the piece unsaved when one is unknown', function () {
+            $product = makeProduct('Caixa');
+
+            $this->putJson("/api/products/{$product['id']}", [
+                'name' => 'Caixa Nova', 'description' => '', 'type_id' => $product['type']['id'], 'size_ids' => [9999],
+            ])->assertStatus(400);
+
+            expect($this->getJson("/api/products/{$product['id']}")->json('name'))->toBe('Caixa');
+        });
+
+        it('can be given at creation', function () {
+            $sizes = sizes();
+
+            $this->postJson('/api/products/', [
+                'name' => 'Caixa', 'description' => '', 'type_id' => productType()['id'], 'size_ids' => [$sizes['Médio']['id']],
+            ])->assertCreated()->assertJsonPath('sizes.*.name', ['Médio']);
+        });
+    });
 });
 
 // A piece is in a collection because one of its colourways is. All four of the

@@ -759,3 +759,19 @@ it('keeps the filters in the address, so a reload keeps them', function () {
     $page->click('#filter-clear');
     expect(productDialogJs($page, 'location.search'))->toBe('');
 });
+
+// One request saves the whole piece, sizes included: a dropped connection can no
+// longer leave the details saved and the sizes not.
+it('saves the sizes with the rest of the piece, in one request', function () {
+    $sizes = sizes();
+    $page = productDialogOpenColours(colours: false);
+    productDialogWaitFor($page, "document.getElementById('editProductModal').classList.contains('show')");
+    $page->click('#editProductModal #edit-tabs [data-bs-target="#edit-pane-details"]');
+
+    $page->check("#editProductModal #pf-sizes input[value=\"{$sizes['Médio']['id']}\"]");
+    $page->click('#editProductModal #edit-submit');
+    productDialogWaitFor($page, "!document.getElementById('editProductModal').classList.contains('show')");
+
+    expect($this->getJson('/api/products/')->json('products.0.sizes.*.name'))->toBe(['Médio'])
+        ->and(productDialogJs($page, "performance.getEntriesByType('resource').filter((e) => /\\/products\\/\\d+\\/sizes/.test(e.name)).length"))->toBe(0);
+});

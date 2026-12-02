@@ -11,9 +11,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The pieces. Variants, photographs and available sizes are sub-resources;
- * what a piece is made of is here, because it is a fact about the piece and a
- * piece is saved once.
+ * The pieces. Variants and photographs are sub-resources; what a piece is made
+ * of and the sizes it comes in are here, because they are facts about the piece
+ * and a piece is saved once, in one transaction. `size_ids`, unlike
+ * `material_ids`, is left alone when it is not sent.
  */
 class ProductController extends Controller
 {
@@ -23,6 +24,8 @@ class ProductController extends Controller
         'type_id' => ['required', 'integer:strict', 'exists:product_types,id'],
         'material_ids' => ['sometimes', 'list'],
         'material_ids.*' => ['integer:strict', 'exists:materials,id'],
+        'size_ids' => ['sometimes', 'list'],
+        'size_ids.*' => ['integer:strict', 'exists:sizes,id'],
         'default_size_id' => ['sometimes', 'filled', 'integer:strict', 'exists:sizes,id'],
     ];
 
@@ -72,6 +75,7 @@ class ProductController extends Controller
         $product = DB::transaction(function () use ($data) {
             $product = Product::create($data);
             $product->materials()->sync(array_unique($data['material_ids'] ?? []));
+            $product->sizes()->sync(array_unique($data['size_ids'] ?? []));
 
             return $product;
         });
@@ -116,6 +120,9 @@ class ProductController extends Controller
                 'default_size_id' => $data['default_size_id'] ?? null,
             ]);
             $row->materials()->sync(array_unique($data['material_ids'] ?? []));
+            if (array_key_exists('size_ids', $data)) {
+                $row->sizes()->sync(array_unique($data['size_ids']));
+            }
         });
 
         return new ProductResource($this->find($row->id));
