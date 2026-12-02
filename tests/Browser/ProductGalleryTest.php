@@ -200,6 +200,17 @@ describe('a piece photographed twice in one colour', function () {
 
             $page->assertVisible('#stage-image')->assertCount('.strip-thumb', 2);
         });
+
+        it('takes the placeholder out of the tab order, and puts the photograph back in', function () {
+            $page = galleryOpen($this->piece);
+            $page->click(galleryOption('Preto e Branco'));
+            waitUntil($page, "document.querySelector('#gallery-stage .product-placeholder') !== null");
+            expect($page->script("document.getElementById('gallery-stage').tabIndex"))->toBe(-1);
+
+            $page->click(galleryOption('Branco e Dourado'));
+            waitUntil($page, "document.querySelector('#gallery-stage .product-placeholder') === null");
+            expect($page->script("document.getElementById('gallery-stage').tabIndex"))->toBe(0);
+        });
     });
 
     /*
