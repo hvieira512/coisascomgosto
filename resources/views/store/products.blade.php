@@ -1,7 +1,7 @@
 @extends('layouts.store')
 
 @section('page_title', 'Peças')
-@section('description', 'Peças feitas à mão por encomenda. Preços sob consulta: fale connosco e dizemos-lhe tudo.')
+@section('description', 'Peças feitas à mão, por encomenda. O preço depende do tamanho e das cores: pergunte-nos e respondemos com gosto.')
 
 @php($groups = [
     ['key' => 'collection_id', 'label' => 'Coleção', 'facet' => 'collections'],
@@ -16,7 +16,7 @@
             <p class="eyebrow eyebrow-accent">Catálogo</p>
             <h1 class="store-title">Tudo o que fazemos</h1>
             <p class="lead-text-sm measure-wide mt-2 mb-0">
-                Peças feitas à mão por encomenda. Preços sob consulta: fale connosco e dizemos-lhe tudo.
+                Peças feitas à mão, por encomenda. O preço depende do tamanho e das cores: pergunte-nos e respondemos com gosto.
             </p>
         </header>
 
@@ -127,7 +127,15 @@
                     <span class="disc disc-lg disc-calm"><x-icon name="search-x"/></span>
                     <h2 class="h3" data-empty-message></h2>
                     <p class="mb-0" data-empty-hint></p>
-                    <button class="btn btn-primary mt-3 align-self-stretch align-self-lg-start" type="button" data-clear-filters hidden>Limpar filtros</button>
+                    <div class="d-flex flex-column flex-lg-row gap-2 mt-3 align-self-stretch align-self-lg-start">
+                        <button class="btn btn-primary" type="button" data-clear-filters hidden>Ver todas as peças</button>
+                        <button class="btn btn-primary" type="button" id="results-retry" hidden>Tentar outra vez</button>
+                        @if ($contact->whatsappUrl())
+                        <a class="btn btn-secondary bg-white" id="empty-ask" href="{{ $contact->whatsappUrl() }}" target="_blank" rel="noopener" hidden>
+                            <x-icon name="message-circle"/><span>Perguntar no WhatsApp</span>
+                        </a>
+                        @endif
+                    </div>
                 </div>
 
                 <nav id="pagination" class="mt-4 mt-lg-5 d-flex flex-column align-items-center" aria-label="Páginas" hidden>

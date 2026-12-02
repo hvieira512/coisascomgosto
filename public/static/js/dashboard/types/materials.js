@@ -2,7 +2,7 @@ import { API, list, request } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
 import { escapeHtml } from "../../core/html.js";
 import { nameTaken, piecesCell, rowMenu } from "../format.js";
-import { confirmDialog, formDialog, submitting } from "../../core/modal.js";
+import { confirmDialog, formDialog, missing, submitting } from "../../core/modal.js";
 
 export function mountMaterials() {
     const rows = document.getElementById("material-rows");
@@ -15,8 +15,8 @@ export function mountMaterials() {
         // the catalogue holds — the note under the panel says so.
         const [materials, facets] = await Promise.all([
             list(API.materials.list, "materials",
-                 { fallback: "Erro ao carregar os materiais." }),
-            request(API.products.facets, { fallback: "Erro ao contar as peças." }),
+                 { fallback: "Não conseguimos abrir os materiais." }),
+            request(API.products.facets, { fallback: "Não conseguimos contar as peças." }),
         ]);
         const pieces = new Map(
             (facets.materials ?? []).map((row) => [row.id, row.count])
@@ -48,7 +48,7 @@ export function mountMaterials() {
         return submitting(event.submitter ?? event.target.querySelector("button"), async () => {
             try {
                 await request(API.materials.create,
-                              { method: "POST", body: { name }, fallback: "Não foi possível guardar." });
+                              { method: "POST", body: { name }, fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco." });
             } catch (error) {
                 throw nameTaken(error, "um material");
             }
@@ -73,21 +73,21 @@ export function mountMaterials() {
                 body: `
                   <form id="material-edit-form">
                     <label class="form-label" for="mf-name">Nome</label>
-                    <input class="form-control" id="mf-name" required maxlength="180"
+                    <input class="form-control" id="mf-name" name="name" required maxlength="180"
                            value="${escapeHtml(current)}">
                   </form>`,
                 submitLabel: "Guardar",
                 onSubmit: async (dialog) => {
                     const name = dialog.querySelector("#mf-name").value.trim();
-                    if (!name) throw new Error("Escreva um nome.");
+                    if (!name) throw missing("name", "Falta o nome do material.");
                     try {
                         await request(API.materials.update(id),
-                                      { method: "PUT", body: { name }, fallback: "Não foi possível guardar." });
+                                      { method: "PUT", body: { name }, fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco." });
                     } catch (error) {
                         throw nameTaken(error, "um material");
                     }
                 },
-                success: "Material actualizado.",
+                success: "Pronto, ficou guardado. A loja já mostra a versão nova.",
                 after: load,
             });
             return;
@@ -101,7 +101,7 @@ export function mountMaterials() {
                          dele deixam de o ter; as que também sejam feitas de outro material ficam com esse.</p>`,
                 confirmLabel: "Apagar material",
                 onConfirm: () => request(API.materials.delete(id),
-                                         { method: "DELETE", fallback: "Não foi possível apagar." }),
+                                         { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
                 success: "Material apagado.",
                 after: load,
             });

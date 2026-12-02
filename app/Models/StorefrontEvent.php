@@ -143,6 +143,28 @@ class StorefrontEvent extends Model
     }
 
     /**
+     * The week's enquiries for the dashboard's greeting: how many, and the piece
+     * (and colour, when one was chosen) asked about most. A deleted piece is
+     * named as it was.
+     *
+     * @return array{count: int, piece: ?string, colour: ?string}
+     */
+    public static function weekEnquiries(): array
+    {
+        $enquiries = self::window(7)->where('e.kind', 'enquiry');
+        $top = (clone $enquiries)
+            ->leftJoin('products as p', 'p.id', '=', 'e.product_id')
+            ->leftJoin('product_variants as v', 'v.id', '=', 'e.variant_id')
+            ->leftJoin('color_sets as cs', 'cs.id', '=', 'v.color_set_id')
+            ->groupBy('piece', 'colour')
+            ->selectRaw('COALESCE(p.name, e.product_name) AS piece, cs.name AS colour, COUNT(*) AS asked')
+            ->orderByDesc('asked')->orderBy('piece')
+            ->first();
+
+        return ['count' => $enquiries->count(), 'piece' => $top?->piece, 'colour' => $top?->colour];
+    }
+
+    /**
      * The events of one window, as `e`. $offsetDays shifts it back a whole
      * window. The current one has no upper bound on purpose: DATETIME keeps
      * whole seconds, and `< NOW()` would miss an event from this very second.

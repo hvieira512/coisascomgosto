@@ -80,3 +80,14 @@ export const emptyState = ({ icon: name, title, text, action = "" }) => `
       <p>${text}</p>
       ${action}
     </li>`;
+
+/** A list that would not load says so where it would be, with a way to ask again. */
+export function loadFailed(target, error, retry) {
+    target.innerHTML = emptyState({
+        icon: "triangle-alert",
+        title: escapeHtml(error.message),
+        text: "Veja se a internet está ligada e carregue em “Tentar outra vez”.",
+        action: `<button class="btn btn-primary" type="button" data-retry>Tentar outra vez</button>`,
+    });
+    target.querySelector("[data-retry]").addEventListener("click", retry, { once: true });
+}

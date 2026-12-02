@@ -1,6 +1,6 @@
 import { API, request } from "../../core/api.js";
 import { ColorSet } from "../../core/color-set.js";
-import { confirmDialog, formDialog, modal } from "../../core/modal.js";
+import { confirmDialog, formDialog, missing, modal } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
 import { picked, pickChip, wirePicks } from "../picks.js";
 import { nameTaken, piecesCell, plural, rowMenu } from "../format.js";
@@ -94,7 +94,7 @@ function wireSetForm(modalId, set, colors) {
 
     return () => {
         const name = new FormData(form).get("name").trim();
-        if (!name) throw new Error("O nome é obrigatório.");
+        if (!name) throw missing("name", "Falta o nome do conjunto.");
         if (!chosen.length) throw new Error("Escolha pelo menos uma cor.");
 
         return {
@@ -121,12 +121,12 @@ export function openSetForm({ modalId, set = null, colors, collections, after })
             try {
                 return await request(id ? API.colorSets.update(id) : API.colorSets.create,
                                      { method: id ? "PUT" : "POST", body: payload,
-                                       fallback: "Não foi possível guardar." });
+                                       fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco." });
             } catch (error) {
                 throw nameTaken(error, "um conjunto");
             }
         },
-        success: set ? "Conjunto actualizado." : "Conjunto criado.",
+        success: set ? "Pronto, ficou guardado. A loja já mostra a versão nova." : "Conjunto criado.",
         after,
     });
 }
@@ -145,7 +145,7 @@ export function openDeleteSet({ set, pieces, after }) {
                <p class="text-body-secondary mb-0">${warning}</p>`,
         confirmLabel: "Apagar conjunto",
         onConfirm: () => request(API.colorSets.delete(set.id),
-                                 { method: "DELETE", fallback: "Não foi possível apagar." }),
+                                 { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
         success: "Conjunto apagado.",
         after,
     });
