@@ -28,6 +28,29 @@
     min-width: 0;
 }
 
+/* Moving between dashboard pages: the rail and the tab bar stay put and only
+   the work area crossfades. Only dashboard pages opt in, so leaving for the
+   shop navigates as usual; browsers without cross-document transitions do too. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+.dash-rail {
+    view-transition-name: dash-rail;
+}
+
+.dash-tabbar {
+    view-transition-name: dash-tabbar;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+    animation-duration: 150ms;
+}
+
 .dash-work {
     padding: 1.25rem 1.25rem calc(var(--dash-tabbar-height) + 2rem + env(safe-area-inset-bottom));
 }
