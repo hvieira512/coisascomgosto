@@ -1252,7 +1252,9 @@ h3 {
     align-items: center;
     gap: .375rem;
     min-height: 36px;
-    padding: 0 .625rem 0 .875rem;
+    padding: .375rem .625rem .375rem .875rem;
+    overflow-wrap: anywhere;
+    text-align: left;
     border: 0;
     border-radius: 999px;
     background: var(--ccg-calm);
@@ -1278,6 +1280,7 @@ h3 {
 }
 
 .filter-chip-group {
+    flex: none;
     font-weight: 400;
     color: var(--ccg-ink-muted);
 }
@@ -1572,6 +1575,11 @@ h3 {
     .product-row .list-row-sub {
         font-size: .875rem;
     }
+}
+
+/* A name with no break in it would push the card, and the page, sideways. */
+.product-card-line {
+    overflow-wrap: anywhere;
 }
 
 /* A piece: a square photograph, name, type, one colourway and how many more. */
