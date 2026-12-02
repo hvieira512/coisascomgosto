@@ -11,7 +11,7 @@ beforeEach(function () {
     $collection = makeCollection('Filigrana', 'Volutas e corações');
 
     $this->collection = $this->post("/api/collections/{$collection['id']}/cover", ['file' => photo('capa.jpg')])
-        ->assertCreated()->json();
+        ->assertOk()->json();
     expect($this->collection['image_url'])->not->toBeNull();
 });
 
