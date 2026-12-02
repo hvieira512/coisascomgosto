@@ -63,7 +63,7 @@
             <p>
                 O site está alojado na União Europeia, num servidor da netcup, na Alemanha. Todas as noites é feita
                 uma cópia de segurança da base de dados e das fotografias, guardada 14 dias no servidor e copiada
-                para o serviço de armazenamento Backblaze B2. As cópias contêm o catálogo, as contagens anónimas e
+                para o Backblaze B2, num centro de dados na União Europeia (Países Baixos). As cópias contêm o catálogo, as contagens anónimas e
                 as contas de acesso de quem gere a loja, mas nenhum dado de clientes.
             </p>
 
