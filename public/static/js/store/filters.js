@@ -18,7 +18,9 @@ export const StoreFilters = (function () {
         const params = new URLSearchParams(window.location.search);
         state = {};
         Object.keys(GROUPS).forEach((group) => {
-            const values = [...new Set(params.getAll(group).filter(Boolean))];
+            // The API ignores an id that is not a number, so a chip for one would filter nothing.
+            const valid = group === "q" ? Boolean : (v) => /^\d+$/.test(v);
+            const values = [...new Set(params.getAll(group).filter(valid))];
             if (values.length) state[group] = group === "q" ? values.slice(0, 1) : values;
         });
         page = Math.max(1, parseInt(params.get("page"), 10) || 1);
