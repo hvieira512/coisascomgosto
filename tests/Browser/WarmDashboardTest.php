@@ -79,3 +79,23 @@ it('says in place when the shop\'s figures would not come, and asks again', func
     $page->click('#totals [data-retry]');
     waitUntil($page, "document.querySelector('#totals [data-figure]') !== null");
 });
+
+it('takes the message and its description away once the field is filled', function () {
+    $page = warmDashboardTypes();
+    $page->click('#newTypeModal [data-dialog-submit]');
+    waitUntil($page, "document.getElementById('tf-name-error') !== null");
+
+    $page->script(<<<'JS'
+        const real = window.fetch;
+        window.fetch = (url, options) => options?.method === 'POST'
+            ? new Promise((done) => setTimeout(() => done(real(url, options)), 800))
+            : real(url, options);
+    JS);
+    $page->type('#tf-name', 'Caixa');
+    $page->click('#newTypeModal [data-dialog-submit]');
+
+    waitUntil($page, "document.querySelector('#newTypeModal [data-dialog-submit]').getAttribute('aria-busy') === 'true'");
+    expect($page->script("document.getElementById('tf-name-error')"))->toBeNull()
+        ->and($page->script("document.getElementById('tf-name').hasAttribute('aria-describedby')"))->toBeFalse()
+        ->and($page->script("document.getElementById('tf-name').hasAttribute('aria-invalid')"))->toBeFalse();
+});
