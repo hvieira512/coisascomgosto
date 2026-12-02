@@ -5,7 +5,7 @@
     [$shown, $more] = $series->partition(fn ($editions, $index) => $index < 6);
 @endphp
 
-<section class="container store-band store-band-last" id="events" aria-labelledby="h-events">
+<section class="container store-band" id="events" aria-labelledby="h-events">
     <header class="events-header">
         <p class="eyebrow eyebrow-accent">Eventos</p>
         <h2 class="store-heading mb-2" id="h-events">Por onde andamos</h2>

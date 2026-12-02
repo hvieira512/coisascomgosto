@@ -46,7 +46,7 @@
                 <li>Envio por CTT ou transportadora para qualquer morada, com os portes orçamentados em cada encomenda.</li>
             </ul>
 
-            <h2 class="h3">Devoluções</h2>
+            <h2 class="h3" id="returns">Devoluções</h2>
             <p>
                 <strong>Peças personalizadas ou feitas por encomenda</strong> (nas cores, no tamanho ou com os
                 pormenores que escolheu) não podem ser devolvidas por desistência, como prevê o artigo 17.º do
@@ -61,7 +61,7 @@
                 combinarmos outro.
             </p>
 
-            <h2 class="h3">Garantia</h2>
+            <h2 class="h3" id="warranty">Garantia</h2>
             <p>
                 Todas as peças têm a garantia legal de conformidade de 3 anos (Decreto-Lei n.º 84/2021). Se uma
                 peça tiver um defeito, fale connosco: pode pedir a reparação ou a substituição e, quando nenhuma
