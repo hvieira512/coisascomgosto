@@ -477,8 +477,8 @@ describe('when nothing matches', function () {
         $page = catalogueOpen("/products?type_id={$this->ids['box']['id']}&q=nada");
         waitUntil($page, "!document.getElementById('grid-empty').hidden");
 
-        $page->assertSeeIn('#grid-empty h2', 'Nenhuma peça com “nada”')
-            ->assertSeeIn('#grid-empty', 'Experimente outra palavra, ou veja todas as peças.');
+        $page->assertSeeIn('#grid-empty h2', 'Não encontrámos “nada”.')
+            ->assertSeeIn('#grid-empty', 'Experimente outra palavra, ou pergunte-nos: muitas peças fazem-se por medida.');
 
         $page->click('#grid-empty [data-clear-filters]');
         catalogueWaitFor($page, 4);
@@ -491,7 +491,7 @@ describe('when nothing matches', function () {
         $page = catalogueOpen("/products?type_id={$this->ids['box']['id']}&material_id={$this->ids['cloth']['id']}");
         waitUntil($page, "!document.getElementById('grid-empty').hidden");
 
-        $page->assertSeeIn('#grid-empty h2', 'Nenhuma peça corresponde aos filtros escolhidos.')
+        $page->assertSeeIn('#grid-empty h2', 'Nenhuma peça junta estes filtros.')
             ->assertVisible('#grid-empty [data-clear-filters]');
     });
 });
