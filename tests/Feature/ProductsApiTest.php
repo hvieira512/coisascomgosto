@@ -614,6 +614,7 @@ describe('products', function () {
             'sizes' => [],
             'variants' => [],
             'primary_image' => null,
+            'is_new' => false,
         ]);
     });
 

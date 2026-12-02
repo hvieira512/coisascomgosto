@@ -91,10 +91,17 @@ import { Track } from "./track.js";
         copy.addEventListener("click", async () => {
             await navigator.clipboard.writeText(location.href);
             const status = document.getElementById("copy-link-status");
-            copy.querySelector(".copy-link-label").textContent = status.textContent = "Ligação copiada";
+            const glyph = copy.querySelector("use");
+            const link = glyph.getAttribute("href");
+            copy.querySelector(".copy-link-label").textContent = "Ligação copiada";
+            status.textContent = "Ligação copiada. Já a pode enviar a quem quiser.";
+            copy.classList.add("is-copied");
+            glyph.setAttribute("href", link.replace(/#.*$/, "#check"));
             setTimeout(() => {
                 copy.querySelector(".copy-link-label").textContent = "Copiar ligação";
                 status.textContent = "";
+                copy.classList.remove("is-copied");
+                glyph.setAttribute("href", link);
             }, 2000);
         });
     }
