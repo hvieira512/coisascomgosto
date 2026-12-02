@@ -7,6 +7,7 @@ use App\Models\Color;
 use App\Models\ColorSet;
 use App\Models\Contact;
 use App\Models\Event;
+use App\Models\EventPhoto;
 use App\Models\Material;
 use App\Models\Product;
 use App\Models\ProductImage;
@@ -91,18 +92,27 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        Event::create([
-            'name' => "XXIV Exposição/Feira de Artesanato da Romaria d'Agonia",
-            'location' => 'Jardim Público, Viana do Castelo',
-            'description' => 'Cerca de 50 expositores, dezassete dias de feira no jardim.',
-            'starts_on' => '2026-08-07',
-            'ends_on' => '2026-08-23',
-            'url' => 'https://www.facebook.com/coisascomgosto.vianadocastelo/',
-        ]);
+        foreach ($catalogue['romaria'] as $year => [$from, $to, $photos]) {
+            $event = Event::create([
+                'name' => "Exposição/Feira de Artesanato da Romaria d'Agonia",
+                'location' => 'Jardim Público, Viana do Castelo',
+                'starts_on' => $from,
+                'ends_on' => $to,
+            ]);
+            foreach ($photos as $index => $id) {
+                $credit = $catalogue['romaria_credits'][$id] ?? null;
+                EventPhoto::create([
+                    'event_id' => $event->id,
+                    'url' => "/static/img/events/seed/{$id}.jpg",
+                    'alt' => "Romaria d'Agonia {$year}".($credit ? ", fotografia {$credit}" : ''),
+                    'position' => $index + 1,
+                ]);
+            }
+        }
 
         Contact::updateOrCreate(['id' => 1], self::CONTACT);
 
-        $this->command?->info(sprintf('Seeded %d products, %d product types, %d colour sets, %d images, 1 event.',
-            count($catalogue['products']), count($catalogue['types']), count($catalogue['color_sets']), $images));
+        $this->command?->info(sprintf('Seeded %d products, %d product types, %d colour sets, %d images, %d events.',
+            count($catalogue['products']), count($catalogue['types']), count($catalogue['color_sets']), $images, count($catalogue['romaria'])));
     }
 }

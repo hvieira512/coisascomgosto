@@ -224,4 +224,59 @@ return [
             'Preto e Dourado' => [['abre-capsulas.jpg', 'Três abre-cápsulas de madeira com filigrana pintada']],
         ]],
     ],
+
+    // The Romaria d'Agonia fair, year => [first day, last day, photographs in
+    // order]. There was no fair in 2020. Files are in static/img/events/seed.
+    'romaria' => [
+        2019 => ['2019-08-21', '2019-08-21', [
+            '2019-08-21_B1bf-_PpjmS_0',
+        ]],
+        2021 => ['2021-08-08', '2021-08-23', [
+            '2021-08-08_CSU0AOlNUIC_0', '2021-08-09_CSXO8yUNPdd_0', '2021-08-09_CSXAQtltvWi_0',
+            '2021-08-10_CSZwvIMNacj_0', '2021-08-11_CSckbpmLdYk_0', '2021-08-13_CShgNactYUQ_0',
+            '2021-08-15_CSmiW0-t34-_0', '2021-08-16_CSpeFWKNd8a_0', '2021-08-16_CSo_S4BNEHI_0',
+            '2021-08-19_CSwerpstMUh_0', '2021-08-20_CSzvi1sAlU__0', '2021-08-21_CS2LWbwNpEW_0',
+            '2021-08-21_CS1S-1nt1L8_0', '2021-08-22_CS4yyDkN7mx_0', '2021-08-23_CS7Kx-ytc1V_0',
+        ]],
+        2022 => ['2022-08-02', '2022-08-22', [
+            '2022-08-02_CgxcMKwtMAr_0', '2022-08-06_Cg7Jz67NozQ_0', '2022-08-07_Cg9498nN-qX_0',
+            '2022-08-07_Cg9vcEvNXpT_0', '2022-08-08_ChANgfsNe-Z_0', '2022-08-09_ChCr02oNpSO_0',
+            '2022-08-10_ChFkyJ3LP0x_0', '2022-08-12_ChKXs_CtNqn_0', '2022-08-13_ChNO1QwtExH_0',
+            '2022-08-14_ChPcQLdtd0Q_0', '2022-08-14_ChPcQLdtd0Q_1', '2022-08-15_ChRojYWNKue_0',
+            '2022-08-17_ChXRoPnNol8_0', '2022-08-18_ChZYrdoNs34_0', '2022-08-20_ChfbGVENAWb_0',
+            '2022-08-20_ChenIJYNZlm_0', '2022-08-21_ChhNAIlt1bf_0', '2022-08-22_Chjtqzyt-uE_0',
+        ]],
+        2023 => ['2023-08-05', '2023-08-24', [
+            '2023-08-05_CvkUPu3tAMA_0', '2023-08-06_CvnMpFPttIf_0', '2023-08-07_CvpjCxUtrmW_0',
+            '2023-08-08_CvsrFE2N0bW_0', '2023-08-08_CvsFEaVNKm3_0', '2023-08-09_Cvu-N3itVUJ_0',
+            '2023-08-10_Cvw5K8mtTvx_0', '2023-08-11_Cv0a8hANurC_0', '2023-08-13_Cv48q6gtdbV_0',
+            '2023-08-15_Cv9kKKqtclv_0', '2023-08-16_CwAjpKAtHOr_0', '2023-08-17_CwC6dJKtF0L_0',
+            '2023-08-19_CwIFDaRtCKA_0', '2023-08-20_CwKXHuZNZxP_0', '2023-08-20_CwKXHuZNZxP_1',
+            '2023-08-20_CwKXHuZNZxP_2', '2023-08-20_CwKXHuZNZxP_3', '2023-08-24_CwVFnpwNYlz_0',
+        ]],
+        2024 => ['2024-08-09', '2024-08-23', [
+            '2024-08-09_C-c46hVN0YJ_0', '2024-08-10_C-f3s26N6pK_0', '2024-08-11_C-hvKV2t6vT_0',
+            '2024-08-14_C-pReoytJSa_0', '2024-08-15_C-sJUyONcwF_0', '2024-08-16_C-umO_Vty82_0',
+            '2024-08-17_C-xoR0otnjV_0', '2024-08-17_C-xnnZnt-MP_0', '2024-08-17_C-xk-N8tEMn_0',
+            '2024-08-17_C-xkJfENSu8_0', '2024-08-17_C-xj8Y7NLYv_0', '2024-08-17_C-xNCYcNBqu_0',
+            '2024-08-20_C-4_tnht8Mt_0',
+        ]],
+        2025 => ['2025-08-08', '2025-08-21', [
+            '2025-08-08_DNGYWE0tNcL_0', '2025-08-09_DNJOml5N64s_0', '2025-08-09_DNJAH36tWRD_0',
+            '2025-08-10_DNLicXEtuMT_0', '2025-08-12_DNQG1jFNZds_0', '2025-08-14_DNWVSlMAFi9_0',
+            '2025-08-15_DNYACykt6zp_0', '2025-08-16_DNalisINhDW_0', '2025-08-17_DNdPaoqNhzq_0',
+            '2025-08-19_DNiaoKeNRzU_0', '2025-08-20_DNku3WSN7Gx_0',
+        ]],
+        2026 => ['2026-08-07', '2026-08-24', [
+            '2026-08-07_Dbv2AygtR0g_0', '2026-08-08_DbyYg6ntm-U_0', '2026-08-09_Db0tdtptJBK_0',
+            '2026-08-10_Db3Uk9JNbEt_0', '2026-08-14_DcCAfXTt2qp_0', '2026-08-15_DcEPK6ktn4C_0',
+            '2026-08-20_DcQyptRtoFg_0', '2026-08-22_DcWq4bJtp0y_0', '2026-08-24_DccFSJ8t5fD_0',
+        ]],
+    ],
+
+    // Photographs taken by someone else, credited in their alt text.
+    'romaria_credits' => [
+        '2021-08-23_CS7Kx-ytc1V_0' => '© Arménio Belo',
+        '2022-08-22_Chjtqzyt-uE_0' => 'VianaFestas',
+    ],
 ];

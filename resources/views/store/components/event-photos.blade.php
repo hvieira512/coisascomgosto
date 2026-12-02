@@ -1,5 +1,5 @@
 @php
-    $photos = $editions->flatMap(fn ($edition) => $edition->photos->map(fn ($photo) => ['url' => $photo->url, 'alt' => $edition->photoAlt()]));
+    $photos = $editions->flatMap(fn ($edition) => $edition->photos->map(fn ($photo) => ['url' => $photo->url, 'alt' => $photo->alt ?? $edition->photoAlt()]));
     $more = $photos->count() - 4;
 @endphp
 @if ($photos->isNotEmpty())
