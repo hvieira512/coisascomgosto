@@ -20,7 +20,7 @@ export function productCard(product) {
     const media = image
         ? `<img src="${escapeHtml(image.url)}"
                 alt="${escapeHtml(image.alt || product.name)}" width="720" height="720" loading="lazy">`
-        : ProductPlaceholder.markup(product);
+        : ProductPlaceholder.house(product);
 
     return `
       <div class="col">
@@ -44,19 +44,20 @@ export function productRow(product) {
     const image = product.primary_image;
     const thumb = image
         ? `<img class="list-row-thumb" src="${escapeHtml(image.url)}" alt="" width="96" height="96" loading="lazy">`
-        : `<span class="list-row-thumb" aria-hidden="true">${ProductPlaceholder.markup(product)}</span>`;
-    const facts = [
-        product.type?.name,
-        product.materials.map((material) => material.name).join(", "),
-        product.sizes.map((size) => size.name).join(", "),
-    ].filter(Boolean).join(" · ");
+        : `<span class="list-row-thumb" aria-hidden="true">${ProductPlaceholder.house(product)}</span>`;
+    // A phone's line says what it is and of what; the sizes join from lg.
+    const facts = [product.type?.name, product.materials.map((material) => material.name).join(", ")]
+        .filter(Boolean).join(" · ");
+    const sizes = product.sizes.map((size) => size.name).join(", ");
+    const sub = escapeHtml(facts)
+        + (sizes ? `<span class="d-none d-lg-inline">${facts ? " · " : ""}${escapeHtml(sizes)}</span>` : "");
 
     return `
       <a class="list-row product-row" href="/products/${product.id}">
         ${thumb}
         <span class="list-row-body">
           <span class="list-row-title product-card-line">${escapeHtml(product.name)}</span>
-          ${facts ? `<span class="list-row-sub">${escapeHtml(facts)}</span>` : ""}
+          ${sub ? `<span class="list-row-sub">${sub}</span>` : ""}
           ${rowColourways(product)}
         </span>
         ${icon("chevron-right")}

@@ -1461,12 +1461,6 @@ h3 {
     color: var(--ccg-accent);
 }
 
-.product-row .list-row-sub {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
 .product-row > .icon:last-child {
     flex: none;
 }
@@ -1479,16 +1473,8 @@ h3 {
     margin-top: .5rem;
 }
 
+/* A phone names one colourway, whole, and counts the rest. */
 @media (max-width: 991.98px) {
-    .product-row-sets {
-        flex-wrap: nowrap;
-    }
-
-    .product-row-sets .color-set-badge {
-        overflow: hidden;
-        white-space: nowrap;
-    }
-
     .product-row-sets .color-set-badge:not(:first-child) {
         display: none;
     }
@@ -1607,12 +1593,27 @@ h3 {
     height: 100%;
 }
 
-.product-card-type,
-.product-card-sets {
-    display: none !important;
+.product-placeholder--house {
+    flex-direction: column;
+    gap: .75rem;
+    text-align: center;
 }
 
+.product-placeholder-note {
+    padding: 0 .5rem;
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--ccg-accent);
+}
+
+/* A 64px thumbnail has room for the icon only. */
+.list-row-thumb .product-placeholder-note {
+    display: none;
+}
+
+/* A phone card has room for the name and the type; the colourway joins from lg. */
 .product-card-sets {
+    display: none;
     align-items: center;
     gap: .375rem;
     min-width: 0;
@@ -1641,12 +1642,8 @@ h3 {
         margin: 0 .5rem;
     }
 
-    .product-card-type {
-        display: block !important;
-    }
-
     .product-card-sets {
-        display: flex !important;
+        display: flex;
     }
 }
 
