@@ -22,11 +22,32 @@ beforeEach(function () {
 
 it('draws the facts on the server', function () {
     $this->get("/products/{$this->piece['id']}")->assertOk()
-        ->assertSeeInOrder(['id="product-type"', 'Caixa', 'id="product-name"', 'Caixa Redonda'], false)
-        ->assertSee('Madeira e Tecido · 1 tamanho · 2 conjuntos de cores · Preço sob consulta')
-        ->assertSee('Com a filigrana na tampa.')
-        ->assertSee("<a href=\"/products?type_id={$this->type['id']}&amp;all=1\">Caixa</a>", false)
-        ->assertSee("<a href=\"/products?collection_id={$this->filigree['id']}\">Filigrana</a>", false);
+        ->assertSee('<h1 class="store-title" id="product-name">Caixa Redonda</h1>', false)
+        ->assertSee('1 tamanho · 2 conjuntos de cores · Preço sob consulta')
+        ->assertSee('Com a filigrana na tampa.');
+});
+
+// Sobre a peça: each value a pill into the catalogue filtered by it, after the description.
+describe('about the piece', function () {
+    it('names the type, the materials and the collections as links to the catalogue', function () {
+        $this->get("/products/{$this->piece['id']}")
+            ->assertSeeInOrder(['Com a filigrana na tampa.', 'Sobre a peça', 'Tipo', 'Materiais', 'Colecção'])
+            ->assertSee("<a class=\"piece-fact-value\" href=\"/products?type_id={$this->type['id']}&amp;all=1\">Caixa</a>", false)
+            ->assertSee("<a class=\"piece-fact-value\" href=\"/products?material_id={$this->wood['id']}\">Madeira</a>", false)
+            ->assertSee("<a class=\"piece-fact-value\" href=\"/products?collection_id={$this->filigree['id']}\">Filigrana</a>", false);
+    });
+
+    it('draws the type\'s own icon', function () {
+        expect($this->get("/products/{$this->piece['id']}")->getContent())
+            ->toMatch('#class="piece-fact-icon"><svg[^>]*><use href="/static/icons/lucide\.svg\#box">#');
+    });
+
+    it('leaves out what the piece does not have', function () {
+        $bare = makeProduct('Peça Simples', '', $this->type['id'], []);
+
+        $this->get("/products/{$bare['id']}")->assertSee('Tipo')
+            ->assertDontSee('Materia')->assertDontSee('Colecç')->assertDontSee('Tamanho base');
+    });
 });
 
 it('draws the colour sets and sizes as radios, the first colour chosen', function () {

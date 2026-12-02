@@ -9,12 +9,7 @@
 @endisset
 
 @php
-    // "a e b", and with three "a, b e c": a string of "e"s reads as a list nobody finished writing.
-    $join = fn (array $parts) => count($parts) > 2
-        ? implode(', ', array_slice($parts, 0, -1)).' e '.end($parts)
-        : implode(' e ', $parts);
     $count = fn (int $n, string $one, string $many) => $n.' '.($n === 1 ? $one : $many);
-    $link = fn (string $href, string $name) => '<a href="'.e($href).'">'.e($name).'</a>';
 @endphp
 
 @section('content')
@@ -37,8 +32,22 @@
         @if ($product)
         @php
             $images = $chosen?->images ?? collect();
-            $materials = $product->materials->pluck('name')->all();
             $collections = $data['collections'];
+            // [icon, label, [[catalogue link or null, name], ...]]
+            $facts = array_filter([
+                [$data['type']['icon'], 'Tipo', [["/products?type_id={$product->type->id}&all=1", $product->type->name]]],
+                $product->materials->isNotEmpty() ? [
+                    'layers',
+                    $product->materials->count() === 1 ? 'Material' : 'Materiais',
+                    $product->materials->map(fn ($material) => ["/products?material_id={$material->id}", $material->name])->all(),
+                ] : null,
+                $collections ? [
+                    'bookmark',
+                    count($collections) === 1 ? 'Colecção' : 'Colecções',
+                    array_map(fn ($collection) => ["/products?collection_id={$collection['id']}", $collection['name']], $collections),
+                ] : null,
+                $product->defaultSize ? ['ruler', 'Tamanho base', [[null, $product->defaultSize->name]]] : null,
+            ]);
         @endphp
         <div id="product-detail" class="product-layout">
 
@@ -84,10 +93,8 @@
             </section>
 
             <section class="product-info" aria-labelledby="product-name">
-                <p class="eyebrow eyebrow-accent mb-1" id="product-type">{{ $product->type->name }}</p>
                 <h1 class="store-title" id="product-name">{{ $product->name }}</h1>
                 <p class="product-summary" id="product-summary">{{ implode(' · ', array_filter([
-                    $materials ? $join($materials) : null,
                     $product->sizes->isNotEmpty() ? $count($product->sizes->count(), 'tamanho', 'tamanhos') : null,
                     $product->variants->isNotEmpty() ? $count($product->variants->count(), 'conjunto de cores', 'conjuntos de cores') : null,
                     'Preço sob consulta',
@@ -141,30 +148,30 @@
                     @if ($product->description)
                     <p class="prose mb-0" id="product-description">{{ $product->description }}</p>
                     @endif
-                    <dl class="spec-list mb-0" id="product-meta">
-                        @if ($materials)
-                        <div class="spec-row">
-                            <dt>{{ count($materials) === 1 ? 'Material' : 'Materiais' }}</dt>
-                            <dd class="mb-0">{{ $join($materials) }}</dd>
-                        </div>
-                        @endif
-                        <div class="spec-row">
-                            <dt>Tipo</dt>
-                            <dd class="mb-0">{!! $link("/products?type_id={$product->type->id}&all=1", $product->type->name) !!}</dd>
-                        </div>
-                        @if ($collections)
-                        <div class="spec-row">
-                            <dt>{{ count($collections) === 1 ? 'Colecção' : 'Colecções' }}</dt>
-                            <dd class="mb-0">{!! $join(array_map(fn ($c) => $link("/products?collection_id={$c['id']}", $c['name']), $collections)) !!}</dd>
-                        </div>
-                        @endif
-                        @if ($product->defaultSize)
-                        <div class="spec-row">
-                            <dt>Tamanho base</dt>
-                            <dd class="mb-0">{{ $product->defaultSize->name }}</dd>
-                        </div>
-                        @endif
-                    </dl>
+
+                    {{-- Each value a way into the catalogue, filtered by it. --}}
+                    <section class="piece-facts" aria-labelledby="h-facts">
+                        <h2 class="piece-facts-title" id="h-facts">Sobre a peça</h2>
+                        <ul class="list-unstyled mb-0">
+                            @foreach ($facts as [$icon, $label, $values])
+                            <li class="piece-fact">
+                                <span class="piece-fact-icon"><x-icon :name="$icon"/></span>
+                                <span class="piece-fact-body">
+                                    <span class="piece-fact-label">{{ $label }}</span>
+                                    <span class="piece-fact-values">
+                                        @foreach ($values as [$href, $name])
+                                        @if ($href)
+                                        <a class="piece-fact-value" href="{{ $href }}">{{ $name }}</a>
+                                        @else
+                                        <span class="piece-fact-value">{{ $name }}</span>
+                                        @endif
+                                        @endforeach
+                                    </span>
+                                </span>
+                            </li>
+                            @endforeach
+                        </ul>
+                    </section>
                 </div>
 
                 <div class="product-handmade">
