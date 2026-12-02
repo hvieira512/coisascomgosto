@@ -256,6 +256,12 @@ photograph volumes. Fourteen nights are kept there. Set `BACKUP_REMOTE` in
 the server, where it stays until something deletes it there. Unset, the copy
 stays on the server and the log, `~/backups.log`, says so every night.
 
+A night that fails leaves no folder behind, exits non-zero, and pings
+`BACKUP_PING_URL` with `/fail`; a good night pings it plain. Point that at a
+free [healthchecks.io](https://healthchecks.io) check with a one-day period: it
+emails when a night fails or no ping arrives at all (the server is gone, cron
+stopped). The same ping fails when the disk is 90% full.
+
 To put a night back, database and photographs both:
 
 ```bash
