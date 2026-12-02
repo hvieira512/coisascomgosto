@@ -138,7 +138,17 @@ describe('on a phone', function () {
         $page = productPageOpen($this->piece, 390, 844);
         $page->click('#size-options .segment >> nth=0');
 
-        expect(productPageNote($page))->toBe("Caixa Redonda · Branco e Dourado · {$this->sizes[0]['name']}");
+        expect(productPageNote($page))->toBe("Branco e Dourado · {$this->sizes[0]['name']}");
+    });
+
+    // The colour as it is drawn on its pill, so the bar says which one without a word to read.
+    it('shows the chosen colour\'s dots in the pinned bar', function () {
+        $page = productPageOpen($this->piece, 390, 844);
+        $page->assertCount('#enquiry-note .enquiry-choice .swatch', 1);
+
+        $page->click('.variant-option[title="Azul e Branco"]');
+
+        expect($page->script("getComputedStyle(document.querySelector('#enquiry-note .swatch')).backgroundColor"))->toBe('rgb(44, 95, 168)');
     });
 });
 
@@ -161,11 +171,12 @@ it('goes back to the catalogue as the shopper left it', function () {
 
 // The note under the pinned button wrapped a long name onto three lines and took the phone's screen with it.
 it('keeps the pinned note to one line for a long name on a phone', function () {
+    // No colour to name, so the note names the piece.
     $piece = makeProduct('Coração de Mesa com Filigrana Pintada à Mão e Nome Personalizado dos Noivos');
-    makeVariant($piece, makeColorSet('Verde e Branco', [makeColor('Verde', '#2E7D32')['id']]));
 
     $page = visit("/products/{$piece['id']}")->resize(320, 700);
-    waitUntil($page, "document.querySelector('.variant-option') !== null");
+    waitUntil($page, "document.querySelector('#enquiry-note .enquiry-choice') !== null");
+    $page->assertSeeIn('#enquiry-note', 'Coração de Mesa');
 
     expect($page->script("Math.round(document.getElementById('enquiry-note').getBoundingClientRect().height)"))->toBeLessThanOrEqual(20);
 });

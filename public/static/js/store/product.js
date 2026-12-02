@@ -37,7 +37,7 @@ import { Track } from "./track.js";
         const carried = ["a peça", colour ? "a cor" : null, size ? "o tamanho" : null].filter(Boolean);
         document.getElementById("enquiry-note").innerHTML = `
             <span class="d-none d-md-inline">Abre o WhatsApp com ${list(carried)} já ${size ? "escritos" : carried.length > 1 ? "escritas" : "escrita"}.</span>
-            <span class="d-md-none">${escapeHtml([product.name, colour, size].filter(Boolean).join(" · "))}</span>`;
+            <span class="enquiry-choice d-md-none">${colour ? ColorSet.dots(chosen.variant.color_set) : ""}${escapeHtml(colour ? [colour, size].filter(Boolean).join(" · ") : [product.name, size].filter(Boolean).join(" · "))}</span>`;
     }
 
     const gallery = StoreGallery.create(root, product, chosen.variant?.images ?? []);
