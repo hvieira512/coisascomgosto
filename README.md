@@ -178,7 +178,11 @@ push to `main` that passes the checks goes live on its own, through the
    what `ssh-keyscan -t ed25519 ADDRESS` prints from any machine. Without it
    the deploy job trusts whatever answers at the address that day, and says so
    in a warning on every run; with it, a server that is not the one set up here
-   is refused.
+   is refused. The job sends `deploy SHA`, the commit its checks passed on, and
+   that is all the key may do: its `authorized_keys` line forces
+   `/usr/local/bin/coisascomgosto-deploy`, which checks the commit is on
+   `main`, checks it out detached and runs `deploy/deploy.sh`. No shell, no
+   forwarding; your own keys are untouched.
 5. **Accounts** are made on the server, as in development:
 
    ```bash
@@ -233,8 +237,8 @@ git checkout -q SHA && deploy/deploy.sh
 
 The schema stays where the newest migration left it — there is no `down`, see
 "Changing the schema" — so a migration must leave the release before it able to
-run: add first, remove in a later release. Once `main` carries the fix,
-`git checkout -q main`, or the next deploy's pull has no branch to pull into.
+run: add first, remove in a later release. The next deploy checks out its own
+commit, so nothing needs putting back afterwards.
 
 ### Knowing it is down
 

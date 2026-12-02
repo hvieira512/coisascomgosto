@@ -3,7 +3,8 @@
 # migrates with the new image, and only then swaps the container, so a
 # migration that fails leaves the old one serving, and a new container that
 # never turns healthy gives way to the previous image. The deploy job runs it
-# after pulling main, deploy/setup-server.sh on the first boot, and it is the
+# after checking out the commit its checks passed on (the deploy key's forced
+# command, from deploy/setup-server.sh), setup-server.sh on the first boot, and it is the
 # manual rollback, after checking out the release to go back to (README,
 # "Rolling back").
 set -eu
