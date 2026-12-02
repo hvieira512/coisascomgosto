@@ -42,6 +42,7 @@ export const StoreGallery = (function () {
             });
         }
 
+        // The page is served with this strip already drawn by store/product.blade.php; keep the two alike.
         function renderStrip(all) {
             return `
                 <div class="strip-group">

@@ -1,6 +1,13 @@
 import { StoreFilters } from "../filters.js";
 import { escapeHtml } from "../../core/html.js";
-import { list } from "../../core/api.js";
+import { API, list } from "../../core/api.js";
+
+// Each group's options: where they are listed, and the payload key they come under.
+const SOURCES = {
+    collection_id: [API.collections.list, "collections"],
+    type_id: [API.productTypes.list, "product_types"],
+    material_id: [API.materials.list, "materials"],
+};
 
 // Hidden until the counts are in, so the skeleton gives way to the final list
 // rather than to every option and then a cull.
@@ -14,9 +21,9 @@ const entry = (group, item) => `
       </label>`;
 
 async function fill(options) {
-    const { filterGroup, endpoint, collectionKey } = options.dataset;
+    const { filterGroup } = options.dataset;
     try {
-        const items = await list(endpoint, collectionKey);
+        const items = await list(...SOURCES[filterGroup]);
         items.forEach((item) => StoreFilters.registerLabel(filterGroup, item.id, item.name));
         options.insertAdjacentHTML("beforeend", items.map((item) => entry(filterGroup, item)).join(""));
     } catch (error) {
