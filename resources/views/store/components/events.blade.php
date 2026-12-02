@@ -60,6 +60,7 @@
         @if ($missed->isNotEmpty())
         <p class="events-missed">{{ $missed->count() === 1 ? 'Só falhámos' : 'Falhámos' }} {{ $missed->join(', ', ' e ') }}.</p>
         @endif
+        @include('store.components.event-photos', ['editions' => $featured])
     </article>
     @endif
 
@@ -83,5 +84,10 @@
             @endforeach
         </ul>
     </details>
+    @endif
+
+    @if ($events->contains(fn ($event) => $event->photos->isNotEmpty()))
+    <link rel="stylesheet" href="/static/photoswipe/photoswipe.css">
+    <script type="module" src="/static/js/store/event-photos.js"></script>
     @endif
 </section>
