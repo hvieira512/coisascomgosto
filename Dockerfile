@@ -24,8 +24,10 @@ RUN composer dump-autoload --optimize --no-dev \
 
 # Runs as a non-root user. Only storage/, bootstrap/cache and the photograph
 # folders are written at runtime. The capability is what lets that user bind
-# 80 and 443 in production.
+# 80 and 443 in production. events/ has nothing in the repository; made here,
+# its volume starts out owned by app rather than root.
 RUN useradd --create-home --shell /bin/bash app \
+    && mkdir -p /app/public/static/img/events \
     && chown -R app:app /app/storage /app/bootstrap/cache /app/public/static/img /data /config \
     && setcap cap_net_bind_service=+ep /usr/local/bin/frankenphp
 USER app

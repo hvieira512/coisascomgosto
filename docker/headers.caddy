@@ -6,7 +6,7 @@
 # no-cache still caches, it just asks first: a 304 when nothing changed.
 @revalidate {
     path /static/*
-    not path /static/img/products/* /static/img/collections/*
+    not path /static/img/products/* /static/img/collections/* /static/img/events/*
 }
 header @revalidate Cache-Control "no-cache"
 
@@ -14,7 +14,7 @@ header @revalidate Cache-Control "no-cache"
 # (App\Support\Uploads), so a browser may keep it for a year without asking.
 # Only when it is there: a swept file may come back from a backup, and the 404
 # keeps the app's own no-cache.
-@photo path /static/img/products/* /static/img/collections/*
+@photo path /static/img/products/* /static/img/collections/* /static/img/events/*
 header @photo {
     Cache-Control "public, max-age=31536000, immutable"
     match status 200
