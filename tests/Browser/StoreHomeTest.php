@@ -38,13 +38,25 @@ function storeHomeFront($page): int
     return $page->script("[...document.querySelectorAll('.showcase-card')].findIndex(c => c.dataset.slot === '0')");
 }
 
+/** [front card, the pill's piece, the current dot], read at one instant. */
+function storeHomeShowing($page): array
+{
+    return $page->script(<<<'JS'
+        [
+            [...document.querySelectorAll('.showcase-card')].findIndex(c => c.dataset.slot === '0'),
+            document.querySelector('.showcase-pill:not([hidden])').textContent.split('·')[0].trim(),
+            [...document.querySelectorAll('.showcase-dot')].findIndex(d => d.getAttribute('aria-current') === 'true'),
+        ]
+        JS);
+}
+
 it('leads with the newest piece, its photograph fetched first', function () {
     $page = storeHomeOpen();
     $newest = end($this->pieces);
 
     $page->assertAttribute('.showcase-card[data-slot="0"]', 'href', "/products/{$newest['id']}")
-        ->assertAttribute('.showcase-card[data-slot="0"] img', 'fetchpriority', 'high')
-        ->assertSeeIn('.showcase-pill:not([hidden])', 'Bola de Natal');
+        ->assertAttribute('.showcase-card[data-slot="0"] img', 'fetchpriority', 'high');
+    expect(storeHomeShowing($page))->toBe([0, 'Bola de Natal', 0]);
     expect($page->script("[...document.querySelectorAll('.showcase-card:not([data-slot=\"0\"]) img')].map(i => i.loading)"))
         ->toBe(array_fill(0, 4, 'lazy'))
         ->and($page->script("[...document.querySelectorAll('.showcase-card[aria-hidden=\"true\"]')].length"))->toBe(4);
@@ -56,9 +68,9 @@ it('deals the next piece every few seconds, the pill and dots following', functi
 
     waitUntil($page, "[...document.querySelectorAll('.showcase-card')].findIndex(c => c.dataset.slot === '0') === 1");
 
-    $page->assertSeeIn('.showcase-pill:not([hidden])', 'Manel e Maria')
-        ->assertAttribute('.showcase-dot:nth-child(2)', 'aria-current', 'true')
-        ->assertNoJavaScriptErrors();
+    // Read in one go: the stack goes on dealing while the test talks to the page.
+    expect(storeHomeShowing($page))->toBe([1, 'Caixa de Joias', 1]);
+    $page->assertNoJavaScriptErrors();
 });
 
 it('stays on its piece once paused', function () {
@@ -74,12 +86,11 @@ it('stays on its piece once paused', function () {
 it('brings a piece to the front from its dot', function () {
     $page = storeHomeOpen();
 
+    $page->script("document.querySelector('.showcase-pause').click()");
     $page->script("document.querySelectorAll('.showcase-dot')[3].click()");
 
-    expect(storeHomeFront($page))->toBe(3)
+    expect(storeHomeShowing($page))->toBe([3, 'Coração de Natal', 3])
         ->and($page->script("document.querySelectorAll('.showcase-card')[3].hasAttribute('aria-hidden')"))->toBeFalse();
-    $page->assertSeeIn('.showcase-pill:not([hidden])', 'Bastidor Bordado')
-        ->assertAttribute('.showcase-dot:nth-child(4)', 'aria-current', 'true');
 });
 
 it('keeps the stack still for a visitor who asked for less motion', function () {
@@ -88,7 +99,7 @@ it('keeps the stack still for a visitor who asked for less motion', function () 
 
     expect(storeHomeFront($page))->toBe(0)
         ->and($page->script("document.querySelector('.showcase-pause').hidden"))->toBeTrue()
-        ->and($page->script("document.querySelector('.showcase-controls').hidden"))->toBeFalse();
+        ->and($page->script("document.querySelector('.showcase').classList.contains('is-live')"))->toBeTrue();
     $page->assertNoJavaScriptErrors();
 });
 

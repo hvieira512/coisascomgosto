@@ -18,7 +18,6 @@ function mount(showcase) {
     const deck = showcase.querySelector(".showcase-deck");
     const pills = [...showcase.querySelectorAll(".showcase-pill")];
     const dots = [...showcase.querySelectorAll(".showcase-dot")];
-    const controls = showcase.querySelector(".showcase-controls");
     const pauseButton = showcase.querySelector(".showcase-pause");
     let front = 0;
     let timer = 0;
@@ -39,7 +38,12 @@ function mount(showcase) {
                 card.setAttribute("aria-hidden", "true");
             }
         });
-        if (swing) leaving.classList.add("is-leaving");
+        if (swing) {
+            // A swipe can come before the last swing has settled; start it over.
+            leaving.classList.remove("is-leaving");
+            void leaving.offsetWidth;
+            leaving.classList.add("is-leaving");
+        }
 
         pills.forEach((pill, i) => { pill.hidden = i !== front; });
         dots.forEach((dot, i) => dot.setAttribute("aria-current", String(i === front)));
@@ -83,8 +87,7 @@ function mount(showcase) {
         if (performance.now() - swipedAt < SWIPE_CLICK_MS) event.preventDefault();
     }, true);
 
-    controls.hidden = false;
-    if (still) pauseButton.hidden = true;
+    showcase.classList.add("is-live");
     schedule();
 
     if (!still && matchMedia("(hover: hover) and (pointer: fine)").matches) tilt(showcase.closest("[data-hero]"));
