@@ -1171,6 +1171,11 @@ h3 {
     min-width: 0;
 }
 
+/* An empty .row still pulls up by its gutter, onto the chips above the empty notice. */
+#product-results:empty {
+    display: none;
+}
+
 .catalogue-toolbar {
     display: flex;
     flex-wrap: wrap;
