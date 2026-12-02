@@ -86,8 +86,8 @@ points at — counting a marked photograph and every collection cover as in use.
 The window counts from the first sweep that found the file unused
 (`unreferenced_files`), not from its upload: a cascade leaves no mark on the
 rows it drops, so a photograph of a piece deleted today still has its 30 days.
-A file used again loses its mark. Since the clock starts at a sweep, run it
-regularly (by hand or from cron); nothing calls it automatically.
+A file used again loses its mark. Since the clock starts at a sweep, it has to
+run regularly: in production a weekly cron runs it (see "Backups").
 
 Storefront events older than 400 days (a year, plus the window the dashboard
 compares against) are pruned by their own command, safe to run from cron:
@@ -272,6 +272,12 @@ photograph volumes. Fourteen nights are kept there. Set `BACKUP_REMOTE` in
 `.env` to an rclone remote (`b2crypt:`) and each night is also copied off the
 server. Unset, the copy stays on the server and the log, `~/backups.log`, says
 so every night.
+
+After the backup, the same crontab prunes storefront events older than 400
+days (`app:prune-events`, 03:45 nightly, `~/prune.log`) and runs `app:sweep`
+(04:15 on Sundays, `~/sweep.log`), which deletes what has been unused for 30
+days. Re-running `deploy/setup-server.sh` adds any of the three lines that is
+missing, and prints the deploy key only on the run that makes it.
 
 The copy off the server is encrypted: the dumps hold the accounts' password
 hashes and the contacts. `b2crypt` is an rclone `crypt` remote wrapping the
