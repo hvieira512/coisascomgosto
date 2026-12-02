@@ -175,6 +175,31 @@ describe('the chips', function () {
             ->and($page->script("document.getElementById('filter-search').value"))->toBe('')
             ->and($page->script("document.getElementById('clear-filters').hidden"))->toBeTrue();
     });
+
+    it('keeps the keyboard where it was when a chip or the clear button goes', function () {
+        $page = catalogueOpen("/products?type_id={$this->ids['box']['id']}&material_id={$this->ids['wood']['id']}&q=Caixa");
+        catalogueWaitFor($page, 3);
+
+        $page->keys('#active-filters .filter-chip >> nth=0', 'Enter');
+        waitUntil($page, "document.querySelectorAll('#active-filters .filter-chip').length === 2");
+        expect($page->script('document.activeElement.classList.contains("filter-chip")'))->toBeTrue();
+
+        $page->keys('#clear-filters', 'Enter');
+        waitUntil($page, "document.getElementById('active-filters').hidden");
+        expect($page->script('document.activeElement.id'))->toBe('filter-search');
+    });
+
+    it('keeps the keyboard on the catalogue when the page changes', function () {
+        foreach (range(1, 10) as $n) {
+            makeProduct("Peça {$n}");
+        }
+        $page = catalogueOpen();
+        catalogueWaitFor($page, 12);
+
+        $page->keys('[aria-label="Página 2"]', 'Enter');
+        catalogueWaitFor($page, 2);
+        expect($page->script('document.activeElement.id'))->toBe('result-count');
+    });
 });
 
 describe('grid or list', function () {

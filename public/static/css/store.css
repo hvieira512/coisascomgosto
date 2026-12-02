@@ -1193,6 +1193,11 @@ h3 {
     color: var(--ccg-ink-muted);
 }
 
+/* Focus waits here after a page change; the number, not a ring, is the news. */
+.result-count:focus {
+    outline: 0;
+}
+
 .view-toggle .btn {
     display: inline-flex;
     align-items: center;
