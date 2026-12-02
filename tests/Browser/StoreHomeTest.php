@@ -170,6 +170,32 @@ it('starts the row still, its first piece lined up under the heading', function 
     expect(abs($left('.piece-row-item:not([aria-hidden])') - $left('#h-pecas')))->toBeLessThanOrEqual(1);
 })->with([1024, 1280, 1288, 1920, 2560]);
 
+it('puts the first piece back under the heading when the window is resized at rest', function () {
+    $page = storeHomeOpen();
+    $page->script("document.querySelector('.piece-row-pause').click()");
+    $aligned = "Math.abs(document.querySelector('.piece-row-item:not([aria-hidden])').getBoundingClientRect().left - document.querySelector('#h-pecas').getBoundingClientRect().left) <= 1";
+
+    foreach ([1920, 390] as $width) {
+        $page->resize($width, 900);
+        $page->wait(0.5);
+        expect($page->script($aligned))->toBeTrue("Not under the heading at {$width}px");
+    }
+});
+
+it('keeps a row that has moved inside its loop when the window is resized', function () {
+    $page = storeHomeOpen();
+    $row = "document.querySelector('[data-piece-row]')";
+    $page->script("document.querySelector('.piece-row-pause').click()");
+    $page->script("{$row}.scrollLeft = 1800");
+    $page->wait(0.3);
+
+    // At 390px the cards are 210px apart and the inset 20px: 1800 wraps to 20 + 310.
+    $page->resize(390, 900);
+    $page->wait(0.5);
+
+    expect($page->script("Math.round({$row}.scrollLeft)"))->toBe(330);
+});
+
 it('fills the window left of the heading with cards on a wide screen', function (int $width) {
     $page = storeHomeOpen($width);
     $page->script("document.querySelector('#h-pecas').scrollIntoView()");
