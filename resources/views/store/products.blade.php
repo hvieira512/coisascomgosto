@@ -100,6 +100,12 @@
                         <input class="btn-check" type="radio" name="catalogue-view" id="view-list" value="list">
                         <label class="btn" for="view-list"><x-icon name="list"/><span>Lista</span></label>
                     </div>
+
+                    <div class="type-pills d-lg-none" id="type-pills" role="group" aria-label="Tipo">
+                        @foreach ([5, 6, 7, 6] as $width)
+                            <span class="type-pill type-pill-skeleton placeholder" style="width: {{ $width }}rem" aria-hidden="true"></span>
+                        @endforeach
+                    </div>
                 </div>
 
                 <ul id="active-filters" class="active-filters list-unstyled" aria-label="Filtros escolhidos" hidden></ul>
@@ -108,12 +114,14 @@
 
                 <div id="grid-empty" class="card empty-state" hidden>
                     <span class="disc disc-lg disc-calm"><x-icon name="search-x"/></span>
-                    <h2 class="h3" data-empty-message>Nenhuma peça corresponde aos filtros escolhidos.</h2>
-                    <p class="mb-0">Tire um filtro ou procure por outra palavra.</p>
+                    <h2 class="h3" data-empty-message></h2>
+                    <p class="mb-0" data-empty-hint></p>
+                    <button class="btn btn-primary mt-3 align-self-stretch align-self-lg-start" type="button" data-clear-filters hidden>Limpar filtros</button>
                 </div>
 
-                <nav id="pagination" class="mt-4 mt-lg-5 d-flex justify-content-center" aria-label="Páginas" hidden>
+                <nav id="pagination" class="mt-4 mt-lg-5 d-flex flex-column align-items-center" aria-label="Páginas" hidden>
                     <ul class="pagination mb-0" id="page-list"></ul>
+                    <p class="page-status tabular" id="page-status"></p>
                 </nav>
             </div>
         </div>

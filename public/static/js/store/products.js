@@ -3,6 +3,7 @@ import { escapeHtml, icon } from "../core/html.js";
 import { StoreFilters } from "./filters.js";
 import { mountFacets } from "./catalogue/facets.js";
 import { mountPagination } from "./catalogue/pagination.js";
+import { mountTypePills } from "./catalogue/type-pills.js";
 import { cardSkeleton, productCard, productRow, rowSkeleton } from "./catalogue/cards.js";
 import { Track } from "./track.js";
 
@@ -38,6 +39,7 @@ const results = document.getElementById("product-results");
 const main = document.querySelector(".catalogue-main");
 const emptyNotice = document.getElementById("grid-empty");
 const emptyMessage = emptyNotice.querySelector("[data-empty-message]");
+const emptyHint = emptyNotice.querySelector("[data-empty-hint]");
 const resultCount = document.getElementById("result-count");
 const searchInput = document.getElementById("filter-search");
 const chosenBadge = document.getElementById("filters-chosen");
@@ -107,10 +109,12 @@ function renderChips() {
     }).join("");
 }
 
-function found(total, status) {
+function found(total) {
+    const term = StoreFilters.term();
     emptyNotice.hidden = total > 0;
-    emptyMessage.textContent = "Nenhuma peça corresponde aos filtros escolhidos.";
-    resultCount.textContent = status;
+    emptyMessage.textContent = term ? `Nenhuma peça com “${term}”` : "Nenhuma peça corresponde aos filtros escolhidos.";
+    emptyHint.textContent = term ? "Experimente outra palavra, ou veja todas as peças." : "Tire um filtro, ou veja todas as peças.";
+    resultCount.textContent = pieces(total);
     showButton.textContent = total > 0 ? `Ver ${pieces(total)}` : "Nenhuma peça";
 }
 
@@ -119,6 +123,7 @@ function fail() {
     paint();
     emptyNotice.hidden = false;
     emptyMessage.textContent = "Não foi possível carregar as peças.";
+    emptyHint.textContent = "Recarregue a página para tentar de novo.";
     resultCount.textContent = "";
 }
 
@@ -129,10 +134,16 @@ const pagination = mountPagination((wanted) => {
     resultCount.focus({ preventScroll: true });
 });
 
-const facetPanel = mountFacets((group, value, label, checked) => {
-    if (checked) Track.filter(StoreFilters.GROUPS[group], label);
+function pick(group, value, label) {
+    if (!StoreFilters.isSelected(group, value)) Track.filter(StoreFilters.GROUPS[group], label);
     StoreFilters.toggle(group, value);
-});
+}
+
+const facetPanel = mountFacets(pick);
+
+const typePills = mountTypePills((value, label) =>
+    value === null ? StoreFilters.clearGroup("type_id") : pick("type_id", value, label)
+);
 
 async function loadProducts(token) {
     const page = StoreFilters.page();
@@ -168,7 +179,7 @@ async function loadProducts(token) {
     products = payload.products ?? [];
     paint();
 
-    found(total, pages > 1 ? `${pieces(total)} · página ${page} de ${pages}` : pieces(total));
+    found(total);
     pagination.render(page, pages || 1);
 
     const term = StoreFilters.term();
@@ -187,14 +198,17 @@ function draw() {
     chosenBadge.hidden = chosen === 0;
     chosenBadge.textContent = chosen;
     clearButtons.forEach((button) => {
-        button.disabled = chosen === 0;
-        if (button.closest(".filters-head")) button.hidden = chosen === 0;
+        if (button.closest(".filters-foot")) button.disabled = chosen === 0;
+        else button.hidden = chosen === 0;
     });
     if (document.activeElement !== searchInput) searchInput.value = StoreFilters.term();
+    typePills.sync();
 
     // A failed count leaves the sidebar as it was; the results report the failure.
-    counts().then((c) => {
-        if (token === drawing) facetPanel.update(c);
+    counts().then(async (c) => {
+        if (token !== drawing) return;
+        await facetPanel.update(c);
+        if (token === drawing) typePills.render();
     }).catch(() => {});
 
     return loadProducts(token);
@@ -211,10 +225,13 @@ chips.addEventListener("click", (event) => {
 });
 
 // The button hides or disables itself, which would drop focus to the page.
-// In the sheet focus skips the search box, or a phone would raise its keyboard.
+// Only the sidebar's goes to the search box: in the sheet a phone would raise
+// its keyboard, and below the empty notice the box may be out of sight.
 clearButtons.forEach((button) => button.addEventListener("click", () => {
     StoreFilters.clearAll();
-    (button.closest(".filters-foot") ? showButton : searchInput).focus();
+    if (button.closest(".filters-foot")) showButton.focus();
+    else if (button.closest(".filters-head")) searchInput.focus();
+    else resultCount.focus();
 }));
 
 document.querySelectorAll('input[name="catalogue-view"]').forEach((radio) => {
