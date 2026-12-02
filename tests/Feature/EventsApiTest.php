@@ -94,3 +94,24 @@ describe('guards', function () {
         $this->deleteJson("/api/events/{$made['id']}")->assertUnauthorized();
     });
 });
+
+describe('the dashboard\'s preview of the shop', function () {
+    it('is the newest series as the home page draws it', function () {
+        eventsCreate('Mercado de Natal', '2023-12-01');
+        eventsCreate('XXV Feira do Artesanato', '2025-07-04', ['location' => 'Jardim Público, Viana do Castelo']);
+
+        $this->get('/dashboard/events/preview')->assertOk()
+            ->assertSee('class="card h-100 event-card"', false)
+            ->assertSee('Feira do Artesanato')->assertDontSee('XXV')->assertDontSee('Mercado de Natal');
+    });
+
+    it('is nothing without events', function () {
+
+        expect(trim($this->get('/dashboard/events/preview')->assertOk()->getContent()))->toBe('');
+    });
+
+    it('is for the owners only', function () {
+        Auth::forgetGuards();
+        $this->get('/dashboard/events/preview')->assertRedirect('/auth');
+    });
+});

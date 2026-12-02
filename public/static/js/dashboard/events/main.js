@@ -28,16 +28,13 @@ function eventRow(event) {
       </li>`;
 }
 
-function renderStore(events) {
-    const latest = events[0];
-    document.getElementById("event-store").hidden = !latest;
-    if (!latest) return;
+// Drawn by the shop's own template, so it groups the years and names the town as the home page does.
+async function renderStore(events) {
+    document.getElementById("event-store").hidden = !events.length;
+    if (!events.length) return;
 
-    const { days, month } = dateParts(latest, { long: true });
-    document.getElementById("event-store-preview").innerHTML = `
-        <b class="fs-2 text-primary tabular lh-1">${days}</b>
-        <span><span class="d-block fs-8">${month}</span>
-              <span class="d-block fw-bold text-body">${escapeHtml(latest.name)}</span></span>`;
+    const response = await fetch("/dashboard/events/preview", { headers: { Accept: "text/html" } });
+    if (response.ok) document.getElementById("event-store-preview").innerHTML = await response.text();
 }
 
 async function loadEvents() {
