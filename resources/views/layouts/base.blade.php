@@ -11,6 +11,9 @@
     <meta property="og:description" content="{!! $description !!}">
     <meta property="og:image" content="@yield('image', url('/static/img/hero-lid.jpg'))">
     <meta property="og:type" content="website">
+    {{-- Without the query: a filtered or colour-chosen address is the same page. --}}
+    <meta property="og:url" content="{{ url()->current() }}">
+    <link rel="canonical" href="{{ url()->current() }}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#F5F7FA">
     <link href="/static/img/logo.png" rel="icon" type="image/png">
