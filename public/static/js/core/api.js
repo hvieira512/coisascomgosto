@@ -12,7 +12,14 @@ function query(path, params) {
     return url;
 }
 
+// A prerendered dashboard page (see layouts/dashboard) may never be shown, or
+// be shown minutes later: its data is asked for once the owner is looking.
+const shown = document.prerendering
+    ? new Promise((resolve) => document.addEventListener("prerenderingchange", resolve, { once: true }))
+    : null;
+
 export async function request(url, { method = "GET", body, params, fallback, partial = false } = {}) {
+    await shown;
     // The header is what proves to AuthenticateApi that a write came from our
     // own code and not from a cross-site form using the session cookie.
     const options = { method, headers: { "X-Requested-With": "fetch" } };
