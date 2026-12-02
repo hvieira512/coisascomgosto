@@ -54,7 +54,7 @@
             <section class="gallery" aria-label="Fotografias">
                 <figure class="gallery-stage mb-0" id="gallery-stage" tabindex="{{ $images->isEmpty() ? -1 : 0 }}"
                         aria-label="Fotografias da peça: as setas mudam de fotografia, Enter amplia">
-                    <img id="stage-image" src="{{ $images->first()?->url }}" alt="{{ $images->first()?->alt }}"
+                    <img class="fade-in" id="stage-image" src="{{ $images->first()?->url }}" alt="{{ $images->first()?->alt }}"
                          width="720" height="720" @if ($images->isEmpty()) hidden @endif>
 
                     <button class="btn btn-secondary btn-icon stage-arrow stage-arrow-left" data-prev type="button"
@@ -94,6 +94,7 @@
             </section>
 
             <section class="product-info" aria-labelledby="product-name">
+                @if ($product->isNew())<span class="badge-new mb-2">Novo</span>@endif
                 <h1 class="store-title" id="product-name">{{ $product->name }}</h1>
                 <p class="product-summary" id="product-summary">{{ implode(' · ', array_filter([
                     $product->sizes->isNotEmpty() ? $count($product->sizes->count(), 'tamanho', 'tamanhos') : null,
