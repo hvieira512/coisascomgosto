@@ -1,0 +1,135 @@
+<?php
+
+/*
+ * The seed catalogue, read from the workshop's Instagram and Facebook posts:
+ * every piece, colour and description is one the posts show or name.
+ *
+ * products: name => [type, description, materials, [colour set => [[file, alt], ...]]].
+ * A piece is offered in the colour sets it was photographed in, nothing more.
+ */
+return [
+    'materials' => ['Madeira', 'Tecido', 'Pasta de modelar'],
+
+    'colors' => [
+        'Branco' => '#F5F3EF', 'Preto' => '#1B1A18', 'Dourado' => '#C9A227', 'Prateado' => '#C9CBD1',
+        'Cinzento' => '#7C8088', 'Vermelho' => '#B3282D', 'Azul' => '#2C6FB8', 'Azul-marinho' => '#1F2A44',
+        'Rosa' => '#D4788F', 'Verde' => '#3F8A4F', 'Amarelo' => '#E8B92F',
+    ],
+
+    'collections' => [
+        'Filigrana' => 'O coração e as volutas da filigrana de Viana, desenhados ponto a ponto a dourado ou a prateado.',
+        'Bordados' => 'Os corações e as ramagens dos bordados de Viana, a vermelho, azul e branco, passados para a madeira.',
+        'Trajes' => 'As flores dos riscos das barras das saias dos nossos trajes, alguns deles riscados pela mãe da Sandra.',
+    ],
+
+    // name => [colours in order, collections]. Named once and shared between pieces.
+    'color_sets' => [
+        'Branco e Dourado' => [['Branco', 'Dourado'], ['Filigrana']],
+        'Preto e Dourado' => [['Preto', 'Dourado'], ['Filigrana']],
+        'Preto e Prateado' => [['Preto', 'Prateado'], ['Filigrana']],
+        'Branco e Prateado' => [['Branco', 'Prateado'], ['Filigrana']],
+        'Cinzento e Prateado' => [['Cinzento', 'Prateado'], ['Filigrana']],
+        'Vermelho e Dourado' => [['Vermelho', 'Dourado'], ['Filigrana']],
+        'Azul-marinho e Dourado' => [['Azul-marinho', 'Dourado'], ['Filigrana']],
+        'Branco e Rosa' => [['Branco', 'Rosa'], ['Filigrana']],
+        'Azul e Branco' => [['Azul', 'Branco'], ['Filigrana', 'Bordados']],
+        'Vermelho e Branco' => [['Vermelho', 'Branco'], ['Bordados']],
+        'Branco, Vermelho e Azul' => [['Branco', 'Vermelho', 'Azul'], ['Bordados']],
+        'Preto, Branco e Vermelho' => [['Preto', 'Branco', 'Vermelho'], ['Bordados']],
+        'Preto Floral' => [['Preto', 'Vermelho', 'Verde', 'Amarelo'], ['Trajes']],
+        'Dourado e Vermelho' => [['Dourado', 'Vermelho'], []],
+    ],
+
+    // name => [Lucide icon, description]
+    'types' => [
+        'Caixa' => ['box', 'Caixas de madeira pintadas à mão, para guardar joias, bijutaria ou recordações.'],
+        'Moldura' => ['image', 'Molduras de fotografia pintadas à mão, com a filigrana ou os bordados à volta da janela.'],
+        'Coração de Viana' => ['heart', 'O coração de Viana recortado em madeira, com um nome ou uma figura em traje.'],
+        'Bastidor' => ['flower-2', 'O bastidor de bordar com o tecido pintado à mão e um nome ao centro.'],
+        'Enfeite de Natal' => ['gift', 'Enfeites para a árvore, personalizados com o nome de quem os recebe.'],
+        'Presépio' => ['star', 'O presépio minhoto: Manel e Maria em traje, modelados à mão.'],
+        'Escova' => ['brush', 'Escovas de cabelo com as costas pintadas à mão.'],
+        'Abre-cápsulas' => ['bottle-wine', 'Abre-cápsulas de madeira com a filigrana pintada.'],
+    ],
+
+    'products' => [
+        'Caixa Quadrada Lenço dos Namorados' => ['Caixa', 'Caixa quadrada com as rosas do Lenço dos Namorados numa janela em coração na tampa, e a filigrana pintada à volta. Por dentro, quatro divisórias.', ['Madeira', 'Tecido'], [
+            'Cinzento e Prateado' => [
+                ['seed/caixa-lenco-cinzento-1.jpg', 'Caixa quadrada cinzenta com o lenço dos namorados na tampa e filigrana prateada'],
+                ['seed/caixa-lenco-cinzento-2.jpg', 'A mesma caixa aberta, com quatro divisórias e o lenço por dentro da tampa'],
+            ],
+            'Preto e Prateado' => [['seed/caixa-lenco-preto-prateado.jpg', 'Caixa preta com rosas vermelhas na tampa e filigrana prateada']],
+            'Branco e Dourado' => [['seed/caixa-lenco-branco-dourado.jpg', 'Caixa branca com rosas na tampa e filigrana dourada']],
+            'Branco e Prateado' => [['caixa-lenco-rosas.jpg', 'Caixa branca com as rosas do lenço dos namorados na tampa']],
+        ]],
+        'Guarda-joias Bordado' => ['Caixa', 'Guarda-joias pintado à mão com os bordados a três cores: corações e ramagens a vermelho e azul sobre o branco. Abre para três divisórias.', ['Madeira'], [
+            'Branco, Vermelho e Azul' => [
+                ['seed/guarda-joias-bordado-1.jpg', 'Guarda-joias branco com corações e ramagens a vermelho e azul'],
+                ['seed/guarda-joias-bordado-2.jpg', 'O guarda-joias aberto, com três divisórias e ramagens por dentro da tampa'],
+            ],
+        ]],
+        'Caixa Redonda Filigrana' => ['Caixa', 'Caixa redonda com o coração de filigrana desenhado na tampa.', ['Madeira'], [
+            'Preto e Prateado' => [['seed/caixa-redonda-preto-prateado.jpg', 'Caixa redonda preta com coração de filigrana prateado']],
+            'Preto e Dourado' => [['seed/caixa-redonda-preto-dourado.jpg', 'Caixa redonda preta com coração de filigrana dourado']],
+            'Branco e Dourado' => [['caixa-redonda-dourado.jpg', 'Caixa redonda branca com coração de filigrana dourado']],
+            'Azul e Branco' => [['caixa-redonda-azul.jpg', 'Três caixas redondas brancas com filigrana azul']],
+        ]],
+        'Caixa Bordada' => ['Caixa', 'Tampa preta com um coração rendado a branco, como os bordados de Viana, sobre uma base vermelha às riscas.', ['Madeira'], [
+            'Preto, Branco e Vermelho' => [['seed/caixa-bordado-preto-vermelho.jpg', 'Caixa de tampa preta com coração rendado branco e base vermelha']],
+        ]],
+        'Caixa Coração' => ['Caixa', 'Caixa em forma de coração, com a filigrana a dourado sobre a tampa.', ['Madeira'], [
+            'Vermelho e Dourado' => [['caixa-coracao-vermelho.jpg', 'Caixa vermelha em forma de coração com filigrana dourada']],
+        ]],
+        'Caixa Alta Trajes' => ['Caixa', 'Caixas altas pretas, decoradas com as flores dos riscos das barras das saias dos trajes.', ['Madeira'], [
+            'Preto Floral' => [['seed/caixa-alta-trajes-preto.jpg', 'Três caixas altas pretas com flores coloridas pintadas']],
+        ]],
+        'Moldura Filigrana' => ['Moldura', 'Moldura de fotografia com o coração de filigrana e as volutas a subir pela madeira.', ['Madeira'], [
+            'Preto e Dourado' => [['seed/moldura-preto-dourado.jpg', 'Moldura preta com coração de filigrana dourado']],
+            'Branco e Prateado' => [['moldura-branco.jpg', 'Moldura branca com filigrana prateada']],
+        ]],
+        'Moldura Oval' => ['Moldura', 'Moldura de janela oval, com a filigrana a envolver a fotografia.', ['Madeira'], [
+            'Preto e Dourado' => [['moldura-preto-dourado.jpg', 'Moldura preta com janela oval e filigrana dourada']],
+            'Branco e Rosa' => [['moldura-rosa.jpg', 'Moldura branca de janela oval com filigrana rosa']],
+        ]],
+        'Moldura Manel e Maria' => ['Moldura', 'Moldura vermelha com ramagens brancas e, ao canto, o Manel e a Maria sobre um coração.', ['Madeira', 'Pasta de modelar'], [
+            'Vermelho e Branco' => [['seed/moldura-manel-maria-vermelho.jpg', 'Moldura vermelha com o Manel e a Maria em traje sobre um coração branco']],
+        ]],
+        'Presépio Manel e Maria' => ['Presépio', 'Presépio minhoto: o Manel e a Maria em traje, sobre um coração de Viana dourado.', ['Madeira', 'Pasta de modelar'], [
+            'Dourado e Vermelho' => [
+                ['manel-e-maria.jpg', 'O Manel e a Maria em traje sobre um coração dourado'],
+                ['seed/presepio-coracao-dourado.jpg', 'Presépios minhotos sobre corações de filigrana dourada'],
+            ],
+        ]],
+        'Coração com Nome' => ['Coração de Viana', 'Coração de Viana em madeira, com o nome escrito à mão entre a filigrana.', ['Madeira'], [
+            'Branco e Dourado' => [
+                ['coracao-branco-nome.jpg', 'Coração de Viana branco com nome escrito a dourado'],
+                ['coracao-natal-nome.jpg', 'Coração de Viana branco com nome escrito a dourado, na mão'],
+            ],
+        ]],
+        'Coração com Figura' => ['Coração de Viana', 'Coração de Viana de pé, com uma figura em traje modelada à mão e uma palavra escrita a dourado.', ['Madeira', 'Pasta de modelar'], [
+            'Branco e Dourado' => [['coracao-mesa-figura.jpg', 'Coração de pé com uma figura em traje minhoto']],
+        ]],
+        'Bastidor com Nome' => ['Bastidor', 'Bastidor com o coração de Viana e um nome pintados à mão sobre o tecido.', ['Madeira', 'Tecido'], [
+            'Azul e Branco' => [['bastidor-azul-nome.jpg', 'Bastidor com coração azul e um nome']],
+            'Branco e Prateado' => [['bastidor-nome.jpg', 'Bastidor com um nome ao centro entre ramagens prateadas']],
+        ]],
+        'Bastidor de Natal' => ['Enfeite de Natal', 'Pequeno bastidor para pendurar na árvore, com o coração de Viana pintado e um laço.', ['Madeira', 'Tecido'], [
+            'Branco e Dourado' => [
+                ['bastidor-dourado.jpg', 'Bastidor branco com coração dourado e laço vermelho'],
+                ['bola-natal-branco.jpg', 'Bastidor branco com coração dourado, na árvore'],
+            ],
+            'Azul-marinho e Dourado' => [['bola-natal-azul.jpg', 'Bastidor azul-escuro com coração dourado, pendurado na árvore']],
+            'Vermelho e Branco' => [['bola-natal-vermelho.jpg', 'Três bastidores vermelhos com coração branco']],
+        ]],
+        'Coração de Natal' => ['Enfeite de Natal', 'Coração de Viana para a árvore, com o nome de quem o recebe.', ['Madeira'], [
+            'Branco e Dourado' => [['coracao-natal-branco.jpg', 'Coração de Viana branco com nome, na árvore']],
+            'Vermelho e Dourado' => [['coracao-vermelho-nome.jpg', 'Coração de Viana vermelho com letras douradas']],
+        ]],
+        'Escova Trajes' => ['Escova', 'Escova de cabelo com as costas pintadas com as flores dos trajes.', ['Madeira'], [
+            'Preto Floral' => [['seed/escova-trajes-preto.jpg', 'Escovas de cabelo pretas com flores pintadas']],
+        ]],
+        'Abre-cápsulas Filigrana' => ['Abre-cápsulas', 'Abre-cápsulas de madeira com as volutas da filigrana pintadas na pega.', ['Madeira'], [
+            'Preto e Dourado' => [['abre-capsulas.jpg', 'Três abre-cápsulas de madeira com filigrana pintada']],
+        ]],
+    ],
+];
