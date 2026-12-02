@@ -59,3 +59,9 @@ it('shows and hides the password on request', function () {
     $page->assertAttribute('#passwordField', 'type', 'password')
         ->assertAttribute('#revealPassword', 'aria-pressed', 'false');
 });
+
+it('sends the password as typed, spaces and all', function () {
+    makeUser('alice', ' pad pass ');
+
+    loginPageSubmit('alice', ' pad pass ')->assertPathIs('/dashboard/home');
+});
