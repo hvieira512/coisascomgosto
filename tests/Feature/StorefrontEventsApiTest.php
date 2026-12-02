@@ -193,6 +193,21 @@ describe('the flood', function () {
         storefrontEventsSend($body)->assertNoContent();
     });
 
+    // The minute's allowance alone still let one address write 28,800 rows a day.
+    it('refuses the event after the day\'s allowance', function () {
+        $body = ['kind' => 'view', 'product_id' => storefrontEventsPiece()['product']];
+        foreach (range(1, StorefrontEventController::PER_DAY) as $i) {
+            storefrontEventsSend($body)->assertNoContent();
+            if ($i % StorefrontEventController::PER_MINUTE === 0) {
+                $this->travel(61)->seconds();
+            }
+        }
+
+        storefrontEventsSend($body)->assertStatus(429);
+        $this->travel(1)->days();
+        storefrontEventsSend($body)->assertNoContent();
+    });
+
     // Behind a proxy every visitor shares its address; X-Forwarded-For tells
     // them apart, but only when it comes from the proxy named in TRUSTED_PROXIES.
     it('counts each visitor behind a trusted proxy apart', function (?string $proxies, string $counted) {
