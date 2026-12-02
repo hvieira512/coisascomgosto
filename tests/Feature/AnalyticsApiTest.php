@@ -112,7 +112,7 @@ describe('the totals', function () {
         analyticsRecord('view', 0, ['product_id' => $id]);
         analyticsRecord('enquiry', 0, ['product_id' => $id]);
         analyticsRecord('search', 0, ['term' => 'caixa', 'results' => 3]);
-        analyticsRecord('filter', 0, ['facet' => 'Tipo', 'facet_label' => 'Caixa']);
+        analyticsRecord('filter', 0, ['facet' => 'type_id', 'facet_id' => 1]);
 
         $totals = $this->getJson(ANALYTICS_URL)->json('totals');
 
@@ -294,15 +294,32 @@ describe('searches', function () {
 describe('the filters used', function () {
     beforeEach(fn () => signIn());
 
-    it('groups them by facet and label', function () {
-        analyticsRecord('filter', 0, ['facet' => 'Tipo', 'facet_label' => 'Caixa']);
-        analyticsRecord('filter', 0, ['facet' => 'Tipo', 'facet_label' => 'Caixa']);
-        analyticsRecord('filter', 0, ['facet' => 'Coleção', 'facet_label' => 'Filigrana']);
+    it('groups them by group and item, in the owners\' words', function () {
+        $type = makeProductType('Caixa')['id'];
+        analyticsRecord('filter', 0, ['facet' => 'type_id', 'facet_id' => $type]);
+        analyticsRecord('filter', 0, ['facet' => 'type_id', 'facet_id' => $type]);
+        analyticsRecord('filter', 0, ['facet' => 'collection_id', 'facet_id' => makeCollection('Filigrana')['id']]);
 
         $rows = $this->getJson(ANALYTICS_URL)->json('top_filters');
 
         expect($rows[0])->toBe(['facet' => 'Tipo', 'label' => 'Caixa', 'count' => 2])
             ->and($rows)->toContain(['facet' => 'Coleção', 'label' => 'Filigrana', 'count' => 1]);
+    });
+
+    // A rename used to split the count in two.
+    it('names an item as it is called now', function () {
+        $material = makeMaterial('Madeira')['id'];
+        analyticsRecord('filter', 0, ['facet' => 'material_id', 'facet_id' => $material]);
+        $this->putJson("/api/materials/{$material}", ['name' => 'Madeira de pinho'])->assertOk();
+        analyticsRecord('filter', 0, ['facet' => 'material_id', 'facet_id' => $material]);
+
+        expect($this->getJson(ANALYTICS_URL)->json('top_filters'))->toBe([['facet' => 'Material', 'label' => 'Madeira de pinho', 'count' => 2]]);
+    });
+
+    it('leaves out an item deleted since', function () {
+        analyticsRecord('filter', 0, ['facet' => 'collection_id', 'facet_id' => 9999]);
+
+        expect($this->getJson(ANALYTICS_URL)->json('top_filters'))->toBe([]);
     });
 });
 

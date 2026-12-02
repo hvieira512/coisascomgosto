@@ -39,7 +39,7 @@ it('refuses an over-long facet from a visitor with 400', function () {
     $this->app['auth']->forgetGuards();
 
     $this->withHeader('X-Requested-With', 'fetch')
-        ->postJson('/api/storefront-events', ['kind' => 'filter', 'facet' => str_repeat('f', 21), 'facet_label' => 'Caixa'])
+        ->postJson('/api/storefront-events', ['kind' => 'filter', 'facet' => str_repeat('f', 21), 'facet_id' => 1])
         ->assertStatus(400);
 });
 

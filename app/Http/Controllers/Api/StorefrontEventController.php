@@ -11,6 +11,7 @@ use App\Models\StorefrontEvent;
 use Dedoc\Scramble\Attributes\Response as ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 
@@ -51,8 +52,8 @@ class StorefrontEventController extends Controller
             'product_id' => ['sometimes', 'filled', 'integer:strict'],
             'variant_id' => ['sometimes', 'filled', 'integer:strict'],
             'size_id' => ['sometimes', 'filled', 'integer:strict'],
-            'facet' => ['sometimes', 'string', 'max:20'],
-            'facet_label' => ['sometimes', 'string'],
+            'facet' => ['sometimes', 'string', Rule::in(array_keys(StorefrontEvent::FACETS))],
+            'facet_id' => ['sometimes', 'filled', 'integer:strict'],
             'term' => ['sometimes', 'string'],
             'results' => ['sometimes', 'filled', 'integer:strict', 'max:2147483647'],
         ], ['kind.in' => 'kind must be one of: '.implode(', ', StorefrontEvent::KINDS).'.']);
@@ -77,7 +78,11 @@ class StorefrontEventController extends Controller
             $sizeId = null;
         }
 
-        $label = $data['facet_label'] ?? '';
+        $facet = $data['facet'] ?? null;
+        if ($facet !== null && ! DB::table(StorefrontEvent::FACETS[$facet][0])->where('id', $data['facet_id'] ?? null)->exists()) {
+            return response()->noContent();
+        }
+
         $term = $data['term'] ?? '';
 
         StorefrontEvent::create([
@@ -87,10 +92,9 @@ class StorefrontEventController extends Controller
             'product_name' => $productName,
             'variant_id' => $variantId,
             'size_id' => $sizeId,
-            'facet' => $data['facet'] ?? null,
-            // A label is a name the owners gave something, so it keeps its case.
-            // A search term is lowercased so two spellings do not split a count.
-            'facet_label' => $label !== '' ? StorefrontEvent::tidy($label) : null,
+            'facet' => $facet,
+            'facet_id' => $facet !== null ? $data['facet_id'] : null,
+            // Lowercased so two spellings do not split a count.
             'term' => $term !== '' ? mb_strtolower(StorefrontEvent::tidy($term)) : null,
             'results' => $data['results'] ?? null,
         ]);
