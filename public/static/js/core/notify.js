@@ -1,69 +1,30 @@
-const Notify = (function () {
-    if (typeof Swal === "undefined") {
-        console.error("SweetAlert2 is not loaded — notifications are disabled.");
+function toast(kind, message) {
+    if (!message) return;
+
+    let region = document.getElementById("toasts");
+    if (!region) {
+        region = document.createElement("div");
+        region.id = "toasts";
+        region.className = "toast-container position-fixed top-0 end-0 p-3";
+        document.body.append(region);
     }
 
-    const BRAND = "#4472C4";
-    const DANGER = "#C62828";
+    const element = document.createElement("div");
+    element.className = `toast align-items-center text-bg-${kind} border-0`;
+    element.setAttribute("role", kind === "danger" ? "alert" : "status");
+    element.innerHTML = `
+        <div class="d-flex">
+          <div class="toast-body"></div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                  data-bs-dismiss="toast" aria-label="Fechar"></button>
+        </div>`;
+    element.querySelector(".toast-body").textContent = message;
+    element.addEventListener("hidden.bs.toast", () => element.remove());
+    region.append(element);
+    bootstrap.Toast.getOrCreateInstance(element, { delay: 4000 }).show();
+}
 
-    const TOAST_DEFAULTS = {
-        toast: true,
-        position: "top-end",
-        showConfirmButton: false,
-        timer: 3200,
-        timerProgressBar: true,
-        didOpen: (toast) => {
-            toast.addEventListener("mouseenter", Swal.stopTimer);
-            toast.addEventListener("mouseleave", Swal.resumeTimer);
-        },
-    };
-
-    function toast(icon, title) {
-        if (typeof Swal === "undefined") return Promise.resolve();
-        return Swal.fire({ ...TOAST_DEFAULTS, icon, title });
-    }
-
-    return {
-        success: (message) => toast("success", message),
-        error: (message) => toast("error", message),
-
-        prompt: async (title, { value = "", confirmText = "Guardar" } = {}) => {
-            if (typeof Swal === "undefined") return null;
-
-            const result = await Swal.fire({
-                title,
-                input: "text",
-                inputValue: value,
-                showCancelButton: true,
-                confirmButtonText: confirmText,
-                cancelButtonText: "Cancelar",
-                confirmButtonColor: BRAND,
-                cancelButtonColor: "#6B7280",
-                reverseButtons: true,
-                inputValidator: (entered) =>
-                    entered.trim() ? undefined : "Escreva um nome.",
-            });
-            return result.isConfirmed ? result.value.trim() : null;
-        },
-
-        confirm: async (title, { text = "", confirmText = "Confirmar",
-                                 danger = false } = {}) => {
-            if (typeof Swal === "undefined") return false;
-
-            const result = await Swal.fire({
-                title,
-                text,
-                icon: danger ? "warning" : "question",
-                showCancelButton: true,
-                confirmButtonText: confirmText,
-                cancelButtonText: "Cancelar",
-                confirmButtonColor: danger ? DANGER : BRAND,
-                cancelButtonColor: "#6B7280",
-                reverseButtons: true,
-            });
-            return result.isConfirmed === true;
-        },
-    };
-})();
-
-export { Notify };
+export const Notify = {
+    success: (message) => toast("success", message),
+    error: (message) => toast("danger", message),
+};

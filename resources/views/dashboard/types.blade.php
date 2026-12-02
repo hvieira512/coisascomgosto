@@ -43,6 +43,7 @@
 @include('dashboard.components.modal', ['id' => 'newTypeModal', 'title' => 'Novo tipo', 'size' => ''])
 @include('dashboard.components.modal', ['id' => 'editTypeModal', 'title' => 'Editar tipo', 'size' => ''])
 @include('dashboard.components.modal', ['id' => 'deleteTypeModal', 'title' => 'Apagar este tipo?', 'size' => ''])
+@include('dashboard.components.modal', ['id' => 'editMaterialModal', 'title' => 'Mudar o nome do material', 'size' => ''])
 @include('dashboard.components.modal', ['id' => 'deleteMaterialModal', 'title' => 'Apagar este material?', 'size' => ''])
 @endsection
 

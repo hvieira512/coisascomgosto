@@ -57,7 +57,7 @@ export function wireVariantPhotos(product, { onUpload, onRemove }) {
                 url: image.url,
             })),
             onAdd: (files) => onUpload(variant, files),
-            onRemoveStored: (image) => onRemove(image),
+            onRemoveStored: (image) => onRemove(variant, image),
         });
     });
 }
@@ -111,7 +111,7 @@ export async function variantsPanel(product) {
 
 export async function addVariant(productId, colorSetId) {
     if (!colorSetId) throw new Error("Escolha um conjunto.");
-    await request(API.products.variants(productId), {
+    return request(API.products.variants(productId), {
         method: "POST",
         body: { color_set_id: Number(colorSetId) },
         fallback: "Não foi possível juntar o conjunto.",

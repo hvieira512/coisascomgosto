@@ -19,6 +19,5 @@
 @endsection
 
 @section('scripts')
-<script src="/static/sweetalert2/sweetalert2.all.min.js"></script>
 @yield('page_scripts')
 @endsection

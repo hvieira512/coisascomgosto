@@ -65,6 +65,5 @@
 @endsection
 
 @section('scripts')
-<script src="/static/sweetalert2/sweetalert2.all.min.js"></script>
 <script type="module" src="/static/js/auth/auth.js"></script>
 @endsection

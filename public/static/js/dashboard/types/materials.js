@@ -3,7 +3,7 @@ import { Notify } from "../../core/notify.js";
 import { escapeHtml } from "../../core/html.js";
 import { nameTaken } from "../errors.js";
 import { piecesCell, rowMenu } from "../format.js";
-import { confirmDialog, submitting } from "../../core/modal.js";
+import { confirmDialog, formDialog, submitting } from "../../core/modal.js";
 
 export function mountMaterials() {
     const rows = document.getElementById("material-rows");
@@ -59,7 +59,7 @@ export function mountMaterials() {
         });
     });
 
-    rows.addEventListener("click", async (event) => {
+    rows.addEventListener("click", (event) => {
         const trigger = event.target.closest("[data-material-action]");
         if (!trigger) return;
 
@@ -69,17 +69,28 @@ export function mountMaterials() {
             .textContent.trim();
 
         if (action === "edit") {
-            const name = await Notify.prompt("Novo nome do material", { value: current });
-            if (!name || name.trim() === current) return;
-            try {
-                await request(API.materials.update(id),
-                              { method: "PUT", body: { name: name.trim() },
-                                fallback: "Não foi possível guardar." });
-                Notify.success("Material actualizado.");
-                await load();
-            } catch (error) {
-                Notify.error(nameTaken(error, "um material"));
-            }
+            formDialog({
+                id: "editMaterialModal",
+                body: `
+                  <form id="material-edit-form">
+                    <label class="form-label" for="mf-name">Nome</label>
+                    <input class="form-control" id="mf-name" required maxlength="180"
+                           value="${escapeHtml(current)}">
+                  </form>`,
+                submitLabel: "Guardar",
+                onSubmit: async (dialog) => {
+                    const name = dialog.querySelector("#mf-name").value.trim();
+                    if (!name) throw new Error("Escreva um nome.");
+                    try {
+                        await request(API.materials.update(id),
+                                      { method: "PUT", body: { name }, fallback: "Não foi possível guardar." });
+                    } catch (error) {
+                        throw new Error(nameTaken(error, "um material"));
+                    }
+                },
+                success: "Material actualizado.",
+                after: load,
+            });
             return;
         }
 

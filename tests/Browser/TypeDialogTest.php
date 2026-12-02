@@ -150,7 +150,7 @@ it('says so on a failed submit and keeps the dialog open', function () {
 
     $page->fill('#newTypeModal #tf-name', 'Caixa');
     $page->click('#newTypeModal [data-dialog-submit]');
-    typeDialogWaitFor($page, "visible('.swal2-container')");
+    typeDialogWaitFor($page, "visible('#toasts .toast')");
 
     $page->assertVisible('#newTypeModal')
         ->assertValue('#newTypeModal #tf-name', 'Caixa');
