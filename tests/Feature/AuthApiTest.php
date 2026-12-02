@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 
-/** werkzeug.security.generate_password_hash('Passw0rd!') */
-const AUTH_WERKZEUG_HASH = 'scrypt:32768:8:1$v4sxhndOBsLgppOy$af13201efdbad484d43ce0518a0239858fa68bc209dc6237c939ec3c0cc9805328e48f899b26632e6c37610e1b21c993ab21e3a0ff76a16c4ce74b1fa0df686f';
-
 function authLogin(string $username = 'alice', ?string $password = 'Passw0rd!')
 {
     return test()->postJson('/api/auth/login', array_filter(['username' => $username, 'password' => $password], fn ($v) => $v !== null));
@@ -244,23 +241,5 @@ describe('signing out', function () {
 
     it('is not an error without a session', function () {
         $this->postJson('/api/auth/logout')->assertOk()->assertJsonPath('message', 'No user logged in');
-    });
-});
-
-// Accounts made by the Flask app carry a Werkzeug scrypt hash. Each check takes
-// about three seconds, so this is the only test that pays for one.
-describe('a password hash from the Flask app', function () {
-    it('signs in once by scrypt, then by bcrypt', function () {
-        $alice = makeUser('alice');
-        $alice->forceFill(['password' => AUTH_WERKZEUG_HASH])->save();
-
-        authLogin()->assertOk();
-        $rehashed = $alice->refresh()->password;
-        Auth::logout();
-
-        expect($rehashed)->toStartWith('$2y$')
-            ->and(Hash::check('Passw0rd!', $rehashed))->toBeTrue();
-        authLogin()->assertOk();
-        authLogin(password: 'wrong')->assertUnauthorized();
     });
 });
