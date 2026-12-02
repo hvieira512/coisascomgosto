@@ -231,6 +231,20 @@ describe('the most viewed', function () {
 
         expect($rows)->toHaveCount(1)->and([$rows[0]['views'], $rows[0]['enquiries']])->toBe([0, 1]);
     });
+
+    // Cleaning up old pieces must not read as traffic that never happened.
+    it('keeps a deleted piece counted, under the name it had', function () {
+        $id = analyticsPiece()['product']['id'];
+        foreach (['view', 'enquiry'] as $kind) {
+            $this->postJson('/api/storefront-events/', ['kind' => $kind, 'product_id' => $id], ['X-Requested-With' => 'fetch'])->assertNoContent();
+        }
+
+        $this->deleteJson("/api/products/{$id}")->assertOk();
+
+        $overview = $this->getJson(ANALYTICS_URL)->json();
+        expect($overview['totals'])->toMatchArray(['views' => 1, 'pieces' => 1, 'enquiries' => 1])
+            ->and($overview['top_products'])->toBe([['id' => null, 'name' => 'Caixa Redonda', 'removed' => true, 'views' => 1, 'enquiries' => 1]]);
+    });
 });
 
 describe('what people ask for', function () {

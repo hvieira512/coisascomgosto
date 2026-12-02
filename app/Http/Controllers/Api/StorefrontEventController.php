@@ -58,7 +58,8 @@ class StorefrontEventController extends Controller
         ], ['kind.in' => 'kind must be one of: '.implode(', ', StorefrontEvent::KINDS).'.']);
 
         $productId = $data['product_id'] ?? null;
-        if ($productId !== null && ! Product::whereKey($productId)->exists()) {
+        $productName = $productId === null ? null : Product::whereKey($productId)->value('name');
+        if ($productId !== null && $productName === null) {
             // Deleted between the page loading and this arriving, or somebody
             // poking at the endpoint. Nothing to count, nothing to say.
             return response()->noContent();
@@ -82,6 +83,8 @@ class StorefrontEventController extends Controller
         StorefrontEvent::create([
             'kind' => $data['kind'],
             'product_id' => $productId,
+            // Outlives the piece, so its history can still be named once it is deleted.
+            'product_name' => $productName,
             'variant_id' => $variantId,
             'size_id' => $sizeId,
             'facet' => $data['facet'] ?? null,
