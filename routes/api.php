@@ -18,8 +18,9 @@ use App\Http\Controllers\Api\StorefrontEventController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
-// Catalogue reads are public. Every write, plus /users and /contacts, needs a
-// bearer token or the dashboard's session — see AuthenticateApi.
+// Catalogue reads are public. Every write, and the reads of accounts, contacts,
+// analytics and auth/me, need a bearer token or the dashboard's session — see
+// AuthenticateApi.
 
 // At most 18 digits, so an id past PHP's int is a 404 rather than a TypeError.
 Route::patterns(['id' => '[0-9]{1,18}', 'image' => '[0-9]{1,18}', 'variant' => '[0-9]{1,18}']);

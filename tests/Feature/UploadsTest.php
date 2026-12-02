@@ -132,12 +132,12 @@ describe('the upload endpoint', function () {
             ->assertJsonPath('variant_id', $variant['id']);
     });
 
-    it('answers 404 for a variant of another product', function () {
+    it('answers 400 for a variant of another product', function () {
         $product = uploadsProduct();
         $other = makeProduct('Outra');
         $variant = makeVariant($other, makeColorSet('Azul', [makeColor('Azul', '#2C5FA8')['id']]));
 
-        uploadsPost($product, form: ['variant_id' => (string) $variant['id']])->assertNotFound();
+        uploadsPost($product, form: ['variant_id' => (string) $variant['id']])->assertStatus(400);
     });
 
     it('leaves the file when the image is deleted', function () {

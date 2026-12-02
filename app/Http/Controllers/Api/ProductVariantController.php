@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\VariantResource;
-use App\Models\ColorSet;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Http\JsonResponse;
@@ -26,13 +25,10 @@ class ProductVariantController extends Controller
     /** Offer this piece in another colour set. */
     public function store(Request $request, int $product): JsonResponse
     {
-        $data = $this->payload($request, ['color_set_id' => ['required', 'integer:strict']]);
+        $data = $this->payload($request, ['color_set_id' => ['required', 'integer:strict', 'exists:color_sets,id']]);
         $this->findOr404(Product::class, $product, 'Product');
         $setId = $data['color_set_id'];
 
-        if (! ColorSet::whereKey($setId)->exists()) {
-            $this->fail(404, "The colour set #{$setId} does not exist.");
-        }
         if (ProductVariant::where(['product_id' => $product, 'color_set_id' => $setId])->exists()) {
             $this->fail(409, "Product #{$product} already has a variant in colour set #{$setId}.");
         }

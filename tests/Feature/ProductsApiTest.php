@@ -163,10 +163,10 @@ describe('creating', function () {
             ->and(array_column($body['materials'], 'name'))->toBe(['Madeira']);
     });
 
-    it('answers 404 for an unknown material', function () {
+    it('answers 400 for an unknown material', function () {
         $this->postJson('/api/products/', [
             'name' => 'Vinho', 'description' => 'Tinto', 'type_id' => productType()['id'], 'material_ids' => [9999],
-        ])->assertNotFound();
+        ])->assertStatus(400);
     });
 
     // Half-applied would be worse: the piece would be saved made of only the
@@ -176,7 +176,7 @@ describe('creating', function () {
 
         $this->postJson('/api/products/', [
             'name' => 'Vinho', 'description' => 'Tinto', 'type_id' => productType()['id'], 'material_ids' => [$material['id'], 9999],
-        ])->assertNotFound();
+        ])->assertStatus(400);
         $this->getJson('/api/products/')->assertJsonPath('products', []);
     });
 
@@ -264,12 +264,12 @@ describe('updating', function () {
         expect($response->json('id'))->toBeNull();
     });
 
-    it('answers 404 for an unknown material', function () {
+    it('answers 400 for an unknown material', function () {
         $made = makeProduct('Vinho');
 
         $this->putJson("/api/products/{$made['id']}", [
             'name' => 'Vinho', 'description' => 'd', 'type_id' => productType()['id'], 'material_ids' => [9999],
-        ])->assertNotFound();
+        ])->assertStatus(400);
     });
 
     it('refuses a name another product has with 409', function () {
