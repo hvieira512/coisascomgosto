@@ -234,13 +234,6 @@ searchInput.addEventListener("input", (event) => {
     searchTimer = setTimeout(() => StoreFilters.search(value), 250);
 });
 
-// Pinned only while it fits, with the 1.5rem it sits below the top at; a
-// folded group can make it fit.
-const sidebar = document.querySelector(".filters");
-const pin = () => sidebar.classList.toggle("is-pinned", sidebar.offsetHeight + 48 <= window.innerHeight);
-new ResizeObserver(pin).observe(sidebar);
-window.addEventListener("resize", pin);
-
 window.addEventListener("popstate", () => StoreFilters.reload());
 StoreFilters.onChange(draw);
 

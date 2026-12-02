@@ -1527,9 +1527,9 @@ h3 {
         align-items: start;
     }
 
-    /* products.js pins the sidebar only while it fits the screen; a taller
-       one scrolls with the page, so nothing in it is out of reach. */
-    .filters.is-pinned {
+    /* Always beside the pieces: pinned 1.5rem below the top, and a sidebar
+       taller than the screen scrolls its options inside itself. */
+    .filters {
         position: sticky;
         top: 1.5rem;
     }
@@ -1546,10 +1546,21 @@ h3 {
 
     /* Bootstrap clears an inline offcanvas's background with !important. */
     .filters .offcanvas-body {
-        display: block;
+        flex-direction: column;
+        max-height: calc(100dvh - 3rem);
         padding: 1.25rem 1.25rem .5rem;
         background-color: var(--ccg-surface) !important;
         border-radius: var(--radius-card);
+    }
+
+    /* The title and the search stay put; the groups scroll. The padding
+       keeps the entries' hover wash and focus ring inside the scroller. */
+    #filter-groups {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        margin: 0 -.5rem;
+        padding: 0 .5rem;
     }
 
     .catalogue-toolbar {
