@@ -9,6 +9,9 @@ import { pauser, reducedMotion } from "./motion.js";
 const PX_PER_SECOND = 30;
 // After a finger lets go, the row waits this long before drifting again.
 const TOUCH_REST_MS = 3000;
+// Once the row comes into view it rests this long, lined up under its heading,
+// before it starts to drift.
+const START_REST_MS = 2500;
 
 function mount(row) {
     const list = row.querySelector(".piece-row-list");
@@ -57,7 +60,13 @@ function mount(row) {
         resting = setTimeout(() => motion.hold("touch", false), TOUCH_REST_MS);
     });
 
-    drift(motion.paused);
+    motion.hold("unseen", true);
+    let starting = 0;
+    new IntersectionObserver(([entry]) => {
+        clearTimeout(starting);
+        if (!entry.isIntersecting) motion.hold("unseen", true);
+        else starting = setTimeout(() => motion.hold("unseen", false), START_REST_MS);
+    }).observe(row);
 }
 
 document.querySelectorAll("[data-piece-row]").forEach(mount);
