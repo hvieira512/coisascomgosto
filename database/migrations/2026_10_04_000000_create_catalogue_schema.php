@@ -7,11 +7,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * The whole catalogue as the Flask app left it at its migration 0013.
+ * The whole catalogue.
  *
- * Column types are the old ones on purpose (signed INT ids, not BIGINT): a
- * database built here and the one already in use must be the same shape, or a
- * foreign key added later works on one and fails on the other.
+ * Column types are the Flask app's on purpose (signed INT ids, not BIGINT):
+ * the development database was adopted from it, and a foreign key added later
+ * must work on that one and on a fresh one alike.
  *
  * The FOREIGN KEYs carry the cascades, so a delete through a model and a plain
  * DELETE take the same rows with them.
@@ -20,21 +20,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // The database in use was built by the Flask app and already has all of
-        // this. Adopt it rather than build it, but only if it reached the last
-        // Flask migration: anything older is a schema these models do not match.
-        if (Schema::hasTable('products')) {
-            $last = DB::table('schema_migrations')
-                ->where('filename', '0013_a_collection_reaches_a_piece_through_its_colours.sql')
-                ->exists();
-
-            if (! $last) {
-                throw new RuntimeException('This database predates the Flask migration 0013. Bring it up to date with the Flask app before adopting it.');
-            }
-
-            return;
-        }
-
         Schema::create('materials', function (Blueprint $table) {
             $table->integer('id', true);
             $table->string('name', 100)->unique('name');
