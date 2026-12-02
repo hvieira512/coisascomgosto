@@ -255,6 +255,24 @@ it('fits more from the same collection on a tablet, long names and all', functio
     expect($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
 });
 
+// Stacked, the three facts ran the card far below the photograph.
+it('puts the type and the material side by side, the collections under them', function (int $width) {
+    $piece = makeProduct('Moldura', typeId: makeProductType('Moldura')['id'], materialIds: [makeMaterial('Pinho')['id']]);
+    makeVariant($piece, makeColorSet('Preto e Dourado', [makeColor('Preto', '#000000')['id']], [makeCollection('Filigrana')['id']]));
+
+    $page = visit("/products/{$piece['id']}")->resize($width, 900);
+    waitUntil($page, "document.querySelector('.variant-option') !== null");
+
+    [$type, $material, $collections] = $page->script("[...document.querySelectorAll('.piece-fact')].map((el) => { const b = el.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.left), Math.round(b.width)]; })");
+    $row = $page->script("Math.round(document.querySelector('.piece-facts ul').getBoundingClientRect().width)");
+
+    expect($material[0])->toBe($type[0], 'the material is not on the type\'s row')
+        ->and($material[1])->toBeGreaterThan($type[1] + $type[2] - 1)
+        ->and($collections[0])->toBeGreaterThan($type[0])
+        ->and($collections[2])->toBe($row, 'the collections do not take the whole width')
+        ->and($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
+})->with([1280, 390]);
+
 // The pills are 32px to sit quietly in the group; a thumb still gets 44.
 it('gives each fact pill a 44px target on a phone', function () {
     $page = productPageOpen($this->piece, 390, 844);
