@@ -27,7 +27,8 @@ form.addEventListener("submit", (e) => {
     e.preventDefault();
 
     const username = usernameField.value.trim();
-    const password = passwordField.value.trim();
+    // Not trimmed: the server keeps spaces in a password, so they are part of it.
+    const password = passwordField.value;
     if (!username) return usernameField.focus();
     if (!password) return passwordField.focus();
 
