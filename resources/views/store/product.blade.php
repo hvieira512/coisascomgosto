@@ -26,7 +26,7 @@
                 <x-icon name="chevron-left" class="icon-sm"/>Peças
             </a>
             @if ($product)
-            <span class="d-none d-lg-inline" aria-current="page">{{ $product->name }}</span>
+            <span class="d-none d-md-inline" aria-current="page">{{ $product->name }}</span>
             <button class="copy-link" type="button" id="copy-link">
                 <x-icon name="link-2" class="icon-sm"/><span class="copy-link-label">Copiar ligação</span>
             </button>
@@ -168,7 +168,7 @@
                 </div>
 
                 <div class="product-handmade">
-                    <x-icon name="brush" class="d-none d-lg-block"/>
+                    <x-icon name="brush" class="d-none d-md-block"/>
                     <p class="mb-0">
                         Cada peça é feita e pintada à mão, por isso não há duas
                         exactamente iguais. Fale connosco para encomendas ou

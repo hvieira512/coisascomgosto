@@ -183,3 +183,14 @@ describe('the colour in the address', function () {
         $page->assertSeeIn('#copy-link-status', 'Ligação copiada');
     });
 });
+
+// From md the photograph shares the screen; alone, a tablet's was 728px and pushed the name below the fold.
+it('puts the photograph beside the facts on a tablet', function () {
+    $page = productPageOpen($this->piece, 768, 1000);
+    $box = fn ($id) => $page->script("(() => { const b = document.getElementById('{$id}').getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right), Math.round(b.top)]; })()");
+
+    [, $galleryRight] = $box('gallery-stage');
+    [$nameLeft, , $nameTop] = $box('product-name');
+
+    expect($nameLeft)->toBeGreaterThan($galleryRight)->and($nameTop)->toBeLessThan(400);
+});
