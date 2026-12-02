@@ -777,9 +777,16 @@ h3 {
     display: none;
 }
 
-/* While it drifts; snapping would pull it back after every step. */
-.piece-row.is-drifting {
+/* A row that drifts never snaps: snapping would pull it back after every step,
+   and onto a card edge whenever it paused. */
+.piece-row.is-live {
     scroll-snap-type: none;
+    cursor: grab;
+}
+
+.piece-row.is-dragging,
+.piece-row.is-dragging .piece-card {
+    cursor: grabbing;
 }
 
 .piece-row:focus-visible {
