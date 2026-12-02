@@ -4,7 +4,7 @@
 export const StoreFilters = (function () {
     const GROUPS = {
         q: "Pesquisa",
-        collection_id: "Colecção",
+        collection_id: "Coleção",
         type_id: "Tipo",
         material_id: "Material",
     };

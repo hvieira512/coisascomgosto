@@ -135,7 +135,7 @@ describe('listing', function () {
         $frame = makeProductType('Moldura');
         $filigrana = makeCollection('Filigrana');
         putInCollection(makeProduct('Caixa Filigrana', typeId: $box['id']), $filigrana);
-        makeProduct('Moldura sem colecção', typeId: $frame['id']);
+        makeProduct('Moldura sem coleção', typeId: $frame['id']);
 
         expect(productsNames("/api/products/?type_id={$box['id']}&type_id={$frame['id']}&collection_id={$filigrana['id']}"))
             ->toBe(['Caixa Filigrana']);
@@ -335,7 +335,7 @@ describe('dashboard filters', function () {
     it('narrows to a collection', function () {
         $collection = makeCollection('Bordados');
         putInCollection(makeProduct('Bastidor'), $collection);
-        makeProduct('Sem colecção');
+        makeProduct('Sem coleção');
 
         expect(productsNames("/api/products/?collection_id={$collection['id']}&limit=100"))->toBe(['Bastidor']);
     });
@@ -408,7 +408,7 @@ describe('facets', function () {
         $embroidery = makeCollection('Bordados');
         putInCollection(makeProduct('Caixa Redonda', typeId: $box['id']), $filigree);
         putInCollection(makeProduct('Moldura Oval', typeId: $frame['id']), $embroidery);
-        makeProduct('Caixa sem colecção', typeId: $box['id']);
+        makeProduct('Caixa sem coleção', typeId: $box['id']);
 
         $facets = $this->getJson("/api/products/facets?type_id={$box['id']}")->assertOk()->json();
 

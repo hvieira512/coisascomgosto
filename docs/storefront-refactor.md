@@ -182,7 +182,7 @@ One decision per breakpoint, and every one of them is a Bootstrap prefix.
 | Contactos | stacked | stacked | 2 cols |
 | Catálogo grid | 2 cols | 2 cols | 3 cols |
 | Filtros | above the grid, full width | above | `col-lg-3` beside it |
-| Colecções rail | 2 visible, dragged | 3 visible | all, or dragged |
+| Coleções rail | 2 visible, dragged | 3 visible | all, or dragged |
 | Peça | stage full width, thumbs in a row underneath | same | thumbs in a column at the left |
 
 Nothing has a horizontal scrollbar at 390px; the rail scrolls inside itself.

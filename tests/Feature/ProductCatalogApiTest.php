@@ -312,7 +312,7 @@ describe('collections and filters', function () {
     });
 
     it('puts a piece whose colours are in none in none', function () {
-        $product = makeProduct('Sem colecção');
+        $product = makeProduct('Sem coleção');
         makeVariant($product, makeColorSet('Cor solta', [makeColor('Tom')['id']]));
 
         $this->getJson("/api/products/{$product['id']}")->assertJsonPath('collections', []);

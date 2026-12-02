@@ -3,7 +3,7 @@
         ['Início', 'dashboard.home', 'house'],
         ['Peças', 'dashboard.products', 'package'],
         ['Cores', 'dashboard.colors', 'palette'],
-        ['Colecções', 'dashboard.collections', 'layers'],
+        ['Coleções', 'dashboard.collections', 'layers'],
     ];
     $more = [
         ['Tipos e materiais', 'dashboard.types', 'shapes'],

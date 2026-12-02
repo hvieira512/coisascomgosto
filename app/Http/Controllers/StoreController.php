@@ -16,7 +16,7 @@ class StoreController extends Controller
 
     private const ROW_LIMIT = 10;
 
-    // "Mais da mesma colecção" under a piece: one row of four from lg.
+    // "Mais da mesma coleção" under a piece: one row of four from lg.
     private const ALONGSIDE_LIMIT = 4;
 
     public function home(): View

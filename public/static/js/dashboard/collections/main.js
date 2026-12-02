@@ -32,14 +32,14 @@ function collectionRow(collection) {
         <div class="dash-row-cell text-body dash-row-wide">${plural(sets, "conjunto", "conjuntos")}</div>
         <div class="dash-row-cell text-body">${piecesCell(collection.pieces)}</div>
         <div>${collection.image_url ? "" : noCover}</div>
-        ${rowMenu("collection", collection.id, collection.name, { deleteLabel: "Apagar colecção…" })}
+        ${rowMenu("collection", collection.id, collection.name, { deleteLabel: "Apagar coleção…" })}
       </li>`;
 }
 
 async function loadCollections() {
     const [all, sets] = await Promise.all([
         list(API.collections.list, "collections",
-             { fallback: "Erro ao carregar as colecções." }),
+             { fallback: "Erro ao carregar as coleções." }),
         list(API.colorSets.list, "color_sets",
              { fallback: "Erro ao carregar os conjuntos de cores." }),
     ]);
@@ -50,13 +50,13 @@ async function loadCollections() {
         ? all.map(collectionRow).join("")
         : emptyState({
             icon: "layers",
-            title: "Ainda sem colecções",
-            text: "Uma colecção reúne conjuntos de cor. Crie a primeira com «Nova colecção».",
+            title: "Ainda sem coleções",
+            text: "Uma coleção reúne conjuntos de cor. Crie a primeira com «Nova coleção».",
         });
 
     const uncovered = all.filter((c) => !c.image_url).length;
     document.getElementById("collection-count").innerHTML =
-        `<span>${plural(all.length, "colecção", "colecções")}</span>`
+        `<span>${plural(all.length, "coleção", "coleções")}</span>`
         + (uncovered ? `<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">${uncovered} sem capa</span>` : "");
 }
 
@@ -75,20 +75,20 @@ function openDelete(id) {
     const { pieces } = collection;
 
     const detail = pieces
-        ? `${plural(pieces, "peça deixa", "peças deixam")} de pertencer a uma colecção.
+        ? `${plural(pieces, "peça deixa", "peças deixam")} de pertencer a uma coleção.
            ${pieces === 1 ? "A peça" : "As peças"} e as fotografias mantêm-se.`
         : "Não tem peças, por isso nada mais muda.";
 
     confirmDialog({
         id: "deleteCollectionModal",
-        title: "Apagar esta colecção?",
+        title: "Apagar esta coleção?",
         body: `${confirmItem(collection.image_url ? `<img src="${escapeHtml(collection.image_url)}" alt="">` : "",
                              escapeHtml(collection.name), escapeHtml(collection.description ?? ""))}
                <p class="text-body-secondary mb-0">${detail}</p>`,
-        confirmLabel: "Apagar colecção",
+        confirmLabel: "Apagar coleção",
         onConfirm: () => request(API.collections.delete(id),
                                  { method: "DELETE", fallback: "Não foi possível apagar." }),
-        success: "Colecção apagada.",
+        success: "Coleção apagada.",
         after: loadCollections,
     });
 }

@@ -164,7 +164,7 @@ function renderCatalogue({ catalogue }) {
         products: (n) => (n === 1 ? "peça" : "peças")
             + (catalogue.added ? ` · ${plural(catalogue.added, "nova", "novas")}` : ""),
         color_sets: (n) => n === 1 ? "conjunto de cor" : "conjuntos de cor",
-        collections: (n) => n === 1 ? "colecção" : "colecções",
+        collections: (n) => n === 1 ? "coleção" : "coleções",
         colors: (n) => n === 1 ? "cor" : "cores",
     };
 
@@ -202,7 +202,7 @@ async function renderTodo() {
     } else {
         title = uncovered.length === 1
             ? `${uncovered[0]} ainda não tem capa`
-            : `${uncovered.length} colecções ainda não têm capa`;
+            : `${uncovered.length} coleções ainda não têm capa`;
         text = `No catálogo ${uncovered.length === 1 ? "aparece" : "aparecem"} sem fotografia.`;
     }
 
@@ -216,7 +216,7 @@ async function renderTodo() {
         </div>
         <div class="d-flex flex-wrap gap-3">
           ${pieces ? `<a href="/dashboard/products?fotos=none">${pieces === 1 ? "Fotografar a peça" : "Fotografar as peças"}</a>` : ""}
-          ${uncovered.length ? `<a href="/dashboard/collections">Ver colecções</a>` : ""}
+          ${uncovered.length ? `<a href="/dashboard/collections">Ver coleções</a>` : ""}
         </div>`;
     todo.hidden = false;
 }

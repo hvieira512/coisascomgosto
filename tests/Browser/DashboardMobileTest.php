@@ -53,7 +53,7 @@ describe('the tab bar', function () {
             JS);
 
         expect($state['bottom'])->toBe($state['viewport'])
-            ->and($state['labels'])->toBe(['Início', 'Peças', 'Cores', 'Colecções', 'Mais'])
+            ->and($state['labels'])->toBe(['Início', 'Peças', 'Cores', 'Coleções', 'Mais'])
             ->and($state['rail'])->toBe('none');
         $page->assertNoJavaScriptErrors();
     });

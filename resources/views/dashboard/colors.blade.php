@@ -11,7 +11,7 @@
         <div class="dash-filters" role="search" aria-label="Filtrar conjuntos">
             @include('dashboard.components.filter', ['id' => 'set-filter-q', 'label' => 'Pesquisar',
                 'placeholder' => 'Nome do conjunto'])
-            @include('dashboard.components.filter', ['id' => 'set-filter-collection', 'label' => 'Colecção',
+            @include('dashboard.components.filter', ['id' => 'set-filter-collection', 'label' => 'Coleção',
                 'options' => [['', 'Todas']]])
             @include('dashboard.components.filter', ['id' => 'set-filter-pieces', 'label' => 'Peças',
                 'options' => [['', 'Todos'], ['none', 'Sem peças'], ['some', 'Com peças']]])
@@ -19,7 +19,7 @@
         </div>
 
         <div class="dash-rows-head" aria-hidden="true" style="--dash-cols: var(--set-cols)">
-            <span>Conjunto</span><span>Colecções</span><span>Peças</span><span></span>
+            <span>Conjunto</span><span>Coleções</span><span>Peças</span><span></span>
         </div>
         <ul class="dash-rows" id="set-rows" style="--dash-cols: var(--set-cols)">
             @include('dashboard.components.rows-skeleton')

@@ -12,7 +12,7 @@ export function setRow(set, pieces) {
     return `
       <li class="dash-row" data-set-id="${set.id}">
         <div class="min-w-0">${ColorSet.badge(set)}</div>
-        <div class="dash-row-cell">${collections || "Em nenhuma colecção"}</div>
+        <div class="dash-row-cell">${collections || "Em nenhuma coleção"}</div>
         <div class="dash-row-cell text-body">${piecesCell(pieces)}</div>
         ${rowMenu("set", set.id, set.name, { deleteLabel: "Apagar conjunto…" })}
       </li>`;
@@ -44,10 +44,10 @@ function setForm(set, colors, collections) {
       </fieldset>
 
       <fieldset class="mb-3">
-        <legend class="form-label">Colecções</legend>
+        <legend class="form-label">Coleções</legend>
         <div class="d-flex flex-wrap gap-2" id="sf-collections">
           ${collections.map((c) => pickChip(c.id, c.name, mine.has(c.id))).join("")
-            || `<p class="help mb-0">Ainda não há colecções.</p>`}
+            || `<p class="help mb-0">Ainda não há coleções.</p>`}
         </div>
         <p class="help mb-0">Onde este conjunto aparece. Pode estar em várias, ou em nenhuma.</p>
       </fieldset>

@@ -2,7 +2,7 @@
 
 /*
  * The catalogue is always the pieces. From lg the filters are a sidebar
- * (search, Colecção, Tipo, Material) beside them; below lg a bottom sheet
+ * (search, Coleção, Tipo, Material) beside them; below lg a bottom sheet
  * behind the Filtros button. Applied filters show as removable chips, the
  * pieces as a grid or a list, and the state lives in the query string.
  *
@@ -23,7 +23,7 @@ beforeEach(function () {
     putInCollection(makeProduct('Caixa Redonda', typeId: $box['id'], materialIds: [$wood['id']]), $filigree);
     putInCollection(makeProduct('Caixa de Joias', typeId: $box['id'], materialIds: [$wood['id']]), $filigree);
     putInCollection(makeProduct('Bastidor', typeId: $frame['id'], materialIds: [$cloth['id']]), $embroidery);
-    makeProduct('Peça sem colecção', typeId: $box['id'], materialIds: [$wood['id']]);
+    makeProduct('Peça sem coleção', typeId: $box['id'], materialIds: [$wood['id']]);
 
     $this->ids = compact('wood', 'cloth', 'box', 'frame', 'filigree', 'embroidery');
 });
@@ -62,7 +62,7 @@ describe('the pieces', function () {
         $page = catalogueOpen();
         catalogueWaitFor($page, 4);
 
-        expect(catalogueNames($page))->toBe(['Bastidor', 'Caixa Redonda', 'Caixa de Joias', 'Peça sem colecção']);
+        expect(catalogueNames($page))->toBe(['Bastidor', 'Caixa Redonda', 'Caixa de Joias', 'Peça sem coleção']);
         $page->assertSeeIn('#result-count', '4 peças')
             ->assertSee('Tudo o que fazemos')
             ->assertNoJavaScriptErrors();
@@ -150,7 +150,7 @@ describe('the chips', function () {
         $page = catalogueOpen("/products?type_id={$this->ids['box']['id']}&collection_id={$this->ids['filigree']['id']}");
         waitUntil($page, "document.querySelectorAll('#active-filters .filter-chip').length === 2 && !document.getElementById('active-filters').textContent.includes('#')");
 
-        expect(catalogueChips($page))->toBe(['Colecção Filigrana', 'Tipo Caixa']);
+        expect(catalogueChips($page))->toBe(['Coleção Filigrana', 'Tipo Caixa']);
     });
 
     it('takes a filter off from its chip', function () {
