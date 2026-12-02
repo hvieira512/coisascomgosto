@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 class ColorSetController extends Controller
 {
     private const RULES = [
-        'name' => ['present', 'string', 'max:120'],
+        'name' => ['required', 'string', 'max:120'],
         'collection_ids' => ['sometimes', 'list'],
         'collection_ids.*' => ['integer:strict'],
         'color_ids' => ['present', 'list'],
@@ -30,7 +30,7 @@ class ColorSetController extends Controller
     {
         $query = ColorSet::withDetail()->orderBy('color_sets.id');
 
-        $collectionId = filter_var($request->query('collection_id'), FILTER_VALIDATE_INT, ['flags' => FILTER_NULL_ON_FAILURE]);
+        $collectionId = filter_var($request->query->get('collection_id'), FILTER_VALIDATE_INT, ['flags' => FILTER_NULL_ON_FAILURE]);
         if ($collectionId !== null) {
             $query->whereHas('collections', fn ($q) => $q->where('collections.id', $collectionId));
         }

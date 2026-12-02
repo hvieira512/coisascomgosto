@@ -26,7 +26,7 @@ class ProductVariantController extends Controller
     /** Offer this piece in another colour set. */
     public function store(Request $request, int $product): JsonResponse
     {
-        $data = $this->payload($request, ['color_set_id' => ['present', 'integer:strict']]);
+        $data = $this->payload($request, ['color_set_id' => ['required', 'integer:strict']]);
         $this->findOr404(Product::class, $product, 'Product');
         $setId = $data['color_set_id'];
 

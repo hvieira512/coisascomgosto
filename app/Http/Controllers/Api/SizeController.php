@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
  */
 class SizeController extends Controller
 {
-    private const RULES = ['name' => ['present', 'string', 'max:40'], 'position' => ['sometimes', 'integer:strict']];
+    private const RULES = ['name' => ['required', 'string', 'max:40'], 'position' => ['sometimes', 'filled', 'integer:strict', 'max:2147483647']];
 
     /** List sizes in display order, searched by name with ?q=. */
     public function index(Request $request): array

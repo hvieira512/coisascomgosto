@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StoreController::class, 'home'])->name('store.home');
 Route::view('/products', 'store.products')->name('store.products');
-Route::get('/products/{product}', [StoreController::class, 'product'])->whereNumber('product')->name('store.product');
+Route::get('/products/{product}', [StoreController::class, 'product'])->where('product', '[0-9]{1,18}')->name('store.product');
 Route::view('/terms', 'store.terms')->name('store.terms');
 Route::view('/privacy', 'store.privacy')->name('store.privacy');
 // The catalogue is drawn by JS, so a crawler finds the pieces only through here.

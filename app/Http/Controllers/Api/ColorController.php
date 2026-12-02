@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 /** The single colours colour sets are built from. */
 class ColorController extends Controller
 {
-    private const RULES = ['name' => ['present', 'string', 'max:80'], 'hex' => ['sometimes', 'string', 'max:9']];
+    private const RULES = ['name' => ['required', 'string', 'max:80'], 'hex' => ['sometimes', 'string', 'max:9']];
 
     /** List colours, searched by name with ?q=. */
     public function index(Request $request): array

@@ -21,12 +21,12 @@ use Illuminate\Support\Facades\DB;
 class ProductController extends Controller
 {
     private const RULES = [
-        'name' => ['present', 'string', 'max:180'],
-        'description' => ['present', 'string'],
-        'type_id' => ['present', 'integer:strict'],
+        'name' => ['required', 'string', 'max:180'],
+        'description' => ['present', 'string', 'max:5000'],
+        'type_id' => ['required', 'integer:strict'],
         'material_ids' => ['sometimes', 'list'],
         'material_ids.*' => ['integer:strict'],
-        'default_size_id' => ['sometimes', 'integer:strict'],
+        'default_size_id' => ['sometimes', 'filled', 'integer:strict'],
     ];
 
     /**
@@ -45,18 +45,18 @@ class ProductController extends Controller
         [$page, $limit, $offset] = $this->paging($request);
 
         $query = Product::query()->filtered(
-            $request->query('q'),
+            $request->query->get('q'),
             $this->idList($request, 'type_id'),
             $this->idList($request, 'collection_id'),
             $this->idList($request, 'material_id'),
         );
         // filter_var reads an absent value as false, so absence is checked first.
-        if ($request->query('has_photos') !== null) {
-            $query->photographed((bool) filter_var($request->query('has_photos'), FILTER_VALIDATE_BOOL));
+        if ($request->query->get('has_photos') !== null) {
+            $query->photographed((bool) filter_var($request->query->get('has_photos'), FILTER_VALIDATE_BOOL));
         }
         $total = (clone $query)->count();
 
-        if (filter_var($request->query('photographed_first'), FILTER_VALIDATE_INT)) {
+        if (filter_var($request->query->get('photographed_first'), FILTER_VALIDATE_INT)) {
             $query->photographedFirst();
         }
         $products = $query->orderBy('products.id')->offset($offset)->limit($limit)->with(Product::DETAIL)->get();
@@ -95,7 +95,7 @@ class ProductController extends Controller
     public function facets(Request $request): array
     {
         return Product::facets(
-            $request->query('q'),
+            $request->query->get('q'),
             $this->idList($request, 'type_id'),
             $this->idList($request, 'collection_id'),
             $this->idList($request, 'material_id'),

@@ -21,7 +21,8 @@ use Illuminate\Support\Facades\Route;
 // Catalogue reads are public. Every write, plus /users and /contacts, needs a
 // bearer token or the dashboard's session — see AuthenticateApi.
 
-Route::patterns(['id' => '[0-9]+', 'image' => '[0-9]+', 'variant' => '[0-9]+']);
+// At most 18 digits, so an id past PHP's int is a 404 rather than a TypeError.
+Route::patterns(['id' => '[0-9]{1,18}', 'image' => '[0-9]{1,18}', 'variant' => '[0-9]{1,18}']);
 
 $lookup = function (string $path, string $controller) {
     Route::get($path, [$controller, 'index']);
