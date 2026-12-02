@@ -176,6 +176,14 @@ describe('the chips', function () {
             ->and($page->script("document.getElementById('clear-filters').hidden"))->toBeTrue();
     });
 
+    it('leaves room between the chips and the empty notice', function () {
+        $page = catalogueOpen("/products?type_id={$this->ids['box']['id']}&material_id={$this->ids['cloth']['id']}");
+        waitUntil($page, "!document.getElementById('grid-empty').hidden");
+
+        $gap = $page->script("document.getElementById('grid-empty').getBoundingClientRect().top - document.getElementById('active-filters').getBoundingClientRect().bottom");
+        expect($gap)->toBeGreaterThanOrEqual(16);
+    });
+
     it('keeps the keyboard where it was when a chip or the clear button goes', function () {
         $page = catalogueOpen("/products?type_id={$this->ids['box']['id']}&material_id={$this->ids['wood']['id']}&q=Caixa");
         catalogueWaitFor($page, 3);
