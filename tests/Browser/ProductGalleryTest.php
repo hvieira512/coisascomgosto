@@ -18,11 +18,6 @@ function galleryOption(string $title): string
     return ".variant-option[title=\"{$title}\"]";
 }
 
-function galleryBox($page, string $selector): ?array
-{
-    return $page->script("(() => { const el = document.querySelector('{$selector}'); if (!el.getClientRects().length) return null; const b = el.getBoundingClientRect(); return {x: b.x, y: b.y, width: b.width, height: b.height}; })()");
-}
-
 /**
  * Two colours: one photographed twice, one not at all. Two photographs give the
  * strip something to preview, and a colour with none is half the catalogue.
@@ -71,8 +66,8 @@ describe('a piece photographed twice in one colour', function () {
         // The stage is square now, so the row under it costs nothing it needs.
         it('runs under the stage as a row', function () {
             $page = galleryOpen($this->piece);
-            $stage = galleryBox($page, '#gallery-stage');
-            $strip = galleryBox($page, '#thumb-strip');
+            $stage = box($page, '#gallery-stage');
+            $strip = box($page, '#thumb-strip');
 
             expect($strip['y'])->toBeGreaterThanOrEqual($stage['y'] + $stage['height'], 'the strip is not under it')
                 ->and($strip['width'])->toBeGreaterThan($strip['height'], 'the strip is not a row');
@@ -144,9 +139,9 @@ describe('a piece photographed twice in one colour', function () {
 
         it('sits on the stage, opposite the counter', function () {
             $page = galleryOpen($this->piece);
-            $zoom = galleryBox($page, '#stage-zoom');
-            $counter = galleryBox($page, '#stage-counter');
-            $stage = galleryBox($page, '#gallery-stage');
+            $zoom = box($page, '#stage-zoom');
+            $counter = box($page, '#stage-counter');
+            $stage = box($page, '#gallery-stage');
 
             expect($zoom['x'])->toBeLessThan($counter['x'])
                 // On the photograph, not above or below it.
@@ -219,7 +214,7 @@ describe('a piece photographed twice in one colour', function () {
      */
     describe('the stage keeps its own shape', function () {
         it('never stretches the photograph', function () {
-            $box = galleryBox(galleryOpen($this->piece), '#gallery-stage');
+            $box = box(galleryOpen($this->piece), '#gallery-stage');
 
             expect(abs($box['width'] / $box['height'] - 1))->toBeLessThan(0.01);
         });
@@ -303,7 +298,7 @@ describe('a piece photographed twice in one colour', function () {
         });
 
         it('still fits the photograph', function () {
-            expect(galleryBox(galleryOpen($this->piece, 390, 780), '#gallery-stage')['width'])->toBeLessThanOrEqual(390);
+            expect(box(galleryOpen($this->piece, 390, 780), '#gallery-stage')['width'])->toBeLessThanOrEqual(390);
         });
     });
 });
@@ -385,7 +380,7 @@ describe('a piece photographed once per colour', function () {
         waitUntil($page, "document.querySelector('#gallery-stage .product-placeholder') !== null");
 
         $page->assertMissing('#stage-image');
-        expect(galleryBox($page, '#stage-image'))->toBeNull();
+        expect(box($page, '#stage-image'))->toBeNull();
     });
 
     // Offering every colour's photographs turned the page into a tour of the whole piece.

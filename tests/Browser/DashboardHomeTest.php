@@ -11,23 +11,6 @@ use Illuminate\Support\Facades\DB;
 
 beforeEach(fn () => signIn(makeUser('dash')));
 
-function homeRecord(string $kind, int $daysAgo = 0, array $fields = []): void
-{
-    DB::table('storefront_events')->insert([
-        'kind' => $kind,
-        'created_at' => DB::raw('NOW() - INTERVAL '.(int) $daysAgo.' DAY'),
-        ...$fields,
-    ]);
-}
-
-function homePiece(): array
-{
-    $product = makeProduct('Caixa Redonda');
-    $variant = makeVariant($product, makeColorSet('Preto e Dourado', [makeColor('Preto')['id']]));
-
-    return ['product' => $product, 'variant' => $variant];
-}
-
 function homeOpen(?int $days = null, int $width = 1280, int $height = 1000)
 {
     $page = visit('/dashboard/home'.($days ? "?dias={$days}" : ''))->resize($width, $height);
@@ -43,7 +26,7 @@ function homeText($page, string $selector): string
 
 function homeView(array $piece, int $daysAgo = 0): void
 {
-    homeRecord('view', $daysAgo, ['product_id' => $piece['product']['id']]);
+    recordEvent('view', $daysAgo, ['product_id' => $piece['product']['id']]);
 }
 
 describe('the catalogue', function () {
@@ -142,7 +125,7 @@ describe('before anything is recorded', function () {
 
 describe('with something recorded', function () {
     it('shows the window\'s own totals', function () {
-        $piece = homePiece();
+        $piece = pieceWithVariant();
         homeView($piece);
         homeView($piece, 40);
 
@@ -153,7 +136,7 @@ describe('with something recorded', function () {
     });
 
     it('takes in more with a wider window', function () {
-        $piece = homePiece();
+        $piece = pieceWithVariant();
         homeView($piece);
         homeView($piece, 40);
 
@@ -161,7 +144,7 @@ describe('with something recorded', function () {
     });
 
     it('shows a rise against the previous window', function () {
-        $piece = homePiece();
+        $piece = pieceWithVariant();
         homeView($piece);
         homeView($piece);
         homeView($piece, 9);
@@ -170,7 +153,7 @@ describe('with something recorded', function () {
     });
 
     it('shows a fall too', function () {
-        $piece = homePiece();
+        $piece = pieceWithVariant();
         homeView($piece);
         foreach (range(1, 4) as $_) {
             homeView($piece, 9);
@@ -180,9 +163,9 @@ describe('with something recorded', function () {
     });
 
     it('lists the most viewed piece with both counts', function () {
-        $piece = homePiece();
+        $piece = pieceWithVariant();
         homeView($piece);
-        homeRecord('enquiry', fields: ['product_id' => $piece['product']['id']]);
+        recordEvent('enquiry', fields: ['product_id' => $piece['product']['id']]);
 
         expect(homeText(homeOpen(), '#most-viewed li'))->toContain('Caixa Redonda')->toContain('1 pedido');
     });
@@ -190,13 +173,13 @@ describe('with something recorded', function () {
     // Openings without a single request is a different problem from nobody
     // opening it; the two columns side by side make it visible.
     it('says so for a piece nobody asked about', function () {
-        homeView(homePiece());
+        homeView(pieceWithVariant());
 
         expect(homeText(homeOpen(), '#most-viewed li'))->toContain('sem pedidos');
     });
 
     it('links the piece to it in the catalogue', function () {
-        homeView(homePiece());
+        homeView(pieceWithVariant());
         $page = homeOpen();
 
         $page->click('#most-viewed a');
@@ -210,7 +193,7 @@ describe('with something recorded', function () {
 
     // The overview carries each row's picture; the page used to fetch every piece again for it.
     it('draws each piece\'s picture without asking for the piece', function () {
-        homeView(homePiece());
+        homeView(pieceWithVariant());
         $page = homeOpen();
 
         $page->assertPresent('#most-viewed li .dash-row-thumb');
@@ -218,9 +201,9 @@ describe('with something recorded', function () {
     });
 
     it('shows a piece deleted since as removed, with nothing to open', function () {
-        $piece = homePiece();
+        $piece = pieceWithVariant();
         // The beacon stores the name it had, which is what a removed row is listed under.
-        homeRecord('view', fields: ['product_id' => $piece['product']['id'], 'product_name' => 'Caixa Redonda']);
+        recordEvent('view', fields: ['product_id' => $piece['product']['id'], 'product_name' => 'Caixa Redonda']);
         $this->deleteJson("/api/products/{$piece['product']['id']}")->assertOk();
         $page = homeOpen();
 
@@ -231,15 +214,15 @@ describe('with something recorded', function () {
     });
 
     it('names the colour asked for', function () {
-        $piece = homePiece();
-        homeRecord('enquiry', fields: ['product_id' => $piece['product']['id'], 'variant_id' => $piece['variant']['id']]);
+        $piece = pieceWithVariant();
+        recordEvent('enquiry', fields: ['product_id' => $piece['product']['id'], 'variant_id' => $piece['variant']['id']]);
 
         expect(homeText(homeOpen(), '#asked-colors'))->toContain('Preto e Dourado');
     });
 
     // The page shows how many searches there were and never what they said.
     it('counts a search without quoting it', function () {
-        homeRecord('search', fields: ['term' => 'tabuleiro de queijos', 'results' => 0]);
+        recordEvent('search', fields: ['term' => 'tabuleiro de queijos', 'results' => 0]);
         $page = homeOpen();
 
         expect(mb_strtolower(homeText($page, '#totals')))->toContain('procuras')
@@ -247,14 +230,14 @@ describe('with something recorded', function () {
     });
 
     it('shows the filter group and the option', function () {
-        homeRecord('filter', fields: ['facet' => 'type_id', 'facet_id' => makeProductType('Caixa')['id']]);
+        recordEvent('filter', fields: ['facet' => 'type_id', 'facet_id' => makeProductType('Caixa')['id']]);
 
         expect(homeText(homeOpen(), '#top-filters'))->toContain('Tipo')->toContain('Caixa');
     });
 
     // Recording has started, so an empty panel is a fact about the period.
     it('says a quiet period is quiet rather than showing a dash', function () {
-        homeView(homePiece());
+        homeView(pieceWithVariant());
 
         expect(homeText(homeOpen(), '#asked-colors'))->toContain('Ninguém perguntou por uma cor');
     });
@@ -264,8 +247,8 @@ describe('with something recorded', function () {
 // que são Vistas?" The labels are the answer, and so is the sentence under them.
 describe('the figures say what they count', function () {
     it('shows every figure, named', function () {
-        homeRecord('visit');
-        homeView(homePiece());
+        recordEvent('visit');
+        homeView(pieceWithVariant());
 
         $labels = homeOpen()->script("[...document.querySelectorAll('#totals [data-figure]')].map(e => e.innerText)");
 
@@ -277,7 +260,7 @@ describe('the figures say what they count', function () {
     });
 
     it('explains a visit, an opening and a request, one short definition each', function () {
-        homeView(homePiece());
+        homeView(pieceWithVariant());
         $page = homeOpen();
 
         expect(homeText($page, '#totals-defs'))->toContain('abrir a loja')->toContain('Pedir informações')
@@ -287,16 +270,16 @@ describe('the figures say what they count', function () {
     });
 
     it('says since when it counts, under the title', function () {
-        homeView(homePiece());
+        homeView(pieceWithVariant());
 
         expect(homeText(homeOpen(), '#window-line'))->toContain('Últimos 7 dias · a contar desde');
     });
 
     it('tells a visit from an opening', function () {
         foreach (range(1, 3) as $_) {
-            homeRecord('visit');
+            recordEvent('visit');
         }
-        homeView(homePiece());
+        homeView(pieceWithVariant());
 
         $page = homeOpen();
 
@@ -309,7 +292,7 @@ describe('the figures say what they count', function () {
 // baseline dashed, so the row does not look unfinished.
 describe('the sparklines', function () {
     it('draws a line for a figure with data', function () {
-        $piece = homePiece();
+        $piece = pieceWithVariant();
         homeView($piece, 2);
         homeView($piece);
 
@@ -324,7 +307,7 @@ describe('the sparklines', function () {
     });
 
     it('draws a dashed baseline for a figure that stayed at zero', function () {
-        homeView(homePiece());
+        homeView(pieceWithVariant());
 
         homeOpen()
             ->assertCount('[data-figure=searches] svg', 0)
@@ -333,7 +316,7 @@ describe('the sparklines', function () {
     });
 
     it('has one point per day of the window', function () {
-        homeView(homePiece());
+        homeView(pieceWithVariant());
 
         $points = homeOpen(30)->script("document.querySelector('#totals svg polyline').getAttribute('points')");
 
@@ -346,7 +329,7 @@ describe('the sparklines', function () {
 // than reporting that backfill as this week's work.
 describe('what is new in the catalogue', function () {
     it('says nothing while it cannot be said', function () {
-        homePiece();
+        pieceWithVariant();
 
         expect(homeText(homeOpen(), '#catalogue-line'))->not->toContain('nova');
     });
@@ -354,7 +337,7 @@ describe('what is new in the catalogue', function () {
     it('counts a new piece once the dates are real', function () {
         $old = makeProduct('Peça antiga');
         DB::table('products')->where('id', $old['id'])->update(['created_at' => DB::raw('NOW() - INTERVAL 60 DAY')]);
-        homePiece();
+        pieceWithVariant();
 
         expect(homeText(homeOpen(7), '#catalogue-line'))->toContain('1 nova');
     });
