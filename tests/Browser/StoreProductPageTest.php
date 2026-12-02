@@ -148,3 +148,14 @@ it('goes back to the catalogue as the shopper left it', function () {
 
     $page->assertAttribute('.product-crumb .back-pill', 'href', '/products?q=Caixa');
 });
+
+// The note under the pinned button wrapped a long name onto three lines and took the phone's screen with it.
+it('keeps the pinned note to one line for a long name on a phone', function () {
+    $piece = makeProduct('Coração de Mesa com Filigrana Pintada à Mão e Nome Personalizado dos Noivos');
+    makeVariant($piece, makeColorSet('Verde e Branco', [makeColor('Verde', '#2E7D32')['id']]));
+
+    $page = visit("/products/{$piece['id']}")->resize(320, 700);
+    waitUntil($page, "document.querySelector('.variant-option') !== null");
+
+    expect($page->script("Math.round(document.getElementById('enquiry-note').getBoundingClientRect().height)"))->toBeLessThanOrEqual(20);
+});
