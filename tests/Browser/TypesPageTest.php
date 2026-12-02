@@ -52,6 +52,16 @@ describe('the types ledger', function () {
             ->assertPresent("{$row} .dash-type-icon use[href$='#heart']");
     });
 
+    // With no drawing chosen the shop guesses one from the name; the page shows that guess, not a stand-in.
+    it('draws the guess the shop draws for a type with no drawing of its own', function () {
+        $heart = makeProductType('Coração');
+
+        expect($this->getJson('/api/product-types/')->json('product_types.0'))
+            ->toMatchArray(['icon' => null, 'drawing' => 'heart']);
+        typesPageOpen(ready: "#type-rows li[data-type-id=\"{$heart['id']}\"]")
+            ->assertPresent("#type-rows > li .dash-type-icon use[href$='#heart']");
+    });
+
     // It used to print the icon's class name, which means nothing to the owners.
     it('draws the icon in the drawing column instead of naming it', function () {
         makeProductType('Caixa', icon: 'bottle-wine');

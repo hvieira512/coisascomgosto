@@ -19,7 +19,7 @@ let types = [];
 // family tiles borrow it. Without one the type shows the drawing it lends.
 function typeRow(type) {
     const pieces = type.pieces ?? 0;
-    const drawing = icon(type.icon || "tag");
+    const drawing = icon(type.drawing);
 
     return `
       <li class="dash-row" data-type-id="${type.id}">
