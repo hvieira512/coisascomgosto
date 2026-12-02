@@ -48,7 +48,10 @@ class StoreController extends Controller
             return response()->view('store.product', ['product' => null], 404);
         }
 
-        $chosen = $piece->coverVariant() ?? $piece->variants->first();
+        // ?cor= is the colour a shared link was copied in.
+        $chosen = $piece->variants->firstWhere('id', (int) $request->query('cor'))
+            ?? $piece->coverVariant()
+            ?? $piece->variants->first();
 
         return response()->view('store.product', [
             'product' => $piece,

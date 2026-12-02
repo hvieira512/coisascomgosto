@@ -1911,6 +1911,44 @@ h3 {
     color: var(--ccg-ink-muted);
 }
 
+/* A round icon on a phone, a labelled pill from lg, like the stage's Ampliar. */
+.copy-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .375rem;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ccg-surface);
+    color: var(--ccg-accent);
+    font: inherit;
+}
+
+.copy-link[hidden] {
+    display: none;
+}
+
+.copy-link:hover {
+    background: var(--ccg-calm);
+}
+
+.copy-link:focus-visible {
+    outline: 2px solid var(--ccg-accent);
+    outline-offset: 2px;
+}
+
+.copy-link-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
 .product-layout {
     display: flex;
     flex-direction: column;
@@ -2252,6 +2290,27 @@ h3 {
 
     .product-crumb {
         margin-bottom: 1.25rem;
+    }
+
+    .copy-link {
+        position: relative;
+        width: auto;
+        height: 36px;
+        padding: 0 .875rem 0 .75rem;
+    }
+
+    .copy-link::after {
+        content: "";
+        position: absolute;
+        inset: -4px 0;
+    }
+
+    .copy-link-label {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip: auto;
     }
 
     .product-layout {

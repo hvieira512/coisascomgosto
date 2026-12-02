@@ -51,6 +51,10 @@ import { Track } from "./track.js";
 
         variantOptions.addEventListener("change", (event) => {
             chosen.variant = variants[Number(event.target.value)];
+            // Replaced, not pushed: Back leaves the piece rather than stepping through its colours.
+            const address = new URL(location.href);
+            address.searchParams.set("cor", chosen.variant.id);
+            history.replaceState(null, "", address);
             document.getElementById("variant-chosen").textContent = `· ${chosen.variant.color_set.name}`;
             renderEnquiry();
             gallery.render(chosen.variant.images, chosen.variant);
@@ -69,6 +73,21 @@ import { Track } from "./track.js";
             sizeId: chosen.size?.id ?? null,
         });
     });
+
+    // Drawn shown, so the row never grows; gone where the browser keeps the clipboard from pages (plain http).
+    const copy = document.getElementById("copy-link");
+    copy.hidden = !navigator.clipboard;
+    if (navigator.clipboard) {
+        copy.addEventListener("click", async () => {
+            await navigator.clipboard.writeText(location.href);
+            const status = document.getElementById("copy-link-status");
+            copy.querySelector(".copy-link-label").textContent = status.textContent = "Ligação copiada";
+            setTimeout(() => {
+                copy.querySelector(".copy-link-label").textContent = "Copiar ligação";
+                status.textContent = "";
+            }, 2000);
+        });
+    }
 
     // The catalogue keeps its filters in the address, so back to it means back to that address.
     const from = document.referrer ? new URL(document.referrer) : null;
