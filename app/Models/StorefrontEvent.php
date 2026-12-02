@@ -151,17 +151,24 @@ class StorefrontEvent extends Model
      */
     public static function weekEnquiries(): array
     {
-        $enquiries = self::window(7)->where('e.kind', 'enquiry');
-        $top = (clone $enquiries)
+        $enquiries = fn () => self::window(7)->where('e.kind', 'enquiry')
             ->leftJoin('products as p', 'p.id', '=', 'e.product_id')
-            ->leftJoin('product_variants as v', 'v.id', '=', 'e.variant_id')
-            ->leftJoin('color_sets as cs', 'cs.id', '=', 'v.color_set_id')
-            ->groupBy('piece', 'colour')
-            ->selectRaw('COALESCE(p.name, e.product_name) AS piece, cs.name AS colour, COUNT(*) AS asked')
+            ->whereRaw('COALESCE(p.name, e.product_name) IS NOT NULL');
+        // The piece first, by all its asking; then, of that piece, the colour asked most.
+        $piece = $enquiries()->groupBy('piece')
+            ->selectRaw('COALESCE(p.name, e.product_name) AS piece, COUNT(*) AS asked')
             ->orderByDesc('asked')->orderBy('piece')
-            ->first();
+            ->first()?->piece;
+        $colour = $piece === null ? null : $enquiries()
+            ->join('product_variants as v', 'v.id', '=', 'e.variant_id')
+            ->join('color_sets as cs', 'cs.id', '=', 'v.color_set_id')
+            ->whereRaw('COALESCE(p.name, e.product_name) = ?', [$piece])
+            ->groupBy('cs.name')
+            ->selectRaw('cs.name AS colour, COUNT(*) AS asked')
+            ->orderByDesc('asked')->orderBy('colour')
+            ->first()?->colour;
 
-        return ['count' => $enquiries->count(), 'piece' => $top?->piece, 'colour' => $top?->colour];
+        return ['count' => self::window(7)->where('e.kind', 'enquiry')->count(), 'piece' => $piece, 'colour' => $colour];
     }
 
     /**
