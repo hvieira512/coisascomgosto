@@ -1,6 +1,7 @@
 import { ProductPlaceholder } from "../core/placeholder.js";
 import { escapeHtml } from "../core/html.js";
 import { StoreLightbox } from "./lightbox.js";
+import { reducedMotion } from "./motion.js";
 
 export const StoreGallery = (function () {
     function create(root, product) {
@@ -27,11 +28,17 @@ export const StoreGallery = (function () {
             stageImage.alt = image.alt || "";
             counter.textContent = `${index + 1} / ${images.length}`;
 
+            const track = strip.querySelector(".strip-track");
             strip.querySelectorAll(".strip-thumb").forEach((thumb, position) => {
                 const isActive = position === index;
                 thumb.classList.toggle("is-active", isActive);
-                if (isActive) {
-                    thumb.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
+                // Scrolls the row only: scrollIntoView would also scroll the page to a strip below the fold.
+                if (isActive && track) {
+                    const offset = thumb.getBoundingClientRect().left - track.getBoundingClientRect().left;
+                    track.scrollTo({
+                        left: track.scrollLeft + offset - (track.clientWidth - thumb.offsetWidth) / 2,
+                        behavior: reducedMotion() ? "auto" : "smooth",
+                    });
                 }
             });
         }

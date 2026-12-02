@@ -90,6 +90,16 @@ describe('a piece photographed twice in one colour', function () {
             expect($fills)->toBeTrue("something other than the photograph is taking the column's width");
         });
 
+        // Marking the thumbnail used to scroll the page down to a strip below the fold.
+        it('leaves the page where it is when the strip is below the fold', function () {
+            $page = galleryOpen($this->piece, 1280, 700);
+            $page->script('window.scrollTo(0, 0)');
+            $page->click('[data-next]');
+            $page->wait(0.6);
+
+            expect($page->script('window.scrollY'))->toBe(0);
+        });
+
         it('changes the photograph when a thumbnail is clicked', function () {
             $page = galleryOpen($this->piece);
             $before = $page->attribute('#stage-image', 'src');
