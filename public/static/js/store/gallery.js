@@ -17,14 +17,39 @@ export const StoreGallery = (function () {
         let images = shown;
         let index = 0;
 
+        // The photograph on show stays a moment as a copy over the next one and
+        // fades off once that has loaded, so a change of colour is not a cut.
+        function crossfade(image) {
+            const leaving = !reducedMotion() && !stageImage.hidden && stageImage.currentSrc
+                ? Object.assign(stageImage.cloneNode(), { id: "", alt: "", className: "stage-leaving" })
+                : null;
+            if (leaving) {
+                leaving.setAttribute("aria-hidden", "true");
+                stageImage.after(leaving);
+            }
+
+            stageImage.src = image.url;
+            stageImage.alt = image.alt || "";
+            if (!leaving) return;
+
+            const fade = () => {
+                leaving.classList.add("is-gone");
+                setTimeout(() => leaving.remove(), 400);
+            };
+            if (stageImage.complete) requestAnimationFrame(fade);
+            else {
+                stageImage.addEventListener("load", fade, { once: true });
+                stageImage.addEventListener("error", fade, { once: true });
+            }
+        }
+
         function show(next) {
             if (images.length === 0) return;
 
             index = (next + images.length) % images.length;
             const image = images[index];
 
-            stageImage.src = image.url;
-            stageImage.alt = image.alt || "";
+            crossfade(image);
             counter.textContent = `${index + 1} / ${images.length}`;
 
             const track = strip.querySelector(".strip-track");

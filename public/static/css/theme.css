@@ -244,6 +244,19 @@ a {
     text-decoration: none;
 }
 
+/* A plain link in running text: a fine underline that thickens under the
+   pointer. Titles and links dressed as something else keep their own look. */
+main :is(p, dd) a:not([class]) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: text-decoration-thickness var(--t-fast) var(--e-out), color var(--t-fast) var(--e-out);
+}
+
+main :is(p, dd) a:not([class]):hover {
+    text-decoration-thickness: 2px;
+}
+
 /* Keyboard focus is one accent ring everywhere, not Bootstrap's 25% glow. The
    controls named here switch the outline off themselves, so they take it back;
    fields mark focus with their border instead (below). */
@@ -254,8 +267,8 @@ a {
 .page-link:focus-visible,
 .form-check-input:focus-visible,
 .dropdown-item:focus-visible {
-    outline: 2px solid var(--bs-focus-ring-color);
-    outline-offset: 2px;
+    outline: 3px solid var(--bs-focus-ring-color);
+    outline-offset: 3px;
     box-shadow: none;
 }
 
@@ -865,7 +878,11 @@ button.list-row:hover {
     }
 }
 
-.is-arriving {
+#product-results > .col:not([aria-hidden="true"]),
+#product-results > .product-row,
+.dash-rows > li,
+.dash-panel-rows,
+#totals > .col:not([aria-hidden="true"]) {
     animation: ccg-arrive var(--t-slow) var(--e-out);
 }
 
@@ -881,7 +898,10 @@ img.fade-in {
 
 @media (prefers-reduced-motion: reduce) {
     .placeholder-glow .placeholder,
-    .is-arriving,
+    #product-results > *,
+    .dash-rows > li,
+    .dash-panel-rows,
+    #totals > .col,
     .field-error {
         animation: none;
     }
@@ -904,6 +924,81 @@ img.fade-in {
 
 .offcanvas-backdrop.show {
     opacity: .4;
+}
+
+/* A dialog settles in from 97% and 8px low; it leaves faster than it came. */
+.modal.fade,
+.modal-backdrop.fade {
+    transition: opacity var(--t-base) var(--e-in);
+}
+
+.modal.fade.show,
+.modal-backdrop.fade.show {
+    transition: opacity var(--t-slow) var(--e-out);
+}
+
+.modal.fade .modal-dialog {
+    transform: translateY(8px) scale(.97);
+    transition: transform var(--t-base) var(--e-in);
+}
+
+.modal.show .modal-dialog {
+    transform: none;
+    transition: transform var(--t-slow) var(--e-out);
+}
+
+/* Toasts (core/notify.js): navy news that comes down 8px and goes on its own;
+   an error in the danger red, which stays until closed. */
+.toast-ccg {
+    --bs-toast-bg: var(--ccg-primary);
+    --bs-toast-color: #FFFFFF;
+    --bs-toast-border-width: 0;
+    --bs-toast-border-radius: var(--radius-card);
+    --bs-toast-box-shadow: none;
+    --bs-toast-max-width: 360px;
+    padding: .875rem .5rem .875rem 1rem;
+    font-size: .9375rem;
+}
+
+.toast-ccg.is-error {
+    --bs-toast-bg: var(--ccg-danger);
+}
+
+.toast-ccg .toast-body {
+    flex: 1;
+    padding: .125rem .75rem 0;
+}
+
+.toast-ccg .btn-close {
+    flex: none;
+    margin: -.5rem 0;
+}
+
+.toast-disc {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--ccg-success);
+}
+
+.toast-ccg.is-error .toast-disc {
+    background: rgb(255 255 255 / .2);
+}
+
+.toast.fade {
+    transition: opacity var(--t-base) var(--e-in), transform var(--t-base) var(--e-in);
+}
+
+.toast.fade:not(.show) {
+    transform: translateY(-8px);
+}
+
+.toast.fade.show {
+    transition: opacity var(--t-slow) var(--e-out), transform var(--t-slow) var(--e-out);
 }
 
 .modal {
