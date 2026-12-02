@@ -19,5 +19,6 @@
 
 @section('scripts')
 <script type="module" src="/static/js/store/visit.js"></script>
+<script type="module" src="/static/js/core/fade-in.js"></script>
 @yield('page_scripts')
 @endsection

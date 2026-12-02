@@ -1,4 +1,10 @@
-/** A link makes the toast stay until closed: it is something to do, not just news. */
+import { icon } from "./html.js";
+
+/**
+ * News in the brand's navy, gone after four seconds (Bootstrap holds it while
+ * the pointer or focus is on it). An error stays until closed: it says what
+ * to do, and that needs reading.
+ */
 function toast(kind, message, link) {
     if (!message) return;
 
@@ -11,15 +17,16 @@ function toast(kind, message, link) {
     }
     if ([...region.children].some((shown) => shown.dataset.message === message)) return;
 
+    const failed = kind === "danger";
     const element = document.createElement("div");
-    element.className = `toast align-items-center text-bg-${kind} border-0`;
+    element.className = `toast toast-ccg ${failed ? "is-error" : "is-success"}`;
     element.dataset.message = message;
-    element.setAttribute("role", kind === "danger" ? "alert" : "status");
+    element.setAttribute("role", failed ? "alert" : "status");
     element.innerHTML = `
-        <div class="d-flex">
+        <div class="d-flex align-items-start">
+          <span class="toast-disc" aria-hidden="true">${icon(failed ? "circle-alert" : "check", "icon-sm")}</span>
           <div class="toast-body"></div>
-          <button type="button" class="btn-close btn-close-white me-2 m-auto"
-                  data-bs-dismiss="toast" aria-label="Fechar"></button>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Fechar"></button>
         </div>`;
     const body = element.querySelector(".toast-body");
     body.textContent = message;
@@ -33,7 +40,7 @@ function toast(kind, message, link) {
     }
     element.addEventListener("hidden.bs.toast", () => element.remove());
     region.append(element);
-    bootstrap.Toast.getOrCreateInstance(element, { delay: 4000, autohide: !link }).show();
+    bootstrap.Toast.getOrCreateInstance(element, { delay: 4000, autohide: !failed }).show();
 }
 
 export const Notify = {
