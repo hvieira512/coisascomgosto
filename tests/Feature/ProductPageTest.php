@@ -53,3 +53,20 @@ it('keeps a closing tag in a name from ending the data early', function () {
 
     expect($html)->not->toContain('</script><b>x</b>');
 });
+
+describe('a link copied in a colour', function () {
+    it('opens in that colour', function () {
+        $blue = collect($this->getJson("/api/products/{$this->piece['id']}")->json('variants'))->last();
+
+        $html = $this->get("/products/{$this->piece['id']}?cor={$blue['id']}")->getContent();
+
+        expect($html)->toMatch('/value="1"\s+checked/')
+            ->and($html)->toContain('id="variant-chosen">· Azul e Branco');
+    });
+
+    // Another piece's colour, or a stale one, is no reason to fail the page.
+    it('opens in the first colour when the colour is not this piece\'s', function () {
+        expect($this->get("/products/{$this->piece['id']}?cor=999999")->assertOk()->getContent())
+            ->toContain('id="variant-chosen">· Branco e Dourado');
+    });
+});

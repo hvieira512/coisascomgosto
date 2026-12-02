@@ -27,6 +27,10 @@
             </a>
             @if ($product)
             <span class="d-none d-lg-inline" aria-current="page">{{ $product->name }}</span>
+            <button class="copy-link" type="button" id="copy-link">
+                <x-icon name="link-2" class="icon-sm"/><span class="copy-link-label">Copiar ligação</span>
+            </button>
+            <span class="visually-hidden" aria-live="polite" id="copy-link-status"></span>
             @endif
         </nav>
 

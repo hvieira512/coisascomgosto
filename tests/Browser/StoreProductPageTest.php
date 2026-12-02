@@ -159,3 +159,27 @@ it('keeps the pinned note to one line for a long name on a phone', function () {
 
     expect($page->script("Math.round(document.getElementById('enquiry-note').getBoundingClientRect().height)"))->toBeLessThanOrEqual(20);
 });
+
+describe('the colour in the address', function () {
+    it('follows the chosen colour without adding to the history', function () {
+        $page = productPageOpen($this->piece);
+        $before = $page->script('history.length');
+        $blue = $page->script("JSON.parse(document.getElementById('product-data').textContent).variants[1].id");
+
+        $page->click('.variant-option[title="Azul e Branco"]');
+
+        expect($page->url())->toEndWith("/products/{$this->piece['id']}?cor={$blue}")
+            ->and($page->script('history.length'))->toBe($before);
+    });
+
+    it('is what the copy button copies, and it says so', function () {
+        $page = productPageOpen($this->piece);
+        $page->script("navigator.clipboard.writeText = async (text) => { window.copied = text; }");
+        $page->click('.variant-option[title="Azul e Branco"]');
+        $page->click('#copy-link');
+
+        waitUntil($page, "window.copied !== undefined");
+        expect($page->script('window.copied'))->toBe($page->url());
+        $page->assertSeeIn('#copy-link-status', 'Ligação copiada');
+    });
+});
