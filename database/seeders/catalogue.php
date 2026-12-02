@@ -72,7 +72,6 @@ return [
                 ['seed/caixa-lenco-cinzento-2.jpg', 'A mesma caixa aberta, com quatro divisórias e o lenço por dentro da tampa'],
             ],
             'Branco e Dourado' => [
-                ['seed/caixa-lenco-branco-dourado-2.jpg', 'Caixa branca com rosas na tampa e filigrana dourada'],
                 ['seed/caixa-lenco-branco-dourado.jpg', 'Caixa branca de fecho dourado, com rosas na tampa'],
             ],
             'Branco e Prateado' => [
@@ -82,7 +81,6 @@ return [
             'Preto e Dourado' => [['seed/caixa-lenco-preto-dourado.jpg', 'Caixa preta com rosas na tampa e filigrana dourada']],
             'Preto e Prateado' => [
                 ['seed/caixa-lenco-preto-prateado-2.jpg', 'Caixa preta com rosas vermelhas na tampa e filigrana prateada'],
-                ['seed/caixa-lenco-preto-prateado.jpg', 'Caixa preta de dobradiças douradas, com rosas na tampa'],
             ],
             'Azul e Branco' => [['seed/caixa-lenco-azul-branco.jpg', 'Caixa branca com o lenço azul e vermelho na tampa e filigrana azul']],
         ]],
@@ -99,13 +97,11 @@ return [
         'Caixa Redonda' => ['Caixa', 'Guarda-joias redondo, em vários tamanhos, com o coração de Viana na tampa: em filigrana ou rendado como os bordados.', ['Madeira'], [
             'Preto e Prateado' => [
                 ['seed/caixa-redonda-preto-prateado.jpg', 'Caixa redonda preta com coração de filigrana prateado'],
-                ['seed/caixa-redonda-preto-prateado-2.jpg', 'A tampa da caixa redonda preta, com o coração prateado de perto'],
             ],
             'Vermelho e Branco' => [['seed/caixa-redonda-vermelho-branco.jpg', 'Duas caixas redondas vermelhas com coração de filigrana branco']],
             'Rosa e Branco' => [['seed/caixa-redonda-rosa-branco.jpg', 'Caixa redonda cor-de-rosa com coração de filigrana branco']],
             'Preto e Dourado' => [
                 ['seed/caixa-redonda-preto-dourado-2.jpg', 'Caixa redonda preta com coração de filigrana dourado'],
-                ['seed/caixa-redonda-preto-dourado.jpg', 'Caixa redonda preta com coração de filigrana dourado, de lado'],
             ],
             'Branco e Dourado' => [
                 ['seed/caixas-redondas-branco-dourado.jpg', 'Quatro caixas redondas brancas, de vários tamanhos, com corações de filigrana dourados'],
@@ -113,7 +109,6 @@ return [
             ],
             'Azul e Branco' => [
                 ['seed/caixas-redondas-azul-branco.jpg', 'Três caixas redondas brancas, de vários tamanhos, com corações de filigrana azuis'],
-                ['seed/caixa-redonda-azul-branco.jpg', 'Caixa redonda branca com coração de filigrana azul'],
             ],
             'Branco e Rosa' => [['seed/caixa-redonda-branco-rosa.jpg', 'Duas caixas redondas brancas com coração de filigrana cor-de-rosa']],
             'Preto Floral' => [['seed/caixa-redonda-floral.jpg', 'Caixa redonda preta com uma flor laranja e ramagens verdes, peça única']],
@@ -192,7 +187,6 @@ return [
             'Dourado e Vermelho' => [
                 ['seed/presepio-vermelho.jpg', 'Presépio minhoto com a Maria de lenço vermelho sobre um coração dourado'],
                 ['manel-e-maria.jpg', 'O Manel e a Maria em traje sobre um coração dourado'],
-                ['seed/presepio-coracao-dourado.jpg', 'Presépios minhotos sobre corações de filigrana dourada'],
             ],
             'Dourado e Azul' => [['seed/presepio-azul.jpg', 'Presépio minhoto com a Maria de lenço azul sobre um coração dourado']],
             'Dourado e Verde' => [['seed/presepio-verde.jpg', 'Presépio minhoto com a Maria de lenço verde sobre um coração dourado']],
@@ -287,7 +281,6 @@ return [
         'Íman Coração Viana é Amor' => ['Íman', 'Íman em forma de coração de Viana, pintado à mão: com "Viana é Amor" escrito entre a filigrana, ou com os motivos dos trajes.', ['Madeira'], [
             'Vermelho e Dourado' => [
                 ['seed/imanes-coracao-2.jpg', 'Doze ímanes em coração de Viana, em várias cores'],
-                ['seed/imanes-coracao.jpg', 'Ímanes em coração de Viana em várias cores'],
             ],
             'Preto, Branco e Vermelho' => [['seed/iman-trajes.jpg', 'Íman em coração com os motivos do traje: preto em cima e riscas vermelhas e brancas em baixo']],
         ]],
