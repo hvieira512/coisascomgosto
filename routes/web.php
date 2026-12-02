@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [StoreController::class, 'home'])->name('store.home');
 Route::view('/products', 'store.products')->name('store.products');
 Route::get('/products/{product}', [StoreController::class, 'product'])->whereNumber('product')->name('store.product');
+Route::view('/terms', 'store.terms')->name('store.terms');
+Route::view('/privacy', 'store.privacy')->name('store.privacy');
 
 Route::view('/auth', 'auth.index')->middleware('guest')->name('login');
 
