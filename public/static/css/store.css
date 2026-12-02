@@ -2011,6 +2011,43 @@ h3 {
     color: var(--ccg-ink-muted);
 }
 
+/* The home page's row of piece cards: edge to edge on a phone, four abreast from md. */
+.alongside {
+    margin-top: 2.5rem;
+}
+
+.alongside .piece-row {
+    --row-inset: calc(var(--bs-gutter-x) * .5);
+    margin-inline: calc(var(--bs-gutter-x) * -.5);
+}
+
+@media (min-width: 768px) {
+    .alongside {
+        margin-top: 4rem;
+    }
+
+    .alongside .piece-row {
+        overflow: visible;
+        margin-inline: 0;
+        padding: 0;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .alongside .piece-row-list {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+        width: auto;
+    }
+
+    /* min-width, or a long name holds the card at its own width past the column. */
+    .alongside .piece-card {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
 /* Pinned to the foot of the screen for as long as the piece is on it. */
 .product-enquiry {
     order: 10;

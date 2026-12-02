@@ -70,3 +70,38 @@ describe('a link copied in a colour', function () {
             ->toContain('id="variant-chosen">· Branco e Dourado');
     });
 });
+
+describe('more from the same collection', function () {
+    function photographedIn(string $name, array $collection): array
+    {
+        $piece = makeProduct($name);
+        $variant = makeVariant($piece, makeColorSet("{$name} cores", [makeColor("{$name} cor", '#C9A227')['id']], [$collection['id']]));
+        test()->post("/api/products/{$piece['id']}/images/upload", ['variant_id' => $variant['id'], 'file' => photo()], ['Accept' => 'application/json'])->assertCreated();
+
+        return $piece;
+    }
+
+    it('shows the collection\'s other photographed pieces, and the way to all of them', function () {
+        $frame = photographedIn('Moldura Filigrana', $this->filigree);
+        makeVariant(makeProduct('Sem Fotografia'), makeColorSet('Sem cores', null, [$this->filigree['id']]));
+
+        $this->get("/products/{$this->piece['id']}")
+            ->assertSee('Colecção Filigrana')
+            ->assertSee("href=\"/products/{$frame['id']}\"", false)
+            ->assertSee("href=\"/products?collection_id={$this->filigree['id']}\"", false)
+            ->assertDontSee('Sem Fotografia')
+            ->assertDontSee("class=\"piece-card\" href=\"/products/{$this->piece['id']}\"", false);
+    });
+
+    it('stops at four', function () {
+        foreach (range(1, 5) as $n) {
+            photographedIn("Peça {$n}", $this->filigree);
+        }
+
+        expect(substr_count($this->get("/products/{$this->piece['id']}")->getContent(), 'class="piece-card"'))->toBe(4);
+    });
+
+    it('is left out when the collection has nothing else', function () {
+        $this->get("/products/{$this->piece['id']}")->assertDontSee('Mais da mesma colecção');
+    });
+});
