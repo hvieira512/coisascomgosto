@@ -191,8 +191,10 @@ What the production stack does differently, for whoever changes it:
 - `APP_ENV=production` and `APP_DEBUG=false`. The entrypoint then runs
   `php artisan optimize`, so config, routes and views are compiled once.
 - **Migrations run in the deploy, not on start.** `deploy/deploy.sh` builds the
-  image, migrates with it, and only then swaps the container, so a migration
-  that fails leaves the old container serving. `up --wait` then holds for the
+  image, dumps the database to `~/backups/predeploy-SHA/`, migrates with the
+  new image, and only then swaps the container, so a migration that fails
+  leaves the old container serving, and one that rewrites data wrongly is
+  undone with `deploy/restore.sh ~/backups/predeploy-SHA`. `up --wait` then holds for the
   healthcheck — the landing page, fetched over the container's own plain-HTTP
   port — and fails the job if it never answers.
 - PHP runs on its own `php.ini-production` in both stacks (`Dockerfile`), with
