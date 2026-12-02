@@ -46,8 +46,8 @@ it('falls back to the shop line and the lid for a piece without either', functio
         ->assertSee('<meta property="og:image" content="http://localhost/static/img/hero-lid.jpg">', false);
 });
 
-it('keeps the page for a piece that does not exist', function () {
-    $this->get('/products/9999')->assertOk()
+it('keeps the page for a piece that does not exist, answered as not found', function () {
+    $this->get('/products/9999')->assertNotFound()
         ->assertSee('<title>Peça · Coisas com Gosto</title>', false)
         ->assertSee('id="detail-error"', false);
 });

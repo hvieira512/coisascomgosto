@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use App\Models\Product;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class StoreController extends Controller
@@ -34,14 +35,15 @@ class StoreController extends Controller
     }
 
     /** The page is filled by its script; the piece is loaded here for the link preview. */
-    public function product(int $product): View
+    public function product(int $product): Response
     {
         $piece = Product::with('variants.images')->find($product);
 
-        return view('store.product', [
+        // A missing piece keeps its own "not found" card, but says 404 so it leaves search results.
+        return response()->view('store.product', [
             'productId' => $product,
             'product' => $piece,
             'photo' => $piece?->variants->flatMap->images->first(),
-        ]);
+        ], $piece ? 200 : 404);
     }
 }
