@@ -73,13 +73,19 @@ export function formDialog({ id, body, submitLabel, onSubmit, success, after, af
     open(id);
     afterRender?.(modal(id));
 
-    modal(id).querySelector("[data-dialog-submit]").onclick = (event) =>
-        submitting(event.currentTarget, async () => {
+    const submit = modal(id).querySelector("[data-dialog-submit]");
+    submit.onclick = () =>
+        submitting(submit, async () => {
             const result = await onSubmit(modal(id));
             await close(id);
             if (success) Notify.success(success);
             await after?.(result);
         });
+    // Enter in a one-field form would otherwise submit it natively and reload the page.
+    bodyOf(id).querySelector("form")?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        submit.click();
+    });
 }
 
 /** A record and what it holds, as the card a delete dialog shows. Callers escape. */
@@ -129,6 +135,8 @@ export function blockedDialog({ id, title, body, actionLabel, actionHref }) {
 }
 
 export async function submitting(button, work) {
+    // The busy style stops only the mouse; Enter and Space still reach the button.
+    if (button.getAttribute("aria-busy") === "true") return;
     button.setAttribute("aria-busy", "true");
     try {
         await work();

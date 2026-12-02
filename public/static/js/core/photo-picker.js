@@ -94,9 +94,9 @@ export const PhotoPicker = (function () {
             const item = items[index];
             if (item.id && onRemoveStored) {
                 try {
-                    await onRemoveStored(item);
+                    if (await onRemoveStored(item) === false) return;
                 } catch (error) {
-                    if (error.message) Notify.error(error.message);
+                    Notify.error(error.message);
                     return;
                 }
             }
@@ -140,9 +140,8 @@ export const PhotoPicker = (function () {
 
         return {
             files: () => items.filter((item) => item.file).map((item) => item.file),
-            items: () => items.map((item) => ({ ...item })),
         };
     }
 
-    return { mount, MAX_BYTES };
+    return { mount };
 })();

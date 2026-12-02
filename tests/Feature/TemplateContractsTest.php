@@ -153,31 +153,6 @@ describe('inner pages wrap their content', function () {
     });
 });
 
-describe('notifications (js/core/notify.js wraps SweetAlert2)', function () {
-    it('loads SweetAlert2 on the login page', function () {
-        $this->get('/auth')->assertSee('sweetalert2/sweetalert2.all.min.js', false);
-    });
-
-    it('loads SweetAlert2 on the dashboard', function () {
-        signIn();
-        $this->get('/dashboard/products')->assertSee('sweetalert2/sweetalert2.all.min.js', false);
-    });
-
-    it('imports notify.js rather than loading it', function () {
-        $this->get('/auth')->assertDontSee('js/core/notify.js', false);
-        expect(templateContractsRead('public/static/js/auth/auth.js'))->toContain('import { Notify }');
-    });
-
-    it('reads Swal lazily', function () {
-        // A module may run before the classic vendor script has been parsed.
-        expect(templateContractsRead('public/static/js/core/notify.js'))->toContain('typeof Swal === "undefined"');
-    });
-
-    it('keeps the 77KB library off the storefront', function (string $path) {
-        $this->get($path)->assertDontSee('sweetalert2', false);
-    })->with(['/', '/products', '/not-found']);
-});
-
 // Bootstrap 5.3 carries a dark palette; the shop's paper palette has none.
 describe('the light colour scheme', function () {
     it('is pinned on the public pages', function (string $path) {
@@ -351,7 +326,6 @@ describe('one module system', function () {
         $offenders = [];
         foreach (templateContractsSources('public/static/js') as $path) {
             foreach (file($path) as $line) {
-                // window.Swal is SweetAlert2's own global, read, not written.
                 if (preg_match('/^\s*window\.[A-Z]\w*\s*=/', $line)) {
                     $offenders[] = "{$path}: ".trim($line);
                 }
@@ -361,7 +335,7 @@ describe('one module system', function () {
         expect($offenders)->toBe([]);
     });
 
-    it('makes every script tag a module, bar the vendored globals', function () {
+    it('makes every script tag a module, bar Bootstrap', function () {
         // Bootstrap's bundle stays classic so its data-api is wired before any module runs.
         signIn();
         $product = makeProduct('Caixa');
@@ -372,7 +346,7 @@ describe('one module system', function () {
         foreach ($pages as $page) {
             preg_match_all('/<script[^>]*src=[^>]*>/', $this->get($page)->assertOk()->getContent(), $tags);
             foreach ($tags[0] as $tag) {
-                if (preg_match('/sweetalert2|bootstrap/', $tag)) {
+                if (str_contains($tag, 'bootstrap')) {
                     continue;
                 }
                 expect($tag)->toContain('type="module"');
