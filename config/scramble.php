@@ -10,8 +10,12 @@ return [
             .'declare a **default size**, list the **sizes** it is available in, and carry **variants** — '
             .'one per **colour set** it is offered in. It is in a **collection** through those colour sets.'
             ."\n\n"
-            .'Catalog reads are public. Every write, plus `/users` and `/contacts`, needs a **bearer token**: '
-            .'POST `/auth/login` for a token pair, then `/auth/refresh` when the access token expires.',
+            .'Catalog reads are public. Every write, and the reads of accounts, contacts, analytics and `/auth/me`, '
+            .'needs a **bearer token**: POST `/auth/login` for a token pair, then `/auth/refresh` when the access token expires.'
+            ."\n\n"
+            .'Every error is `{"message": "…"}`. A request that fails validation is **400** and adds '
+            .'`"errors": {"field": ["…"]}`; an id in the body that names nothing is one of those. '
+            .'**404** means nothing is at the address, **409** that a name is already taken.',
     ],
 
     'ui' => [

@@ -88,16 +88,6 @@ abstract class Controller
         return $model::find($id) ?? $this->fail(404, "{$label} #{$id} not found");
     }
 
-    /** 404 naming every id in $ids that $model has no row for, in one message. */
-    protected function rejectUnknownIds(string $model, array $ids, string $label): void
-    {
-        $missing = array_values(array_diff($ids, $model::whereIn('id', $ids)->pluck('id')->all()));
-        if ($missing) {
-            sort($missing);
-            $this->fail(404, "Unknown {$label} IDs: [".implode(', ', $missing).']');
-        }
-    }
-
     protected function fail(int $status, string $message): never
     {
         throw new HttpResponseException(response()->json(['message' => $message], $status));

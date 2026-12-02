@@ -161,11 +161,11 @@ describe('the colour sets a collection gathers', function () {
         expect(($this->gathered)($bordados['id']))->toBe(['Preto e Branco']);
     });
 
-    it('answers 404 for an unknown colour set and changes nothing', function () {
+    it('answers 400 for an unknown colour set and changes nothing', function () {
         $collection = makeCollection('Filigrana');
         ($this->gather)($collection['id'], [$this->sets['gold']['id']]);
 
-        ($this->gather)($collection['id'], [9999])->assertNotFound();
+        ($this->gather)($collection['id'], [9999])->assertStatus(400);
         expect(($this->gathered)($collection['id']))->toBe(['Branco e Dourado']);
     });
 
@@ -214,7 +214,7 @@ describe('a collection cover', function () {
     it('is stored on upload and the collection points at it', function () {
         $collection = makeCollection('Filigrana');
 
-        $url = ($this->upload)($collection['id'])->assertCreated()->json('image_url');
+        $url = ($this->upload)($collection['id'])->assertOk()->json('image_url');
 
         expect($url)->toStartWith('/static/img/collections/')
             ->and(($this->stored)($url))->toBeTrue();
@@ -232,7 +232,7 @@ describe('a collection cover', function () {
     // nothing points at it.
     it('keeps the file it replaced', function () {
         $collection = makeCollection('Filigrana');
-        $first = ($this->upload)($collection['id'])->assertCreated()->json('image_url');
+        $first = ($this->upload)($collection['id'])->assertOk()->json('image_url');
         $second = ($this->upload)($collection['id'], 'outra.jpg')->assertOk()->json('image_url');
 
         expect($first)->not->toBe($second)
@@ -400,14 +400,14 @@ describe('colour sets', function () {
         expect($response->json('collections.*.name'))->toBe(['Barra da Saia']);
     });
 
-    it('answers 404 for an unknown colour', function () {
-        $this->postJson('/api/color-sets/', ['name' => 'Ghost', 'color_ids' => [9999]])->assertNotFound();
+    it('answers 400 for an unknown colour', function () {
+        $this->postJson('/api/color-sets/', ['name' => 'Ghost', 'color_ids' => [9999]])->assertStatus(400);
     });
 
-    it('answers 404 for an unknown collection', function () {
+    it('answers 400 for an unknown collection', function () {
         $white = makeColor('White');
 
-        $this->postJson('/api/color-sets/', ['name' => 'X', 'color_ids' => [$white['id']], 'collection_ids' => [9999]])->assertNotFound();
+        $this->postJson('/api/color-sets/', ['name' => 'X', 'color_ids' => [$white['id']], 'collection_ids' => [9999]])->assertStatus(400);
     });
 
     // Which is why the name is not scoped to a collection: it is one set.

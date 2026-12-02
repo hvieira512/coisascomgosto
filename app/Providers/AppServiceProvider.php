@@ -6,12 +6,14 @@ use App\Models\Contact;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\Operation;
+use Dedoc\Scramble\Support\Generator\Reference;
 use Dedoc\Scramble\Support\Generator\Response as ApiResponse;
 use Dedoc\Scramble\Support\Generator\SecurityScheme;
 use Dedoc\Scramble\Support\RouteInfo;
 use Illuminate\Database\Console\Seeds\SeedCommand;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -39,9 +41,23 @@ class AppServiceProvider extends ServiceProvider
 
         // A padlock on every operation behind AuthenticateApi, and on
         // /auth/refresh, which takes the refresh token in the same header.
+        // The errors follow bootstrap/app.php: a failed validation is 400, not
+        // Laravel's 422.
         Scramble::configure()
+            ->routes(fn (Route $route) => str_starts_with($route->uri(), 'api/') && ! $route->isFallback
+                && ! in_array($route->uri(), ['api/docs', 'api/swagger.json'], true))
             ->withDocumentTransformers(fn (OpenApi $openApi) => $openApi->secure(SecurityScheme::http('bearer', 'JWT')->as('Bearer')))
             ->withOperationTransformers(function (Operation $operation, RouteInfo $route) {
+                // The only reference Scramble adds is its ValidationException response.
+                $validated = collect($operation->responses)->filter(fn ($response) => $response instanceof Reference)
+                    ->each(fn (Reference $response) => $response->resolve()->setCode(400))->isNotEmpty();
+                if (! $validated && array_intersect(['POST', 'PUT'], $route->route->methods())) {
+                    $operation->addResponse(ApiResponse::make(400)->setDescription('The input failed validation: `{message, errors: {field: [messages]}}`'));
+                }
+                if (str_contains($route->route->uri(), '{')) {
+                    $operation->addResponse(ApiResponse::make(404)->setDescription('Nothing at this address: `{message}`'));
+                }
+
                 if (in_array('auth.api', $route->route->gatherMiddleware(), true)) {
                     $operation->addResponse(ApiResponse::make(401)->setDescription('Missing, malformed or expired access token, and no session'));
                     if (! in_array('GET', $route->route->methods(), true)) {

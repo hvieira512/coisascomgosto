@@ -53,11 +53,11 @@ describe('a photograph belongs to a colour', function () {
         $this->postJson("/api/products/{$piece['product']['id']}/images", ['url' => '/static/img/caixa.jpg'])->assertStatus(400);
     });
 
-    it('refuses a colour of another product with 404', function () {
+    it('refuses a colour of another product with 400', function () {
         $piece = imagesPiece();
         $other = makeProduct('Outra peça');
 
-        $this->postJson("/api/products/{$other['id']}/images", ['url' => '/static/img/products/x.jpg', 'variant_id' => $piece['variant']['id']])->assertNotFound();
+        $this->postJson("/api/products/{$other['id']}/images", ['url' => '/static/img/products/x.jpg', 'variant_id' => $piece['variant']['id']])->assertStatus(400);
     });
 
     it('refuses a missing url with 400', function () {

@@ -56,11 +56,11 @@ describe('product type', function () {
             ->assertStatus(400);
     });
 
-    it('answers 404 for an unknown type', function () {
+    it('answers 400 for an unknown type', function () {
         $material = makeMaterial('Madeira');
 
         $this->postJson('/api/products/', ['name' => 'Ghost', 'description' => 'd', 'material_ids' => [$material['id']], 'type_id' => 9999])
-            ->assertNotFound();
+            ->assertStatus(400);
     });
 
     it('filters by type', function () {
@@ -150,10 +150,10 @@ describe('variants', function () {
             ->assertStatus(409);
     });
 
-    it('answers 404 for an unknown colour set', function () {
+    it('answers 400 for an unknown colour set', function () {
         $product = makeProduct('Caixa');
 
-        $this->postJson("/api/products/{$product['id']}/variants", ['color_set_id' => 9999])->assertNotFound();
+        $this->postJson("/api/products/{$product['id']}/variants", ['color_set_id' => 9999])->assertStatus(400);
     });
 
     it('answers 404 for an unknown product', function () {
@@ -211,13 +211,13 @@ describe('sizes', function () {
         $this->getJson("/api/products/{$product['id']}")->assertJsonPath('default_size', null);
     });
 
-    it('answers 404 for an unknown default size', function () {
+    it('answers 400 for an unknown default size', function () {
         $material = makeMaterial('Madeira');
 
         $this->postJson('/api/products/', [
             'name' => 'Ghost', 'description' => 'd', 'type_id' => productType()['id'],
             'material_ids' => [$material['id']], 'default_size_id' => 9999,
-        ])->assertNotFound();
+        ])->assertStatus(400);
     });
 
     it('starts with none', function () {
@@ -269,10 +269,10 @@ describe('sizes', function () {
         $this->putJson("/api/products/{$product['id']}/sizes", ['size_ids' => []])->assertExactJson(['sizes' => []]);
     });
 
-    it('answer 404 for an unknown size', function () {
+    it('answers 400 for an unknown size', function () {
         $product = makeProduct('Caixa');
 
-        $this->putJson("/api/products/{$product['id']}/sizes", ['size_ids' => [9999]])->assertNotFound();
+        $this->putJson("/api/products/{$product['id']}/sizes", ['size_ids' => [9999]])->assertStatus(400);
     });
 
     it('answer 404 for an unknown product', function () {
