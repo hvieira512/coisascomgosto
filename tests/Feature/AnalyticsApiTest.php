@@ -7,22 +7,7 @@
  * Events are inserted with explicit timestamps so a test can put one nine days ago.
  */
 
-use Illuminate\Support\Facades\DB;
-
 const ANALYTICS_URL = '/api/analytics/overview';
-
-function analyticsPiece(): array
-{
-    $product = makeProduct('Caixa Redonda');
-    $colorSet = makeColorSet('Preto e Dourado', [makeColor('Preto')['id']]);
-
-    return ['product' => $product, 'variant' => makeVariant($product, $colorSet), 'color_set' => $colorSet];
-}
-
-function analyticsRecord(string $kind, int $daysAgo = 0, array $fields = []): void
-{
-    DB::table('storefront_events')->insert(['kind' => $kind, 'created_at' => DB::raw("NOW() - INTERVAL {$daysAgo} DAY")] + $fields);
-}
 
 describe('who may read it', function () {
     it('refuses a stranger', function () {
@@ -58,17 +43,17 @@ describe('the window', function () {
     });
 
     it('does not count events outside it', function () {
-        $id = analyticsPiece()['product']['id'];
-        analyticsRecord('view', 0, ['product_id' => $id]);
-        analyticsRecord('view', 9, ['product_id' => $id]);
+        $id = pieceWithVariant()['product']['id'];
+        recordEvent('view', 0, ['product_id' => $id]);
+        recordEvent('view', 9, ['product_id' => $id]);
 
         expect($this->getJson(ANALYTICS_URL.'?days=7')->json('totals.views'))->toBe(1);
     });
 
     it('compares against the window before it', function () {
-        $id = analyticsPiece()['product']['id'];
+        $id = pieceWithVariant()['product']['id'];
         foreach ([1, 9, 10] as $daysAgo) {
-            analyticsRecord('view', $daysAgo, ['product_id' => $id]);
+            recordEvent('view', $daysAgo, ['product_id' => $id]);
         }
 
         $body = $this->getJson(ANALYTICS_URL.'?days=7')->json();
@@ -78,9 +63,9 @@ describe('the window', function () {
 
     // An event counted in both would show as a rise and a fall at once.
     it('does not overlap the previous window', function () {
-        $id = analyticsPiece()['product']['id'];
+        $id = pieceWithVariant()['product']['id'];
         foreach (range(0, 13) as $daysAgo) {
-            analyticsRecord('view', $daysAgo, ['product_id' => $id]);
+            recordEvent('view', $daysAgo, ['product_id' => $id]);
         }
 
         $body = $this->getJson(ANALYTICS_URL.'?days=7')->json();
@@ -90,7 +75,7 @@ describe('the window', function () {
 
     // A quiet week and a week before recording began are different things.
     it('says counting began at the first event ever, not the window', function () {
-        analyticsRecord('view', 200, ['product_id' => analyticsPiece()['product']['id']]);
+        recordEvent('view', 200, ['product_id' => pieceWithVariant()['product']['id']]);
 
         $body = $this->getJson(ANALYTICS_URL.'?days=7')->json();
 
@@ -106,13 +91,13 @@ describe('the totals', function () {
     beforeEach(fn () => signIn());
 
     it('counts each kind separately', function () {
-        $id = analyticsPiece()['product']['id'];
-        analyticsRecord('visit');
-        analyticsRecord('view', 0, ['product_id' => $id]);
-        analyticsRecord('view', 0, ['product_id' => $id]);
-        analyticsRecord('enquiry', 0, ['product_id' => $id]);
-        analyticsRecord('search', 0, ['term' => 'caixa', 'results' => 3]);
-        analyticsRecord('filter', 0, ['facet' => 'type_id', 'facet_id' => 1]);
+        $id = pieceWithVariant()['product']['id'];
+        recordEvent('visit');
+        recordEvent('view', 0, ['product_id' => $id]);
+        recordEvent('view', 0, ['product_id' => $id]);
+        recordEvent('enquiry', 0, ['product_id' => $id]);
+        recordEvent('search', 0, ['term' => 'caixa', 'results' => 3]);
+        recordEvent('filter', 0, ['facet' => 'type_id', 'facet_id' => 1]);
 
         $totals = $this->getJson(ANALYTICS_URL)->json('totals');
 
@@ -124,9 +109,9 @@ describe('the totals', function () {
 
     it('counts visits, the denominator for everything else', function () {
         foreach (range(1, 5) as $_) {
-            analyticsRecord('visit');
+            recordEvent('visit');
         }
-        analyticsRecord('view', 0, ['product_id' => analyticsPiece()['product']['id']]);
+        recordEvent('view', 0, ['product_id' => pieceWithVariant()['product']['id']]);
 
         $totals = $this->getJson(ANALYTICS_URL)->json('totals');
 
@@ -134,11 +119,11 @@ describe('the totals', function () {
     });
 
     it('counts distinct pieces, not views', function () {
-        $id = analyticsPiece()['product']['id'];
+        $id = pieceWithVariant()['product']['id'];
         $other = makeProduct('Moldura Oval');
-        analyticsRecord('view', 0, ['product_id' => $id]);
-        analyticsRecord('view', 0, ['product_id' => $id]);
-        analyticsRecord('view', 0, ['product_id' => $other['id']]);
+        recordEvent('view', 0, ['product_id' => $id]);
+        recordEvent('view', 0, ['product_id' => $id]);
+        recordEvent('view', 0, ['product_id' => $other['id']]);
 
         $totals = $this->getJson(ANALYTICS_URL)->json('totals');
 
@@ -156,7 +141,7 @@ describe('the daily series', function () {
     beforeEach(fn () => signIn());
 
     it('has one value per day in the window', function () {
-        analyticsRecord('view', 0, ['product_id' => analyticsPiece()['product']['id']]);
+        recordEvent('view', 0, ['product_id' => pieceWithVariant()['product']['id']]);
 
         $daily = $this->getJson(ANALYTICS_URL.'?days=30')->json('daily');
 
@@ -168,23 +153,23 @@ describe('the daily series', function () {
     // SQL only returns days that have rows; a line drawn straight across a
     // silent week claims the week was busy.
     it('fills silent days with zeros and ends on today', function () {
-        $id = analyticsPiece()['product']['id'];
-        analyticsRecord('view', 0, ['product_id' => $id]);
-        analyticsRecord('view', 0, ['product_id' => $id]);
+        $id = pieceWithVariant()['product']['id'];
+        recordEvent('view', 0, ['product_id' => $id]);
+        recordEvent('view', 0, ['product_id' => $id]);
 
         expect($this->getJson(ANALYTICS_URL.'?days=7')->json('daily.views'))->toBe([0, 0, 0, 0, 0, 0, 2]);
     });
 
     it('puts an older day in its own place', function () {
-        analyticsRecord('view', 3, ['product_id' => analyticsPiece()['product']['id']]);
+        recordEvent('view', 3, ['product_id' => pieceWithVariant()['product']['id']]);
 
         expect($this->getJson(ANALYTICS_URL.'?days=7')->json('daily.views'))->toBe([0, 0, 0, 1, 0, 0, 0]);
     });
 
     it('adds up to the total', function () {
-        $id = analyticsPiece()['product']['id'];
+        $id = pieceWithVariant()['product']['id'];
         foreach ([0, 1, 1, 5] as $daysAgo) {
-            analyticsRecord('view', $daysAgo, ['product_id' => $id]);
+            recordEvent('view', $daysAgo, ['product_id' => $id]);
         }
 
         $body = $this->getJson(ANALYTICS_URL.'?days=7')->json();
@@ -201,9 +186,9 @@ describe('the most viewed', function () {
     beforeEach(fn () => signIn());
 
     it('carries the name and both counts', function () {
-        $id = analyticsPiece()['product']['id'];
-        analyticsRecord('view', 0, ['product_id' => $id]);
-        analyticsRecord('enquiry', 0, ['product_id' => $id]);
+        $id = pieceWithVariant()['product']['id'];
+        recordEvent('view', 0, ['product_id' => $id]);
+        recordEvent('enquiry', 0, ['product_id' => $id]);
 
         $rows = $this->getJson(ANALYTICS_URL)->json('top_products');
 
@@ -213,11 +198,11 @@ describe('the most viewed', function () {
     });
 
     it('is ordered by views', function () {
-        $id = analyticsPiece()['product']['id'];
+        $id = pieceWithVariant()['product']['id'];
         $quiet = makeProduct('Moldura Oval');
-        analyticsRecord('view', 0, ['product_id' => $quiet['id']]);
+        recordEvent('view', 0, ['product_id' => $quiet['id']]);
         foreach (range(1, 3) as $_) {
-            analyticsRecord('view', 0, ['product_id' => $id]);
+            recordEvent('view', 0, ['product_id' => $id]);
         }
 
         expect($this->getJson(ANALYTICS_URL)->json('top_products.*.name'))->toBe(['Caixa Redonda', 'Moldura Oval']);
@@ -225,7 +210,7 @@ describe('the most viewed', function () {
 
     // An enquiry from a shared link: zero views and a question is worth seeing.
     it('keeps a piece asked about but never opened', function () {
-        analyticsRecord('enquiry', 0, ['product_id' => analyticsPiece()['product']['id']]);
+        recordEvent('enquiry', 0, ['product_id' => pieceWithVariant()['product']['id']]);
 
         $rows = $this->getJson(ANALYTICS_URL)->json('top_products');
 
@@ -234,7 +219,7 @@ describe('the most viewed', function () {
 
     // Cleaning up old pieces must not read as traffic that never happened.
     it('keeps a deleted piece counted, under the name it had', function () {
-        $id = analyticsPiece()['product']['id'];
+        $id = pieceWithVariant()['product']['id'];
         foreach (['view', 'enquiry'] as $kind) {
             $this->postJson('/api/storefront-events/', ['kind' => $kind, 'product_id' => $id], ['X-Requested-With' => 'fetch'])->assertNoContent();
         }
@@ -251,13 +236,13 @@ describe('the most viewed', function () {
 
     // The home page draws each row's picture from this, rather than asking for every piece again.
     it('carries the picture the products list shows, or the drawing its type lends', function () {
-        $photographed = analyticsPiece();
+        $photographed = pieceWithVariant();
         $id = $photographed['product']['id'];
         $this->postJson("/api/products/{$id}/images", ['variant_id' => $photographed['variant']['id'], 'url' => '/static/img/caixa.jpg'])
             ->assertCreated();
         $plain = makeProduct('Coração de Viana', typeId: makeProductType('Coração')['id']);
         foreach ([$id, $id, $plain['id']] as $piece) {
-            analyticsRecord('view', 0, ['product_id' => $piece]);
+            recordEvent('view', 0, ['product_id' => $piece]);
         }
 
         $rows = $this->getJson(ANALYTICS_URL)->json('top_products');
@@ -273,9 +258,9 @@ describe('what people ask for', function () {
     beforeEach(fn () => signIn());
 
     it('groups enquiries by colour', function () {
-        $piece = analyticsPiece();
+        $piece = pieceWithVariant();
         foreach (range(1, 2) as $_) {
-            analyticsRecord('enquiry', 0, ['product_id' => $piece['product']['id'], 'variant_id' => $piece['variant']['id']]);
+            recordEvent('enquiry', 0, ['product_id' => $piece['product']['id'], 'variant_id' => $piece['variant']['id']]);
         }
 
         $rows = $this->getJson(ANALYTICS_URL)->json('top_color_sets');
@@ -286,7 +271,7 @@ describe('what people ask for', function () {
     });
 
     it('does not count an enquiry with no colour as a colour anybody asked for', function () {
-        analyticsRecord('enquiry', 0, ['product_id' => analyticsPiece()['product']['id']]);
+        recordEvent('enquiry', 0, ['product_id' => pieceWithVariant()['product']['id']]);
 
         expect($this->getJson(ANALYTICS_URL)->json('top_color_sets'))->toBe([]);
     });
@@ -298,7 +283,7 @@ describe('searches', function () {
     beforeEach(fn () => signIn());
 
     it('leaves the words out of the answer', function () {
-        analyticsRecord('search', 0, ['term' => 'tabuleiro de queijos', 'results' => 0]);
+        recordEvent('search', 0, ['term' => 'tabuleiro de queijos', 'results' => 0]);
 
         $response = $this->getJson(ANALYTICS_URL);
 
@@ -307,7 +292,7 @@ describe('searches', function () {
     });
 
     it('still counts them', function () {
-        analyticsRecord('search', 0, ['term' => 'tabuleiro de queijos', 'results' => 0]);
+        recordEvent('search', 0, ['term' => 'tabuleiro de queijos', 'results' => 0]);
 
         expect($this->getJson(ANALYTICS_URL)->json('totals.searches'))->toBe(1);
     });
@@ -318,9 +303,9 @@ describe('the filters used', function () {
 
     it('groups them by group and item, in the owners\' words', function () {
         $type = makeProductType('Caixa')['id'];
-        analyticsRecord('filter', 0, ['facet' => 'type_id', 'facet_id' => $type]);
-        analyticsRecord('filter', 0, ['facet' => 'type_id', 'facet_id' => $type]);
-        analyticsRecord('filter', 0, ['facet' => 'collection_id', 'facet_id' => makeCollection('Filigrana')['id']]);
+        recordEvent('filter', 0, ['facet' => 'type_id', 'facet_id' => $type]);
+        recordEvent('filter', 0, ['facet' => 'type_id', 'facet_id' => $type]);
+        recordEvent('filter', 0, ['facet' => 'collection_id', 'facet_id' => makeCollection('Filigrana')['id']]);
 
         $rows = $this->getJson(ANALYTICS_URL)->json('top_filters');
 
@@ -331,15 +316,15 @@ describe('the filters used', function () {
     // A rename used to split the count in two.
     it('names an item as it is called now', function () {
         $material = makeMaterial('Madeira')['id'];
-        analyticsRecord('filter', 0, ['facet' => 'material_id', 'facet_id' => $material]);
+        recordEvent('filter', 0, ['facet' => 'material_id', 'facet_id' => $material]);
         $this->putJson("/api/materials/{$material}", ['name' => 'Madeira de pinho'])->assertOk();
-        analyticsRecord('filter', 0, ['facet' => 'material_id', 'facet_id' => $material]);
+        recordEvent('filter', 0, ['facet' => 'material_id', 'facet_id' => $material]);
 
         expect($this->getJson(ANALYTICS_URL)->json('top_filters'))->toBe([['facet' => 'Material', 'label' => 'Madeira de pinho', 'count' => 2]]);
     });
 
     it('leaves out an item deleted since', function () {
-        analyticsRecord('filter', 0, ['facet' => 'collection_id', 'facet_id' => 9999]);
+        recordEvent('filter', 0, ['facet' => 'collection_id', 'facet_id' => 9999]);
 
         expect($this->getJson(ANALYTICS_URL)->json('top_filters'))->toBe([]);
     });
@@ -349,7 +334,7 @@ describe('the catalogue line', function () {
     beforeEach(fn () => signIn());
 
     it('rides along so the page costs one request', function () {
-        analyticsPiece();
+        pieceWithVariant();
 
         $catalogue = $this->getJson(ANALYTICS_URL)->json('catalogue');
 
@@ -362,7 +347,7 @@ describe('the catalogue line', function () {
     // Every window reaches back before the only piece was dated, so the answer
     // is "cannot say" rather than "one new piece".
     it('leaves pieces added out until the dates mean something', function () {
-        analyticsPiece();
+        pieceWithVariant();
 
         expect($this->getJson(ANALYTICS_URL)->json('catalogue.added'))->toBeNull();
     });

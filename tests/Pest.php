@@ -1,11 +1,17 @@
 <?php
 
 use App\Http\Middleware\EndRevokedSession;
+use App\Models\Color;
+use App\Models\ColorSet;
+use App\Models\Product;
 use App\Models\ProductType;
+use App\Models\ProductVariant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Pest\Browser\Playwright\Page;
 use Pest\Browser\Playwright\Playwright;
 use Tests\BrowserTestCase;
 use Tests\TestCase;
@@ -23,22 +29,59 @@ const BROWSER_WAIT_SECONDS = 20;
 Playwright::setTimeout(BROWSER_WAIT_SECONDS * 1000);
 
 /**
- * Poll a JavaScript expression on the page until it is truthy. The plugin's
- * own waitFor* helpers build the request but never send it, so this polls.
+ * Poll a JavaScript expression (or arrow function) on the page until it is
+ * truthy. The plugin's own waitFor* helpers build the request but never send
+ * it, so this polls. `visible(selector)` is in scope, and an expression that
+ * throws, say on an element not drawn yet, counts as not yet.
  */
-function waitUntil($page, string $js): void
+function waitUntil($page, string $js)
 {
+    $poll = '(() => { const visible = (selector) => !!document.querySelector(selector)?.checkVisibility({ visibilityProperty: true });'
+        ." try { const v = ({$js}); return !!(typeof v === 'function' ? v() : v); } catch (e) { return false; } })()";
     $until = microtime(true) + BROWSER_WAIT_SECONDS;
-    while (! $page->script($js) && microtime(true) < $until) {
+    while (! $page->script($poll) && microtime(true) < $until) {
         $page->wait(0.05);
     }
-    if ($page->script($js)) {
-        return;
+    if ($page->script($poll)) {
+        return $page;
     }
 
     // What the page had to say for itself: a script that failed is the usual reason.
-    $said = array_map(fn (array $entry) => $entry['message'], [...$page->page()->javaScriptErrors(), ...$page->page()->consoleLogs()]);
+    $said = array_map(fn (array $entry) => $entry['message'], [...pageOf($page)->javaScriptErrors(), ...pageOf($page)->consoleLogs()]);
     expect(false)->toBeTrue("timed out waiting for: {$js}\nconsole: ".(implode("\n", $said) ?: '(quiet)'));
+}
+
+/** The Playwright page behind the plugin's wrapper, for what the wrapper does not expose. */
+function pageOf($page): Page
+{
+    return (fn () => $this->page)->call($page);
+}
+
+/** Where an element is drawn, or null when it is not rendered at all. */
+function box($page, string $selector): ?array
+{
+    return $page->script("(() => { const el = document.querySelector('{$selector}'); if (!el.getClientRects().length) return null; const b = el.getBoundingClientRect(); return {x: b.x, y: b.y, width: b.width, height: b.height}; })()");
+}
+
+/** A storefront event, as if it had happened $daysAgo. */
+function recordEvent(string $kind, int $daysAgo = 0, array $fields = []): void
+{
+    DB::table('storefront_events')->insert(['kind' => $kind, 'created_at' => DB::raw("NOW() - INTERVAL {$daysAgo} DAY")] + $fields);
+}
+
+/**
+ * A piece offered in one colour set, written straight to the tables so it
+ * needs no account: the storefront-event tests send no session.
+ */
+function pieceWithVariant(string $name = 'Caixa Redonda', string $setName = 'Preto e Dourado'): array
+{
+    $type = ProductType::firstOrCreate(['name' => 'Tipo de teste']);
+    $product = Product::create(['type_id' => $type->id, 'name' => $name, 'description' => '']);
+    $set = ColorSet::create(['name' => $setName]);
+    $set->colors()->attach(Color::firstOrCreate(['name' => 'Preto'])->id);
+    $variant = ProductVariant::create(['product_id' => $product->id, 'color_set_id' => $set->id]);
+
+    return ['product' => $product->only('id', 'name'), 'variant' => $variant->only('id')];
 }
 
 /*

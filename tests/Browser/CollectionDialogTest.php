@@ -13,41 +13,13 @@ beforeEach(function () {
     signIn();
 });
 
-/** Poll a JS expression in the page until it is truthy (it may await). */
-function collectionDialogWaitFor(Webpage $page, string $condition): Webpage
-{
-    $label = json_encode($condition);
-    $budget = BROWSER_WAIT_SECONDS * 1000;
-    $page->script(<<<JS
-        () => new Promise((resolve, reject) => {
-            const visible = (selector) => !!document.querySelector(selector)?.checkVisibility({ visibilityProperty: true });
-            const until = Date.now() + {$budget};
-            const tick = async () => {
-                let ok = false;
-                try { ok = await (async () => ($condition))(); } catch (e) {}
-                if (ok) return resolve(true);
-                if (Date.now() > until) return reject(new Error('Timed out waiting for: ' + {$label}));
-                setTimeout(tick, 25);
-            };
-            tick();
-        })
-        JS);
-
-    return $page;
-}
-
-function collectionDialogBox(Webpage $page, string $selector): array
-{
-    return $page->script("() => { const b = document.querySelector('{$selector}').getBoundingClientRect(); return { x: b.x, y: b.y, width: b.width, height: b.height }; }");
-}
-
 function collectionDialogOpenNew(int $width = 1280, int $height = 900): Webpage
 {
     $page = visit('/dashboard/collections')->resize($width, $height);
-    collectionDialogWaitFor($page, "visible('#new-collection')");
+    waitUntil($page, "visible('#new-collection')");
     $page->click('#new-collection');
 
-    return collectionDialogWaitFor($page, "visible('#newCollectionModal') && visible('#newCollectionModal #cof-cover .photo-slot')");
+    return waitUntil($page, "visible('#newCollectionModal') && visible('#newCollectionModal #cof-cover .photo-slot')");
 }
 
 function collectionDialogChip(string $name): string
@@ -64,8 +36,8 @@ function collectionDialogNames(Webpage $page): array
 function collectionDialogSaveAndExpect(Webpage $page, string $set, string $check): void
 {
     $page->click('#editCollectionModal [data-dialog-submit]');
-    collectionDialogWaitFor($page, "!visible('#editCollectionModal')");
-    collectionDialogWaitFor($page, <<<JS
+    waitUntil($page, "!visible('#editCollectionModal')");
+    waitUntil($page, <<<JS
         (async () => {
             const body = await fetch('/api/color-sets/?limit=100').then(r => r.json());
             const names = body.color_sets.find(s => s.name === '{$set}').collections.map(c => c.name);
@@ -78,10 +50,10 @@ describe('the collection form is split', function () {
     it('sits the cover beside the fields', function () {
         $page = collectionDialogOpenNew();
         // The dialog scales in; measure the settled box.
-        collectionDialogWaitFor($page, "document.getElementById('newCollectionModal').getAnimations({ subtree: true }).length === 0");
+        waitUntil($page, "document.getElementById('newCollectionModal').getAnimations({ subtree: true }).length === 0");
 
-        $name = collectionDialogBox($page, '#newCollectionModal #cof-name');
-        $cover = collectionDialogBox($page, '#newCollectionModal #cof-cover .photo-slot');
+        $name = box($page, '#newCollectionModal #cof-name');
+        $cover = box($page, '#newCollectionModal #cof-cover .photo-slot');
 
         expect($cover['x'])->toBeGreaterThan($name['x'] + $name['width'], 'the cover is not to the right')
             ->and(abs($cover['y'] - $name['y']))->toBeLessThan(40, 'they are not on the same row');
@@ -91,10 +63,10 @@ describe('the collection form is split', function () {
     it('stacks on a phone', function () {
         // col-md stacks below 768px.
         $page = collectionDialogOpenNew(390, 780);
-        collectionDialogWaitFor($page, "document.getElementById('newCollectionModal').getAnimations({ subtree: true }).length === 0");
+        waitUntil($page, "document.getElementById('newCollectionModal').getAnimations({ subtree: true }).length === 0");
 
-        $name = collectionDialogBox($page, '#newCollectionModal #cof-name');
-        $cover = collectionDialogBox($page, '#newCollectionModal #cof-cover .photo-slot');
+        $name = box($page, '#newCollectionModal #cof-name');
+        $cover = box($page, '#newCollectionModal #cof-cover .photo-slot');
         expect($cover['y'])->toBeGreaterThan($name['y'] + $name['height'], 'still side by side at 390px');
 
         // Tried rather than measured: scrollWidth counts the fixed offcanvas and
@@ -124,9 +96,9 @@ describe('choosing a collection\'s colour sets', function () {
         $this->putJson("/api/collections/{$bordados['id']}/color-sets", ['color_set_ids' => [$theirs['id']]])->assertOk();
 
         $this->page = visit('/dashboard/collections')->resize(1280, 900);
-        collectionDialogWaitFor($this->page, "visible('#collection-rows li[data-collection-id]')");
+        waitUntil($this->page, "visible('#collection-rows li[data-collection-id]')");
         $this->page->click('#collection-rows li[data-collection-id]:has-text("Filigrana") >> nth=0 >> .dash-row-name');
-        collectionDialogWaitFor($this->page, "visible('#editCollectionModal') && document.querySelector('#editCollectionModal #cof-sets .variant-choice')");
+        waitUntil($this->page, "visible('#editCollectionModal') && document.querySelector('#editCollectionModal #cof-sets .variant-choice')");
     });
 
     it('offers every colour set', function () {
@@ -179,7 +151,7 @@ describe('choosing a collection\'s colour sets', function () {
     // Chosen grows a tick beside the pill, as drawn; the row's height must not jump.
     it('marks a chosen chip with a tick without changing its height', function () {
         // The dialog scales in over .18s; a box measured too early is a transformed one.
-        collectionDialogWaitFor($this->page, "document.getElementById('editCollectionModal').getAnimations().length === 0");
+        waitUntil($this->page, "document.getElementById('editCollectionModal').getAnimations().length === 0");
 
         $measure = "() => { const c = [...document.querySelectorAll('#editCollectionModal .variant-choice')].find(c => c.textContent.includes('Preto e Branco')); return [Math.round(c.getBoundingClientRect().height), getComputedStyle(c.querySelector('.icon')).display]; }";
         [$height, $tick] = $this->page->script($measure);
