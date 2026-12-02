@@ -7,7 +7,20 @@
         ['Instagram', 'brand-instagram', \App\Support\Format::socialHandle($contact->instagram_url), $contact->instagram_url, true],
         ['Facebook', 'brand-facebook', \App\Support\Format::socialHandle($contact->facebook_url), $contact->facebook_url, true],
     ], fn ($way) => $way[3]);
+    // DL 7/2004, art. 10: who sells, their NIF and where. A blank stays out.
+    $seller = implode(' · ', array_filter([
+        'CoisasComGosto®',
+        $contact->seller_name,
+        $contact->seller_nif ? 'NIF '.$contact->seller_nif : null,
+        $contact->address,
+    ]));
     $legal = [
+        ['Encomendas e condições', route('store.terms', absolute: false), false],
+        ['Resolução de litígios', route('store.terms', absolute: false).'#disputes', false],
+        ['Privacidade', route('store.privacy', absolute: false), false],
+        ['Livro de Reclamações', 'https://www.livroreclamacoes.pt/', true],
+    ];
+    $site = [
         ['Início', route('store.home', absolute: false)],
         ['Peças', route('store.products', absolute: false)],
         ['Área reservada', auth()->check() ? route('dashboard.home', absolute: false) : route('login', absolute: false)],
@@ -56,10 +69,25 @@
         </div>
 
         <div class="store-footer-legal">
+            <div>
+                <h2 class="eyebrow mb-0" id="footer-legal">Informação legal</h2>
+                <p class="mb-0">{{ $seller }}</p>
+            </div>
+
+            <nav class="d-flex flex-wrap column-gap-4" aria-labelledby="footer-legal">
+                @foreach ($legal as [$label, $href, $external])
+                <a href="{{ $href }}"@if ($external) target="_blank" rel="noopener"@endif>
+                    {{ $label }}@if ($external)<x-icon name="external-link" class="icon-sm ms-1"/><span class="visually-hidden">(abre noutra janela)</span>@endif
+                </a>
+                @endforeach
+            </nav>
+        </div>
+
+        <div class="store-footer-legal">
             <p class="mb-0">© {{ date('Y') }} Coisas com Gosto</p>
 
             <nav class="d-flex flex-wrap column-gap-4" aria-label="rodapé">
-                @foreach ($legal as [$label, $href])
+                @foreach ($site as [$label, $href])
                 <a href="{{ $href }}">{{ $label }}</a>
                 @endforeach
             </nav>

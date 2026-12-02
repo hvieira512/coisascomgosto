@@ -244,6 +244,17 @@ h3 {
     color: var(--ccg-heading);
 }
 
+/* The legal block and the copyright line read as one strip under one rule. */
+.store-footer-legal + .store-footer-legal {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.legal-page h2 {
+    margin: 2.25rem 0 .75rem;
+}
+
 @media (min-width: 992px) {
     .store-footer {
         padding-top: 3.5rem;
