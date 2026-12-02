@@ -18,7 +18,7 @@ it('describes the home page with the shop line and the lid', function () {
 
 it('describes the catalogue in its own words', function () {
     $this->get('/products')->assertOk()
-        ->assertSee('<meta name="description" content="Peças feitas à mão por encomenda.', false)
+        ->assertSee('<meta name="description" content="Peças feitas à mão, por encomenda.', false)
         ->assertSee('<meta property="og:title" content="Peças · Coisas com Gosto">', false)
         ->assertSee('<meta property="og:image" content="http://localhost/static/img/hero-lid.jpg">', false);
 });

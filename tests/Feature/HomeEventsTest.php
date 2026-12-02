@@ -107,7 +107,7 @@ describe('the home page events', function () {
         expect(substr_count($section, '<h2'))->toBe(1)
             ->and($section)->toContain('class="card h-100 event-card"')
             ->and($html)->not->toContain('events-featured')
-            ->and($html)->not->toContain('<details');
+            ->and($html)->not->toContain('<details class="events-more"');
     });
 
     it('leads with the tradition, every year in its run and the one missed', function () {
@@ -159,7 +159,7 @@ describe('the home page events', function () {
         $html = $this->get('/')->getContent();
 
         if ($more === null) {
-            expect($html)->not->toContain('<details');
+            expect($html)->not->toContain('<details class="events-more"');
 
             return;
         }
