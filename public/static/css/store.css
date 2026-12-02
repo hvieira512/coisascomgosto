@@ -2641,11 +2641,12 @@ a.piece-fact-value:hover {
     margin: 0;
 }
 
-.how-steps::before {
+/* Down the left: from each disc to the next, so the line stops at the last. */
+.how-step:not(:last-child)::after {
     content: "";
     position: absolute;
-    top: 22px;
-    bottom: 22px;
+    top: 44px;
+    bottom: -1.25rem;
     left: 21px;
     width: 2px;
     background: var(--ccg-calm);
@@ -2727,13 +2728,19 @@ a.piece-fact-value:hover {
         grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
+    /* Across: one line through the discs, ending at the last. */
+    .how-step:not(:last-child)::after {
+        display: none;
+    }
+
     .how-steps::before {
+        content: "";
+        position: absolute;
         top: 21px;
-        bottom: auto;
         left: 22px;
         right: calc(20% - 22px);
-        width: auto;
         height: 2px;
+        background: var(--ccg-calm);
     }
 
     .how-step {
