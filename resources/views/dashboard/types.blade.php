@@ -12,7 +12,7 @@
             <span></span><span>Tipo</span><span>Sem fotografia</span><span>Peças</span><span></span>
         </div>
         <ul class="dash-rows" id="type-rows" style="--dash-cols: var(--type-cols)">
-            @include('dashboard.components.rows-skeleton', ['rows' => 5])
+            @include('dashboard.components.rows-skeleton')
         </ul>
         <p class="dash-note"><x-icon name="info"/>A fotografia vem de uma peça do tipo, a mesma que a
             loja mostra. O desenho fica no lugar dela enquanto a peça não tiver fotografia.</p>

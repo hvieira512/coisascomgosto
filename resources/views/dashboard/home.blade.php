@@ -6,7 +6,32 @@
 @include('dashboard.components.page-head', ['eyebrow' => 'Painel',
     'title' => 'Olá, '.auth()->user()->username, 'subtitle' => 'O que os visitantes andam a ver.'])
 
-<section class="dash-todo mb-3" id="todo" aria-labelledby="todo-title" hidden></section>
+{{-- What the shop is missing, each linked to its fix. Drawn here rather than by home.js: it sits
+     above everything, so arriving late it pushed the whole page down. --}}
+@php
+    $pieces = $unphotographed->count();
+    $covers = $uncovered->count();
+@endphp
+@if ($pieces || $covers)
+<section class="dash-todo mb-3" id="todo" aria-labelledby="todo-title">
+    <span class="disc disc-lg"><x-icon name="image-off" class="icon-lg"/></span>
+    <div class="flex-grow-1 min-w-0" style="flex-basis: 20rem">
+        <p class="fs-7 mb-1">Por fazer</p>
+        @if ($pieces)
+        <h2 id="todo-title">{{ $pieces === 1 ? $unphotographed->first().' ainda não tem fotografia' : $pieces.' peças ainda não têm fotografia' }}</h2>
+        <p class="mb-0">Na loja {{ $pieces === 1 ? 'aparece' : 'aparecem' }} com o desenho do tipo.@if ($covers)
+            {{ $uncovered->join(', ', ' e ') }} também {{ $covers === 1 ? 'está' : 'estão' }} sem capa.@endif</p>
+        @else
+        <h2 id="todo-title">{{ $covers === 1 ? $uncovered->first().' ainda não tem capa' : $covers.' coleções ainda não têm capa' }}</h2>
+        <p class="mb-0">No catálogo {{ $covers === 1 ? 'aparece' : 'aparecem' }} sem fotografia.</p>
+        @endif
+    </div>
+    <div class="d-flex flex-wrap gap-3">
+        @if ($pieces)<a href="/dashboard/products?fotos=none">{{ $pieces === 1 ? 'Fotografar a peça' : 'Fotografar as peças' }}</a>@endif
+        @if ($covers)<a href="/dashboard/collections">Ver coleções</a>@endif
+    </div>
+</section>
+@endif
 
 @php
     $stats = [
@@ -24,7 +49,7 @@
             @if ($icon)
             <span class="disc disc-md disc-calm"><x-icon :name="$icon"/></span>
             @else
-            <span class="dash-stat-dots" data-stat-dots aria-hidden="true"></span>
+            <span class="dash-stat-dots" aria-hidden="true">@foreach ($swatches as $hex)<span class="dash-swatch" style="background:{{ $hex }}"></span>@endforeach</span>
             @endif
             <span class="min-w-0"><b class="placeholder-glow"><span class="placeholder col-6"></span></b><span data-stat-label>{{ $label }}</span></span>
         </a>
