@@ -210,7 +210,8 @@ What the production stack does differently, for whoever changes it:
   scripts' mtime (`FRANKENPHP_CONFIG` in `compose.prod.yml`): the source is
   baked into the image there, and bind-mounted in development.
 - **Headers.** `docker/headers.caddy` holds what both stacks send
-  (`Cache-Control` on `/static/`, and a Content-Security-Policy that allows only
+  (`Cache-Control`: `no-cache` on `/static/`, a year and `immutable` on the
+  uploaded photographs, whose names never repeat; and a Content-Security-Policy that allows only
   the site's own scripts, styles, fonts and images, everywhere but `/api/docs`,
   whose viewer comes from a CDN). The Dockerfile imports it, and
   `compose.prod.yml` imports it again, since its `CADDY_SERVER_EXTRA_DIRECTIVES`

@@ -4,7 +4,21 @@
 # The scripts are ES modules importing each other by plain path, so nothing
 # busts their cache: without this a browser kept running last deploy's JS.
 # no-cache still caches, it just asks first: a 304 when nothing changed.
-header /static/* Cache-Control "no-cache"
+@revalidate {
+    path /static/*
+    not path /static/img/products/* /static/img/collections/*
+}
+header @revalidate Cache-Control "no-cache"
+
+# An uploaded photograph is never rewritten: each upload gets a name of its own
+# (App\Support\Uploads), so a browser may keep it for a year without asking.
+# Only when it is there: a swept file may come back from a backup, and the 404
+# keeps the app's own no-cache.
+@photo path /static/img/products/* /static/img/collections/*
+header @photo {
+    Cache-Control "public, max-age=31536000, immutable"
+    match status 200
+}
 
 # Everything the pages load is the site's own: scripts are module files, with
 # no inline script or handler, and the fonts are self-hosted. Inline styles
