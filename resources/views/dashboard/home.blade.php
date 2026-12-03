@@ -100,7 +100,7 @@
             </div>
         </header>
         {{-- Shaped like the figures home.js draws, sparkline included, so nothing below moves when they come. --}}
-        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-2" id="totals">
+        <div class="arrive row row-cols-2 row-cols-md-3 row-cols-xl-5 g-2" id="totals">
             @for ($i = 0; $i < 5; $i++)
             <div class="col" aria-hidden="true">
                 <div class="dash-figure placeholder-glow">
