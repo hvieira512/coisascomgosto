@@ -12,7 +12,6 @@ use Dedoc\Scramble\Attributes\Response as ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 
 /**
@@ -25,6 +24,7 @@ use Illuminate\Validation\Rule;
  */
 class StorefrontEventController extends Controller
 {
+    // Enforced by the storefront-events limiter, before the request gets here.
     // A visitor sends one event a page at most. The day's cap is what keeps a
     // script from forging the dashboard's figures: 300 rows, not 86,000.
     public const PER_MINUTE = 20;
@@ -36,15 +36,6 @@ class StorefrontEventController extends Controller
     #[ApiResponse(429, 'Too many events from this address')]
     public function store(Request $request): Response
     {
-        // First, before any work. The address is used here and never stored.
-        $minute = 'storefront-events:'.$request->ip();
-        $day = 'storefront-events-day:'.$request->ip();
-        if (RateLimiter::tooManyAttempts($minute, self::PER_MINUTE) || RateLimiter::tooManyAttempts($day, self::PER_DAY)) {
-            $this->fail(429, 'Too many events. Slow down.');
-        }
-        RateLimiter::hit($minute, 60);
-        RateLimiter::hit($day, 86400);
-
         // A crawler cannot set a header outside the CORS safelist, and a
         // cross-site form cannot set one at all.
         if (! $request->hasHeader(AuthenticateApi::REQUIRED_HEADER)) {
