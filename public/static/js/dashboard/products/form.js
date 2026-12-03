@@ -1,17 +1,11 @@
 import { API } from "../../core/api.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { save } from "../format.js";
+import { choiceChip, save } from "../format.js";
 import { reference } from "./reference.js";
 import { missing } from "../../core/modal.js";
 
 const option = (value, label, selected) =>
     `<option value="${value}"${String(selected) === String(value) ? " selected" : ""}>${escapeHtml(label)}</option>`;
-
-const chip = (name, id, label, checked) => `
-    <label class="choice-chip">
-      <input class="form-check-input" type="checkbox" name="${name}" value="${id}"${checked ? " checked" : ""}>
-      ${escapeHtml(label)}
-    </label>`;
 
 /* A collection gathers colour sets, so a piece is in one because one of its
    colourways is — never because this form said so. The form reports what the
@@ -79,7 +73,7 @@ export async function productForm(product) {
       <fieldset class="mb-3">
         <legend class="form-label">De que é feita</legend>
         <div class="choice-chips" id="pf-materials">
-          ${materials.map((m) => chip("material_ids", m.id, m.name, chosenMaterials.has(m.id))).join("")}
+          ${materials.map((m) => choiceChip("material_ids", m.id, m.name, chosenMaterials.has(m.id))).join("")}
         </div>
         <p class="help mb-0">Quase sempre uma só. Escolha mais do que uma quando a peça as junta.</p>
       </fieldset>
@@ -87,7 +81,7 @@ export async function productForm(product) {
       <fieldset class="mb-3">
         <legend class="form-label">Tamanhos</legend>
         <div class="choice-chips" id="pf-sizes">
-          ${sizes.map((s) => chip("size_ids", s.id, s.name, chosenSizes.has(s.id))).join("")}
+          ${sizes.map((s) => choiceChip("size_ids", s.id, s.name, chosenSizes.has(s.id))).join("")}
         </div>
         <p class="help mb-0">Deixe vazio se a peça só se faz num tamanho.</p>
       </fieldset>

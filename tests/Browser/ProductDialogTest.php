@@ -322,7 +322,7 @@ describe('choosing colours while creating', function () {
         productDialogToColourStep($page);
 
         expect(productDialogCount($page, '#newProductModal .variant-choice'))->toBe(2)
-            ->and(productDialogCount($page, '#newProductModal .variant-choice[aria-pressed="false"]'))->toBe(2)
+            ->and(productDialogCount($page, '#newProductModal .variant-choice input:not(:checked)'))->toBe(2)
             ->and(productDialogNextLabel($page))->toBe('Criar peça');
         $page->assertNoJavaScriptErrors();
     });
@@ -356,9 +356,9 @@ describe('choosing colours while creating', function () {
         productDialogToColourStep($page);
 
         $page->click(productDialogChip('Branco e Dourado'));
-        $page->assertAttribute(productDialogChip('Branco e Dourado'), 'aria-pressed', 'true');
+        $page->assertChecked(productDialogChip('Branco e Dourado').' >> input');
         $page->click(productDialogChip('Branco e Dourado'));
-        $page->assertAttribute(productDialogChip('Branco e Dourado'), 'aria-pressed', 'false');
+        $page->assertNotChecked(productDialogChip('Branco e Dourado').' >> input');
 
         productDialogFinish($page);
         expect($this->getJson('/api/products/')->json('products.0.variants'))->toBe([]);

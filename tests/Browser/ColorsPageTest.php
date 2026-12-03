@@ -14,6 +14,27 @@ function colorsPageSets($page): array
     return $page->script("() => [...document.querySelectorAll('#set-rows > [data-set-id] .color-set-name')].map(n => n.textContent)");
 }
 
+it('keeps a new set\'s colours in the order they were ticked', function () {
+    $gold = makeColor('Dourado', '#C9A227');
+    $white = makeColor('Branco', '#FFFFFF');
+    $filigrana = makeCollection('Filigrana');
+
+    $page = visit('/dashboard/colors')->resize(1280, 900);
+    waitUntil($page, "!document.querySelector('#set-rows .placeholder')");
+    $page->click('#new-set');
+    waitUntil($page, "visible('#newSetModal #sf-colors')");
+    $page->fill('#sf-name', 'Branco e Dourado');
+    $page->click('#sf-colors .choice-chip:has-text("Branco")');
+    $page->click('#sf-colors .choice-chip:has-text("Dourado")');
+    $page->click('#sf-collections .choice-chip:has-text("Filigrana")');
+    $page->click('#newSetModal [data-dialog-submit]');
+    waitUntil($page, "!visible('#newSetModal')");
+
+    $set = $this->getJson('/api/color-sets/')->json('color_sets.0');
+    expect(array_column($set['colors'], 'id'))->toBe([$white['id'], $gold['id']])
+        ->and(array_column($set['collections'], 'id'))->toBe([$filigrana['id']]);
+});
+
 describe('the set filters', function () {
     beforeEach(function () {
         $white = makeColor('Branco', '#FFFFFF');

@@ -931,12 +931,17 @@
     margin-right: .375rem;
 }
 
-.variant-choice[aria-pressed="true"] {
+.variant-choice:has(:checked) {
     border-color: var(--ccg-primary);
 }
 
-.variant-choice[aria-pressed="true"] > .icon {
+.variant-choice:has(:checked) > .icon {
     display: inline;
+}
+
+.variant-choice:has(:focus-visible) {
+    outline: 2px solid var(--ccg-primary);
+    outline-offset: 2px;
 }
 
 /* The materials and sizes are checkboxes drawn as chips. */
@@ -944,27 +949,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: .5rem;
-}
-
-/* A colour you click to put into the set you are building. */
-.color-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: .5rem;
-    min-height: 44px;
-    padding: 0 1rem 0 .75rem;
-    border: 1px solid var(--ccg-line);
-    border-radius: 999px;
-    background: var(--ccg-surface);
-    color: var(--ccg-ink);
-    font-size: .875rem;
-    font-weight: 500;
-}
-
-.color-chip.is-active {
-    background: var(--ccg-calm);
-    border-color: var(--ccg-primary);
-    color: var(--ccg-primary);
 }
 
 /* ----------------------------------------------------------------
