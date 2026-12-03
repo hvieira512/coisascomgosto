@@ -101,6 +101,6 @@ Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttl
 Route::post('auth/refresh', [AuthController::class, 'refresh']);
 Route::post('auth/logout', [AuthController::class, 'logout']);
 
-Route::post('storefront-events', [StorefrontEventController::class, 'store']);
+Route::post('storefront-events', [StorefrontEventController::class, 'store'])->middleware('throttle:storefront-events');
 
 Route::fallback(fn () => response()->json(['message' => 'Resource not found'], 404));

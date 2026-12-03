@@ -20,6 +20,12 @@ function storefrontEventsSend(array $body)
     return test()->postJson(STOREFRONT_EVENTS_URL, $body, ['X-Requested-With' => 'fetch']);
 }
 
+/** This minute's events from $ip, under the key the throttle middleware gives its counter. */
+function storefrontEventsCounted(string $ip): int
+{
+    return RateLimiter::attempts(md5("storefront-events{$ip}"));
+}
+
 function storefrontEventsRows(): array
 {
     return DB::table('storefront_events')->orderBy('id')->get()->map(fn ($row) => (array) $row)->all();
@@ -156,7 +162,7 @@ describe('the flood', function () {
             storefrontEventsSend($body)->assertNoContent();
         }
 
-        storefrontEventsSend($body)->assertStatus(429);
+        storefrontEventsSend($body)->assertStatus(429)->assertJsonStructure(['message']);
     });
 
     // Otherwise somebody who keeps knocking keeps the window full.
@@ -166,7 +172,7 @@ describe('the flood', function () {
             storefrontEventsSend($body);
         }
 
-        expect(RateLimiter::attempts('storefront-events:127.0.0.1'))->toBe(StorefrontEventController::PER_MINUTE);
+        expect(storefrontEventsCounted('127.0.0.1'))->toBe(StorefrontEventController::PER_MINUTE);
     });
 
     it('drains on its own', function () {
@@ -203,7 +209,7 @@ describe('the flood', function () {
         $this->postJson(STOREFRONT_EVENTS_URL, ['kind' => 'view', 'product_id' => pieceWithVariant()['product']['id']],
             ['X-Requested-With' => 'fetch', 'X-Forwarded-For' => '203.0.113.7'])->assertNoContent();
 
-        expect(RateLimiter::attempts("storefront-events:{$counted}"))->toBe(1);
+        expect(storefrontEventsCounted($counted))->toBe(1);
     })->with([
         'trusted' => ['127.0.0.1', '203.0.113.7'],
         'not trusted: the header is ignored' => [null, '127.0.0.1'],
