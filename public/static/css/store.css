@@ -2410,7 +2410,6 @@ a.piece-fact-value:hover {
     margin-top: -22px;
     --bs-btn-bg: var(--ccg-surface);
     --bs-btn-border-color: var(--ccg-surface);
-    display: none;
 }
 
 .stage-arrow[disabled] {
@@ -2418,11 +2417,11 @@ a.piece-fact-value:hover {
 }
 
 .stage-arrow-left {
-    left: 1rem;
+    left: .75rem;
 }
 
 .stage-arrow-right {
-    right: 1rem;
+    right: .75rem;
 }
 
 .stage-counter,
@@ -2473,13 +2472,19 @@ a.piece-fact-value:hover {
     display: none;
 }
 
+/* Centred under the stage however few there are, six to a row at most. */
 .strip-track {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: .625rem;
     margin: 0;
     padding: 2px 4px 4px;
     list-style: none;
+}
+
+.strip-track > li {
+    flex: 0 0 calc((100% - 5 * .625rem) / 6);
 }
 
 .strip-thumb {
@@ -2516,11 +2521,31 @@ body .pswp {
     font-family: var(--bs-body-font-family);
 }
 
+/* Which photograph of how many, where the eye lands first. */
 body .pswp__counter {
-    margin-top: 18px;
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    translate: -50% 0;
+    height: auto;
+    margin: 0;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .14);
+    color: #FFFFFF;
+    font-size: 15px;
+    line-height: 1.4;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     opacity: 1;
+}
+
+body .pswp__button--arrow--prev {
+    left: 12px;
+}
+
+body .pswp__button--arrow--next {
+    right: 12px;
 }
 
 .pswp__caption {

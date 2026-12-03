@@ -60,6 +60,10 @@ export const StoreLightbox = {
             errorMsg: "Esta fotografia não abriu. Verifique a ligação e tente outra vez.",
         });
 
+        // PhotoSwipe animates a swipe but jumps on arrows, keys and goTo(); its
+        // own moveIndexBy() takes an animate flag, so every change slides.
+        pswp.goTo = (position) => pswp.mainScroll.moveIndexBy(pswp.getLoopedIndex(position) - pswp.potentialIndex, !still);
+
         pswp.addFilter("thumbEl", (element, data, position) => thumb(position) ?? element);
         // A photograph shown whole (object-fit: contain) sits inside its box, not across it.
         pswp.addFilter("thumbBounds", (bounds, data, position) => {
