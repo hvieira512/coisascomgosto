@@ -18,11 +18,7 @@ Artisan::command('app:sweep {--days=30 : How long a file must have been unrefere
     $days = (int) $this->option('days');
     $dryRun = (bool) $this->option('dry-run');
 
-    // Removed photographs included: they are restorable, so still in use.
-    $referenced = DB::table('product_images')->pluck('url')
-        ->merge(DB::table('event_photos')->pluck('url'))
-        ->merge(DB::table('collections')->whereNotNull('image_url')->pluck('image_url'))
-        ->all();
+    $referenced = Uploads::referenced();
 
     // A cascade drops photograph rows without marking them, and a file's mtime
     // is its upload date, so the grace counts from the first sweep that finds a
