@@ -90,6 +90,14 @@ rows it drops, so a photograph of a piece deleted today still has its 30 days.
 A file used again loses its mark. Since the clock starts at a sweep, it has to
 run regularly: in production a weekly cron runs it (see "Backups").
 
+Each photograph's width and height are stored with it, so the photo viewer opens
+without downloading the set to measure it. Rows saved before that are measured
+once, after the migration; it is safe to run again:
+
+```bash
+docker compose exec web php artisan app:measure-photos
+```
+
 Storefront events older than 400 days (a year, plus the window the dashboard
 compares against) are pruned by their own command, safe to run from cron:
 

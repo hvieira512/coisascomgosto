@@ -79,7 +79,7 @@ describe('the storefront (js/store/*.js)', function () {
         $this->putJson("/api/products/{$product['id']}/sizes", ['size_ids' => [array_values(sizes())[0]['id']]])->assertOk();
 
         $response = $this->get("/products/{$product['id']}");
-        foreach (['gallery-stage', 'stage-image', 'thumb-strip', 'stage-counter', 'stage-zoom', 'variant-options', 'size-options', 'product-summary', 'enquiry-note'] as $id) {
+        foreach (['gallery-stage', 'stage-track', 'stage-dots', 'thumb-strip', 'stage-counter', 'stage-zoom', 'variant-options', 'size-options', 'product-summary', 'enquiry-note'] as $id) {
             $response->assertSee("id=\"{$id}\"", false);
         }
     });

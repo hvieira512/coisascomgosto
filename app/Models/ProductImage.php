@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Uploads;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -18,5 +19,15 @@ class ProductImage extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['product_id', 'variant_id', 'url', 'alt', 'position'];
+    protected $fillable = ['product_id', 'variant_id', 'url', 'alt', 'position', 'width', 'height'];
+
+    protected static function booted(): void
+    {
+        // Measured once, here, so the viewer can lay it out without downloading it first.
+        static::saving(function (self $photo) {
+            if ($photo->isDirty('url') && ! $photo->isDirty(['width', 'height'])) {
+                [$photo->width, $photo->height] = Uploads::size($photo->url);
+            }
+        });
+    }
 }
