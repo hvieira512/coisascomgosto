@@ -1,6 +1,6 @@
 import { API, request } from "../core/api.js";
 import { escapeHtml, icon } from "../core/html.js";
-import { StoreFilters } from "./filters.js";
+import * as StoreFilters from "./filters.js";
 import { mountFacets } from "./catalogue/facets.js";
 import { mountPagination } from "./catalogue/pagination.js";
 import { mountTypePills } from "./catalogue/type-pills.js";
@@ -152,8 +152,8 @@ function pick(group, value) {
 
 const facetPanel = mountFacets(pick);
 
-const typePills = mountTypePills((value, label) =>
-    value === null ? StoreFilters.clearGroup("type_id") : pick("type_id", value, label)
+const typePills = mountTypePills((value) =>
+    value === null ? StoreFilters.clearGroup("type_id") : pick("type_id", value)
 );
 
 async function loadProducts(token) {

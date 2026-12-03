@@ -18,8 +18,8 @@ function galleryOption(string $title): string
     return ".variant-option[title=\"{$title}\"]";
 }
 
-/** Which photograph the stage's track has come to rest on. */
-const GALLERY_SHOWING = "(() => { const t = document.getElementById('stage-track'); return Math.round(t.scrollLeft / t.clientWidth); })()";
+/** Which photograph the carousel has come to rest on, once it is no longer sliding. */
+const GALLERY_SHOWING = "(() => { const items = [...document.querySelectorAll('#stage-track .carousel-item')]; return document.querySelector('.carousel-item-next, .carousel-item-prev') ? -1 : items.findIndex((item) => item.classList.contains('active')); })()";
 
 /**
  * Two colours: one photographed twice, one not at all. Two photographs give the
@@ -92,7 +92,7 @@ describe('a piece photographed twice in one colour', function () {
         it('leaves the page where it is when the strip is below the fold', function () {
             $page = galleryOpen($this->piece, 1280, 700);
             $page->script('window.scrollTo(0, 0)');
-            $page->click('[data-next]');
+            $page->click('[data-bs-slide=next]');
             $page->wait(0.6);
 
             expect($page->script('window.scrollY'))->toBe(0);
@@ -109,12 +109,12 @@ describe('a piece photographed twice in one colour', function () {
 
         it('marks the active thumbnail', function () {
             $page = galleryOpen($this->piece);
-            $page->assertAttributeContains('.strip-thumb >> nth=0', 'class', 'is-active');
+            $page->assertAttribute('.strip-thumb >> nth=0', 'aria-current', 'true');
 
             $page->click('.strip-thumb >> nth=1');
 
-            $page->assertAttributeContains('.strip-thumb >> nth=1', 'class', 'is-active')
-                ->assertAttributeDoesntContain('.strip-thumb >> nth=0', 'class', 'is-active');
+            $page->assertAttribute('.strip-thumb >> nth=1', 'aria-current', 'true')
+                ->assertAttributeMissing('.strip-thumb >> nth=0', 'aria-current');
         });
 
         // The border is 2px in both states rather than growing when active.
@@ -177,7 +177,7 @@ describe('a piece photographed twice in one colour', function () {
     describe('a colour with no photographs of its own', function () {
         it('draws the placeholder rather than another colour\'s photograph', function () {
             $page = galleryOpen($this->piece);
-            $photographed = $page->attribute('.stage-slide img >> nth=0', 'src');
+            $photographed = $page->attribute('.carousel-item img >> nth=0', 'src');
 
             $page->click(galleryOption('Preto e Branco'));
             waitUntil($page, "document.querySelectorAll('#gallery-stage .product-placeholder').length === 1");
@@ -232,7 +232,7 @@ describe('a piece photographed twice in one colour', function () {
                         [box.x + box.width / 2, box.y + 6],
                         [box.x + box.width / 2, box.bottom - 6],
                     ];
-                    return points.map(([x, y]) => document.elementFromPoint(x, y)?.matches('.stage-slide img'));
+                    return points.map(([x, y]) => document.elementFromPoint(x, y)?.matches('.carousel-item img'));
                 })()
                 JS);
 
@@ -241,12 +241,12 @@ describe('a piece photographed twice in one colour', function () {
 
         // An <img> at height: 100% falls back to its own aspect ratio while the height is worked out.
         it('does not let the photograph decide the height', function () {
-            expect(galleryOpen($this->piece)->script("getComputedStyle(document.querySelector('.stage-slide img')).position"))->toBe('absolute');
+            expect(galleryOpen($this->piece)->script("getComputedStyle(document.querySelector('.carousel-item img')).position"))->toBe('absolute');
         });
 
         // A tall bottle opener cropped to the square showed only its middle.
         it('shows the whole photograph', function () {
-            expect(galleryOpen($this->piece)->script("getComputedStyle(document.querySelector('.stage-slide img')).objectFit"))->toBe('contain');
+            expect(galleryOpen($this->piece)->script("getComputedStyle(document.querySelector('.carousel-item img')).objectFit"))->toBe('contain');
         });
     });
 
@@ -254,18 +254,18 @@ describe('a piece photographed twice in one colour', function () {
     it('draws the arrows as icons rather than punctuation', function () {
         $page = galleryOpen($this->piece);
 
-        foreach (['[data-prev]', '[data-next]'] as $control) {
+        foreach (['[data-bs-slide=prev]', '[data-bs-slide=next]'] as $control) {
             $page->assertCount("{$control} svg.icon", 1);
             expect(trim($page->script("document.querySelector('{$control}').innerText")))->toBe('', "{$control} still has a glyph");
         }
-        $page->assertAttribute('[data-prev] use', 'href', '/static/icons/lucide.svg#chevron-left')
-            ->assertAttribute('[data-next] use', 'href', '/static/icons/lucide.svg#chevron-right');
+        $page->assertAttribute('[data-bs-slide=prev] use', 'href', '/static/icons/lucide.svg#chevron-left')
+            ->assertAttribute('[data-bs-slide=next] use', 'href', '/static/icons/lucide.svg#chevron-right');
     });
 
     // The arrows sit inside the stage, and its Enter used to open the lightbox over the arrow's own click.
     it('turns the photograph with Enter on an arrow without opening it', function () {
         $page = galleryOpen($this->piece);
-        $page->keys('[data-next]', 'Enter');
+        $page->keys('[data-bs-slide=next]', 'Enter');
         $page->wait(1);
 
         $page->assertSeeIn('#stage-counter', '2 / 2')->assertMissing('.pswp');
@@ -274,7 +274,7 @@ describe('a piece photographed twice in one colour', function () {
     // The lightbox takes a moment to open, and a second tap in it stacked a second one.
     it('opens one lightbox for two quick taps, and opens again once closed', function () {
         $page = galleryOpen($this->piece);
-        $tap = "document.querySelector('.stage-slide img').click()";
+        $tap = "document.querySelector('.carousel-item img').click()";
         $page->script($tap);
         $page->script($tap);
         waitUntil($page, "document.querySelector('.pswp--open') !== null");
@@ -292,7 +292,9 @@ describe('a piece photographed twice in one colour', function () {
         it('puts dots under the photograph instead of the thumbnails', function () {
             $page = galleryOpen($this->piece, 390, 780);
 
-            $page->assertVisible('#stage-dots')->assertCount('#stage-dots span', 2)->assertMissing('#thumb-strip');
+            $page->assertVisible('#thumb-strip')->assertCount('.strip-thumb', 2);
+            expect($page->script("[...document.querySelectorAll('.strip-thumb img')].some((img) => img.checkVisibility())"))->toBeFalse()
+                ->and(box($page, '.strip-thumb')['height'])->toBeLessThan(10);
             expect($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
         });
 
@@ -323,29 +325,40 @@ describe('a colour photographed from four angles', function () {
         $page->assertSeeIn('#stage-counter', '3 / 4');
         waitUntil($page, GALLERY_SHOWING.' === 2');
 
-        $page->click('[data-next]');
-        $page->assertSeeIn('#stage-counter', '4 / 4');
-        // Clicked again while the track is still on its way back to the first.
-        $page->click('[data-next]');
-        $page->click('[data-next]');
-        $page->assertSeeIn('#stage-counter', '2 / 4');
-        $page->click('[data-prev]');
-        $page->click('[data-prev]');
+        $page->click('[data-bs-slide=next]');
         $page->assertSeeIn('#stage-counter', '4 / 4');
         waitUntil($page, GALLERY_SHOWING.' === 3');
-        $page->assertSeeIn('#stage-counter', '4 / 4')->assertNoJavaScriptErrors();
+        // Past the last, round to the first, and back.
+        $page->click('[data-bs-slide=next]');
+        $page->assertSeeIn('#stage-counter', '1 / 4');
+        waitUntil($page, GALLERY_SHOWING.' === 0');
+        $page->click('[data-bs-slide=prev]');
+        $page->assertSeeIn('#stage-counter', '4 / 4');
+        waitUntil($page, GALLERY_SHOWING.' === 3');
+        $page->assertNoJavaScriptErrors();
     });
 
-    // A finger scrolls the track like this, and the photograph follows it.
-    it('follows a swipe on a phone with the counter and the dots', function () {
+    it('turns the photograph with the arrow keys', function () {
+        $page = galleryOpen($this->piece);
+        $page->keys('#gallery-stage', 'ArrowLeft');
+        waitUntil($page, GALLERY_SHOWING.' === 3');
+        $page->assertSeeIn('#stage-counter', '4 / 4');
+
+        $page->keys('#gallery-stage', 'ArrowRight');
+        waitUntil($page, GALLERY_SHOWING.' === 0');
+        $page->assertSeeIn('#stage-counter', '1 / 4');
+    });
+
+    it('moves the counter and the dots with the photograph on a phone', function () {
         $page = galleryOpen($this->piece, 390, 844);
-        $page->script("document.getElementById('stage-track').scrollBy({left: 300})");
+        $page->click('[data-bs-slide=next]');
 
-        waitUntil($page, "document.getElementById('stage-counter').textContent === '2 / 4'");
-        waitUntil($page, "document.querySelectorAll('#stage-dots span')[1].classList.contains('is-active')");
-        expect($page->script("document.querySelectorAll('#stage-dots .is-active').length"))->toBe(1);
+        waitUntil($page, GALLERY_SHOWING.' === 1');
+        $page->assertSeeIn('#stage-counter', '2 / 4');
+        expect($page->script("[...document.querySelectorAll('.strip-thumb')].map((dot) => dot.classList.contains('active'))"))
+            ->toBe([false, true, false, false]);
 
-        $page->click('.stage-slide >> nth=1');
+        $page->click('.carousel-item.active');
         waitUntil($page, "document.querySelector('.pswp__counter')?.textContent.replace(/\\s/g, '') === '2/4'");
         $page->assertNoJavaScriptErrors();
     });
@@ -373,7 +386,7 @@ describe('a colour photographed from four angles', function () {
         $page = galleryOpen($this->piece);
         $page->click(galleryOption('Branco e Prateado'));
         waitUntil($page, "document.getElementById('thumb-strip').hidden");
-        $page->assertMissing('#stage-counter')->assertDisabled('[data-next]');
+        $page->assertMissing('#stage-counter')->assertDisabled('[data-bs-slide=next]');
 
         $page->click(galleryOption('Preto e Dourado'));
         waitUntil($page, "document.querySelectorAll('.strip-thumb').length === 4");
@@ -428,15 +441,15 @@ describe('a piece photographed once per colour', function () {
     });
 
     it('keeps the arrows within the colour', function () {
-        galleryOpenSpread($this->product)->assertDisabled('[data-prev]')->assertDisabled('[data-next]');
+        galleryOpenSpread($this->product)->assertDisabled('[data-bs-slide=prev]')->assertDisabled('[data-bs-slide=next]');
     });
 
     it('shows another colour\'s photograph by choosing that colour', function () {
         $page = galleryOpenSpread($this->product);
-        $before = $page->attribute('.stage-slide img', 'src');
+        $before = $page->attribute('.carousel-item img', 'src');
 
         $page->click(galleryOption($this->names[2]));
-        waitUntil($page, 'document.querySelector(".stage-slide img").getAttribute("src") !== '.json_encode($before));
+        waitUntil($page, 'document.querySelector(".carousel-item img").getAttribute("src") !== '.json_encode($before));
 
         // It is this colour's own photograph, so nothing to disclaim.
         $page->assertMissing('#stage-note');
