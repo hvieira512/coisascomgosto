@@ -21,12 +21,11 @@ it('places the timeline after the craft and the questions last before the footer
         ->and($at('perguntas'))->toBeLessThan($at('contacts'));
 });
 
-it('walks an order through five steps, deposit and reply time included', function () {
+it('walks an order through four steps, reply time included', function () {
     $html = homeOrderingPage();
 
-    expect(substr_count($html, 'class="how-step"'))->toBe(5)
+    expect(substr_count($html, 'class="how-step"'))->toBe(4)
         ->and($html)->toContain('Em um ou dois dias, com o preço e o prazo.')
-        ->toContain('Nas peças por encomenda, um sinal antes de começar.')
         ->not->toContain('3 anos');
 });
 

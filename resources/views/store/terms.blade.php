@@ -14,7 +14,7 @@
             @php
                 $seller = ($contact->seller_name ? $contact->seller_name.', trabalhador independente' : 'um trabalhador independente')
                     .($contact->seller_nif ? ' (NIF '.$contact->seller_nif.')' : '')
-                    .($contact->address ? ', com oficina em '.$contact->address : '');
+                    .($contact->address ? ', com atelier em '.$contact->address : '');
             @endphp
             <p class="lead-text-sm">
                 As peças da CoisasComGosto® são feitas à mão e vendidas por {{ $seller }}.
@@ -40,7 +40,7 @@
 
             <h2 class="h3">Entrega</h2>
             <ul>
-                <li>Levantamento na oficina, em Viana do Castelo.</li>
+                <li>Levantamento no atelier, em Viana do Castelo.</li>
                 <li>Entrega em mão na zona de Viana do Castelo.</li>
                 <li>Entrega em mão num evento onde estejamos.</li>
                 <li>Envio por CTT ou transportadora para qualquer morada, com os portes orçamentados em cada encomenda.</li>

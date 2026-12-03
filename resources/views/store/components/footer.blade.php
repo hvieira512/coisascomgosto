@@ -19,6 +19,7 @@
         ['Resolução de litígios', route('store.terms', absolute: false).'#disputes', false],
         ['Privacidade', route('store.privacy', absolute: false), false],
         ['Livro de Reclamações', 'https://www.livroreclamacoes.pt/', true],
+        ['Livro de Elogios', 'https://www.livroreclamacoes.pt/', true],
     ];
     $site = [
         ['Início', route('store.home', absolute: false)],

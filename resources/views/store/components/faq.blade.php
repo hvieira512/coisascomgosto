@@ -13,7 +13,7 @@
         ['Quanto tempo demora uma peça?',
             'Depende da peça. Dizemos-lhe o prazo antes de confirmar, e é esse que fica combinado.'],
         ['Como recebo a peça?',
-            'Pode levantá-la na oficina, em Viana do Castelo, recebê-la em mão na zona de Viana ou numa feira onde estejamos, ou enviamos por CTT ou transportadora para qualquer morada, com os portes orçamentados em cada encomenda.'],
+            'Pode levantá-la no atelier, em Viana do Castelo, recebê-la em mão na zona de Viana ou numa feira onde estejamos, ou enviamos por CTT ou transportadora para qualquer morada, com os portes orçamentados em cada encomenda.'],
         ['Posso pedir outra cor, um nome ou outro tamanho?',
             'Muitas vezes é possível. Diga-nos o que imagina e respondemos com o que conseguimos fazer.'],
         ['E se mudar de ideias?',

@@ -111,7 +111,7 @@ describe('the landing page', function () {
         // Each section's own heading, not the navbar links or the hero's CTA,
         // which share the same words; the contacts close the page, in the footer.
         $positions = array_map(fn ($h) => strpos($html, $h), [
-            'O que sai da oficina',
+            'O que sai do atelier',
             'O que é tão nosso',
             'três mãos-cheias de tempo',
             'id="contacts"',
@@ -126,7 +126,7 @@ describe('the landing page', function () {
         makeProductType('Caixa');
         $html = $this->get('/')->getContent();
 
-        expect(strpos($html, 'O que sai da oficina'))->toBeLessThan(strpos($html, 'id="origem"'));
+        expect(strpos($html, 'O que sai do atelier'))->toBeLessThan(strpos($html, 'id="origem"'));
     });
 
     it('keeps the contacts in the footer, not the navbar', function () {
@@ -230,7 +230,7 @@ describe('the landing page', function () {
 
     it('omits the range section on an empty catalogue', function () {
         $this->get('/')->assertOk()
-            ->assertDontSee('O que sai da oficina', false)
+            ->assertDontSee('O que sai do atelier', false)
             ->assertSee('id="origem"', false)
             ->assertSee('id="contacts"', false);
     });

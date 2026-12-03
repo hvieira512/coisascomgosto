@@ -96,7 +96,7 @@ describe('the legal pages', function () {
 
     it('reads without a seller name or NIF', function () {
         $this->get('/terms')->assertOk()
-            ->assertSee('vendidas por um trabalhador independente, com oficina em Viana do Castelo, Portugal.', false)
+            ->assertSee('vendidas por um trabalhador independente, com atelier em Viana do Castelo, Portugal.', false)
             ->assertDontSee('NIF', false);
     });
 
