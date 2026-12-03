@@ -48,7 +48,7 @@ it('says which pictures are not the workshop\'s own', function () {
 
 it('leads with the Romaria, 2020 the one year missed, and lists the market after', function () {
     $this->get('/')->assertOk()
-        ->assertSeeInOrder(["Exposição/Feira de Artesanato da Romaria d&#039;Agonia", 'Só falhámos 2020.', 'Mercado de Natal', '4 vezes'], false)
+        ->assertSeeInOrder(['Exposição/Feira de Artesanato da Romaria d&#039;Agonia', 'Só falhámos 2020.', 'Mercado de Natal', '4 vezes'], false)
         ->assertSee('alt="Romaria d&#039;Agonia 2026"', false)
         ->assertSee('alt="Mercado de Natal 2025"', false);
 });
