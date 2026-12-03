@@ -9,15 +9,15 @@
 
 <div class="row g-4">
     <div class="col-xl-8">
-        <div class="dash-filters" role="search" aria-label="Filtrar conjuntos">
-            @include('dashboard.components.filter', ['id' => 'set-filter-q', 'label' => 'Pesquisar',
+        <form class="dash-filters" id="set-filters" role="search" aria-label="Filtrar conjuntos">
+            @include('dashboard.components.filter', ['id' => 'set-filter-q', 'name' => 'q', 'label' => 'Pesquisar',
                 'placeholder' => 'Nome do conjunto'])
-            @include('dashboard.components.filter', ['id' => 'set-filter-collection', 'label' => 'Coleção',
-                'options' => [['', 'Todas']]])
-            @include('dashboard.components.filter', ['id' => 'set-filter-pieces', 'label' => 'Peças',
+            @include('dashboard.components.filter', ['id' => 'set-filter-collection', 'name' => 'collection_id',
+                'label' => 'Coleção', 'options' => [['', 'Todas']]])
+            @include('dashboard.components.filter', ['id' => 'set-filter-pieces', 'name' => 'pieces', 'label' => 'Peças',
                 'options' => [['', 'Todos'], ['none', 'Sem peças'], ['some', 'Com peças']]])
-            <button class="btn btn-link" id="set-filter-clear" type="button" hidden>Limpar filtros</button>
-        </div>
+            <button class="btn btn-link" id="set-filter-clear" type="button" data-clear-filters hidden>Limpar filtros</button>
+        </form>
 
         <div class="dash-rows-head" aria-hidden="true" style="--dash-cols: var(--set-cols)">
             <span>Conjunto</span><span>Coleções</span><span>Peças</span><span></span>
