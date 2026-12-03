@@ -339,8 +339,35 @@ return [
     ],
 
     // The Romaria d'Agonia fair, year => [first day, last day, photographs in
-    // order]. There was no fair in 2020. Files are in static/img/events/seed.
+    // order]. There was no fair in 2020. Files are in static/img/events/seed;
+    // the "fb" ones are from the Facebook page, before the Instagram began.
     'romaria' => [
+        2013 => ['2013-08-10', '2013-08-15', [
+            '2013-08-12_fb501636906581924',
+        ]],
+        2014 => ['2014-08-12', '2014-08-13', [
+            '2014-08-12_fb688980494514230', '2014-08-13_fb689364994475780',
+        ]],
+        2015 => ['2015-08-18', '2015-08-18', [
+            '2015-08-18_fb885312918214319',
+        ]],
+        2016 => ['2016-08-07', '2016-08-21', [
+            '2016-08-07_fb1085149648230644', '2016-08-10_fb1087534231325519', '2016-08-13_fb1090033341075608',
+            '2016-08-14_fb1090782247667384', '2016-08-15_fb1091159427629666', '2016-08-15_fb1091201154292160',
+            '2016-08-17_fb1092946750784267', '2016-08-19_fb1093981280680814', '2016-08-20_fb1095013963910879',
+            '2016-08-21_fb1095018547243754',
+        ]],
+        2017 => ['2017-08-05', '2017-08-21', [
+            '2017-07-31_fb1433946196684319', '2017-08-05_fb1438647809547491', '2017-08-07_fb1440182532727352',
+            '2017-08-10_fb1443091869103085', '2017-08-11_fb1440185609393711', '2017-08-13_fb1440185952727010',
+            '2017-08-15_fb1440187272726878', '2017-08-17_fb1444145435664395', '2017-08-19_fb1444147405664198',
+            '2017-08-20_fb1440197286059210',
+        ]],
+        2018 => ['2018-08-05', '2018-08-20', [
+            '2018-08-05_fb1811843165561285', '2018-08-08_fb1815677725177829', '2018-08-09_fb1818646101547658',
+            '2018-08-10_fb1819096598169275', '2018-08-11_fb1815679691844299', '2018-08-14_fb1815681285177473',
+            '2018-08-16_fb1815682508510684', '2018-08-18_fb1815685208510414', '2018-08-20_fb1815686831843585',
+        ]],
         2019 => ['2019-08-21', '2019-08-21', [
             '2019-08-21_B1bf-_PpjmS_0',
         ]],
@@ -387,9 +414,41 @@ return [
         ]],
     ],
 
-    // Photographs taken by someone else, credited in their alt text.
-    'romaria_credits' => [
-        '2021-08-23_CS7Kx-ytc1V_0' => '© Arménio Belo',
-        '2022-08-22_Chjtqzyt-uE_0' => 'VianaFestas',
+    // The Christmas market, year => [first day, last day, place, photographs].
+    // The first, in 2022, had no name; from 2023 it is "Viana Coração do Natal".
+    'natal' => [
+        2022 => ['2022-12-08', '2022-12-23', 'Praça da Liberdade, Viana do Castelo', [
+            '2022-12-08_Cl544E6tGx0_0', '2022-12-09_Cl8rLeNNun5_0', '2022-12-10_Cl_MoC3NX0e_0',
+            '2022-12-11_CmCJTKMMown_0', '2022-12-12_CmEuY2lNuZS_0', '2022-12-15_CmMhMB4snCi_0',
+            '2022-12-18_CmUInI7NleF_0',
+        ]],
+        2023 => ['2023-12-08', '2023-12-23', 'Praça da Liberdade, Viana do Castelo', [
+            '2023-12-08_C0mdFi5taa0_0', '2023-12-09_C0pEVWStAGW_0', '2023-12-11_C0tfHldt5-A_0',
+            '2023-12-14_C016lIMtJye_0', '2023-12-15_C04PS3hNaL__0', '2023-12-16_C06PHcyt41A_0',
+            '2023-12-17_C09ON5uNXQw_0', '2023-12-18_C1AMdO5NLIB_0', '2023-12-19_C1C6n-qNCoP_0',
+            '2023-12-19_C1CogXioqrR_0', '2023-12-21_C1IWC-RtZim_0', '2023-12-22_C1KE-2YNXeE_0',
+            '2023-12-23_C1MkP5yN_eA_0',
+        ]],
+        2024 => ['2024-12-06', '2024-12-23', 'Praça da Liberdade, Viana do Castelo', [
+            '2024-12-06_DDPJ9VotOv0_0', '2024-12-07_DDRvVsxNDN8_0', '2024-12-08_DDUQXTZtND9_0',
+            '2024-12-10_DDZ97YWty_w_0', '2024-12-11_DDcSst6NZQg_0', '2024-12-12_DDeipTzsv2k_0',
+            '2024-12-13_DDhyCv6Ni8k_0', '2024-12-14_DDkW9FjIqAW_0', '2024-12-15_DDmOfUoNczN_0',
+            '2024-12-16_DDpOWmXNyez_0', '2024-12-19_DDxI4met9vZ_0', '2024-12-20_DDzPX5Gta9n_0',
+            '2024-12-21_DD15HPFNz-c_0', '2024-12-22_DD4iEzZIJyQ_0', '2024-12-23_DD6uju9NOnf_0',
+            '2024-12-25_DEAkOeEtSoT_0',
+        ]],
+        2025 => ['2025-12-05', '2025-12-23', 'Avenida dos Combatentes, Viana do Castelo', [
+            '2025-12-05_DR4ek3rDZF4_0', '2025-12-08_DSAfrpUDfR5_0', '2025-12-09_DSC-C8ZjXhi_0',
+            '2025-12-10_DSFrOuHDV9b_0', '2025-12-11_DSImylijTcc_0', '2025-12-12_DSKkVt9jbpd_0',
+            '2025-12-13_DSNOFH3Db1l_0', '2025-12-16_DSVOpAGDVRm_0', '2025-12-17_DSXxBIZDeqU_0',
+            '2025-12-19_DScawvTDa8C_0', '2025-12-21_DSh6iE5DZ6t_0', '2025-12-23_DSnYUwRDRMP_0',
+        ]],
+    ],
+
+    // Pictures that aren't the workshop's own, said so in their alt text.
+    'credits' => [
+        '2013-08-12_fb501636906581924' => 'o cartaz da festa',
+        '2021-08-23_CS7Kx-ytc1V_0' => 'fotografia © Arménio Belo',
+        '2022-08-22_Chjtqzyt-uE_0' => 'fotografia VianaFestas',
     ],
 ];
