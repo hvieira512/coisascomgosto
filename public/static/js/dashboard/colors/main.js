@@ -1,10 +1,9 @@
 import { API, list } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
 import { escapeHtml } from "../../core/html.js";
-import { emptyState, loadFailed, onRowClick, plural, save } from "../format.js";
+import { emptyState, loadFailed, onAddByName, onRowClick, plural } from "../format.js";
 import { colorList, openColorForm, openDeleteColor } from "./palette.js";
 import { openDeleteSet, openSetForm, setRow } from "./sets.js";
-import { submitting } from "../../core/modal.js";
 
 let sets = [];
 let colors = [];
@@ -92,37 +91,16 @@ async function loadColors() {
 
 const reloadBoth = async () => { await loadSets(); await loadColors(); };
 
-document.getElementById("color-form").addEventListener("submit", (event) => {
-    event.preventDefault();
-    const nameInput = document.getElementById("color-name");
-    const name = nameInput.value.trim();
-    if (!name) return;
+onAddByName(control("color-form"),
+            { endpoints: API.colors, what: "uma cor", success: "Cor adicionada.", after: loadColors });
 
-    return submitting(event.submitter ?? event.target.querySelector("button"), async () => {
-        await save(API.colors, null, { name, hex: document.getElementById("color-hex").value }, "uma cor");
-        nameInput.value = "";
-        Notify.success("Cor adicionada.");
-        await loadColors();
-    });
-});
-
-document.getElementById("color-rows").addEventListener("click", (event) => {
-    const trigger = event.target.closest("[data-color-action]");
-    if (!trigger) return;
-
-    const color = findColor(trigger.dataset.colorId);
-    if (!color) return;
-
-    if (trigger.dataset.colorAction === "edit") {
-        openColorForm({ color, after: reloadBoth });
-    }
-    if (trigger.dataset.colorAction === "delete") {
-        openDeleteColor({
-            color,
-            using: sets.filter((set) => set.colors.some((c) => c.id === color.id)),
-            after: reloadBoth,
-        });
-    }
+onRowClick(control("color-rows"), "color", {
+    edit: (id) => openColorForm({ color: findColor(id), after: reloadBoth }),
+    delete: (id) => openDeleteColor({
+        color: findColor(id),
+        using: sets.filter((set) => set.colors.some((c) => c.id === Number(id))),
+        after: reloadBoth,
+    }),
 });
 
 onRowClick(control("set-rows"), "set", {

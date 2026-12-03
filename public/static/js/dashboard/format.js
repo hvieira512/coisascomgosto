@@ -1,5 +1,7 @@
 import { request } from "../core/api.js";
 import { escapeHtml, icon } from "../core/html.js";
+import { submitting } from "../core/modal.js";
+import { Notify } from "../core/notify.js";
 import { ProductPlaceholder } from "../core/placeholder.js";
 
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -17,6 +19,23 @@ export async function save(endpoints, id, body, what) {
         if (error.status === 409) error.message = `Já existe ${what} com esse nome.`;
         throw error;
     }
+}
+
+/** A side panel's one-line form that creates a record from what is typed in it. */
+export function onAddByName(form, { endpoints, what, success, after }) {
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const body = Object.fromEntries(new FormData(form));
+        body.name = body.name.trim();
+        if (!body.name) return;
+
+        submitting(event.submitter ?? form.querySelector("button"), async () => {
+            await save(endpoints, null, body, what);
+            form.elements.namedItem("name").value = "";
+            Notify.success(success);
+            await after();
+        });
+    });
 }
 
 /** "N peças", or a quiet pill when there are none. */
