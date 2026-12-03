@@ -105,6 +105,12 @@ describe('the upload endpoint', function () {
             ->and(uploadsPathOf($url))->toBeFile();
     });
 
+    // The viewer lays a photograph out from these instead of downloading it to measure.
+    it('records the size the photograph was stored at', function () {
+        uploadsPost(uploadsProduct(), photo('largo.jpg', width: 3000, height: 1500))
+            ->assertCreated()->assertJsonPath('width', 2000)->assertJsonPath('height', 1000);
+    });
+
     it('refuses a non-image', function () {
         expect(uploadsPost(uploadsProduct(), uploadsFile('notas.txt', 'olá'))->assertStatus(400)->json('message'))->toContain('suportado');
     });
@@ -484,5 +490,28 @@ describe('the decompression limit', function () {
     it('refuses a bomb rather than decoding it', function () {
         uploadsPost(uploadsProduct(), uploadsFile('foto.png', uploadsBombPng()))->assertStatus(400);
         uploadsNothingStored();
+    });
+});
+
+describe('the sizes of photographs from before they were stored', function () {
+    it('measures each file once, and leaves a missing one alone', function () {
+        $product = uploadsProduct();
+        $url = uploadsPost($product, photo('antiga.jpg', width: 30, height: 20))->json('url');
+        DB::table('product_images')->update(['width' => null, 'height' => null]);
+        $missing = ProductImage::create(['product_id' => $product['id'], 'variant_id' => $product['variant_id'], 'url' => '/static/img/products/perdida.jpg']);
+
+        $this->artisan('app:measure-photos')->expectsOutput('Measured: 1. Missing files: 1.')->assertSuccessful();
+        $this->artisan('app:measure-photos')->expectsOutput('Measured: 0. Missing files: 1.')->assertSuccessful();
+
+        expect(ProductImage::where('url', $url)->first(['width', 'height'])->toArray())->toBe(['width' => 30, 'height' => 20])
+            ->and($missing->fresh()->width)->toBeNull();
+    });
+
+    it('measures a photograph attached by its address', function () {
+        $product = uploadsProduct();
+        $url = uploadsPost($product, photo('ligada.jpg', width: 30, height: 20))->json('url');
+
+        $this->postJson("/api/products/{$product['id']}/images", ['url' => $url, 'variant_id' => $product['variant_id']])
+            ->assertCreated()->assertJsonPath('width', 30)->assertJsonPath('height', 20);
     });
 });

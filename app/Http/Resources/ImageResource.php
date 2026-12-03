@@ -15,6 +15,8 @@ class ImageResource extends JsonResource
             'id' => $this->id,
             'url' => $this->url,
             'alt' => $this->alt,
+            'width' => $this->width,
+            'height' => $this->height,
             'position' => $this->position,
             'variant_id' => $this->variant_id,
         ];

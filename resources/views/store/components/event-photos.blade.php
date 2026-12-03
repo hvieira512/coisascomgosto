@@ -3,7 +3,9 @@
 @foreach ($editions as $edition)
 @continue($edition->photos->isEmpty())
 @php
-    $photos = $edition->photos->map(fn ($photo) => ['url' => $photo->url, 'alt' => $photo->alt ?? $edition->photoAlt()]);
+    $photos = $edition->photos->map(fn ($photo) => [
+        'url' => $photo->url, 'alt' => $photo->alt ?? $edition->photoAlt(), 'width' => $photo->width, 'height' => $photo->height,
+    ]);
     $more = $photos->count() - 4;
 @endphp
 <ul class="list-unstyled event-photos" id="event-photos-{{ $edition->id }}" data-event-photos='@json($photos)'
