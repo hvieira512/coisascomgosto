@@ -18,18 +18,17 @@ use Illuminate\Validation\Rule;
 class ProductImageController extends Controller
 {
     /** Upload a photograph and attach it to one of the piece's colours. */
-    public function upload(Request $request, int $product): JsonResponse
+    public function upload(Request $request, Product $product): JsonResponse
     {
-        $this->findOr404(Product::class, $product, 'Product');
         $data = $request->validate([
-            'variant_id' => ['required', 'integer', Rule::exists('product_variants', 'id')->where('product_id', $product)],
+            'variant_id' => ['required', 'integer', Rule::exists('product_variants', 'id')->where('product_id', $product->id)],
             'file' => ['required', 'file'],
             'alt' => ['sometimes', 'string', 'max:255'],
         ]);
         $url = Uploads::save($data['file']);
 
         $image = ProductImage::create([
-            'product_id' => $product,
+            'product_id' => $product->id,
             'variant_id' => $data['variant_id'],
             'url' => $url,
             'alt' => $data['alt'] ?? null,
@@ -39,10 +38,10 @@ class ProductImageController extends Controller
     }
 
     /** Marks it removed. The row and the file both stay until the sweep. */
-    public function destroy(int $product, int $image): ImageResource
+    public function destroy(Product $product, int $image): ImageResource
     {
-        $row = ProductImage::where(['id' => $image, 'product_id' => $product])->first()
-            ?? $this->fail(404, "Image #{$image} does not belong to product #{$product}");
+        // Product has no images() for a scoped binding to use; the 404 reads the same.
+        $row = ProductImage::where('product_id', $product->id)->findOrFail($image);
         $row->delete();
 
         return new ImageResource($row);

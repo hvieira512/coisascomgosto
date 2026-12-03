@@ -79,17 +79,6 @@ abstract class Controller
         ];
     }
 
-    /**
-     * @template T of \Illuminate\Database\Eloquent\Model
-     *
-     * @param  class-string<T>  $model
-     * @return T
-     */
-    protected function findOr404(string $model, int $id, string $label)
-    {
-        return $model::find($id) ?? $this->fail(404, "{$label} #{$id} not found");
-    }
-
     protected function fail(int $status, string $message): never
     {
         throw new HttpResponseException(response()->json(['message' => $message], $status));

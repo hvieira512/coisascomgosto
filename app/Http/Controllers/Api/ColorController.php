@@ -26,27 +26,25 @@ class ColorController extends Controller
         return (new ColorResource(Color::create($data)))->response()->setStatusCode(201);
     }
 
-    public function show(int $color): ColorResource
+    public function show(Color $color): ColorResource
     {
-        return new ColorResource($this->findOr404(Color::class, $color, 'Colour'));
+        return new ColorResource($color);
     }
 
-    public function update(Request $request, int $color): ColorResource
+    public function update(Request $request, Color $color): ColorResource
     {
         $data = $this->payload($request, self::RULES);
-        $row = $this->findOr404(Color::class, $color, 'Colour');
 
-        $row->update(['name' => $data['name'], 'hex' => $data['hex'] ?? null]);
+        $color->update(['name' => $data['name'], 'hex' => $data['hex'] ?? null]);
 
-        return new ColorResource($row);
+        return new ColorResource($color);
     }
 
     /** Any colour set that used it loses it from its swatches. */
-    public function destroy(int $color): ColorResource
+    public function destroy(Color $color): ColorResource
     {
-        $row = $this->findOr404(Color::class, $color, 'Colour');
-        $row->delete();
+        $color->delete();
 
-        return new ColorResource($row);
+        return new ColorResource($color);
     }
 }
