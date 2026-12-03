@@ -11,7 +11,6 @@ use App\Http\Controllers\Api\EventPhotoController;
 use App\Http\Controllers\Api\MaterialController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductImageController;
-use App\Http\Controllers\Api\ProductSizeController;
 use App\Http\Controllers\Api\ProductTypeController;
 use App\Http\Controllers\Api\ProductVariantController;
 use App\Http\Controllers\Api\SizeController;
@@ -50,8 +49,6 @@ $lookup('products', ProductController::class);
 
 Route::get('collections/{id}/color-sets', [CollectionController::class, 'colorSets']);
 Route::get('products/{id}/variants', [ProductVariantController::class, 'index']);
-Route::get('products/{id}/images', [ProductImageController::class, 'index']);
-Route::get('products/{id}/sizes', [ProductSizeController::class, 'index']);
 
 Route::middleware('auth.api')->group(function () {
     Route::put('collections/{id}/color-sets', [CollectionController::class, 'replaceColorSets']);
@@ -61,12 +58,8 @@ Route::middleware('auth.api')->group(function () {
     Route::post('products/{id}/variants', [ProductVariantController::class, 'store']);
     Route::delete('products/{id}/variants/{variant}', [ProductVariantController::class, 'destroy']);
 
-    Route::post('products/{id}/images', [ProductImageController::class, 'store']);
     Route::post('products/{id}/images/upload', [ProductImageController::class, 'upload']);
-    Route::put('products/{id}/images/{image}', [ProductImageController::class, 'update']);
     Route::delete('products/{id}/images/{image}', [ProductImageController::class, 'destroy']);
-
-    Route::put('products/{id}/sizes', [ProductSizeController::class, 'update']);
 
     Route::post('events/{id}/photos', [EventPhotoController::class, 'upload']);
     Route::put('events/{id}/photos/order', [EventPhotoController::class, 'order']);

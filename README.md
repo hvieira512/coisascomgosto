@@ -468,7 +468,7 @@ delete one row, and MySQL takes the rest with it.
   once and shared: `Preto e Branco` is the same two colours whether Filigrana or
   Bordados shows it, and both may gather it.
 - A product with **no listed sizes** is sold only in its default size. Sizes are
-  replaced wholesale via `PUT`, never appended.
+  replaced wholesale by the product's `PUT` (`size_ids`), never appended.
 
 ---
 
@@ -589,8 +589,9 @@ like any other wrong type: omit it instead.
 
 - **`color_ids` is ordered.** The first colour is the primary one — it is what
   the storefront badge tints itself with. Duplicates are collapsed.
-- **Variants, images and sizes are sub-resources**, not fields on the product
-  body: `POST /products/<id>/variants`, `/images`, and `PUT /sizes`.
+- **Variants and images are sub-resources**, not fields on the product body:
+  `POST /products/<id>/variants` and `POST /products/<id>/images/upload`. Sizes
+  are `size_ids` on the product body, left alone when not sent.
 - **Every image belongs to a colour set**, through its required `variant_id`.
   `primary_image` is the first photograph of the first colour that has one.
 - **`POST /products/<id>/images/upload`** takes `multipart/form-data` and stores

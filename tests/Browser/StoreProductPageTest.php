@@ -17,7 +17,7 @@ beforeEach(function () {
     }
 
     $this->sizes = array_values(sizes());
-    $this->putJson("/api/products/{$this->piece['id']}/sizes", ['size_ids' => [$this->sizes[0]['id'], $this->sizes[1]['id']]])->assertOk();
+    App\Models\Product::find($this->piece['id'])->sizes()->sync([$this->sizes[0]['id'], $this->sizes[1]['id']]);
 });
 
 function productPageOpen(array $piece, int $width = 1280, int $height = 900)
