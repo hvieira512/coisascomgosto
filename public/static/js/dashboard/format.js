@@ -38,6 +38,28 @@ export function onAddByName(form, { endpoints, what, success, after }) {
     });
 }
 
+/** A filter bar's values, the search trimmed. */
+export function filterValues(form) {
+    const values = Object.fromEntries(new FormData(form));
+    values.q = values.q.trim();
+    return values;
+}
+
+/** Runs `changed` on every edit of a filter bar (typing waits `wait` ms); any [data-clear-filters] empties it. */
+export function onFilter(form, changed, wait) {
+    let timer;
+    form.addEventListener("input", (event) => {
+        clearTimeout(timer);
+        timer = setTimeout(changed, event.target.type === "search" ? wait : 0);
+    });
+    form.addEventListener("submit", (event) => event.preventDefault());
+    document.addEventListener("click", (event) => {
+        if (!event.target.closest("[data-clear-filters]")) return;
+        form.reset();
+        changed();
+    });
+}
+
 /** "N peças", or a quiet pill when there are none. */
 export const piecesCell = (pieces) => pieces
     ? plural(pieces, "peça", "peças")

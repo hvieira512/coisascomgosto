@@ -1,7 +1,7 @@
 import { API, list } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
 import { escapeHtml } from "../../core/html.js";
-import { emptyState, loadFailed, onAddByName, onRowClick, plural } from "../format.js";
+import { emptyState, filterValues, loadFailed, onAddByName, onFilter, onRowClick, plural } from "../format.js";
 import { colorList, openColorForm, openDeleteColor } from "./palette.js";
 import { openDeleteSet, openSetForm, setRow } from "./sets.js";
 
@@ -9,25 +9,24 @@ let sets = [];
 let colors = [];
 let collections = [];
 
-const filters = { q: "", collection_id: "", pieces: "" };
-
 const findSet = (id) => sets.find((s) => s.id === Number(id)) ?? null;
 const findColor = (id) => colors.find((c) => c.id === Number(id)) ?? null;
 const control = (id) => document.getElementById(id);
+const filterForm = control("set-filters");
 
 // Every set is already in memory, so the filters narrow the list here.
-function matches(set) {
-    if (filters.q && !set.name.toLowerCase().includes(filters.q.toLowerCase())) return false;
-    if (filters.collection_id
-        && !(set.collections ?? []).some((c) => c.id === Number(filters.collection_id))) return false;
-    if (filters.pieces === "none" && set.pieces > 0) return false;
-    if (filters.pieces === "some" && set.pieces === 0) return false;
+function matches(set, { q, collection_id, pieces }) {
+    if (q && !set.name.toLowerCase().includes(q.toLowerCase())) return false;
+    if (collection_id && !(set.collections ?? []).some((c) => c.id === Number(collection_id))) return false;
+    if (pieces === "none" && set.pieces > 0) return false;
+    if (pieces === "some" && set.pieces === 0) return false;
     return true;
 }
 
 function renderSets() {
+    const filters = filterValues(filterForm);
     const filtered = Object.values(filters).some(Boolean);
-    const shown = filtered ? sets.filter(matches) : sets;
+    const shown = filtered ? sets.filter((set) => matches(set, filters)) : sets;
 
     control("set-rows").innerHTML = shown.length
         ? shown.map((set) => setRow(set, set.pieces)).join("")
@@ -57,28 +56,7 @@ async function loadSets() {
     renderSets();
 }
 
-let searchTimer;
-control("set-filter-q").addEventListener("input", (event) => {
-    clearTimeout(searchTimer);
-    filters.q = event.target.value.trim();
-    searchTimer = setTimeout(renderSets, 150);
-});
-
-[["set-filter-collection", "collection_id"], ["set-filter-pieces", "pieces"]].forEach(([id, key]) => {
-    control(id).addEventListener("change", (event) => {
-        filters[key] = event.target.value;
-        renderSets();
-    });
-});
-
-const clearFilters = () => {
-    Object.keys(filters).forEach((key) => { filters[key] = ""; });
-    ["set-filter-q", "set-filter-collection", "set-filter-pieces"].forEach((id) => {
-        control(id).value = "";
-    });
-    renderSets();
-};
-control("set-filter-clear").addEventListener("click", clearFilters);
+onFilter(filterForm, renderSets, 150);
 
 async function loadColors() {
     colors = await list(API.colors.list, "colors",
@@ -109,10 +87,6 @@ onRowClick(control("set-rows"), "set", {
         const set = findSet(id);
         if (set) openDeleteSet({ set, pieces: set.pieces, after: reloadBoth });
     },
-});
-
-control("set-rows").addEventListener("click", (event) => {
-    if (event.target.closest("[data-clear-filters]")) clearFilters();
 });
 
 document.getElementById("new-set").addEventListener("click", () =>
