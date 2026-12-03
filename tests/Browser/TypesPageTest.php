@@ -31,8 +31,7 @@ describe('the types ledger', function () {
         $box = makeProductType('Caixa');
         $product = makeProduct('Caixa Redonda', typeId: $box['id']);
         $variant = makeVariant($product, makeColorSet('Branco e Dourado'));
-        $this->postJson("/api/products/{$product['id']}/images", ['variant_id' => $variant['id'], 'url' => '/static/img/caixa.jpg'])
-            ->assertCreated();
+        attachPhoto($product['id'], $variant['id']);
 
         $row = "#type-rows tr[data-type-id=\"{$box['id']}\"]";
         $page = typesPageOpen(ready: $row);

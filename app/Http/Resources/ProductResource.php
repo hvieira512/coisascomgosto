@@ -12,11 +12,7 @@ class ProductResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $variants = VariantResource::collection($this->variants)->resolve($request);
-
-        // The tile a listing shows: the first photograph of the first colour that
-        // has one.
-        $primary = collect($variants)->first(fn ($variant) => $variant['images'] !== [])['images'][0] ?? null;
+        $cover = $this->resource->coverVariant()?->images->first();
 
         return [
             'id' => $this->id,
@@ -31,8 +27,9 @@ class ProductResource extends JsonResource
             'collections' => $this->resource->getRelation('collectionRefs'),
             'default_size' => $this->defaultSize ? new SizeResource($this->defaultSize) : null,
             'sizes' => SizeResource::collection($this->sizes),
-            'variants' => $variants,
-            'primary_image' => $primary,
+            'variants' => VariantResource::collection($this->variants)->resolve($request),
+            // The tile a listing shows.
+            'primary_image' => $cover ? (new ImageResource($cover))->resolve($request) : null,
             'is_new' => $this->resource->isNew(),
         ];
     }
