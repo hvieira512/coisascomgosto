@@ -46,22 +46,7 @@
                 <li>Envio por CTT ou transportadora para qualquer morada, com os portes orçamentados em cada encomenda.</li>
             </ul>
 
-            <h2 class="h3" id="returns">Devoluções</h2>
-            <p>
-                <strong>Peças personalizadas ou feitas por encomenda</strong> (nas cores, no tamanho ou com os
-                pormenores que escolheu) não podem ser devolvidas por desistência, como prevê o artigo 17.º do
-                Decreto-Lei n.º 24/2014. Se tiverem um defeito, aplica-se a garantia, mais abaixo.
-            </p>
-            <p>
-                <strong>Peças já feitas, compradas à distância</strong> (por mensagem, com envio ou entrega):
-                tem 14 dias a contar da receção para desistir da compra, sem ter de dar uma razão. Basta dizer-nos
-                por e-mail ou por mensagem. Devolva-nos a peça sem uso nos 14 dias seguintes; os portes da
-                devolução ficam a seu cargo. Devolvemos-lhe o que pagou, incluindo os portes do envio inicial, no
-                máximo 14 dias depois de recebermos a peça de volta, pelo mesmo meio de pagamento, salvo se
-                combinarmos outro.
-            </p>
-
-            <h2 class="h3" id="warranty">Garantia</h2>
+            <h2 class="h3" id="warranty">Garantia e devoluções</h2>
             <p>
                 Todas as peças têm a garantia legal de conformidade de 3 anos (Decreto-Lei n.º 84/2021). Se uma
                 peça tiver um defeito, fale connosco: pode pedir a reparação ou a substituição e, quando nenhuma
@@ -72,19 +57,6 @@
             <p>
                 Pode deixar uma reclamação no
                 <a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener">Livro de Reclamações Eletrónico</a>.
-            </p>
-
-            <h2 class="h3" id="disputes">Resolução de litígios</h2>
-            <p>
-                Se não chegarmos a acordo, pode recorrer a uma entidade de resolução alternativa de litígios de
-                consumo (Lei n.º 144/2015). A competente para Viana do Castelo é o
-                <strong>CIAB – Centro de Informação, Mediação e Arbitragem de Consumo (Tribunal Arbitral de Consumo)</strong>:
-                <a href="https://www.ciab.pt" target="_blank" rel="noopener">www.ciab.pt</a>.
-                Em litígios até 5000 €, se o consumidor escolher a arbitragem, o vendedor fica obrigado a ela.
-            </p>
-            <p>
-                Encontra mais informação no
-                <a href="https://www.consumidor.gov.pt" target="_blank" rel="noopener">Portal do Consumidor</a>.
             </p>
         </article>
     </div>

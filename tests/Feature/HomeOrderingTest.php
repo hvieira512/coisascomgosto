@@ -29,17 +29,17 @@ it('walks an order through four steps, reply time included', function () {
         ->not->toContain('3 anos');
 });
 
-it('asks eight questions, starting at the price, since the timeline already says how to order', function () {
+it('asks seven questions, starting at the price, since the timeline already says how to order', function () {
     preg_match_all('/<details class="faq-item" name="faq">\s*<summary>\s*<span>([^<]+)<\/span>/', homeOrderingPage(), $questions);
 
-    expect($questions[1])->toHaveCount(8)
+    expect($questions[1])->toHaveCount(7)
         ->and($questions[1][0])->toBe('Porque é que o preço é sob consulta?')
         ->and($questions[1])->not->toContain('Como faço uma encomenda?');
 });
 
 it('points the questions it cannot settle to the terms', function () {
-    expect(homeOrderingPage())->toContain('href="/terms#returns"')->toContain('href="/terms#warranty"');
-    $this->get('/terms')->assertSee('id="returns"', false)->assertSee('id="warranty"', false);
+    expect(homeOrderingPage())->toContain('href="/terms#warranty"')->not->toContain('#returns');
+    $this->get('/terms')->assertSee('id="warranty"', false);
 });
 
 it('offers WhatsApp to a question it does not answer', function () {
