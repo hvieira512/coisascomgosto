@@ -86,6 +86,37 @@ describe('the home page', function () {
         $page->assertNoJavaScriptErrors();
     });
 
+    // It used to download every photograph of the event to measure it before opening.
+    it('opens on the stored sizes, loading only the photograph tapped and its neighbours', function () {
+        $event = Event::create(['name' => 'XXV Romaria', 'starts_on' => '2026-08-20']);
+        $urls = collect(glob(public_path('static/img/products/seed/*.jpg')))->take(10)
+            ->map(fn ($path) => '/static/img/products/seed/'.basename($path))->values();
+        $urls->each(fn ($url, $position) => $event->photos()->create(['url' => $url, 'position' => $position, 'width' => 1000, 'height' => 1000]));
+        $page = visit('/#events')->resize(390, 844);
+
+        $page->click('.events-featured .event-photos:not([hidden]) li:nth-child(2) .event-photo');
+        waitUntil($page, "document.querySelector('.pswp__counter')?.textContent.replace(/\\s/g, '') === '2/10'");
+        $page->wait(1);
+
+        // On the page: the four thumbnails. Then the one before (the first) and the next two, already among them.
+        $loaded = $page->script("performance.getEntriesByType('resource').map((entry) => new URL(entry.name).pathname)");
+        expect(array_values(array_intersect($urls->all(), $loaded)))->toBe($urls->take(4)->all());
+        $page->assertNoJavaScriptErrors();
+    });
+
+    // A phone's Back is the way out of a full-screen photograph; it used to leave the shop.
+    it('closes on Back and stays on the page', function () {
+        $page = visit('/#events')->resize(390, 844);
+        $page->click('.events-featured .event-photos li:nth-child(1) .event-photo');
+        waitUntil($page, "document.querySelector('.pswp--open') !== null");
+
+        $page->script('history.back()');
+        waitUntil($page, "document.querySelector('.pswp') === null");
+
+        $page->assertPresent('#events')->assertNoJavaScriptErrors();
+        expect($page->script('location.pathname'))->toBe('/');
+    });
+
     it('fits a phone', function (int $width) {
         $page = visit('/#events')->resize($width, 844);
 
