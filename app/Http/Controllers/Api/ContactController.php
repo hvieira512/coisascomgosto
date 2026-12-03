@@ -27,6 +27,10 @@ class ContactController extends Controller
     {
         $rules = array_map(fn ($length) => ['sometimes', 'string', "max:{$length}"], self::FIELDS);
         $rules['seller_nif'][] = new PortugueseNif;
+        // Drawn as links on every page, so nothing but a web address.
+        foreach (['maps_url', 'facebook_url', 'instagram_url'] as $link) {
+            $rules[$link][] = 'url:http,https';
+        }
         $data = $this->payload($request, $rules);
 
         // An upsert, so the row exists even if the schema's seed was skipped.

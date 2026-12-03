@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\TypeIcons;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -19,7 +20,15 @@ class StorefrontEvent extends Model
 
     public const TERM_MAX = 120;
 
-    protected $fillable = ['kind', 'product_id', 'variant_id', 'size_id', 'facet', 'facet_label', 'term', 'results'];
+    protected $fillable = ['kind', 'product_id', 'product_name', 'variant_id', 'size_id', 'facet', 'facet_id', 'term', 'results'];
+
+    // A filter is recorded by the catalogue's query key and the item's id; the
+    // owners' words for them are read when the dashboard asks.
+    public const FACETS = [
+        'collection_id' => ['collections', 'Coleção'],
+        'type_id' => ['product_types', 'Tipo'],
+        'material_id' => ['materials', 'Material'],
+    ];
 
     // The figures the dashboard shows, in its order. Shared by the totals and the
     // daily series behind each, so a new figure is added once.
@@ -27,11 +36,46 @@ class StorefrontEvent extends Model
 
     private const FIGURES = "SUM(kind = 'visit') AS visits, SUM(kind = 'view') AS views, "
         ."SUM(kind = 'enquiry') AS enquiries, SUM(kind = 'search') AS searches, "
-        ."COUNT(DISTINCT CASE WHEN kind = 'view' THEN product_id END) AS pieces";
+        ."COUNT(DISTINCT CASE WHEN kind = 'view' THEN COALESCE(product_id, product_name) END) AS pieces";
 
     public static function tidy(string $text): string
     {
         return mb_substr(implode(' ', preg_split('/\s+/u', trim($text))), 0, self::TERM_MAX);
+    }
+
+    /**
+     * A piece is counted by its id while it exists, under its current name; a
+     * deleted one by the name it had, and marked removed. Each row carries the
+     * picture the products list shows for it (or the drawing its type lends),
+     * so the home page asks nothing more per row.
+     */
+    private static function topProducts(int $days, int $top): array
+    {
+        $rows = self::window($days)
+            ->leftJoin('products as p', 'p.id', '=', 'e.product_id')
+            ->whereIn('e.kind', ['view', 'enquiry'])
+            ->groupBy('e.product_id', 'removed_name')
+            ->selectRaw("e.product_id AS id, IF(e.product_id IS NULL, e.product_name, NULL) AS removed_name, MAX(p.name) AS name, SUM(e.kind = 'view') AS views, SUM(e.kind = 'enquiry') AS enquiries")
+            ->orderByDesc('views')->orderByDesc('enquiries')->orderByRaw('COALESCE(name, removed_name)')
+            ->limit($top)->get();
+
+        $products = Product::with(['type', 'variants.images'])
+            ->findMany($rows->pluck('id')->filter())->keyBy('id');
+
+        return $rows->map(function ($r) use ($products) {
+            $product = $products->get($r->id);
+            $image = $product?->coverVariant()?->images->first();
+
+            return [
+                'id' => $r->id,
+                'name' => $r->name ?? $r->removed_name,
+                'removed' => $r->id === null,
+                'views' => (int) $r->views,
+                'enquiries' => (int) $r->enquiries,
+                'primary_image' => $image ? ['url' => $image->url] : null,
+                'type' => $product ? ['icon' => TypeIcons::for($product->type->icon, $product->type->name)] : null,
+            ];
+        })->all();
     }
 
     /**
@@ -53,15 +97,7 @@ class StorefrontEvent extends Model
             'totals' => self::totals($days, 0),
             'daily' => self::daily($days),
             'previous' => self::totals($days, $days),
-            'top_products' => self::window($days)
-                ->join('products as p', 'p.id', '=', 'e.product_id')
-                ->whereIn('e.kind', ['view', 'enquiry'])
-                ->groupBy('p.id', 'p.name')
-                ->selectRaw("p.id, p.name, SUM(e.kind = 'view') AS views, SUM(e.kind = 'enquiry') AS enquiries")
-                ->orderByDesc('views')->orderByDesc('enquiries')->orderBy('p.name')
-                ->limit($top)->get()
-                ->map(fn ($r) => ['id' => $r->id, 'name' => $r->name, 'views' => (int) $r->views, 'enquiries' => (int) $r->enquiries])
-                ->all(),
+            'top_products' => self::topProducts($days, $top),
             // Which colourways get asked about: the answer to "what next".
             'top_color_sets' => self::window($days)
                 ->join('product_variants as v', 'v.id', '=', 'e.variant_id')
@@ -73,13 +109,18 @@ class StorefrontEvent extends Model
                 ->limit($top)->get()
                 ->map(fn ($r) => ['id' => $r->id, 'name' => $r->name, 'enquiries' => (int) $r->enquiries])
                 ->all(),
+            // Named as the item is called now; one deleted since is left out.
             'top_filters' => self::window($days)
-                ->where('kind', 'filter')->whereNotNull('facet_label')
-                ->groupBy('facet', 'facet_label')
-                ->selectRaw('facet, facet_label AS label, COUNT(*) AS count')
-                ->orderByDesc('count')->orderBy('facet')->orderBy('facet_label')
+                ->leftJoin('collections as c', fn ($join) => $join->on('c.id', '=', 'e.facet_id')->where('e.facet', 'collection_id'))
+                ->leftJoin('product_types as t', fn ($join) => $join->on('t.id', '=', 'e.facet_id')->where('e.facet', 'type_id'))
+                ->leftJoin('materials as m', fn ($join) => $join->on('m.id', '=', 'e.facet_id')->where('e.facet', 'material_id'))
+                ->where('e.kind', 'filter')
+                ->groupBy('e.facet', 'e.facet_id', 'label')
+                ->havingNotNull('label')
+                ->selectRaw('e.facet, COALESCE(c.name, t.name, m.name) AS label, COUNT(*) AS count')
+                ->orderByDesc('count')->orderBy('e.facet')->orderBy('label')
                 ->limit($top)->get()
-                ->map(fn ($r) => ['facet' => $r->facet, 'label' => $r->label, 'count' => (int) $r->count])
+                ->map(fn ($r) => ['facet' => self::FACETS[$r->facet][1], 'label' => $r->label, 'count' => (int) $r->count])
                 ->all(),
         ];
     }
@@ -99,6 +140,35 @@ class StorefrontEvent extends Model
         return $honest
             ? DB::table('products')->whereRaw('created_at >= NOW() - INTERVAL ? DAY', [$days])->count()
             : null;
+    }
+
+    /**
+     * The week's enquiries for the dashboard's greeting: how many, and the piece
+     * (and colour, when one was chosen) asked about most. A deleted piece is
+     * named as it was.
+     *
+     * @return array{count: int, piece: ?string, colour: ?string}
+     */
+    public static function weekEnquiries(): array
+    {
+        $enquiries = fn () => self::window(7)->where('e.kind', 'enquiry')
+            ->leftJoin('products as p', 'p.id', '=', 'e.product_id')
+            ->whereRaw('COALESCE(p.name, e.product_name) IS NOT NULL');
+        // The piece first, by all its asking; then, of that piece, the colour asked most.
+        $piece = $enquiries()->groupBy('piece')
+            ->selectRaw('COALESCE(p.name, e.product_name) AS piece, COUNT(*) AS asked')
+            ->orderByDesc('asked')->orderBy('piece')
+            ->first()?->piece;
+        $colour = $piece === null ? null : $enquiries()
+            ->join('product_variants as v', 'v.id', '=', 'e.variant_id')
+            ->join('color_sets as cs', 'cs.id', '=', 'v.color_set_id')
+            ->whereRaw('COALESCE(p.name, e.product_name) = ?', [$piece])
+            ->groupBy('cs.name')
+            ->selectRaw('cs.name AS colour, COUNT(*) AS asked')
+            ->orderByDesc('asked')->orderBy('colour')
+            ->first()?->colour;
+
+        return ['count' => self::window(7)->where('e.kind', 'enquiry')->count(), 'piece' => $piece, 'colour' => $colour];
     }
 
     /**

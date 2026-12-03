@@ -15,17 +15,21 @@ function cardColourways(product) {
     return `<span class="product-card-sets">${ColorSet.badge(sets[0])}${moreColours(sets.length - 1)}</span>`;
 }
 
-export function productCard(product) {
+// A piece the shop took in during the last 30 days (Product::NEW_DAYS).
+const NEW_BADGE = `<span class="badge-new">Novo</span>`;
+
+// The first row is the page's largest paint; only the cards below it wait to be scrolled to.
+export function productCard(product, index) {
     const image = product.primary_image;
+    const loading = index < 2 ? 'fetchpriority="high"' : 'loading="lazy"';
     const media = image
-        ? `<img src="${escapeHtml(image.url)}"
-                alt="${escapeHtml(image.alt || product.name)}" width="720" height="720" loading="lazy">`
+        ? `<img class="fade-in" src="${escapeHtml(image.url)}" alt="" width="720" height="720" ${loading}>`
         : ProductPlaceholder.house(product);
 
     return `
       <div class="col">
         <a class="photo-card product-card h-100" href="/products/${product.id}">
-          <span class="photo-card-media">${media}</span>
+          <span class="photo-card-media">${media}${product.is_new ? NEW_BADGE : ""}</span>
           <span class="photo-card-name product-card-line">${escapeHtml(product.name)}</span>
           ${product.type?.name ? `<span class="photo-card-sub product-card-type">${escapeHtml(product.type.name)}</span>` : ""}
           ${cardColourways(product)}
@@ -43,7 +47,7 @@ function rowColourways(product) {
 export function productRow(product) {
     const image = product.primary_image;
     const thumb = image
-        ? `<img class="list-row-thumb" src="${escapeHtml(image.url)}" alt="" width="96" height="96" loading="lazy">`
+        ? `<img class="list-row-thumb fade-in" src="${escapeHtml(image.url)}" alt="" width="96" height="96" loading="lazy">`
         : `<span class="list-row-thumb" aria-hidden="true">${ProductPlaceholder.house(product)}</span>`;
     // A phone's line says what it is and of what; the sizes join from lg.
     const facts = [product.type?.name, product.materials.map((material) => material.name).join(", ")]
@@ -56,7 +60,7 @@ export function productRow(product) {
       <a class="list-row product-row" href="/products/${product.id}">
         ${thumb}
         <span class="list-row-body">
-          <span class="list-row-title product-card-line">${escapeHtml(product.name)}</span>
+          <span class="list-row-title product-card-line">${escapeHtml(product.name)}${product.is_new ? NEW_BADGE : ""}</span>
           ${sub ? `<span class="list-row-sub">${sub}</span>` : ""}
           ${rowColourways(product)}
         </span>
@@ -64,17 +68,8 @@ export function productRow(product) {
       </a>`;
 }
 
-// The skeletons wear the real cards' classes, so they take the same room.
-export const cardSkeleton = `
-      <div class="col" aria-hidden="true">
-        <div class="photo-card product-card product-skeleton placeholder-glow h-100">
-          <span class="photo-card-media placeholder"></span>
-          <span class="photo-card-name"><span class="placeholder col-8"></span></span>
-          <span class="photo-card-sub product-card-type"><span class="placeholder col-4"></span></span>
-          <span class="product-card-sets"><span class="placeholder skeleton-pill"></span></span>
-        </div>
-      </div>`;
-
+// The skeletons wear the real cards' classes, so they take the same room. The
+// grid's is served in store/products.blade.php.
 export const rowSkeleton = `
       <div class="list-row product-row product-skeleton placeholder-glow" aria-hidden="true">
         <span class="list-row-thumb placeholder"></span>

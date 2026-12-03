@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Support\Format;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -28,9 +29,20 @@ class Event extends Model
      */
     public static function series(): Collection
     {
-        return static::query()->orderByDesc('starts_on')->orderByDesc('id')->get()
+        return static::query()->with('photos')->orderByDesc('starts_on')->orderByDesc('id')->get()
             ->groupBy(fn (self $event) => $event->seriesName())
             ->values();
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(EventPhoto::class)->orderBy('position')->orderBy('id');
+    }
+
+    /** What a photograph of it shows: "Feira de Artesanato, 2025". */
+    public function photoAlt(): string
+    {
+        return "{$this->seriesName()}, {$this->starts_on->year}";
     }
 
     /** "XXIV Exposição/Feira…" and "XXIII Exposição/Feira…" are two years of one event. */

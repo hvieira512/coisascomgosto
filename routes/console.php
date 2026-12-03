@@ -4,13 +4,14 @@ use App\Models\User;
 use App\Support\Uploads;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 /*
  * The only thing in the project that deletes a photograph. Removing one in the
  * dashboard marks its row; deleting a piece or a colour removes rows and leaves
  * the files, because the owners' only copy of a photograph may be the one they
- * uploaded. It also prunes the event log, which otherwise grows forever. Run it
- * by hand, or from cron; nothing calls it automatically.
+ * uploaded. A file goes once it has been unused for --days. Run it by hand,
+ * or from cron; nothing calls it automatically.
  */
 Artisan::command('app:sweep {--days=30 : How long a file must have been unreferenced} {--dry-run : List what would go, delete nothing}', function () {
     $days = (int) $this->option('days');
@@ -19,28 +20,53 @@ Artisan::command('app:sweep {--days=30 : How long a file must have been unrefere
     // On PHP's clock, which is the one that marked the row; MySQL's can run
     // seconds apart. Inclusive: DATETIME keeps whole seconds, so --days=0 must
     // still reach a row marked in the current second.
-    $purged = $dryRun ? 0 : DB::table('product_images')
-        ->whereNotNull('deleted_at')
-        ->where('deleted_at', '<=', now()->subDays($days))
-        ->delete();
-
-    // A year of events plus the window before it, which the dashboard compares against.
-    $pruned = $dryRun ? 0 : DB::table('storefront_events')->whereRaw('created_at < NOW() - INTERVAL 400 DAY')->delete();
+    $purged = 0;
+    foreach (['product_images', 'event_photos'] as $table) {
+        $purged += $dryRun ? 0 : DB::table($table)
+            ->whereNotNull('deleted_at')
+            ->where('deleted_at', '<=', now()->subDays($days))
+            ->delete();
+    }
 
     // Removed photographs included: they are restorable, so still in use.
     $referenced = DB::table('product_images')->pluck('url')
+        ->merge(DB::table('event_photos')->pluck('url'))
         ->merge(DB::table('collections')->whereNotNull('image_url')->pluck('image_url'))
         ->all();
 
-    $removed = Uploads::sweep($referenced, $days, $dryRun);
+    // A cascade drops photograph rows without marking them, and a file's mtime
+    // is its upload date, so the grace counts from the first sweep that finds a
+    // file unused. A file used again loses its mark.
+    $unused = Uploads::sweep($referenced, 0, dryRun: true);
+    if (! $dryRun) {
+        DB::table('unreferenced_files')->whereNotIn('url', $unused)->delete();
+        DB::table('unreferenced_files')->insertOrIgnore(array_map(fn ($url) => ['url' => $url, 'since' => now()], $unused));
+    }
+    $expired = DB::table('unreferenced_files')->where('since', '<=', now()->subDays($days))->pluck('url')->all();
+
+    $removed = Uploads::sweep([...$referenced, ...array_diff($unused, $expired)], $days, $dryRun);
+    if (! $dryRun) {
+        DB::table('unreferenced_files')->whereIn('url', $removed)->delete();
+    }
 
     foreach ($removed as $url) {
         $this->line(($dryRun ? 'would remove ' : 'removed ').$url);
     }
     $this->info($dryRun
         ? count($removed).' file(s) would go; nothing was changed.'
-        : "Rows purged: {$purged}. Events pruned: {$pruned}. Files removed: ".count($removed).'.');
-})->purpose('Delete uploaded files no row points at any more, and storefront events older than 400 days');
+        : "Rows purged: {$purged}. Files removed: ".count($removed).'.');
+})->purpose('Delete uploaded files no row has pointed at for --days');
+
+/*
+ * The event log otherwise grows forever. Apart from app:sweep so it can run
+ * from cron without deciding anything about photographs.
+ */
+Artisan::command('app:prune-events', function () {
+    // A year of events plus the window before it, which the dashboard compares against.
+    $pruned = DB::table('storefront_events')->whereRaw('created_at < NOW() - INTERVAL 400 DAY')->delete();
+
+    $this->info("Events pruned: {$pruned}.");
+})->purpose('Delete storefront events older than 400 days');
 
 /*
  * The only way an account is made: every account can rewrite the whole
@@ -52,26 +78,19 @@ Artisan::command('app:create-user {username}', function (string $username) {
     $password = (string) $this->secret('Password');
     $repeat = (string) $this->secret('Repeat the password');
 
-    // The account can rewrite the whole catalogue, and the login lockout is
-    // the only other thing standing between it and a guess.
-    if (mb_strlen($password) < 12) {
-        $this->fail('The password is shorter than 12 characters.');
-    }
-    if ($password !== $repeat) {
-        $this->fail('The passwords do not match.');
-    }
-    if (mb_strlen($username) > 80) {
-        $this->fail('The username is longer than 80 characters.');
-    }
-    // Deliberately loose: it rejects typos, not exotic-but-valid addresses.
-    if (mb_strlen($email) > 190 || ! preg_match('/^([A-Za-z0-9]+[._-])*[A-Za-z0-9]+@[A-Za-z0-9-]+(\.[A-Za-z]{2,})+$/', $email)) {
-        $this->fail("The e-mail {$email} is not valid.");
-    }
-    if (User::where('username', $username)->exists()) {
-        $this->fail("The username {$username} is already taken.");
-    }
-    if (User::where('email', $email)->exists()) {
-        $this->fail("The e-mail {$email} is already taken.");
+    // The password is long because the account can rewrite the whole
+    // catalogue, and the login lockout is the only other thing standing
+    // between it and a guess.
+    $validator = Validator::make(
+        ['username' => $username, 'email' => $email, 'password' => $password, 'password_confirmation' => $repeat],
+        [
+            'username' => ['required', 'max:80', 'unique:users'],
+            'email' => ['required', 'email:filter', 'max:190', 'unique:users'],
+            'password' => ['required', 'min:12', 'confirmed'],
+        ],
+    );
+    if ($validator->fails()) {
+        $this->fail($validator->errors()->first());
     }
 
     User::create(['username' => $username, 'email' => $email, 'password' => $password]);

@@ -17,11 +17,21 @@ abstract class Controller
     /**
      * The JSON body, checked against $rules. A field that is absent is fine
      * unless the rule says `present`; a field that is present must be the right
-     * type, null included — the old API's schema refused an explicit null too.
+     * type, null included.
      */
     protected function payload(Request $request, array $rules, array $messages = []): array
     {
-        return Validator::make($request->json()->all(), $rules, $messages)->validate();
+        $data = $request->json()->all();
+
+        // Laravel runs only `present`-like rules on a blank string, so a list
+        // sent as "" would get past `list`. As null it does not.
+        foreach ($rules as $key => $keyRules) {
+            if (in_array('list', $keyRules, true) && is_string($data[$key] ?? null) && trim($data[$key]) === '') {
+                $data[$key] = null;
+            }
+        }
+
+        return Validator::make($data, $rules, $messages)->validate();
     }
 
     /** [page, limit, offset] from the query string, 400 on nonsense. */
@@ -46,8 +56,10 @@ abstract class Controller
     {
         [$page, $limit, $offset] = $this->paging($request);
 
-        $term = trim((string) $request->query('q'));
+        $term = trim((string) $request->query->get('q'));
         if ($term !== '') {
+            // Searched for as typed: % and _ are LIKE's wildcards.
+            $term = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
             $query->where(function ($q) use ($term, $searchColumns) {
                 foreach ($searchColumns as $column) {
                     $q->orWhere($column, 'like', "%{$term}%");
@@ -78,29 +90,6 @@ abstract class Controller
         return $model::find($id) ?? $this->fail(404, "{$label} #{$id} not found");
     }
 
-    /** 409 when the name is taken; $except lets a rename keep its own name. */
-    protected function rejectTakenName(string $model, string $label, string $name, ?int $except = null, ?string $message = null): void
-    {
-        $taken = $model::where('name', $name)->when($except, fn ($q) => $q->where('id', '<>', $except))->exists();
-
-        if ($taken) {
-            $lower = strtolower($label);
-            $this->fail(409, $message ?? ($except
-                ? "{$label} name '{$name}' is already used by another {$lower}."
-                : "The {$lower} '{$name}' already exists."));
-        }
-    }
-
-    /** 404 naming every id in $ids that $model has no row for, in one message. */
-    protected function rejectUnknownIds(string $model, array $ids, string $label): void
-    {
-        $missing = array_values(array_diff($ids, $model::whereIn('id', $ids)->pluck('id')->all()));
-        if ($missing) {
-            sort($missing);
-            $this->fail(404, "Unknown {$label} IDs: [".implode(', ', $missing).']');
-        }
-    }
-
     protected function fail(int $status, string $message): never
     {
         throw new HttpResponseException(response()->json(['message' => $message], $status));
@@ -119,7 +108,7 @@ abstract class Controller
 
     private function positiveInt(Request $request, string $key, int $default): int
     {
-        $raw = $request->query($key, $default);
+        $raw = $request->query->get($key, $default);
         $value = filter_var($raw, FILTER_VALIDATE_INT, ['flags' => FILTER_NULL_ON_FAILURE]);
 
         if ($value === null) {

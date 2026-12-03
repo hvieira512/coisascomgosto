@@ -20,8 +20,9 @@ services:
       # The analytics count days on MySQL's clock, so it keeps the shop's.
       TZ: Europe/Lisbon
     ports:
-      # Exposed so DataGrip can connect to the same database the app uses.
-      - "${MYSQL_PORT:-3306}:3306"
+      # Exposed so DataGrip can connect to the same database the app uses, on
+      # this machine only: not to whoever shares the Wi-Fi.
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       # Runs only when the data directory is first created. Grants the app user

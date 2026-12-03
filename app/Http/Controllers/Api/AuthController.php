@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EndRevokedSession;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Support\Jwt;
@@ -71,6 +72,7 @@ class AuthController extends Controller
         RateLimiter::clear($key);
         Auth::login($user);
         $request->session()->regenerate();
+        $request->session()->put(EndRevokedSession::KEY, $user->token_version);
 
         return response()->json([
             'access_token' => Jwt::issue($user, 'access'),
@@ -102,13 +104,7 @@ class AuthController extends Controller
     /** The account the caller is signed in as. */
     public function me(Request $request): UserResource
     {
-        $user = User::find($request->attributes->get('user_id'));
-        if (! $user) {
-            Auth::logout();
-            $this->fail(401, 'This account no longer exists.');
-        }
-
-        return new UserResource($user);
+        return new UserResource($request->user());
     }
 
     /**
@@ -124,6 +120,7 @@ class AuthController extends Controller
         $wasSignedIn = $user !== null;
         Auth::logout();
         $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return response()->json(['message' => $wasSignedIn ? 'Successfully logged out' : 'No user logged in']);
     }

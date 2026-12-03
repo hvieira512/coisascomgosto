@@ -29,6 +29,6 @@ it('refuses a NIF with a wrong check digit before saving, and saves a right one'
 
     $page->fill('#cf-seller_nif', '123 456 789');
     $page->click('#contact-save');
-    $page->assertSee('Contactos actualizados.');
+    $page->assertSee('Pronto, ficou guardado.');
     expect(Contact::shop()->only('seller_name', 'seller_nif'))->toBe(['seller_name' => 'Fernando Teste', 'seller_nif' => '123456789']);
 });

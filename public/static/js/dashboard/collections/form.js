@@ -3,8 +3,8 @@ import { ColorSet } from "../../core/color-set.js";
 import { Notify } from "../../core/notify.js";
 import { PhotoPicker } from "../../core/photo-picker.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { formDialog, modal } from "../../core/modal.js";
-import { nameTaken } from "../errors.js";
+import { formDialog, missing, modal } from "../../core/modal.js";
+import { nameTaken } from "../format.js";
 import { picked, wirePicks } from "../picks.js";
 
 function markup(collection) {
@@ -14,7 +14,7 @@ function markup(collection) {
         <div class="col-md">
           <div class="mb-3">
             <label class="form-label fs-7" for="cof-name">Nome</label>
-            <input class="form-control" id="cof-name" name="name" required
+            <input class="form-control" id="cof-name" name="name" required maxlength="180"
                    value="${escapeHtml(collection?.name ?? "")}" placeholder="Filigrana">
           </div>
 
@@ -86,7 +86,7 @@ function wireCover(modalId, collection, after) {
         onRemoveStored: async () => {
             await request(API.collections.cover(collection.id), {
                 method: "DELETE",
-                fallback: "Não foi possível remover a capa.",
+                fallback: "Não conseguimos remover a capa. Tente outra vez daqui a pouco.",
             });
             Notify.success("Capa removida.");
             await after();
@@ -112,7 +112,7 @@ export function openCollectionForm({ modalId, collection = null, colorSets, afte
                     .map(([field, raw]) => [field, raw.trim()]).filter(([, value]) => value)
             );
 
-            if (!payload.name) throw new Error("O nome é obrigatório.");
+            if (!payload.name) throw missing("name", "Falta o nome da coleção.");
             if (collection?.image_url) payload.image_url = collection.image_url;
 
             let saved;
@@ -121,16 +121,16 @@ export function openCollectionForm({ modalId, collection = null, colorSets, afte
                     collection ? API.collections.update(collection.id)
                                : API.collections.create,
                     { method: collection ? "PUT" : "POST", body: payload,
-                      fallback: "Não foi possível guardar." }
+                      fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco." }
                 );
             } catch (error) {
-                throw new Error(nameTaken(error, "uma coleção"));
+                throw nameTaken(error, "uma coleção");
             }
 
             await request(API.collections.colorSets(saved.id), {
                 method: "PUT",
                 body: { color_set_ids: chosenSets() },
-                fallback: "Não foi possível guardar os conjuntos de cores.",
+                fallback: "Os conjuntos de cores não ficaram guardados. Tente outra vez daqui a pouco.",
             });
 
             const [file] = cover.files();
@@ -140,13 +140,13 @@ export function openCollectionForm({ modalId, collection = null, colorSets, afte
                 await request(API.collections.cover(saved.id), {
                     method: "POST",
                     body: form_,
-                    fallback: "Não foi possível guardar a capa.",
+                    fallback: "A capa não ficou guardada. Tente outra vez daqui a pouco.",
                 });
             }
 
             return saved;
         },
-        success: collection ? "Coleção actualizada." : "Coleção criada.",
+        success: collection ? "Pronto, ficou guardado. A loja já mostra a versão nova." : "Coleção criada.",
         after,
     });
 }

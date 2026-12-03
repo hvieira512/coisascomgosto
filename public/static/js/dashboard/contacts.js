@@ -93,7 +93,7 @@ function fill(contact) {
 async function load() {
     try {
         saved = await request(API.contacts.get,
-                             { fallback: "Erro ao carregar os contactos." });
+                             { fallback: "Não conseguimos abrir os contactos. Veja se a internet está ligada e recarregue a página." });
     } catch (error) {
         Notify.error(error.message);
         return;
@@ -114,10 +114,10 @@ function save(event) {
         saved = await request(API.contacts.update, {
             method: "PUT",
             body: payload,
-            fallback: "Não foi possível guardar.",
+            fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco.",
         });
         fill(saved);
-        Notify.success("Contactos actualizados.");
+        Notify.success("Pronto, ficou guardado. A loja já mostra a versão nova.");
     });
 }
 

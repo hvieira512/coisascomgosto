@@ -28,6 +28,29 @@
     min-width: 0;
 }
 
+/* Moving between dashboard pages: the rail and the tab bar stay put and only
+   the work area crossfades. Only dashboard pages opt in, so leaving for the
+   shop navigates as usual; browsers without cross-document transitions do too. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+.dash-rail {
+    view-transition-name: dash-rail;
+}
+
+.dash-tabbar {
+    view-transition-name: dash-tabbar;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+    animation-duration: var(--t-base);
+}
+
 .dash-work {
     padding: 1.25rem 1.25rem calc(var(--dash-tabbar-height) + 2rem + env(safe-area-inset-bottom));
 }
@@ -201,6 +224,12 @@
     margin: .5rem 0 0;
     color: var(--ccg-ink-muted);
     font-size: .875rem;
+}
+
+/* A count the script fills may carry a pill ("3 sem capa"); its height is held
+   from the first paint so the page under it does not jump when it comes. */
+.dash-head-line[aria-live] {
+    min-height: 1.75rem;
 }
 
 .dash-head-action {
@@ -528,7 +557,7 @@
 
 .dash-rows.is-loading {
     opacity: .5;
-    transition: opacity .15s ease;
+    transition: opacity var(--t-base) var(--e-out);
 }
 
 .dash-pager {
@@ -855,7 +884,7 @@
 }
 
 [data-step] {
-    animation: step-in .22s cubic-bezier(.2, .8, .2, 1);
+    animation: step-in var(--t-base) var(--e-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1016,6 +1045,39 @@
     z-index: 1;
 }
 
+.photo-tile {
+    position: relative;
+}
+
+/* A 44px target around a disc the size of the remove one, in the opposite corner. */
+.photo-slot-move {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    z-index: 2;
+}
+
+.photo-slot-move .disc {
+    width: 28px;
+    height: 28px;
+    background: var(--ccg-surface);
+    color: var(--ccg-ink);
+}
+
+.photo-slot-move:hover .disc,
+.photo-slot-move:focus-visible .disc {
+    background: var(--ccg-primary);
+    color: #FFFFFF;
+}
+
 .photo-tray.is-busy {
     opacity: .6;
     pointer-events: none;
@@ -1089,6 +1151,21 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+}
+
+/* The same strip with nothing to ask of anyone: good news, or all in order. */
+.dash-todo.is-calm {
+    background: var(--ccg-surface);
+    color: var(--ccg-ink-muted);
+}
+
+.dash-todo.is-calm .disc {
+    background: var(--ccg-calm);
+    color: var(--ccg-heading);
+}
+
+.dash-todo.is-calm h2 {
+    color: var(--ccg-heading);
 }
 
 .dash-stat {

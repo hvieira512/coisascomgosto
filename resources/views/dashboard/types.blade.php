@@ -12,7 +12,7 @@
             <span></span><span>Tipo</span><span>Sem fotografia</span><span>Peças</span><span></span>
         </div>
         <ul class="dash-rows" id="type-rows" style="--dash-cols: var(--type-cols)">
-            @include('dashboard.components.rows-skeleton', ['rows' => 5])
+            @include('dashboard.components.rows-skeleton')
         </ul>
         <p class="dash-note"><x-icon name="info"/>A fotografia vem de uma peça do tipo, a mesma que a
             loja mostra. O desenho fica no lugar dela enquanto a peça não tiver fotografia.</p>
@@ -30,7 +30,7 @@
             <form id="material-form">
                 <label class="form-label" for="material-name">Novo material</label>
                 <div class="d-flex gap-2">
-                    <input class="form-control" id="material-name" required placeholder="Cortiça">
+                    <input class="form-control" id="material-name" required maxlength="180" placeholder="Cortiça">
                     <button class="btn btn-secondary" type="submit">Adicionar</button>
                 </div>
             </form>
@@ -43,6 +43,7 @@
 @include('dashboard.components.modal', ['id' => 'newTypeModal', 'title' => 'Novo tipo', 'size' => ''])
 @include('dashboard.components.modal', ['id' => 'editTypeModal', 'title' => 'Editar tipo', 'size' => ''])
 @include('dashboard.components.modal', ['id' => 'deleteTypeModal', 'title' => 'Apagar este tipo?', 'size' => ''])
+@include('dashboard.components.modal', ['id' => 'editMaterialModal', 'title' => 'Mudar o nome do material', 'size' => ''])
 @include('dashboard.components.modal', ['id' => 'deleteMaterialModal', 'title' => 'Apagar este material?', 'size' => ''])
 @endsection
 

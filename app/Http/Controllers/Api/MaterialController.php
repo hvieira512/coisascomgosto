@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 /** What a piece is made of. A lookup the owners maintain themselves. */
 class MaterialController extends Controller
 {
-    private const RULES = ['name' => ['present', 'string', 'max:100']];
+    private const RULES = ['name' => ['required', 'string', 'max:100']];
 
     /** List materials, searched by name with ?q=. */
     public function index(Request $request): array
@@ -22,7 +22,6 @@ class MaterialController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $this->payload($request, self::RULES);
-        $this->rejectTakenName(Material::class, 'Material', $data['name']);
 
         return (new MaterialResource(Material::create($data)))->response()->setStatusCode(201);
     }
@@ -36,7 +35,6 @@ class MaterialController extends Controller
     {
         $data = $this->payload($request, self::RULES);
         $row = $this->findOr404(Material::class, $material, 'Material');
-        $this->rejectTakenName(Material::class, 'Material', $data['name'], $row->id);
 
         $row->update($data);
 

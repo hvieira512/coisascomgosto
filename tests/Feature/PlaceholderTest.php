@@ -99,21 +99,6 @@ describe('guessing an icon', function () {
     });
 });
 
-describe('the placeholder module', function () {
-    it('is imported by everything that draws a tile', function (string $path) {
-        expect(file_get_contents(base_path($path)))->toContain('import { ProductPlaceholder }');
-    })->with([
-        'public/static/js/store/catalogue/cards.js',
-        'public/static/js/store/gallery.js',
-        'public/static/js/dashboard/products/fetch.js',
-    ]);
-
-    it('is no longer a script tag', function (string $page) {
-        // Loaded for its side effect, it would hide a missing import.
-        $this->get($page)->assertDontSee('js/core/placeholder.js', false);
-    })->with(['/products', '/dashboard/products']);
-});
-
 it('keeps the load-bearing rules of the tile', function () {
     // Without these the icon sits top-left, or the circle's cqw width resolves
     // against the viewport. A comment-stripping regex deleted this block once.

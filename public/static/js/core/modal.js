@@ -73,13 +73,20 @@ export function formDialog({ id, body, submitLabel, onSubmit, success, after, af
     open(id);
     afterRender?.(modal(id));
 
-    modal(id).querySelector("[data-dialog-submit]").onclick = (event) =>
-        submitting(event.currentTarget, async () => {
+    const submit = modal(id).querySelector("[data-dialog-submit]");
+    submit.onclick = () =>
+        submitting(submit, async () => {
             const result = await onSubmit(modal(id));
+            await done(submit);
             await close(id);
             if (success) Notify.success(success);
             await after?.(result);
         });
+    // Enter in a one-field form would otherwise submit it natively and reload the page.
+    bodyOf(id).querySelector("form")?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        submit.click();
+    });
 }
 
 /** A record and what it holds, as the card a delete dialog shows. Callers escape. */
@@ -105,9 +112,11 @@ export function confirmDialog({ id, title, body, confirmLabel = "Apagar", onConf
         <button class="btn btn-danger" data-dialog-confirm>${confirmLabel}</button>`;
     open(id, { focus: "[data-dialog-cancel]" });
 
-    modal(id).querySelector("[data-dialog-confirm]").onclick = (event) =>
-        submitting(event.currentTarget, async () => {
+    const confirmButton = modal(id).querySelector("[data-dialog-confirm]");
+    confirmButton.onclick = () =>
+        submitting(confirmButton, async () => {
             await onConfirm();
+            await done(confirmButton);
             await close(id);
             if (success) Notify.success(success);
             await after?.();
@@ -128,13 +137,100 @@ export function blockedDialog({ id, title, body, actionLabel, actionHref }) {
     open(id, { focus: ".modal-footer [data-bs-dismiss]" });
 }
 
+/** A refusal about one field, said under that field rather than in a toast. */
+export const missing = (field, message) => Object.assign(new Error(message), { field });
+
+/** Clears the scope's field messages, then says `error`'s under its field. False when it names none there. */
+export function fieldError(scope, error) {
+    // A field's own hint stays in its description; only the message's id comes and goes.
+    const describe = (field, id, on) => {
+        const ids = (field.getAttribute("aria-describedby") ?? "").split(/\s+/).filter((each) => each && each !== id);
+        if (on) ids.push(id);
+        if (ids.length) field.setAttribute("aria-describedby", ids.join(" "));
+        else field.removeAttribute("aria-describedby");
+    };
+
+    scope.querySelectorAll("[aria-invalid]").forEach((field) => field.removeAttribute("aria-invalid"));
+    scope.querySelectorAll(".field-error[data-made]").forEach((message) => {
+        scope.querySelectorAll(`[aria-describedby~="${message.id}"]`).forEach((field) => describe(field, message.id, false));
+        message.remove();
+    });
+    const field = error?.field && scope.querySelector(`[name="${error.field}"]`);
+    if (!field) return false;
+
+    const message = document.createElement("p");
+    message.className = "field-error";
+    message.dataset.made = "";
+    message.id = `${field.id || error.field}-error`;
+    message.textContent = error.message;
+    // After the field's wrapper when it has one (a field with a button inside it).
+    (field.parentElement.matches(".position-relative, .field-icon") ? field.parentElement : field).after(message);
+    field.setAttribute("aria-invalid", "true");
+    describe(field, message.id, true);
+    field.focus();
+    return true;
+}
+
+// What a button says while it works and once it has, by its first word.
+const WORDS = {
+    Guardar: ["A guardar…", "Guardado"],
+    Criar: ["A criar…", "Criado"],
+    Apagar: ["A apagar…", "Apagado"],
+    Juntar: ["A juntar…", "Juntado"],
+    Adicionar: ["A adicionar…", "Adicionado"],
+    Tirar: ["A tirar…", "Tirado"],
+    Remover: ["A remover…", "Removido"],
+    Entrar: ["A entrar…", null],
+};
+const wordsFor = (button) => WORDS[(button.dataset.label ?? button.textContent).trim().split(/\s/)[0]] ?? WORDS.Guardar;
+const DONE_FOR = 1500;
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The button's "Guardado ✓", held a moment so it is seen before the dialog closes. */
+export async function done(button) {
+    const [, word] = wordsFor(button);
+    if (!word || !button.isConnected) return;
+    button.removeAttribute("aria-busy");
+    button.classList.add("is-done");
+    button.innerHTML = `${icon("check")}<span>${word}</span>`;
+    await pause(700);
+}
+
 export async function submitting(button, work) {
+    // The busy style stops only the mouse; Enter and Space still reach the button.
+    if (button.getAttribute("aria-busy") === "true" || button.classList.contains("is-done")) return;
+    const original = button.innerHTML;
+    button.dataset.label = button.textContent.trim();
+    const [busyWord] = wordsFor(button);
+    // Same width throughout, so nothing beside it moves.
+    button.style.minWidth = `${button.offsetWidth}px`;
     button.setAttribute("aria-busy", "true");
+    button.innerHTML = `<span>${busyWord}</span>`;
+    const scope = button.closest(".modal, form") ?? document;
+    fieldError(scope, null);
+
+    const restore = () => {
+        button.removeAttribute("aria-busy");
+        button.classList.remove("is-done");
+        button.innerHTML = original;
+        button.style.minWidth = "";
+        delete button.dataset.label;
+    };
+
     try {
         await work();
     } catch (error) {
+        restore();
+        if (fieldError(scope, error)) return;
+        // The server names the fields it refused; marking them says what to change.
+        for (const name of Object.keys(error.errors ?? {})) {
+            scope.querySelector(`[name="${name}"]`)?.setAttribute("aria-invalid", "true");
+        }
         Notify.error(error.message);
-    } finally {
-        button.removeAttribute("aria-busy");
+        return;
     }
+
+    if (!button.classList.contains("is-done")) await done(button);
+    await pause(DONE_FOR - 700);
+    restore();
 }

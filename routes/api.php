@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ColorController;
 use App\Http\Controllers\Api\ColorSetController;
 use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\EventController;
+use App\Http\Controllers\Api\EventPhotoController;
 use App\Http\Controllers\Api\MaterialController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductImageController;
@@ -18,10 +19,12 @@ use App\Http\Controllers\Api\StorefrontEventController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
-// Catalogue reads are public. Every write, plus /users and /contacts, needs a
-// bearer token or the dashboard's session — see AuthenticateApi.
+// Catalogue reads are public. Every write, and the reads of accounts, contacts,
+// analytics and auth/me, need a bearer token or the dashboard's session — see
+// AuthenticateApi.
 
-Route::patterns(['id' => '[0-9]+', 'image' => '[0-9]+', 'variant' => '[0-9]+']);
+// At most 18 digits, so an id past PHP's int is a 404 rather than a TypeError.
+Route::patterns(['id' => '[0-9]{1,18}', 'image' => '[0-9]{1,18}', 'variant' => '[0-9]{1,18}', 'photo' => '[0-9]{1,18}']);
 
 $lookup = function (string $path, string $controller) {
     Route::get($path, [$controller, 'index']);
@@ -64,6 +67,10 @@ Route::middleware('auth.api')->group(function () {
     Route::delete('products/{id}/images/{image}', [ProductImageController::class, 'destroy']);
 
     Route::put('products/{id}/sizes', [ProductSizeController::class, 'update']);
+
+    Route::post('events/{id}/photos', [EventPhotoController::class, 'upload']);
+    Route::put('events/{id}/photos/order', [EventPhotoController::class, 'order']);
+    Route::delete('events/{id}/photos/{photo}', [EventPhotoController::class, 'destroy']);
 
     Route::get('contacts', [ContactController::class, 'show']);
     Route::put('contacts', [ContactController::class, 'update']);

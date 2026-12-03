@@ -1,6 +1,7 @@
 @extends('layouts.base')
 
-@section('title', $__env->yieldContent('page_title').' · Coisas com Gosto')
+{{-- page_title arrives escaped; HtmlString stops the section escaping it again. --}}
+@section('title', new \Illuminate\Support\HtmlString($__env->yieldContent('page_title').' · Coisas com Gosto'))
 
 @section('styles')
 <link rel="stylesheet" href="/static/css/store.css">
@@ -18,5 +19,7 @@
 
 @section('scripts')
 <script type="module" src="/static/js/store/visit.js"></script>
+<script type="module" src="/static/js/store/menu.js"></script>
+<script type="module" src="/static/js/core/fade-in.js"></script>
 @yield('page_scripts')
 @endsection

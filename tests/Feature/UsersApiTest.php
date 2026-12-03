@@ -1,8 +1,10 @@
 <?php
 
-beforeEach(fn () => signIn());
+use App\Models\User;
 
 describe('listing', function () {
+    beforeEach(fn () => signIn());
+
     it('lists only the signed-in owner at first', function () {
         $body = $this->getJson('/api/users/')->json();
 
@@ -43,6 +45,8 @@ describe('listing', function () {
 });
 
 describe('reading one', function () {
+    beforeEach(fn () => signIn());
+
     it('returns it', function () {
         $user = makeUser('alice');
 
@@ -57,5 +61,45 @@ describe('reading one', function () {
 
     it('answers 404 for an unknown id', function () {
         $this->getJson('/api/users/9999')->assertNotFound();
+    });
+});
+
+// Each signs in as an account of its own.
+describe('users', function () {
+    it('reads back an account', function () {
+        $alice = makeUser('alice', email: 'alice@example.com');
+        signIn($alice);
+
+        $this->getJson("/api/users/{$alice->id}")
+            ->assertOk()
+            ->assertJsonPath('username', 'alice')
+            ->assertJsonPath('email', 'alice@example.com');
+    });
+
+    it('never exposes the password', function () {
+        $alice = signIn(makeUser('alice'));
+
+        expect($this->getJson("/api/users/{$alice->id}")->json())->not->toHaveKey('password')
+            ->and($this->getJson('/api/users')->json('users.0'))->not->toHaveKey('password');
+    });
+
+    // One kind of account: everyone who can sign in can do everything.
+    it('carries no role', function () {
+        $alice = signIn(makeUser('alice'));
+
+        expect(array_keys($this->getJson("/api/users/{$alice->id}")->json()))
+            ->toEqualCanonicalizing(['id', 'username', 'email', 'created_at']);
+    });
+
+    it('counts and pages', function () {
+        foreach (['alice', 'bob', 'carol'] as $name) {
+            makeUser($name);
+        }
+        signIn(User::first());
+
+        $body = $this->getJson('/api/users?page=2&limit=2')->json();
+
+        expect(array_column($body['users'], 'username'))->toBe(['carol'])
+            ->and($body['pagination']['total'])->toBe(3);
     });
 });

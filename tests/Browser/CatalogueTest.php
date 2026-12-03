@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Product;
+
 /*
  * The catalogue is always the pieces. From lg the filters are a sidebar
  * (search, Coleção, Tipo, Material) beside them; below lg a bottom sheet
@@ -31,7 +33,7 @@ beforeEach(function () {
 function catalogueOpen(string $path = '/products', int $width = 1280, int $height = 900)
 {
     $page = visit($path)->resize($width, $height);
-    waitUntil($page, "document.querySelector('#product-results .product-card, #product-results .product-row') !== null || !document.getElementById('grid-empty').hidden");
+    waitUntil($page, "document.querySelector('#product-results :is(.product-card, .product-row):not(.product-skeleton)') !== null || !document.getElementById('grid-empty').hidden");
     waitUntil($page, "document.querySelector('.filter-entry:not([hidden]) input') !== null");
 
     return $page;
@@ -66,6 +68,19 @@ describe('the pieces', function () {
         $page->assertSeeIn('#result-count', '4 peças')
             ->assertSee('Tudo o que fazemos')
             ->assertNoJavaScriptErrors();
+    });
+
+    it('fetches the first row of photographs at once, and leaves their names to the link', function () {
+        foreach (['Bastidor', 'Caixa Redonda', 'Caixa de Joias'] as $i => $name) {
+            $variant = Product::where('name', $name)->first()->variants()->first();
+            $this->post("/api/products/{$variant->product_id}/images/upload", ['variant_id' => $variant->id, 'file' => photo("p{$i}.jpg")], ['Accept' => 'application/json'])->assertCreated();
+        }
+
+        $page = catalogueOpen();
+        catalogueWaitFor($page, 4);
+
+        expect($page->script("[...document.querySelectorAll('#product-results img')].map(i => [i.getAttribute('fetchpriority'), i.getAttribute('loading'), i.alt])"))
+            ->toBe([['high', null, ''], ['high', null, ''], [null, 'lazy', '']]);
     });
 
     it('offers the collections, types and materials with their counts', function () {
@@ -462,8 +477,8 @@ describe('when nothing matches', function () {
         $page = catalogueOpen("/products?type_id={$this->ids['box']['id']}&q=nada");
         waitUntil($page, "!document.getElementById('grid-empty').hidden");
 
-        $page->assertSeeIn('#grid-empty h2', 'Nenhuma peça com “nada”')
-            ->assertSeeIn('#grid-empty', 'Experimente outra palavra, ou veja todas as peças.');
+        $page->assertSeeIn('#grid-empty h2', 'Não encontrámos “nada”.')
+            ->assertSeeIn('#grid-empty', 'Experimente outra palavra, ou pergunte-nos: muitas peças fazem-se por medida.');
 
         $page->click('#grid-empty [data-clear-filters]');
         catalogueWaitFor($page, 4);
@@ -476,7 +491,7 @@ describe('when nothing matches', function () {
         $page = catalogueOpen("/products?type_id={$this->ids['box']['id']}&material_id={$this->ids['cloth']['id']}");
         waitUntil($page, "!document.getElementById('grid-empty').hidden");
 
-        $page->assertSeeIn('#grid-empty h2', 'Nenhuma peça corresponde aos filtros escolhidos.')
+        $page->assertSeeIn('#grid-empty h2', 'Nenhuma peça junta estes filtros.')
             ->assertVisible('#grid-empty [data-clear-filters]');
     });
 });

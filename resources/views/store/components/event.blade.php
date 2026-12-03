@@ -29,5 +29,6 @@
             <li class="event-tag @if ($latest->isRunning($today)) event-tag-running @endif">{{ $tag }}</li>
             @endif
         </ul>
+        @include('store.components.event-photos')
     </article>
 </li>

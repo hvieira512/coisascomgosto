@@ -107,6 +107,8 @@ jobs:
             ssh-keyscan -t ed25519 "${{ vars.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
           fi
 
+      # The commit these checks passed on, not whatever main is by now. The
+      # key may run nothing else (deploy/setup-server.sh).
       - run: >
           ssh -i ~/.ssh/deploy "${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}"
-          'cd /srv/coisascomgosto && git pull -q --ff-only && deploy/deploy.sh'
+          deploy ${{ github.sha }}

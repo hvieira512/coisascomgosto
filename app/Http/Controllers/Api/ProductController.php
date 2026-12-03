@@ -4,29 +4,29 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
-use App\Models\Material;
 use App\Models\Product;
-use App\Models\ProductType;
-use App\Models\Size;
 use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The pieces. Variants, photographs and available sizes are sub-resources;
- * what a piece is made of is here, because it is a fact about the piece and a
- * piece is saved once.
+ * The pieces. Variants and photographs are sub-resources; what a piece is made
+ * of and the sizes it comes in are here, because they are facts about the piece
+ * and a piece is saved once, in one transaction. `size_ids`, unlike
+ * `material_ids`, is left alone when it is not sent.
  */
 class ProductController extends Controller
 {
     private const RULES = [
-        'name' => ['present', 'string', 'max:180'],
-        'description' => ['present', 'string'],
-        'type_id' => ['present', 'integer:strict'],
+        'name' => ['required', 'string', 'max:180'],
+        'description' => ['present', 'string', 'max:5000'],
+        'type_id' => ['required', 'integer:strict', 'exists:product_types,id'],
         'material_ids' => ['sometimes', 'list'],
-        'material_ids.*' => ['integer:strict'],
-        'default_size_id' => ['sometimes', 'integer:strict'],
+        'material_ids.*' => ['integer:strict', 'exists:materials,id'],
+        'size_ids' => ['sometimes', 'list'],
+        'size_ids.*' => ['integer:strict', 'exists:sizes,id'],
+        'default_size_id' => ['sometimes', 'filled', 'integer:strict', 'exists:sizes,id'],
     ];
 
     /**
@@ -45,18 +45,18 @@ class ProductController extends Controller
         [$page, $limit, $offset] = $this->paging($request);
 
         $query = Product::query()->filtered(
-            $request->query('q'),
+            $request->query->get('q'),
             $this->idList($request, 'type_id'),
             $this->idList($request, 'collection_id'),
             $this->idList($request, 'material_id'),
         );
         // filter_var reads an absent value as false, so absence is checked first.
-        if ($request->query('has_photos') !== null) {
-            $query->photographed((bool) filter_var($request->query('has_photos'), FILTER_VALIDATE_BOOL));
+        if ($request->query->get('has_photos') !== null) {
+            $query->photographed((bool) filter_var($request->query->get('has_photos'), FILTER_VALIDATE_BOOL));
         }
         $total = (clone $query)->count();
 
-        if (filter_var($request->query('photographed_first'), FILTER_VALIDATE_INT)) {
+        if (filter_var($request->query->get('photographed_first'), FILTER_VALIDATE_INT)) {
             $query->photographedFirst();
         }
         $products = $query->orderBy('products.id')->offset($offset)->limit($limit)->with(Product::DETAIL)->get();
@@ -71,11 +71,11 @@ class ProductController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $this->payload($request, self::RULES);
-        $this->checkReferences($data);
 
         $product = DB::transaction(function () use ($data) {
             $product = Product::create($data);
             $product->materials()->sync(array_unique($data['material_ids'] ?? []));
+            $product->sizes()->sync(array_unique($data['size_ids'] ?? []));
 
             return $product;
         });
@@ -95,7 +95,7 @@ class ProductController extends Controller
     public function facets(Request $request): array
     {
         return Product::facets(
-            $request->query('q'),
+            $request->query->get('q'),
             $this->idList($request, 'type_id'),
             $this->idList($request, 'collection_id'),
             $this->idList($request, 'material_id'),
@@ -110,8 +110,7 @@ class ProductController extends Controller
     public function update(Request $request, int $product): ProductResource
     {
         $data = $this->payload($request, self::RULES);
-        $row = Product::find($product) ?? $this->fail(404, "Product #{$product} not found");
-        $this->checkReferences($data);
+        $row = $this->findOr404(Product::class, $product, 'Product');
 
         DB::transaction(function () use ($row, $data) {
             $row->update([
@@ -121,6 +120,9 @@ class ProductController extends Controller
                 'default_size_id' => $data['default_size_id'] ?? null,
             ]);
             $row->materials()->sync(array_unique($data['material_ids'] ?? []));
+            if (array_key_exists('size_ids', $data)) {
+                $row->sizes()->sync(array_unique($data['size_ids']));
+            }
         });
 
         return new ProductResource($this->find($row->id));
@@ -137,19 +139,5 @@ class ProductController extends Controller
     private function find(int $id): Product
     {
         return (Product::find($id) ?? $this->fail(404, "Product #{$id} not found"))->loadDetail();
-    }
-
-    private function checkReferences(array $data): void
-    {
-        if (! ProductType::whereKey($data['type_id'])->exists()) {
-            $this->fail(404, "The product type #{$data['type_id']} does not exist.");
-        }
-
-        $this->rejectUnknownIds(Material::class, $data['material_ids'] ?? [], 'material');
-
-        $sizeId = $data['default_size_id'] ?? null;
-        if ($sizeId !== null && ! Size::whereKey($sizeId)->exists()) {
-            $this->fail(404, "The size #{$sizeId} does not exist.");
-        }
     }
 }

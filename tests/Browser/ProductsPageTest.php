@@ -27,12 +27,6 @@ function productsPageRows($page): int
     return $page->script("() => document.querySelectorAll('#product-list li[data-product-id]').length");
 }
 
-/** The list re-renders after a fetch; Pest's assertions read once and do not wait. */
-function productsPageWaitFor($page, string $js): void
-{
-    waitUntil($page, "(() => {$js})()");
-}
-
 function productsPageOpen()
 {
     $page = visit('/dashboard/products')->resize(1280, 900);
@@ -56,11 +50,11 @@ it('moves between pages', function () {
     $page = productsPageOpen();
 
     $page->click('#pager-next');
-    productsPageWaitFor($page, "document.querySelectorAll('#product-list li[data-product-id]').length === 5");
+    waitUntil($page, "document.querySelectorAll('#product-list li[data-product-id]').length === 5");
     $page->assertSeeIn('#pager-label', 'Página 2 de 2')->assertSee('Peça 55');
 
     $page->click('#pager-prev');
-    productsPageWaitFor($page, "document.querySelectorAll('#product-list li[data-product-id]').length === 50");
+    waitUntil($page, "document.querySelectorAll('#product-list li[data-product-id]').length === 50");
     $page->assertSeeIn('#pager-label', 'Página 1 de 2')->assertSee('Peça 01');
 });
 
@@ -75,10 +69,10 @@ it('shows a collection name in the filter as text, not markup', function () {
 it('filters by photograph on the server, back on the first page', function () {
     $page = productsPageOpen();
     $page->click('#pager-next');
-    productsPageWaitFor($page, "document.querySelectorAll('#product-list li[data-product-id]').length === 5");
+    waitUntil($page, "document.querySelectorAll('#product-list li[data-product-id]').length === 5");
 
     $page->select('#filter-photos', 'some');
-    productsPageWaitFor($page, "document.querySelectorAll('#product-list li[data-product-id]').length === 1");
+    waitUntil($page, "document.querySelectorAll('#product-list li[data-product-id]').length === 1");
 
     $page->assertSee('Peça 01')->assertMissing('#product-pager')->assertSeeIn('#product-count', '1 de 55 peças');
 });
@@ -89,7 +83,7 @@ it('lists the pieces without a photograph from the head', function () {
     waitUntil($page, "!!document.querySelector('#product-count [data-show-missing]')");
 
     $page->click('#product-count [data-show-missing]');
-    productsPageWaitFor($page, "document.querySelector('#product-count').textContent.includes('54 de 55')");
+    waitUntil($page, "document.querySelector('#product-count').textContent.includes('54 de 55')");
 
     $page->assertValue('#filter-photos', 'none')
         ->assertCount('#product-count [data-show-missing]', 0);
@@ -99,11 +93,11 @@ it('lists the pieces without a photograph from the head', function () {
 it('says when nothing matches, and clears the filters from there', function () {
     $page = productsPageOpen();
     $page->fill('#filter-q', 'garrafão');
-    productsPageWaitFor($page, "!!document.querySelector('#product-list .empty-state')");
+    waitUntil($page, "!!document.querySelector('#product-list .empty-state')");
 
     $page->assertSeeIn('#product-list', 'Nenhuma peça corresponde aos filtros');
     $page->click('#product-list [data-clear-filters]');
-    productsPageWaitFor($page, "document.querySelectorAll('#product-list li[data-product-id]').length === 50");
+    waitUntil($page, "document.querySelectorAll('#product-list li[data-product-id]').length === 50");
 
     $page->assertValue('#filter-q', '');
 });
@@ -124,7 +118,7 @@ it('deletes from the row menu after saying what goes', function () {
         ->assertSeeIn('#deleteProductModal', 'Peça 02');
 
     $page->click('#deleteProductModal [data-dialog-confirm]');
-    productsPageWaitFor($page, "![...document.querySelectorAll('#product-list .dash-row-name')].some(n => n.textContent === 'Peça 02')");
+    waitUntil($page, "![...document.querySelectorAll('#product-list .dash-row-name')].some(n => n.textContent === 'Peça 02')");
 
     expect(Product::where('name', 'Peça 02')->exists())->toBeFalse();
 });

@@ -16,8 +16,8 @@ use Illuminate\Http\Request;
 class ProductTypeController extends Controller
 {
     private const RULES = [
-        'name' => ['present', 'string', 'max:120'],
-        'description' => ['sometimes', 'string'],
+        'name' => ['required', 'string', 'max:120'],
+        'description' => ['sometimes', 'string', 'max:5000'],
         'icon' => ['sometimes', 'string', 'max:60'],
     ];
 
@@ -31,7 +31,6 @@ class ProductTypeController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $this->payload($request, self::RULES);
-        $this->rejectTaken($data['name']);
 
         $type = ProductType::create($data);
 
@@ -47,7 +46,6 @@ class ProductTypeController extends Controller
     {
         $data = $this->payload($request, self::RULES);
         $type = $this->find($productType);
-        $this->rejectTaken($data['name'], $type->id);
 
         $type->update([
             'name' => $data['name'],
@@ -81,10 +79,5 @@ class ProductTypeController extends Controller
         ProductType::attachCovers([$type]);
 
         return $type;
-    }
-
-    private function rejectTaken(string $name, ?int $except = null): void
-    {
-        $this->rejectTakenName(ProductType::class, 'Product type', $name, $except, "The product type '{$name}' already exists.");
     }
 }

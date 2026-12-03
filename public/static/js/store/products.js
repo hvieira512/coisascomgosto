@@ -4,7 +4,7 @@ import { StoreFilters } from "./filters.js";
 import { mountFacets } from "./catalogue/facets.js";
 import { mountPagination } from "./catalogue/pagination.js";
 import { mountTypePills } from "./catalogue/type-pills.js";
-import { cardSkeleton, productCard, productRow, rowSkeleton } from "./catalogue/cards.js";
+import { productCard, productRow, rowSkeleton } from "./catalogue/cards.js";
 import { Track } from "./track.js";
 
 // Fills whole rows of two (phone, lg) and of three (xl).
@@ -36,10 +36,14 @@ function storeView(view) {
 }
 
 const results = document.getElementById("product-results");
+const cardSkeleton = results.firstElementChild.outerHTML;
 const main = document.querySelector(".catalogue-main");
 const emptyNotice = document.getElementById("grid-empty");
 const emptyMessage = emptyNotice.querySelector("[data-empty-message]");
 const emptyHint = emptyNotice.querySelector("[data-empty-hint]");
+const retryButton = document.getElementById("results-retry");
+// Only drawn when the shop has a WhatsApp number.
+const askLink = document.getElementById("empty-ask");
 const resultCount = document.getElementById("result-count");
 const searchInput = document.getElementById("filter-search");
 const chosenBadge = document.getElementById("filters-chosen");
@@ -112,18 +116,25 @@ function renderChips() {
 function found(total) {
     const term = StoreFilters.term();
     emptyNotice.hidden = total > 0;
-    emptyMessage.textContent = term ? `Nenhuma peça com “${term}”` : "Nenhuma peça corresponde aos filtros escolhidos.";
-    emptyHint.textContent = term ? "Experimente outra palavra, ou veja todas as peças." : "Tire um filtro, ou veja todas as peças.";
+    emptyMessage.textContent = term ? `Não encontrámos “${term}”.` : "Nenhuma peça junta estes filtros.";
+    emptyHint.textContent = term
+        ? "Experimente outra palavra, ou pergunte-nos: muitas peças fazem-se por medida."
+        : "Tire um deles e aparecem mais.";
+    retryButton.hidden = true;
+    if (askLink) askLink.hidden = !term;
     resultCount.textContent = pieces(total);
-    showButton.textContent = total > 0 ? `Ver ${pieces(total)}` : "Nenhuma peça";
+    showButton.textContent = total > 0 ? `Ver ${pieces(total)}` : "Sem peças com estes filtros";
 }
 
 function fail() {
     products = [];
     paint();
     emptyNotice.hidden = false;
-    emptyMessage.textContent = "Não foi possível carregar as peças.";
-    emptyHint.textContent = "Recarregue a página para tentar de novo.";
+    emptyMessage.textContent = "Não conseguimos mostrar as peças agora.";
+    emptyHint.textContent = "Pode ser a ligação à internet.";
+    emptyNotice.querySelector("[data-clear-filters]").hidden = true;
+    retryButton.hidden = false;
+    if (askLink) askLink.hidden = true;
     resultCount.textContent = "";
 }
 
@@ -134,8 +145,8 @@ const pagination = mountPagination((wanted) => {
     resultCount.focus({ preventScroll: true });
 });
 
-function pick(group, value, label) {
-    if (!StoreFilters.isSelected(group, value)) Track.filter(StoreFilters.GROUPS[group], label);
+function pick(group, value) {
+    if (!StoreFilters.isSelected(group, value)) Track.filter(group, value);
     StoreFilters.toggle(group, value);
 }
 
@@ -251,10 +262,15 @@ searchInput.addEventListener("input", (event) => {
     searchTimer = setTimeout(() => StoreFilters.search(value), 250);
 });
 
+retryButton.addEventListener("click", () => {
+    resultCount.focus();
+    draw();
+});
+
 window.addEventListener("popstate", () => StoreFilters.reload());
 StoreFilters.onChange(draw);
 
-layout();
+if (view === "list") skeleton();
 draw();
 // A link's filters are drawn as chips before their names have loaded.
 facetPanel.ready.then(renderChips);

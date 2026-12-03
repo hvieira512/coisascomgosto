@@ -1,6 +1,7 @@
 @extends('layouts.base')
 
-@section('title', $__env->yieldContent('page_title', 'Painel').' · Painel')
+{{-- page_title arrives escaped; HtmlString stops the section escaping it again. --}}
+@section('title', new \Illuminate\Support\HtmlString($__env->yieldContent('page_title', 'Painel').' · Painel'))
 
 @section('body_class', 'dashboard-body')
 
@@ -19,6 +20,12 @@
 @endsection
 
 @section('scripts')
-<script src="/static/sweetalert2/sweetalert2.all.min.js"></script>
+{{-- Another dashboard page is built while the pointer rests on its link, so the
+     switch is instant. Links only: Sair is a POST form and the shop is outside
+     /dashboard (opening it would count as a visit). core/api.js holds the
+     page's data requests until it is actually shown, so the data is fresh. --}}
+<script type="speculationrules">
+{"prerender": [{"where": {"and": [{"href_matches": "/dashboard/*"}, {"not": {"selector_matches": "[aria-current=page]"}}]}, "eagerness": "moderate"}]}
+</script>
 @yield('page_scripts')
 @endsection

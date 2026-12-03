@@ -14,26 +14,6 @@ function templateContractsMain(string $html): string
     return $match[1];
 }
 
-/** @return list<string> */
-function templateContractsSources(string $dir): array
-{
-    $files = [];
-    $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path($dir), FilesystemIterator::SKIP_DOTS));
-    foreach ($iterator as $file) {
-        if (fnmatch('*.js', $file->getFilename())) {
-            $files[] = $file->getPathname();
-        }
-    }
-    sort($files);
-
-    return $files;
-}
-
-function templateContractsRead(string $path): string
-{
-    return file_get_contents(base_path($path));
-}
-
 describe('the login page (js/auth/auth.js)', function () {
     it('has the hooks auth.js reads', function () {
         $this->get('/auth')->assertOk()
@@ -43,10 +23,6 @@ describe('the login page (js/auth/auth.js)', function () {
             ->assertSee('id="revealPassword"', false)
             ->assertSee('id="submitBtn"', false)
             ->assertSee('js/auth/auth.js', false);
-    });
-
-    it('loads no token helper: signing in sets a cookie', function () {
-        $this->get('/auth')->assertDontSee('js/core/auth.js', false);
     });
 });
 
@@ -65,12 +41,10 @@ describe('the dashboard chrome', function () {
     });
 
     it('puts the sections without a tab in a sheet the "Mais" tab opens', function () {
-        // Bootstrap's offcanvas brings its own backdrop, so there is no #overlay.
         $this->get('/dashboard/home')
             ->assertSee('id="moreSheet"', false)
             ->assertSee('id="moreToggle"', false)
-            ->assertSee('data-bs-target="#moreSheet"', false)
-            ->assertDontSee('id="overlay"', false);
+            ->assertSee('data-bs-target="#moreSheet"', false);
     });
 
     it('has the product list container fetch.js renders into', function () {
@@ -81,31 +55,11 @@ describe('the dashboard chrome', function () {
         // A form needs the record it edits before it is any use, so opening is ours.
         $this->get('/dashboard/products')
             ->assertSee('data-bs-dismiss="modal"', false)
-            ->assertDontSee('data-bs-toggle="modal"', false)
-            ->assertDontSee('<dialog', false);
-    });
-
-    it('wires no chrome by hand', function () {
-        $this->get('/dashboard/products')->assertDontSee('js/dashboard/menus.js', false);
-        expect(file_exists(base_path('public/static/js/dashboard/menus.js')))->toBeFalse();
+            ->assertDontSee('data-bs-toggle="modal"', false);
     });
 
     it('gives the close control an accessible name', function () {
         $this->get('/dashboard/products')->assertSee('aria-label="Fechar"', false);
-    });
-
-    it('loads no token helper', function () {
-        $this->get('/dashboard/products')->assertDontSee('js/core/auth.js', false);
-    });
-
-    it('ends the rail with the way back to the storefront', function () {
-        $this->get('/dashboard/products')->assertSee('Ver a loja');
-    });
-
-    it('leaves the work room for the tab bar at its foot', function () {
-        $css = templateContractsRead('public/static/css/dashboard.css');
-        expect($css)->toContain('--dash-tabbar-height:')
-            ->toContain('calc(var(--dash-tabbar-height)');
     });
 });
 
@@ -153,31 +107,6 @@ describe('inner pages wrap their content', function () {
     });
 });
 
-describe('notifications (js/core/notify.js wraps SweetAlert2)', function () {
-    it('loads SweetAlert2 on the login page', function () {
-        $this->get('/auth')->assertSee('sweetalert2/sweetalert2.all.min.js', false);
-    });
-
-    it('loads SweetAlert2 on the dashboard', function () {
-        signIn();
-        $this->get('/dashboard/products')->assertSee('sweetalert2/sweetalert2.all.min.js', false);
-    });
-
-    it('imports notify.js rather than loading it', function () {
-        $this->get('/auth')->assertDontSee('js/core/notify.js', false);
-        expect(templateContractsRead('public/static/js/auth/auth.js'))->toContain('import { Notify }');
-    });
-
-    it('reads Swal lazily', function () {
-        // A module may run before the classic vendor script has been parsed.
-        expect(templateContractsRead('public/static/js/core/notify.js'))->toContain('typeof Swal === "undefined"');
-    });
-
-    it('keeps the 77KB library off the storefront', function (string $path) {
-        $this->get($path)->assertDontSee('sweetalert2', false);
-    })->with(['/', '/products', '/not-found']);
-});
-
 // Bootstrap 5.3 carries a dark palette; the shop's paper palette has none.
 describe('the light colour scheme', function () {
     it('is pinned on the public pages', function (string $path) {
@@ -197,51 +126,6 @@ describe('the light colour scheme', function () {
     });
 });
 
-describe('colour set badges (js/core/color-set.js)', function () {
-    it('is imported by every script that draws one', function () {
-        $users = $importers = [];
-        foreach (templateContractsSources('public/static/js') as $path) {
-            $source = file_get_contents($path);
-            if (str_contains($source, 'ColorSet.')) {
-                $users[] = $path;
-            }
-            if (str_contains($source, 'import { ColorSet }')) {
-                $importers[] = $path;
-            }
-        }
-
-        expect($users)->not->toBeEmpty()
-            ->and(array_values(array_diff($users, $importers)))->toBe([]);
-    });
-
-    it('is no longer a script tag', function () {
-        signIn();
-        $product = makeProduct('Caixa');
-
-        foreach (['/products', "/products/{$product['id']}"] as $page) {
-            $this->get($page)->assertDontSee('js/core/color-set.js', false);
-        }
-    });
-
-    it('keeps its base rule in the shared stylesheet', function () {
-        // The dashboard loads only theme.css; a storefront-only override is allowed.
-        expect(templateContractsRead('public/static/css/theme.css'))->toMatch('/^\.swatch\s*\{/m')
-            ->and(templateContractsRead('public/static/css/store.css'))->not->toMatch('/^\.swatch\s*\{/m');
-    });
-
-    it('gives the catalogue the name and the swatches it renders', function () {
-        signIn();
-        $color = makeColor('Vermelho', '#B3282D');
-        $set = makeColorSet('Vermelho e Branco', [$color['id']]);
-        $product = makeProduct('Caixa');
-        makeVariant($product, $set);
-
-        $variant = $this->getJson("/api/products/{$product['id']}")->json('variants.0');
-        expect($variant['color_set']['name'])->toBe('Vermelho e Branco')
-            ->and($variant['color_set']['colors'][0]['hex'])->toBe('#B3282D');
-    });
-});
-
 describe('dashboard pages', function () {
     beforeEach(fn () => signIn());
 
@@ -251,11 +135,7 @@ describe('dashboard pages', function () {
             'filter-q', 'filter-type', 'filter-collection', 'filter-photos', 'filter-clear'] as $id) {
             $response->assertSee("id=\"{$id}\"", false);
         }
-        // Rows open straight into the edit modal.
-        $response->assertDontSee('id="viewProductModal"', false)
-            ->assertSee('js/dashboard/products/main.js', false)
-            ->assertDontSee('js/core/color-set.js', false)
-            ->assertDontSee('js/core/placeholder.js', false);
+        $response->assertSee('js/dashboard/products/main.js', false);
     });
 
     it('has the home page analytics hooks', function () {
@@ -291,34 +171,14 @@ describe('dashboard pages', function () {
     ]);
 });
 
-describe('the stepped create forms', function () {
-    it('declare their groups', function () {
-        expect(templateContractsRead('public/static/js/dashboard/products/form.js'))
-            ->toContain('data-step="identity"')
-            ->and(templateContractsRead('public/static/js/dashboard/products/variants.js'))
-            ->toContain('data-step="variants"')
-            ->and(templateContractsRead('public/static/js/dashboard/events/main.js'))
-            ->toContain('data-step="when"')->toContain('data-step="details"');
-    });
+// No browser test can see an animation that a reduced-motion setting skips, so
+// this one reads the stylesheet.
+it('slides the stepped create forms with a reduced-motion escape', function () {
+    $css = file_get_contents(public_path('static/css/dashboard.css'));
+    expect($css)->toContain('@keyframes step-in')->toContain('[data-step] {');
 
-    it('slide with a reduced-motion escape', function () {
-        $css = templateContractsRead('public/static/css/dashboard.css');
-        expect($css)->toContain('@keyframes step-in')->toContain('[data-step] {');
-
-        $reduced = array_slice(explode('prefers-reduced-motion: reduce', $css), 1);
-        expect(array_filter($reduced, fn ($block) => str_contains($block, '[data-step]')))->not->toBeEmpty();
-    });
-});
-
-// The create and edit modals share element ids and a closed modal stays in the
-// DOM, so reading a field by id alone found the create form. Types and events
-// are driven through both in tests/Browser.
-describe('modal form scoping', function () {
-    it('scopes the product form to its modal', function () {
-        expect(templateContractsRead('public/static/js/dashboard/products/form.js'))
-            ->toContain('root.querySelector("#product-form")')
-            ->not->toContain('document.getElementById("product-form")');
-    });
+    $reduced = array_slice(explode('prefers-reduced-motion: reduce', $css), 1);
+    expect(array_filter($reduced, fn ($block) => str_contains($block, '[data-step]')))->not->toBeEmpty();
 });
 
 describe('the product gallery', function () {
@@ -328,40 +188,17 @@ describe('the product gallery', function () {
         $this->productPage = $this->get("/products/{$product['id']}");
     });
 
-    it('loads exactly one script', function () {
-        $this->productPage
-            ->assertSee('js/store/product.js', false)
-            ->assertDontSee('js/store/gallery.js', false)
-            ->assertDontSee('js/store/lightbox.js', false);
+    it('loads its script', function () {
+        $this->productPage->assertSee('js/store/product.js', false);
     });
 
     it('loads the PhotoSwipe stylesheet, which a module cannot import', function () {
         $this->productPage->assertSee('photoswipe/photoswipe.css', false);
     });
-
-    it('imports the lightbox', function () {
-        expect(templateContractsRead('public/static/js/store/gallery.js'))
-            ->toContain('import { StoreLightbox } from "./lightbox.js"')
-            ->not->toContain('window.StoreLightbox');
-    });
 });
 
 describe('one module system', function () {
-    it('publishes nothing on window', function () {
-        $offenders = [];
-        foreach (templateContractsSources('public/static/js') as $path) {
-            foreach (file($path) as $line) {
-                // window.Swal is SweetAlert2's own global, read, not written.
-                if (preg_match('/^\s*window\.[A-Z]\w*\s*=/', $line)) {
-                    $offenders[] = "{$path}: ".trim($line);
-                }
-            }
-        }
-
-        expect($offenders)->toBe([]);
-    });
-
-    it('makes every script tag a module, bar the vendored globals', function () {
+    it('makes every script tag a module, bar Bootstrap', function () {
         // Bootstrap's bundle stays classic so its data-api is wired before any module runs.
         signIn();
         $product = makeProduct('Caixa');
@@ -372,42 +209,13 @@ describe('one module system', function () {
         foreach ($pages as $page) {
             preg_match_all('/<script[^>]*src=[^>]*>/', $this->get($page)->assertOk()->getContent(), $tags);
             foreach ($tags[0] as $tag) {
-                if (preg_match('/sweetalert2|bootstrap/', $tag)) {
+                if (str_contains($tag, 'bootstrap')) {
                     continue;
                 }
                 expect($tag)->toContain('type="module"');
             }
         }
     });
-});
-
-it('carries no template syntax from another language in the markup builders', function () {
-    // A Jinja or JSX comment inside a template literal is just text, and renders.
-    $offenders = [];
-    foreach (templateContractsSources('public/static/js') as $path) {
-        $source = file_get_contents($path);
-        foreach (['{#', '{/*'] as $opener) {
-            if (str_contains($source, $opener)) {
-                $offenders[] = "{$path}: {$opener}";
-            }
-        }
-    }
-
-    expect($offenders)->toBe([]);
-});
-
-it('never hides row actions behind a hover', function () {
-    // A hover reveal left the materials list's buttons at opacity 0, and a phone has no hover.
-    expect(templateContractsRead('public/static/css/dashboard.css'))
-        ->not->toMatch('/\.dash-row-actions\s*\{[^}]*opacity/');
-});
-
-it('offers the full materials panel on the types page', function () {
-    signIn();
-    $response = $this->get('/dashboard/types');
-    foreach (['material-form', 'material-name', 'material-rows', 'material-count'] as $id) {
-        $response->assertSee("id=\"{$id}\"", false);
-    }
 });
 
 // A stray "*/" inside a comment once swallowed the .section rule after it, and

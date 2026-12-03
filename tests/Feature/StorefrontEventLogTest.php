@@ -6,30 +6,19 @@
  * that the table has no column capable of holding anything about a person.
  */
 
-use App\Models\ColorSet;
 use App\Models\Product;
 use App\Models\ProductType;
-use App\Models\ProductVariant;
 use App\Models\StorefrontEvent;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-function analyticsRepositoryPiece(): array
-{
-    $type = ProductType::create(['name' => 'Caixa']);
-    $product = Product::create(['type_id' => $type->id, 'name' => 'Caixa Redonda', 'description' => '']);
-    $variant = ProductVariant::create(['product_id' => $product->id, 'color_set_id' => ColorSet::create(['name' => 'Preto e Dourado'])->id]);
-
-    return ['product_id' => $product->id, 'variant_id' => $variant->id];
-}
-
-function analyticsRepositoryRecord(array $body): void
+function storefrontEventLogRecord(array $body): void
 {
     test()->postJson('/api/storefront-events', $body, ['X-Requested-With' => 'fetch'])->assertNoContent();
 }
 
-function analyticsRepositoryRows(): array
+function storefrontEventLogRows(): array
 {
     return DB::table('storefront_events')->orderBy('id')->get()->map(fn ($row) => (array) $row)->all();
 }
@@ -39,8 +28,8 @@ function analyticsRepositoryRows(): array
 describe('the privacy promise is in the schema', function () {
     it('has no column that could hold an identifier', function () {
         expect(Schema::getColumnListing('storefront_events'))->toEqualCanonicalizing([
-            'id', 'kind', 'product_id', 'variant_id', 'size_id',
-            'facet', 'facet_label', 'term', 'results', 'created_at',
+            'id', 'kind', 'product_id', 'product_name', 'variant_id', 'size_id',
+            'facet', 'facet_id', 'term', 'results', 'created_at',
         ]);
     });
 
@@ -51,38 +40,30 @@ describe('the privacy promise is in the schema', function () {
 
 describe('recording each kind', function () {
     it('stores the piece of a view and nothing else', function () {
-        $piece = analyticsRepositoryPiece();
+        $piece = pieceWithVariant();
 
-        analyticsRepositoryRecord(['kind' => 'view', 'product_id' => $piece['product_id']]);
+        storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
 
-        [$row] = analyticsRepositoryRows();
+        [$row] = storefrontEventLogRows();
         expect($row['kind'])->toBe('view')
-            ->and($row['product_id'])->toBe($piece['product_id'])
+            ->and($row['product_id'])->toBe($piece['product']['id'])
             ->and([$row['variant_id'], $row['term'], $row['facet']])->toBe([null, null, null])
             ->and($row['created_at'])->not->toBeNull();
     });
 
-    // A label is a name the owners gave something: "filigrana" would read as a typo.
-    it('trims a filter label but keeps its case', function () {
-        analyticsRepositoryRecord(['kind' => 'filter', 'facet' => 'Tipo', 'facet_label' => '  Caixa  ']);
-
-        [$row] = analyticsRepositoryRows();
-        expect([$row['facet'], $row['facet_label']])->toBe(['Tipo', 'Caixa']);
-    });
-
     it('accepts every declared kind', function (string $kind) {
-        analyticsRepositoryRecord(['kind' => $kind]);
+        storefrontEventLogRecord(['kind' => $kind]);
 
-        expect(analyticsRepositoryRows())->toHaveCount(1);
+        expect(storefrontEventLogRows())->toHaveCount(1);
     })->with(StorefrontEvent::KINDS);
 });
 
 // Two spellings of one search would split its count.
 describe('the search term', function () {
     it('collapses case and whitespace', function (string $raw, string $expected) {
-        analyticsRepositoryRecord(['kind' => 'search', 'term' => $raw, 'results' => 1]);
+        storefrontEventLogRecord(['kind' => 'search', 'term' => $raw, 'results' => 1]);
 
-        expect(analyticsRepositoryRows()[0]['term'])->toBe($expected);
+        expect(storefrontEventLogRows()[0]['term'])->toBe($expected);
     })->with([
         ['Caixa', 'caixa'],
         ['  caixa   redonda  ', 'caixa redonda'],
@@ -90,32 +71,33 @@ describe('the search term', function () {
     ]);
 
     it('cannot overflow the column', function () {
-        analyticsRepositoryRecord(['kind' => 'search', 'term' => str_repeat('a', 400), 'results' => 1]);
+        storefrontEventLogRecord(['kind' => 'search', 'term' => str_repeat('a', 400), 'results' => 1]);
 
-        expect(analyticsRepositoryRows()[0]['term'])->toHaveLength(120);
+        expect(storefrontEventLogRows()[0]['term'])->toHaveLength(120);
     });
 });
 
 describe('when the catalogue changes', function () {
-    // A view count for a piece that no longer exists answers nothing.
-    it('takes the history with a deleted piece', function () {
-        $piece = analyticsRepositoryPiece();
-        analyticsRepositoryRecord(['kind' => 'view', 'product_id' => $piece['product_id']]);
+    // The views happened; cleaning up old pieces must not rewrite the past.
+    it('keeps the history of a deleted piece, with its name', function () {
+        $piece = pieceWithVariant();
+        storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
 
-        DB::table('products')->where('id', $piece['product_id'])->delete();
+        DB::table('products')->where('id', $piece['product']['id'])->delete();
 
-        expect(analyticsRepositoryRows())->toBe([]);
+        [$row] = storefrontEventLogRows();
+        expect($row['product_id'])->toBeNull()->and($row['product_name'])->toBe('Caixa Redonda');
     });
 
     // The question was asked, and it still counts for the piece.
     it('keeps the enquiry when its colour is deleted', function () {
-        $piece = analyticsRepositoryPiece();
-        analyticsRepositoryRecord(['kind' => 'enquiry', 'product_id' => $piece['product_id'], 'variant_id' => $piece['variant_id']]);
+        $piece = pieceWithVariant();
+        storefrontEventLogRecord(['kind' => 'enquiry', 'product_id' => $piece['product']['id'], 'variant_id' => $piece['variant']['id']]);
 
-        DB::table('product_variants')->where('id', $piece['variant_id'])->delete();
+        DB::table('product_variants')->where('id', $piece['variant']['id'])->delete();
 
-        [$row] = analyticsRepositoryRows();
-        expect($row['product_id'])->toBe($piece['product_id'])->and($row['variant_id'])->toBeNull();
+        [$row] = storefrontEventLogRows();
+        expect($row['product_id'])->toBe($piece['product']['id'])->and($row['variant_id'])->toBeNull();
     });
 
     it('has the database refuse an invented piece', function () {
@@ -129,9 +111,9 @@ describe('when counting started', function () {
     });
 
     it('is the first event', function () {
-        $piece = analyticsRepositoryPiece();
-        analyticsRepositoryRecord(['kind' => 'view', 'product_id' => $piece['product_id']]);
-        analyticsRepositoryRecord(['kind' => 'view', 'product_id' => $piece['product_id']]);
+        $piece = pieceWithVariant();
+        storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
+        storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
 
         expect(StorefrontEvent::overview(7)['window']['counting_since'])->not->toBeNull();
     });
@@ -144,23 +126,23 @@ describe('when counting started', function () {
  */
 describe('pieces added', function () {
     it('says nothing while the window predates the earliest piece', function () {
-        analyticsRepositoryPiece();
+        pieceWithVariant();
         DB::table('products')->update(['created_at' => DB::raw('NOW() - INTERVAL 3 DAY')]);
 
         expect(StorefrontEvent::piecesAdded(7))->toBeNull();
     });
 
     it('counts once the window starts after the earliest piece', function () {
-        $old = analyticsRepositoryPiece();
-        DB::table('products')->where('id', $old['product_id'])->update(['created_at' => DB::raw('NOW() - INTERVAL 60 DAY')]);
+        $old = pieceWithVariant();
+        DB::table('products')->where('id', $old['product']['id'])->update(['created_at' => DB::raw('NOW() - INTERVAL 60 DAY')]);
         Product::create(['type_id' => ProductType::first()->id, 'name' => 'Caixa nova', 'description' => '']);
 
         expect(StorefrontEvent::piecesAdded(7))->toBe(1);
     });
 
     it('does not call a piece older than the window new', function () {
-        $old = analyticsRepositoryPiece();
-        DB::table('products')->where('id', $old['product_id'])->update(['created_at' => DB::raw('NOW() - INTERVAL 60 DAY')]);
+        $old = pieceWithVariant();
+        DB::table('products')->where('id', $old['product']['id'])->update(['created_at' => DB::raw('NOW() - INTERVAL 60 DAY')]);
         $recent = Product::create(['type_id' => ProductType::first()->id, 'name' => 'Caixa de ontem', 'description' => '']);
         DB::table('products')->where('id', $recent->id)->update(['created_at' => DB::raw('NOW() - INTERVAL 30 DAY')]);
 
@@ -169,7 +151,7 @@ describe('pieces added', function () {
     });
 });
 
-// A table that only ever grew: the sweep keeps a year plus the window before it.
+// A table that only ever grew: pruning keeps a year plus the window before it.
 describe('pruning', function () {
     it('drops events older than 400 days and keeps the rest', function () {
         DB::table('storefront_events')->insert([
@@ -177,15 +159,16 @@ describe('pruning', function () {
             ['kind' => 'visit', 'created_at' => DB::raw('NOW() - INTERVAL 399 DAY')],
         ]);
 
-        $this->artisan('app:sweep')->expectsOutputToContain('Events pruned: 1.')->assertSuccessful();
+        $this->artisan('app:prune-events')->expectsOutputToContain('Events pruned: 1.')->assertSuccessful();
 
         expect(DB::table('storefront_events')->count())->toBe(1);
     });
 
-    it('prunes nothing on a dry run', function () {
+    // So cron can prune events without also sweeping photographs, and the other way round.
+    it('is not part of the photograph sweep', function () {
         DB::table('storefront_events')->insert(['kind' => 'visit', 'created_at' => DB::raw('NOW() - INTERVAL 401 DAY')]);
 
-        $this->artisan('app:sweep', ['--dry-run' => true])->assertSuccessful();
+        $this->artisan('app:sweep')->assertSuccessful();
 
         expect(DB::table('storefront_events')->count())->toBe(1);
     });

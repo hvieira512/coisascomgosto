@@ -16,38 +16,6 @@ beforeEach(function () {
     makeProductType('Caixa');
 });
 
-/** Pest's Webpage has no mouse or position-aware click; the Playwright page it wraps does. */
-function productDialogRaw(Webpage $page): Page
-{
-    return (fn () => $this->page)->call($page);
-}
-
-/**
- * Poll a JS expression in the page until it is truthy. Pest's assertions read
- * once and never wait, and these dialogs animate for up to 300ms.
- */
-function productDialogWaitFor(Webpage $page, string $condition): Webpage
-{
-    $label = json_encode($condition);
-    $budget = BROWSER_WAIT_SECONDS * 1000;
-    $page->script(<<<JS
-        () => new Promise((resolve, reject) => {
-            const visible = (selector) => !!document.querySelector(selector)?.checkVisibility({ visibilityProperty: true });
-            const until = Date.now() + {$budget};
-            const tick = async () => {
-                let ok = false;
-                try { ok = await (async () => ($condition))(); } catch (e) {}
-                if (ok) return resolve(true);
-                if (Date.now() > until) return reject(new Error('Timed out waiting for: ' + {$label}));
-                setTimeout(tick, 25);
-            };
-            tick();
-        })
-        JS);
-
-    return $page;
-}
-
 function productDialogJs(Webpage $page, string $expression): mixed
 {
     return $page->script("() => {$expression}");
@@ -55,18 +23,18 @@ function productDialogJs(Webpage $page, string $expression): mixed
 
 function productDialogVisible(Webpage $page, string $selector): bool
 {
-    return productDialogRaw($page)->unstrict(fn (Page $raw) => $raw->locator($selector)->isVisible());
+    return pageOf($page)->unstrict(fn (Page $raw) => $raw->locator($selector)->isVisible());
 }
 
 function productDialogCount(Webpage $page, string $selector): int
 {
-    return productDialogRaw($page)->unstrict(fn (Page $raw) => $raw->locator($selector)->count());
+    return pageOf($page)->unstrict(fn (Page $raw) => $raw->locator($selector)->count());
 }
 
 function productDialogVisit(): Webpage
 {
     $page = visit('/dashboard/products')->resize(1280, 900);
-    productDialogWaitFor($page, "visible('#new-product')");
+    waitUntil($page, "visible('#new-product')");
 
     return $page;
 }
@@ -74,7 +42,7 @@ function productDialogVisit(): Webpage
 /** Bootstrap moves focus in only when the 300ms slide ends; clicking a moving footer once advanced twice. */
 function productDialogShown(Webpage $page, string $id): Webpage
 {
-    return productDialogWaitFor($page, "document.getElementById('{$id}').contains(document.activeElement)");
+    return waitUntil($page, "document.getElementById('{$id}').contains(document.activeElement)");
 }
 
 function productDialogOpenWizard(Webpage $page): Webpage
@@ -93,7 +61,7 @@ function productDialogFillIdentity(Webpage $page, string $name = 'Caixa Redonda'
 
 function productDialogSelectType(Webpage $page): Webpage
 {
-    productDialogWaitFor($page, "[...document.querySelectorAll('#newProductModal [name=\"type_id\"] option')].some(o => o.textContent.trim() === 'Caixa')");
+    waitUntil($page, "[...document.querySelectorAll('#newProductModal [name=\"type_id\"] option')].some(o => o.textContent.trim() === 'Caixa')");
 
     return $page->select('#newProductModal [name="type_id"]', 'Caixa');
 }
@@ -113,7 +81,7 @@ function productDialogNext(Webpage $page, int $toStep): Webpage
 {
     $page->click('#newProductModal [data-step-next]');
 
-    return productDialogWaitFor($page, "document.querySelector('#newProductModal [data-step-label]').textContent.includes('Passo {$toStep} de 2')");
+    return waitUntil($page, "document.querySelector('#newProductModal [data-step-label]').textContent.includes('Passo {$toStep} de 2')");
 }
 
 function productDialogToColourStep(Webpage $page): Webpage
@@ -130,7 +98,7 @@ function productDialogFinish(Webpage $page): Webpage
     expect(productDialogNextLabel($page))->toBe('Criar peça');
     $page->click('#newProductModal [data-step-next]');
 
-    return productDialogWaitFor($page, "visible('#editProductModal')");
+    return waitUntil($page, "visible('#editProductModal')");
 }
 
 function productDialogToTheEnd(Webpage $page): Webpage
@@ -207,12 +175,12 @@ describe('the step dialog', function () {
         productDialogOpenWizard($page);
 
         $page->click('#newProductModal [data-step-next]');
-        productDialogWaitFor($page, "document.querySelector('.swal2-container')?.innerText.includes('nome é obrigatório')");
+        waitUntil($page, "document.querySelector('#newProductModal .field-error')?.textContent === 'Falta o nome da peça.'");
         expect(productDialogStepLabel($page))->toContain('Passo 1 de 2');
 
         $page->fill('#newProductModal [name="name"]', 'Caixa Redonda');
         $page->click('#newProductModal [data-step-next]');
-        productDialogWaitFor($page, "document.querySelector('.swal2-container')?.innerText.includes('tipo é obrigatório')");
+        waitUntil($page, "document.querySelector('#newProductModal .field-error')?.textContent === 'Falta escolher o tipo.'");
         expect(productDialogStepLabel($page))->toContain('Passo 1 de 2');
     });
 
@@ -233,21 +201,19 @@ describe('the step dialog', function () {
         // either way, the question is what a person sees at those coordinates.
         $page = productDialogVisit();
         productDialogOpenWizard($page);
-        productDialogSelectType($page);
-        $page->click('#newProductModal [data-step-next]');
-        productDialogWaitFor($page, "visible('.swal2-popup')");
+        // A missing field is said under it now, so the toast is raised directly.
+        $page->script("import('/static/js/core/notify.js').then(({ Notify }) => Notify.error('Não ficou guardado.'))");
+        waitUntil($page, "visible('#toasts .toast.show')");
 
         $onTop = productDialogJs($page, <<<'JS'
             (() => {
-                // The popup, not the container: the container is a pointer-events:none
-                // frame whose centre is empty air.
-                const toast = document.querySelector('.swal2-popup');
+                const toast = document.querySelector('#toasts .toast');
                 const box = toast.getBoundingClientRect();
                 const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
                 const layer = (el) => Number(getComputedStyle(el).zIndex) || 0;
                 return {
                     covered: !toast.contains(hit),
-                    toastLayer: layer(document.querySelector('.swal2-container')),
+                    toastLayer: layer(document.querySelector('#toasts')),
                     modalLayer: layer(document.querySelector('.modal.show')),
                 };
             })()
@@ -308,7 +274,7 @@ describe('the step dialog', function () {
         expect(productDialogTotal())->toBe(0, 'reaching the last step must not create it');
 
         $page->keys(':focus', 'Escape');
-        productDialogWaitFor($page, "!visible('#newProductModal')");
+        waitUntil($page, "!visible('#newProductModal')");
         expect(productDialogTotal())->toBe(0, 'abandoning the wizard must not create it');
     });
 
@@ -405,7 +371,7 @@ describe('choosing colours while creating', function () {
         expect(productDialogTotal())->toBe(0, 'picking a colour created the piece');
 
         $page->keys(':focus', 'Escape');
-        productDialogWaitFor($page, "!visible('#newProductModal')");
+        waitUntil($page, "!visible('#newProductModal')");
         expect(productDialogTotal())->toBe(0);
     });
 
@@ -441,7 +407,7 @@ describe('the editor says how it saves', function () {
             ->and(productDialogVisible($page, '#editProductModal #edit-submit'))->toBeFalse();
 
         $page->click('#editProductModal #edit-tabs [data-tab="details"] .nav-link');
-        productDialogWaitFor($page, "visible('#edit-submit')");
+        waitUntil($page, "visible('#edit-submit')");
         expect(productDialogVisible($page, '#editProductModal #edit-state'))->toBeFalse()
             ->and(productDialogVisible($page, '#editProductModal #edit-delete'))->toBeTrue();
     });
@@ -451,7 +417,7 @@ describe('the editor says how it saves', function () {
         productDialogShown($page, 'editProductModal');
 
         $page->click('#editProductModal .modal-footer [data-for="variants"][data-bs-dismiss]');
-        productDialogWaitFor($page, "!document.getElementById('editProductModal').classList.contains('show')");
+        waitUntil($page, "!document.getElementById('editProductModal').classList.contains('show')");
     });
 
     it('names the colour set a button takes off', function () {
@@ -470,7 +436,7 @@ describe('the editor says how it saves', function () {
         mb_internal_encoding('8bit');
         try {
             productDialogPutPhoto($page, '#editProductModal [data-variant-block]', 'caixa.jpg');
-            productDialogWaitFor($page, "document.querySelectorAll('#editProductModal [data-variant-block] .photo-slot.is-filled').length === 1");
+            waitUntil($page, "document.querySelectorAll('#editProductModal [data-variant-block] .photo-slot.is-filled').length === 1");
         } finally {
             mb_internal_encoding($encoding);
         }
@@ -516,7 +482,7 @@ describe('the photo picker', function () {
     });
 
     it('draws 120px tiles', function () {
-        $box = productDialogJs($this->page, "(() => { const b = document.querySelector('#editProductModal .photo-slot').getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; })()");
+        $box = productDialogJs($this->page, "(() => { const slot = document.querySelector('#editProductModal .photo-slot'); return [slot.offsetWidth, slot.offsetHeight]; })()");
 
         expect($box)->toBe([120, 120]);
     });
@@ -539,7 +505,7 @@ describe('the photo picker', function () {
         file_put_contents($notes, 'nada');
 
         $this->page->attach('#editProductModal .photo-slot input[type="file"]', $notes);
-        productDialogWaitFor($this->page, "document.querySelector('.swal2-container')?.innerText.includes('não é uma imagem')");
+        waitUntil($this->page, "document.querySelector('#toasts')?.innerText.includes('não é uma fotografia')");
 
         expect($this->getJson('/api/products/')->json('products.0.variants.0.images'))->toBe([]);
     });
@@ -549,7 +515,7 @@ describe('the photo picker', function () {
         file_put_contents($heavy, "\xff\xd8\xff\xe0".str_repeat('0', 5 * 1024 * 1024));
 
         $this->page->attach('#editProductModal .photo-slot input[type="file"]', $heavy);
-        productDialogWaitFor($this->page, "document.querySelector('.swal2-container')?.innerText.includes('MB')");
+        waitUntil($this->page, "document.querySelector('#toasts')?.innerText.includes('MB')");
 
         expect($this->getJson('/api/products/')->json('products.0.variants.0.images'))->toBe([]);
     });
@@ -594,17 +560,17 @@ describe('colours and photographs are one panel', function () {
         $page = productDialogOpenColours(colours: false);
         // Fully up, as it is by the time a person reaches for the button. While
         // it is still sliding in, the shown event is yet to come and hides the bug.
-        productDialogWaitFor($page, "document.getElementById('editProductModal').classList.contains('show') && !document.querySelector('.modal.fade:not(.show)[style*=\"display: block\"]')");
+        waitUntil($page, "document.getElementById('editProductModal').classList.contains('show') && !document.querySelector('.modal.fade:not(.show)[style*=\"display: block\"]')");
         $page->wait(0.5);
 
         $page->click('#editProductModal #edit-tabs [data-tab="variants"] .nav-link');
         $page->select('#editProductModal #variant-picker', 'Branco e Dourado');
         $page->click('#editProductModal #add-variant');
-        productDialogWaitFor($page, "document.querySelectorAll('#editProductModal [data-variant-block]').length === 1");
+        waitUntil($page, "document.querySelectorAll('#editProductModal [data-variant-block]').length === 1");
 
         $page->click('#editProductModal #edit-tabs [data-bs-target="#edit-pane-details"]');
         $page->click('#editProductModal #edit-submit');
-        productDialogWaitFor($page, "!document.getElementById('editProductModal').classList.contains('show')");
+        waitUntil($page, "!document.getElementById('editProductModal').classList.contains('show')");
 
         $page->assertNoJavaScriptErrors();
     });
@@ -613,11 +579,11 @@ describe('colours and photographs are one panel', function () {
     // again, until the Tipo menu listed every family several times over.
     it('keeps one filter option per type after saving', function () {
         $page = productDialogOpenColours(colours: false);
-        productDialogWaitFor($page, "document.getElementById('editProductModal').classList.contains('show')");
+        waitUntil($page, "document.getElementById('editProductModal').classList.contains('show')");
 
         $page->click('#editProductModal #edit-tabs [data-bs-target="#edit-pane-details"]');
         $page->click('#editProductModal #edit-submit');
-        productDialogWaitFor($page, "!document.getElementById('editProductModal').classList.contains('show')");
+        waitUntil($page, "!document.getElementById('editProductModal').classList.contains('show')");
 
         $values = productDialogJs($page, "[...document.querySelectorAll('#filter-type option')].map(o => o.value)");
         expect($values)->toBe(array_values(array_unique($values)));
@@ -643,61 +609,137 @@ describe('colours and photographs are one panel', function () {
     });
 });
 
-describe('a confirm raised from inside a dialog', function () {
-    // The question renders inside the edit dialog so it is not behind the
-    // backdrop, which nests two overlays that both listen for Escape. The caller
-    // must never be left awaiting a promise that does not settle.
+describe('a confirm raised from inside the editor', function () {
+    // The editor steps aside for the question, so only one modal traps focus,
+    // and comes back on its colours tab whatever the answer.
     beforeEach(function () {
-        makeProduct('Caixa Redonda');
-
-        $this->page = productDialogVisit();
-        productDialogWaitFor($this->page, "visible('#product-list li[data-product-id]')");
-        $this->page->click('#product-list li[data-product-id] >> nth=0');
-        productDialogWaitFor($this->page, "visible('#editProductModal')");
-        $this->page->script(<<<'JS'
-            async () => {
-                const { Notify } = await import('/static/js/core/notify.js');
-                window.__answer = 'pending';
-                Notify.confirm('Remover esta cor?', { danger: true })
-                    .then(value => { window.__answer = value; });
-            }
-            JS);
-        productDialogWaitFor($this->page, "visible('.swal2-popup')");
+        makeColorSet('Branco e Dourado', [makeColor('Branco', '#FFFFFF')['id']]);
+        $this->page = productDialogOpenColours();
+        waitUntil($this->page, "document.getElementById('editProductModal').classList.contains('show')");
+        $this->page->click('#editProductModal [data-remove-variant]');
+        productDialogShown($this->page, 'deleteProductModal');
     });
 
-    it('paints over the dialog it was raised from', function () {
-        $state = productDialogJs($this->page, <<<'JS'
-            (() => {
-                const popup = document.querySelector('.swal2-popup');
-                const box = popup.getBoundingClientRect();
-                const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-                const button = [...popup.querySelectorAll('button')]
-                    .find(b => b.textContent.trim() === 'Confirmar' || b.textContent.trim() === 'Cancelar');
-                const rect = button.getBoundingClientRect();
-                const overButton = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
-                return {
-                    covered: !popup.contains(hit),
-                    buttonReachable: button.contains(overButton) || button === overButton,
-                };
-            })()
-            JS);
+    it('can be answered from the keyboard', function () {
+        // SweetAlert over the editor lost every Tab to the editor's focus trap.
+        expect(productDialogJs($this->page, 'document.activeElement.textContent.trim()'))->toBe('Cancelar');
+        $this->page->keys(':focus', 'Tab');
+        expect(productDialogJs($this->page, 'document.activeElement.textContent.trim()'))->toBe('Tirar');
 
-        expect($state['covered'])->toBeFalse()
-            ->and($state['buttonReachable'])->toBeTrue('a question nobody can answer is worse than none');
+        $this->page->keys(':focus', 'Enter');
+        productDialogShown($this->page, 'editProductModal');
+        waitUntil($this->page, "document.querySelectorAll('#editProductModal [data-variant-block]').length === 0");
+
+        expect($this->getJson('/api/products/')->json('products.0.variants'))->toBe([])
+            ->and(productDialogActiveTab($this->page))->toBe('variants');
     });
 
-    it('settles the promise on Escape instead of stranding it', function () {
+    it('takes nothing off on Escape and returns to the colours', function () {
         $this->page->keys(':focus', 'Escape');
-        productDialogWaitFor($this->page, "window.__answer !== 'pending'");
+        productDialogShown($this->page, 'editProductModal');
 
-        expect(productDialogJs($this->page, 'window.__answer'))->toBeFalse('Escape means no');
+        expect($this->getJson('/api/products/')->json('products.0.variants'))->toHaveCount(1)
+            ->and(productDialogActiveTab($this->page))->toBe('variants');
+    });
+});
+
+describe('a colour change keeps the editor', function () {
+    beforeEach(function () {
+        makeColorSet('Branco e Dourado', [makeColor('Branco', '#FFFFFF')['id']]);
     });
 
-    it('settles the promise on cancel and leaves the dialog open', function () {
-        $this->page->click('.swal2-cancel');
-        productDialogWaitFor($this->page, "window.__answer !== 'pending'");
+    it('keeps what is typed in the details and puts focus on the new colour\'s photographs', function () {
+        $page = productDialogOpenColours(colours: false);
+        waitUntil($page, "document.getElementById('editProductModal').classList.contains('show')");
+        $page->click('#editProductModal #edit-tabs [data-bs-target="#edit-pane-details"]');
+        $page->fill('#editProductModal #pf-description', 'Ainda por guardar');
 
-        expect(productDialogJs($this->page, 'window.__answer'))->toBeFalse()
-            ->and(productDialogVisible($this->page, '#editProductModal'))->toBeTrue('answering the question must not close the form');
+        $page->click('#editProductModal #edit-tabs [data-tab="variants"] .nav-link');
+        $page->select('#editProductModal #variant-picker', 'Branco e Dourado');
+        $page->click('#editProductModal #add-variant');
+        waitUntil($page, "document.querySelectorAll('#editProductModal [data-variant-block]').length === 1");
+
+        expect($page->value('#editProductModal #pf-description'))->toBe('Ainda por guardar')
+            ->and(productDialogJs($page, "document.activeElement.matches('[data-variant-photos] input[type=\"file\"]')"))->toBeTrue()
+            ->and(trim($page->text('#editProductModal [data-variant-count]')))->toBe('1');
     });
+});
+
+it('runs a busy button\'s work once, however often Enter or Space reach it', function () {
+    // aria-busy only stops the mouse (pointer-events); the keyboard still clicks.
+    $page = productDialogVisit();
+
+    $runs = $page->script(<<<'JS'
+        async () => {
+            const { submitting } = await import('/static/js/core/modal.js');
+            const button = document.createElement('button');
+            let runs = 0;
+            const slow = () => new Promise((done) => setTimeout(() => { runs++; done(); }, 100));
+            await Promise.all([submitting(button, slow), submitting(button, slow), submitting(button, slow)]);
+            return runs;
+        }
+        JS);
+
+    expect($runs)->toBe(1);
+});
+
+describe('the owner hears why a save failed', function () {
+    it('says a piece by that name exists', function () {
+        makeProduct('Caixa Redonda');
+        $page = productDialogVisit();
+        productDialogToColourStep($page);
+        $page->click('#newProductModal [data-step-next]');
+
+        waitUntil($page, "document.querySelector('#toasts')?.innerText.includes('Já existe uma peça com esse nome.')");
+    });
+
+    it('gives the server\'s reason for a photograph it refuses', function () {
+        // A .gif passes the browser's image/* check; only the server knows it can't keep it.
+        makeColorSet('Branco e Dourado', [makeColor('Branco', '#FFFFFF')['id']]);
+        $page = productDialogOpenColours();
+        productDialogShown($page, 'editProductModal');
+
+        $encoding = mb_internal_encoding();
+        mb_internal_encoding('8bit');
+        try {
+            productDialogPutPhoto($page, '#editProductModal [data-variant-block]', 'caixa.gif');
+            waitUntil($page, "document.querySelector('#toasts')?.innerText.includes('Formato não suportado')");
+        } finally {
+            mb_internal_encoding($encoding);
+        }
+    });
+});
+
+it('keeps the filters in the address, so a reload keeps them', function () {
+    $type = makeProductType('Moldura');
+    makeProduct('Caixa Redonda');
+    $page = productDialogVisit();
+
+    $page->select('#filter-type', 'Moldura');
+    $page->select('#filter-photos', 'none');
+    waitUntil($page, "location.search.includes('fotos=none')");
+    expect(productDialogJs($page, 'location.search'))->toBe("?tipo={$type['id']}&fotos=none");
+
+    $page->script('() => location.reload()');
+    waitUntil($page, "document.getElementById('filter-photos').value === 'none'");
+    expect($page->value('#filter-type'))->toBe((string) $type['id']);
+
+    $page->click('#filter-clear');
+    expect(productDialogJs($page, 'location.search'))->toBe('');
+});
+
+// One request saves the whole piece, sizes included: a dropped connection can no
+// longer leave the details saved and the sizes not.
+it('saves the sizes with the rest of the piece, in one request', function () {
+    $sizes = sizes();
+    $page = productDialogOpenColours(colours: false);
+    waitUntil($page, "document.getElementById('editProductModal').classList.contains('show')");
+    $page->click('#editProductModal #edit-tabs [data-bs-target="#edit-pane-details"]');
+
+    $page->check("#editProductModal #pf-sizes input[value=\"{$sizes['Médio']['id']}\"]");
+    $page->click('#editProductModal #edit-submit');
+    waitUntil($page, "!document.getElementById('editProductModal').classList.contains('show')");
+
+    expect($this->getJson('/api/products/')->json('products.0.sizes.*.name'))->toBe(['Médio'])
+        ->and(productDialogJs($page, "performance.getEntriesByType('resource').filter((e) => /\\/products\\/\\d+\\/sizes/.test(e.name)).length"))->toBe(0);
 });

@@ -1,6 +1,8 @@
 import { API, request } from "../../core/api.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { reference, typeOptions } from "./reference.js";
+import { nameTaken } from "../format.js";
+import { reference } from "./reference.js";
+import { missing } from "../../core/modal.js";
 
 const option = (value, label, selected) =>
     `<option value="${value}"${String(selected) === String(value) ? " selected" : ""}>${escapeHtml(label)}</option>`;
@@ -32,7 +34,7 @@ async function identityFields(product) {
     return `
         <div class="mb-3">
           <label class="form-label" for="pf-name">Nome</label>
-          <input class="form-control" id="pf-name" name="name" required
+          <input class="form-control" id="pf-name" name="name" required maxlength="180"
                  value="${escapeHtml(product?.name ?? "")}" placeholder="Caixa Redonda Filigrana">
           <p class="help mb-0">Como aparece na loja. A forma vai no nome — "Caixa rectangular".</p>
         </div>
@@ -41,7 +43,7 @@ async function identityFields(product) {
           <label class="form-label" for="pf-type">Tipo</label>
           <select class="form-select" id="pf-type" name="type_id" required>
             <option value="">Escolher…</option>
-            ${typeOptions(types).map((t) => option(t.id, t.label, product?.type?.id)).join("")}
+            ${types.map((t) => option(t.id, t.name, product?.type?.id)).join("")}
           </select>
           <p class="help mb-0">A família da peça — Caixa, Moldura, Coração.</p>
         </div>`;
@@ -96,8 +98,8 @@ export async function productForm(product) {
 
 export function validateIdentity(root) {
     const data = new FormData(root.querySelector("#product-form"));
-    if (!data.get("name").trim()) throw new Error("O nome é obrigatório.");
-    if (!data.get("type_id")) throw new Error("O tipo é obrigatório.");
+    if (!data.get("name").trim()) throw missing("name", "Falta o nome da peça.");
+    if (!data.get("type_id")) throw missing("type_id", "Falta escolher o tipo.");
 }
 
 /** Creates the piece from the first step, or saves every field of the editor's. */
@@ -107,13 +109,12 @@ export async function submitProductForm(root = document) {
     const data = new FormData(form);
     const details = form.querySelector("#pf-materials") !== null;
 
+    validateIdentity(root);
     const payload = {
         name: data.get("name").trim(),
         description: "",
         type_id: Number(data.get("type_id")),
     };
-    if (!payload.name) throw new Error("O nome é obrigatório.");
-    if (!payload.type_id) throw new Error("O tipo é obrigatório.");
 
     if (details) {
         payload.description = data.get("description").trim();
@@ -121,24 +122,23 @@ export async function submitProductForm(root = document) {
         // so unticking every chip has to mean "unclassified" rather than
         // "leave it alone".
         payload.material_ids = data.getAll("material_ids").map(Number);
+        payload.size_ids = data.getAll("size_ids").map(Number);
     }
 
-    const saved = await request(id ? API.products.update(id) : API.products.create, {
-        method: id ? "PUT" : "POST",
-        body: payload,
-        fallback: "Não foi possível guardar.",
-    });
+    let saved;
+    try {
+        saved = await request(id ? API.products.update(id) : API.products.create, {
+            method: id ? "PUT" : "POST",
+            body: payload,
+            fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco.",
+        });
+    } catch (error) {
+        throw nameTaken(error, "uma peça");
+    }
 
+    // A retry after a later step fails (the colours of a new piece) updates it rather than making another.
     const productId = id || saved.id;
     form.dataset.productId = productId;
-
-    if (details) {
-        await request(API.products.sizes(productId), {
-            method: "PUT",
-            body: { size_ids: data.getAll("size_ids").map(Number) },
-            fallback: "Não foi possível guardar os tamanhos.",
-        });
-    }
 
     return productId;
 }

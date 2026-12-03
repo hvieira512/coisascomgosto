@@ -1,8 +1,7 @@
 import { API, list, request } from "../../core/api.js";
-import { Notify } from "../../core/notify.js";
 import { confirmDialog, confirmItem } from "../../core/modal.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { emptyState, onRowClick, piecesCell, plural, rowMenu } from "../format.js";
+import { emptyState, loadFailed, onRowClick, piecesCell, plural, rowMenu } from "../format.js";
 import { openCollectionForm } from "./form.js";
 
 let collections = [];
@@ -39,9 +38,9 @@ function collectionRow(collection) {
 async function loadCollections() {
     const [all, sets] = await Promise.all([
         list(API.collections.list, "collections",
-             { fallback: "Erro ao carregar as coleções." }),
+             { fallback: "Não conseguimos abrir as coleções." }),
         list(API.colorSets.list, "color_sets",
-             { fallback: "Erro ao carregar os conjuntos de cores." }),
+             { fallback: "Não conseguimos abrir os conjuntos de cores." }),
     ]);
     collections = all;
     colorSets = sets;
@@ -87,7 +86,7 @@ function openDelete(id) {
                <p class="text-body-secondary mb-0">${detail}</p>`,
         confirmLabel: "Apagar coleção",
         onConfirm: () => request(API.collections.delete(id),
-                                 { method: "DELETE", fallback: "Não foi possível apagar." }),
+                                 { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
         success: "Coleção apagada.",
         after: loadCollections,
     });
@@ -106,4 +105,5 @@ document.getElementById("new-collection").addEventListener("click", () =>
     })
 );
 
-loadCollections().catch((error) => Notify.error(error.message));
+const startCollections = () => loadCollections().catch((error) => loadFailed(document.getElementById("collection-rows"), error, startCollections));
+startCollections();
