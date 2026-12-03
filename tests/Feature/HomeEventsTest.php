@@ -110,7 +110,7 @@ describe('the home page events', function () {
             ->and($html)->not->toContain('<details class="events-more"');
     });
 
-    it('leads with the tradition, every year in its run and the one missed', function () {
+    it('leads with the tradition, only the years it happened', function () {
         homeRomaria();
         homeEvent('Mercado de Natal', '2025-11-29', '2025-12-24', ['location' => 'Praça da República, Viana do Castelo']);
         homeEvent('Mercado de Natal', '2026-12-07', '2026-12-24', ['location' => 'Praça da República, Viana do Castelo']);
@@ -121,9 +121,8 @@ describe('the home page events', function () {
         expect($featured)->toContain(e("Exposição/Feira de Artesanato da Romaria d'Agonia"))
             ->toContain('Em agosto, desde 2016')
             ->toContain('edições, desde 2016')
-            ->toContain('Só falhámos 2020.')
-            ->and(substr_count($featured, 'class="event-year'))->toBe(11)
-            ->and(substr_count($featured, 'event-year-missed'))->toBe(1)
+            ->not->toContain('falhámos')->not->toContain('>2020<')
+            ->and(substr_count($featured, 'class="event-year'))->toBe(10)
             ->and($html)->toContain('Onde levámos as peças: 12 eventos desde 2016.')
             ->and(strpos($html, 'events-featured'))->toBeLessThan(strpos($html, '2 vezes'));
     });

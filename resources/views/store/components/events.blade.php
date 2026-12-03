@@ -22,7 +22,6 @@
     @php
         $latest = $featured->first();
         $years = $featured->map(fn ($event) => $event->starts_on->year)->unique();
-        $missed = collect(range($years->min(), $years->max()))->diff($years);
         $month = $featured->map(fn ($event) => $event->starts_on->month)->unique()->count() === 1
             ? $latest->starts_on->locale('pt')->translatedFormat('F') : null;
         $tag = $latest->tag($today);
@@ -45,21 +44,15 @@
             </div>
             <p class="events-count"><span class="events-count-number tabular">{{ $featured->count() }}</span> edições, desde {{ $years->min() }}</p>
         </div>
+        @php($showing = $featured->first(fn ($edition) => $edition->photos->isNotEmpty()))
         <ul class="list-unstyled event-years" aria-label="Anos em que estivemos">
-            @foreach (range($years->min(), $years->max()) as $year)
-            @if ($missed->contains($year))
-            <li class="event-year event-year-missed" aria-hidden="true">{{ $year }}</li>
-            @else
-            <li class="event-year @if ($loop->last) event-year-latest @endif">{{ $year }}</li>
-            @endif
+            @foreach ($featured->reverse() as $edition)
+            @include('store.components.event-year', ['label' => $edition->starts_on->year])
             @endforeach
             @if ($tag)
             <li class="event-tag @if ($latest->isRunning($today)) event-tag-running @endif">{{ $tag }}</li>
             @endif
         </ul>
-        @if ($missed->isNotEmpty())
-        <p class="events-missed">{{ $missed->count() === 1 ? 'Só falhámos' : 'Falhámos' }} {{ $missed->join(', ', ' e ') }}.</p>
-        @endif
         @include('store.components.event-photos', ['editions' => $featured])
     </article>
     @endif

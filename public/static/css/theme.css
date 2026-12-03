@@ -1321,15 +1321,21 @@ img.fade-in {
     font-weight: 600;
 }
 
-.event-year-latest {
+button.event-year {
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color var(--t-fast) var(--e-out), border-color var(--t-fast) var(--e-out);
+}
+
+button.event-year:hover {
+    border-color: var(--ccg-primary);
+}
+
+.event-year-latest,
+.event-year[aria-pressed="true"] {
     border-color: var(--ccg-primary);
     background: var(--ccg-primary);
     color: #FFFFFF;
-}
-
-.event-year-missed {
-    border-style: dashed;
-    color: var(--ccg-ink-muted);
 }
 
 .event-tag {

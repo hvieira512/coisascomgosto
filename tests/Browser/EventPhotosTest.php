@@ -91,4 +91,21 @@ describe('the home page', function () {
 
         expect($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
     })->with([320, 390]);
+
+    it('shows a year\'s photographs when its year is tapped, and only those in the lightbox', function () {
+        $older = Event::where('name', 'XXIII Romaria')->first();
+        $older->photos()->create(['url' => $this->urls[5], 'position' => 1]);
+        $year = ".events-featured [aria-controls=\"event-photos-{$older->id}\"]";
+        $page = visit('/#events')->resize(390, 844);
+
+        $page->assertCount('.events-featured .event-photos:not([hidden]) .event-photo', 4)
+            ->assertAttribute($year, 'aria-pressed', 'false');
+        $page->click($year);
+
+        $page->assertCount('.events-featured .event-photos:not([hidden]) .event-photo', 1)
+            ->assertAttribute($year, 'aria-pressed', 'true');
+        $page->click('.events-featured .event-photos:not([hidden]) .event-photo');
+        waitUntil($page, "document.querySelector('.pswp__counter')?.textContent.replace(/\\s/g, '') === '1/1'");
+        $page->assertNoJavaScriptErrors();
+    });
 });
