@@ -18,5 +18,7 @@ document.addEventListener("click", (event) => {
     if (!row || event.metaKey || event.ctrlKey || event.shiftKey) return;
 
     event.preventDefault();
-    StoreLightbox.open(JSON.parse(row.dataset.eventPhotos), Number(link.dataset.photoIndex));
+    StoreLightbox.open(JSON.parse(row.dataset.eventPhotos), Number(link.dataset.photoIndex), {
+        thumb: (index) => row.querySelector(`[data-photo-index="${index}"] img`),
+    });
 });
