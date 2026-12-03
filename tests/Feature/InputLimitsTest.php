@@ -52,14 +52,6 @@ it('refuses a result count past the column from a visitor with 400', function ()
         ->assertStatus(400);
 });
 
-it('refuses an image position past the column', function () {
-    $product = makeProduct();
-    $variant = makeVariant($product);
-
-    $this->postJson("/api/products/{$product['id']}/images", ['url' => '/a.jpg', 'variant_id' => $variant['id'], 'position' => 2147483648])
-        ->assertStatus(400);
-});
-
 it('refuses an over-long alt text on an upload', function () {
     $product = makeProduct();
     $variant = makeVariant($product);
@@ -147,11 +139,3 @@ it('refuses a link that is not a web address', function (string $method, string 
     'maps' => ['PUT', '/api/contacts/', ['maps_url' => 'javascript:alert(1)']],
     'event' => ['POST', '/api/events/', ['name' => 'Feira', 'starts_on' => '2026-01-01', 'url' => 'javascript:alert(1)']],
 ]);
-
-it('refuses a photograph that is not served from /static/img/', function () {
-    $product = makeProduct();
-    $variant = makeVariant($product);
-
-    $this->postJson("/api/products/{$product['id']}/images", ['url' => 'javascript:alert(1)', 'variant_id' => $variant['id']])
-        ->assertStatus(400);
-});

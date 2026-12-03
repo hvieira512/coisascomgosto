@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 
 /*
@@ -18,7 +19,7 @@ beforeEach(function () {
     makeVariant($this->piece, makeColorSet('Azul e Branco', [makeColor('Azul', '#2C5FA8')['id']]));
 
     $size = array_values(sizes())[0];
-    $this->putJson("/api/products/{$this->piece['id']}/sizes", ['size_ids' => [$size['id']]])->assertOk();
+    Product::find($this->piece['id'])->sizes()->sync([$size['id']]);
     $this->size = $size;
 });
 

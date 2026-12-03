@@ -76,7 +76,7 @@ describe('the storefront (js/store/*.js)', function () {
         $product = makeProduct('Caixa');
         // The page draws the colour and size choices only for a piece that has them.
         makeVariant($product);
-        $this->putJson("/api/products/{$product['id']}/sizes", ['size_ids' => [array_values(sizes())[0]['id']]])->assertOk();
+        App\Models\Product::find($product['id'])->sizes()->sync([array_values(sizes())[0]['id']]);
 
         $response = $this->get("/products/{$product['id']}");
         foreach (['gallery-stage', 'stage-track', 'stage-dots', 'thumb-strip', 'stage-counter', 'stage-zoom', 'variant-options', 'size-options', 'product-summary', 'enquiry-note'] as $id) {

@@ -10,57 +10,19 @@ use App\Support\Uploads;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Exists;
 
 /**
- * Photographs of a piece, uploaded or referenced by path. Every one belongs to
- * a colour: a piece looks different in each colourway.
+ * Photographs of a piece. Every one belongs to a colour: a piece looks
+ * different in each colourway.
  */
 class ProductImageController extends Controller
 {
-    private const RULES = [
-        'url' => ['required', 'string', 'max:500', 'starts_with:/static/img/'],
-        'alt' => ['sometimes', 'string', 'max:255'],
-        'position' => ['sometimes', 'filled', 'integer:strict', 'max:2147483647'],
-    ];
-
-    /** A piece's photographs in display order, or one colour's with ?variant_id=. */
-    public function index(Request $request, int $product): array
-    {
-        $this->findOr404(Product::class, $product, 'Product');
-
-        $variantId = filter_var($request->query->get('variant_id'), FILTER_VALIDATE_INT, ['flags' => FILTER_NULL_ON_FAILURE]);
-        $images = ProductImage::where('product_id', $product)
-            ->when($variantId !== null, fn ($q) => $q->where('variant_id', $variantId))
-            ->orderBy('position')->orderBy('id')->get();
-
-        return ['images' => ImageResource::collection($images)->resolve()];
-    }
-
-    /** Attach a photograph already served from somewhere, by its URL. */
-    public function store(Request $request, int $product): JsonResponse
-    {
-        $this->findOr404(Product::class, $product, 'Product');
-        $data = $this->payload($request, self::RULES + ['variant_id' => ['required', 'integer:strict', $this->colourOf($product)]]);
-
-        $image = ProductImage::create([
-            'product_id' => $product,
-            'variant_id' => $data['variant_id'],
-            'url' => $data['url'],
-            'alt' => $data['alt'] ?? null,
-            'position' => $data['position'] ?? 0,
-        ]);
-
-        return (new ImageResource($image->refresh()))->response()->setStatusCode(201);
-    }
-
     /** Upload a photograph and attach it to one of the piece's colours. */
     public function upload(Request $request, int $product): JsonResponse
     {
         $this->findOr404(Product::class, $product, 'Product');
-        // Every photograph belongs to a colour: a piece looks different in each.
         $data = $request->validate([
-            'variant_id' => ['required', 'integer', $this->colourOf($product)],
+            'variant_id' => ['required', 'integer', Rule::exists('product_variants', 'id')->where('product_id', $product)],
             'file' => ['required', 'file'],
             'alt' => ['sometimes', 'string', 'max:255'],
         ]);
@@ -76,40 +38,13 @@ class ProductImageController extends Controller
         return (new ImageResource($image->refresh()))->response()->setStatusCode(201);
     }
 
-    /** Change a photograph's URL, alt text, position or colour. */
-    public function update(Request $request, int $product, int $image): ImageResource
-    {
-        $row = $this->imageOf($image, $product);
-        $data = $this->payload($request, self::RULES + ['variant_id' => ['required', 'integer:strict', $this->colourOf($product)]]);
-
-        $row->update([
-            'url' => $data['url'],
-            'alt' => $data['alt'] ?? null,
-            'variant_id' => $data['variant_id'],
-            'position' => $data['position'] ?? 0,
-        ]);
-
-        return new ImageResource($row);
-    }
-
     /** Marks it removed. The row and the file both stay until the sweep. */
     public function destroy(int $product, int $image): ImageResource
     {
-        $row = $this->imageOf($image, $product);
+        $row = ProductImage::where(['id' => $image, 'product_id' => $product])->first()
+            ?? $this->fail(404, "Image #{$image} does not belong to product #{$product}");
         $row->delete();
 
         return new ImageResource($row);
-    }
-
-    /** One of this piece's own colours. */
-    private function colourOf(int $productId): Exists
-    {
-        return Rule::exists('product_variants', 'id')->where('product_id', $productId);
-    }
-
-    private function imageOf(int $imageId, int $productId): ProductImage
-    {
-        return ProductImage::where(['id' => $imageId, 'product_id' => $productId])->first()
-            ?? $this->fail(404, "Image #{$imageId} does not belong to product #{$productId}");
     }
 }
