@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Controllers\Api\StorefrontEventController;
 use App\Models\Contact;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
@@ -10,11 +11,14 @@ use Dedoc\Scramble\Support\Generator\Reference;
 use Dedoc\Scramble\Support\Generator\Response as ApiResponse;
 use Dedoc\Scramble\Support\Generator\SecurityScheme;
 use Dedoc\Scramble\Support\RouteInfo;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Console\Seeds\SeedCommand;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use RuntimeException;
@@ -69,6 +73,13 @@ class AppServiceProvider extends ServiceProvider
             });
 
         JsonResource::withoutWrapping();
+
+        // Per address, which is used here and never stored. The throttle keys a
+        // counter on the limiter's name and by() alone, so the day needs its own by().
+        RateLimiter::for('storefront-events', fn (Request $request) => [
+            Limit::perMinute(StorefrontEventController::PER_MINUTE)->by($request->ip()),
+            Limit::perDay(StorefrontEventController::PER_DAY)->by("day:{$request->ip()}"),
+        ]);
 
         // The shop's own details, for the footer, the enquiry buttons and the
         // legal pages.

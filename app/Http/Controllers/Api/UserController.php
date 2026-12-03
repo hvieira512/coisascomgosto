@@ -15,8 +15,8 @@ class UserController extends Controller
         return $this->pageOf($request, User::query()->orderBy('id'), 'users', UserResource::class, ['username']);
     }
 
-    public function show(int $user): UserResource
+    public function show(User $user): UserResource
     {
-        return new UserResource($this->findOr404(User::class, $user, 'User'));
+        return new UserResource($user);
     }
 }

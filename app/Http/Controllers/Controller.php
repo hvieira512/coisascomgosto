@@ -34,6 +34,12 @@ abstract class Controller
         return Validator::make($data, $rules, $messages)->validate();
     }
 
+    /** The payload for a PUT that replaces the record: a field left out comes back null, so it is cleared. */
+    protected function replacement(Request $request, array $rules): array
+    {
+        return array_merge(array_fill_keys(array_keys($rules), null), $this->payload($request, $rules));
+    }
+
     /** [page, limit, offset] from the query string, 400 on nonsense. */
     protected function paging(Request $request): array
     {
@@ -77,17 +83,6 @@ abstract class Controller
             $key => $resource::collection($rows)->resolve($request),
             'pagination' => $this->envelope($total, $page, $limit),
         ];
-    }
-
-    /**
-     * @template T of \Illuminate\Database\Eloquent\Model
-     *
-     * @param  class-string<T>  $model
-     * @return T
-     */
-    protected function findOr404(string $model, int $id, string $label)
-    {
-        return $model::find($id) ?? $this->fail(404, "{$label} #{$id} not found");
     }
 
     protected function fail(int $status, string $message): never

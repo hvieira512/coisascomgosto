@@ -184,7 +184,6 @@ describe('no deletion touches a file', function () {
 
         $this->deleteJson("/api/products/{$this->product['id']}/images/{$made['id']}");
 
-        $this->getJson("/api/products/{$this->product['id']}/images")->assertExactJson(['images' => []]);
         $this->getJson("/api/products/{$this->product['id']}")
             ->assertJsonPath('primary_image', null)
             ->assertJsonPath('variants.0.images', []);
@@ -204,7 +203,7 @@ describe('no deletion touches a file', function () {
 
         ProductImage::withTrashed()->findOrFail($made['id'])->restore();
 
-        expect($this->getJson("/api/products/{$this->product['id']}/images")->json('images.*.id'))->toBe([$made['id']]);
+        expect($this->getJson("/api/products/{$this->product['id']}")->json('variants.0.images.*.id'))->toBe([$made['id']]);
     });
 
     it('keeps the photographs when the piece is deleted', function () {
@@ -238,7 +237,7 @@ describe('no deletion touches a file', function () {
 
         $this->deleteJson("/api/products/{$this->product['id']}/variants/{$this->variant['id']}");
 
-        $this->getJson("/api/products/{$this->product['id']}/images")->assertExactJson(['images' => []]);
+        expect(ProductImage::withTrashed()->where('product_id', $this->product['id'])->exists())->toBeFalse();
     });
 });
 
@@ -515,7 +514,6 @@ describe('the sizes of photographs from before they were stored', function () {
         $product = uploadsProduct();
         $url = uploadsPost($product, photo('ligada.jpg', width: 30, height: 20))->json('url');
 
-        $this->postJson("/api/products/{$product['id']}/images", ['url' => $url, 'variant_id' => $product['variant_id']])
-            ->assertCreated()->assertJsonPath('width', 30)->assertJsonPath('height', 20);
+        expect(attachPhoto($product['id'], $product['variant_id'], $url))->toMatchArray(['width' => 30, 'height' => 20]);
     });
 });

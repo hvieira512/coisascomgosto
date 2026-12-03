@@ -4,6 +4,8 @@ use App\Http\Middleware\AuthenticateApi;
 use App\Http\Middleware\EndRevokedSession;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -30,6 +32,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo('/dashboard/home');
 
         $middleware->alias(['auth.api' => AuthenticateApi::class]);
+        // Signed in before a record is looked up, so a stranger cannot tell a missing id from a guarded one.
+        $middleware->prependToPriorityList(SubstituteBindings::class, AuthenticateApi::class);
         $middleware->appendToGroup('web', EndRevokedSession::class);
 
         // The API reads the session, because the dashboard's own fetch() calls
@@ -62,12 +66,27 @@ return Application::configure(basePath: dirname(__DIR__))
             ? response()->json(['message' => 'That is already taken.'], 409)
             : null);
 
-        $exceptions->render(function (HttpExceptionInterface $e, Request $request) {
+        // "Product #9 not found", or, for a route model binding scoped to the
+        // record before it, "Variant #4 does not belong to product #9".
+        $notFound = function (ModelNotFoundException $missing, Request $request): string {
+            $labels = ['Color' => 'Colour', 'ColorSet' => 'Colour set', 'ProductType' => 'Product type',
+                'ProductImage' => 'Image', 'ProductVariant' => 'Variant', 'EventPhoto' => 'Photo'];
+            $label = fn (string $model) => $labels[class_basename($model)] ?? class_basename($model);
+            $what = $label($missing->getModel()).' #'.($missing->getIds()[0] ?? '');
+            $parent = collect($request->route()?->parameters())->first(fn ($value) => $value instanceof Model);
+
+            return $parent
+                ? "{$what} does not belong to ".strtolower($label($parent::class))." #{$parent->getKey()}"
+                : "{$what} not found";
+        };
+
+        $exceptions->render(function (HttpExceptionInterface $e, Request $request) use ($notFound) {
             if (! $request->is('api', 'api/*')) {
                 return null;
             }
+            $missing = $e->getPrevious();
             $message = match ($e->getStatusCode()) {
-                404 => 'Resource not found',
+                404 => $missing instanceof ModelNotFoundException ? $notFound($missing, $request) : 'Resource not found',
                 405 => 'The method is not allowed for the requested URL.',
                 default => $e->getMessage() ?: 'Error',
             };

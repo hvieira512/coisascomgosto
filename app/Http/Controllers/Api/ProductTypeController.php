@@ -32,52 +32,36 @@ class ProductTypeController extends Controller
     {
         $data = $this->payload($request, self::RULES);
 
-        $type = ProductType::create($data);
+        $type = ProductType::create($data)->refresh();
+        ProductType::attachCovers([$type]);
 
-        return (new ProductTypeResource($this->find($type->id)))->response()->setStatusCode(201);
+        return (new ProductTypeResource($type))->response()->setStatusCode(201);
     }
 
-    public function show(int $productType): ProductTypeResource
+    public function show(ProductType $productType): ProductTypeResource
     {
-        return new ProductTypeResource($this->find($productType));
+        return new ProductTypeResource($productType);
     }
 
-    public function update(Request $request, int $productType): ProductTypeResource
+    public function update(Request $request, ProductType $productType): ProductTypeResource
     {
-        $data = $this->payload($request, self::RULES);
-        $type = $this->find($productType);
+        $productType->update($this->replacement($request, self::RULES));
 
-        $type->update([
-            'name' => $data['name'],
-            'description' => $data['description'] ?? null,
-            'icon' => $data['icon'] ?? null,
-        ]);
-
-        return new ProductTypeResource($this->find($type->id));
+        return new ProductTypeResource($productType);
     }
 
     /**
      * Every piece must have a type, so one still in use has nowhere for its
      * pieces to land: move them first.
      */
-    public function destroy(int $productType): ProductTypeResource
+    public function destroy(ProductType $productType): ProductTypeResource
     {
-        $type = $this->find($productType);
-
-        if ($type->pieces) {
-            $this->fail(409, $type->pieces.($type->pieces === 1 ? ' product still uses' : ' products still use').' this type. Move them to another type first.');
+        if ($productType->pieces) {
+            $this->fail(409, $productType->pieces.($productType->pieces === 1 ? ' product still uses' : ' products still use').' this type. Move them to another type first.');
         }
 
-        $type->delete();
+        $productType->delete();
 
-        return new ProductTypeResource($type);
-    }
-
-    private function find(int $id): ProductType
-    {
-        $type = ProductType::withPieces()->find($id) ?? $this->fail(404, "Product type #{$id} not found");
-        ProductType::attachCovers([$type]);
-
-        return $type;
+        return new ProductTypeResource($productType);
     }
 }
