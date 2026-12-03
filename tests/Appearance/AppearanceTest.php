@@ -126,9 +126,13 @@ it('looks the way it did', function (string $name, string $label) {
     // the fades.
     // A full-page shot shows images a lazy loader would only fetch on scroll,
     // so each poll turns the lazy ones the page has rendered so far eager.
+    // Loaded is not yet decoded: a heavy page painted the logo before its
+    // smooth downscale and the corner differed from one run to the next.
     $settled = "(document.querySelectorAll('img[loading=lazy]').forEach((image) => { image.loading = 'eager'; }), true)"
         ." && !document.querySelector('.placeholder')"
         .' && [...document.images].every((image) => image.complete)'
+        .' && [...document.images].every((image) => image.dataset.decoded'
+        ." || (image.decode().then(() => { image.dataset.decoded = 'yes'; }, () => { image.dataset.decoded = 'no'; }), false))"
         ." && document.fonts.check('16px \"DM Sans\"')"
         ." && document.fonts.status === 'loaded'";
     waitUntil($page, $settled);
