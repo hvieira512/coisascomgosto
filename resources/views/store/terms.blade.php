@@ -36,7 +36,7 @@
             </p>
 
             <h2 class="h3">Pagamento</h2>
-            <p>Aceitamos MB WAY, transferência bancária, numerário, referência Multibanco e cartão. Passamos fatura-recibo de cada venda.</p>
+            <p>Aceitamos MB WAY, transferência bancária, numerário e cartão Multibanco.</p>
 
             <h2 class="h3">Entrega</h2>
             <ul>
