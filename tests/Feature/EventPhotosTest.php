@@ -144,31 +144,34 @@ describe('the home page', function () {
         expect(eventPhotosSection())->not->toContain('event-photos')->not->toContain('photoswipe');
     });
 
-    it('shows four thumbnails of a series, the rest as a count, alt from the name and year', function () {
+    it('shows the newest year\'s photographs, four and the rest as a count, alt from the name and year', function () {
         $older = eventPhotosEvent('XXIII Feira de Artesanato', '2025-08-08');
         $newer = eventPhotosEvent('XXIV Feira de Artesanato', '2026-08-07');
-        foreach ([[$newer, 3], [$older, 3]] as [$event, $count]) {
+        foreach ([[$newer, 6], [$older, 2]] as [$event, $count]) {
             foreach (range(1, $count) as $position) {
                 $event->photos()->create(['url' => "/static/img/events/{$event->id}-{$position}.jpg", 'position' => $position]);
             }
         }
 
         $section = eventPhotosSection();
+        preg_match_all("/<ul class=\"list-unstyled event-photos\" id=\"event-photos-(\d+)\" data-event-photos='([^']+)'\s+aria-label=\"[^\"]+\"\s*(hidden)?/", $section, $rows, PREG_SET_ORDER);
+        $row = fn ($event) => collect($rows)->firstWhere(1, (string) $event->id);
 
-        expect(substr_count($section, 'class="event-photo"'))->toBe(4)
+        expect(substr_count($section, 'class="event-photo"'))->toBe(6)
             ->and($section)->toContain('+2')->toContain('e mais 2 fotografias')
             ->and($section)->toContain('alt="Feira de Artesanato, 2026"')
             ->and($section)->toContain('loading="lazy"')
             ->and($section)->toContain('width="64" height="64"')
-            ->and($section)->toContain('/static/photoswipe/photoswipe.css');
+            ->and($section)->toContain('/static/photoswipe/photoswipe.css')
+            ->and($row($newer)[3] ?? null)->toBeNull()
+            ->and($row($older)[3])->toBe('hidden')
+            ->and($section)->toContain("aria-controls=\"event-photos-{$newer->id}\"\n            aria-pressed=\"true\">2026")
+            ->and($section)->toContain("aria-controls=\"event-photos-{$older->id}\"\n            aria-pressed=\"false\">2025");
 
-        // Every one of the series' photographs goes to the lightbox, newest edition first.
-        preg_match("/data-event-photos='([^']+)'/", $section, $match);
-        $photos = json_decode(html_entity_decode($match[1]), true);
-        expect(array_column($photos, 'url'))->toBe([
-            "/static/img/events/{$newer->id}-1.jpg", "/static/img/events/{$newer->id}-2.jpg", "/static/img/events/{$newer->id}-3.jpg",
-            "/static/img/events/{$older->id}-1.jpg", "/static/img/events/{$older->id}-2.jpg", "/static/img/events/{$older->id}-3.jpg",
-        ])->and($photos[5]['alt'])->toBe('Feira de Artesanato, 2025');
+        // The lightbox gets one year's photographs.
+        $urls = fn ($event) => array_column(json_decode(html_entity_decode($row($event)[2]), true), 'url');
+        expect($urls($newer))->toHaveCount(6)->each->toStartWith("/static/img/events/{$newer->id}-")
+            ->and($urls($older))->toBe(["/static/img/events/{$older->id}-1.jpg", "/static/img/events/{$older->id}-2.jpg"]);
     });
 
     it('leaves a removed photograph out', function () {
