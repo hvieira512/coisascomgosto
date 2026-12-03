@@ -159,4 +159,5 @@
 @section('page_scripts')
 <script type="module" src="/static/js/store/showcase.js"></script>
 <script type="module" src="/static/js/store/piece-row.js"></script>
+<script type="module" src="/static/js/store/reveal.js"></script>
 @endsection
