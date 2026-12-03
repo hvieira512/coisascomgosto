@@ -1,7 +1,7 @@
 import { API, request } from "../core/api.js";
 import { Notify } from "../core/notify.js";
 import { escapeHtml, icon } from "../core/html.js";
-import { submitting } from "../core/modal.js";
+import { SAVED, submitting } from "../core/modal.js";
 
 const FIELDS = [
     "address", "maps_url", "email", "whatsapp", "facebook_url", "instagram_url", "seller_name", "seller_nif",
@@ -111,13 +111,9 @@ function save(event) {
             if (value) payload[name] = value;
         });
 
-        saved = await request(API.contacts.update, {
-            method: "PUT",
-            body: payload,
-            fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco.",
-        });
+        saved = await request(API.contacts.update, { method: "PUT", body: payload });
         fill(saved);
-        Notify.success("Pronto, ficou guardado. A loja já mostra a versão nova.");
+        Notify.success(SAVED);
     });
 }
 

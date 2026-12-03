@@ -5,7 +5,7 @@ import { PhotoPicker } from "../../core/photo-picker.js";
 import { stepDialog } from "../../core/steps.js";
 import { escapeHtml, icon } from "../../core/html.js";
 import { dateParts, stateChip } from "./dates.js";
-import { emptyState, loadFailed, onRowClick, plural, rowMenu } from "../format.js";
+import { emptyState, loadFailed, onRowClick, plural, rowMenu, save } from "../format.js";
 
 function eventRow(event) {
     const { days, month } = dateParts(event);
@@ -137,11 +137,7 @@ async function submitEventForm(modalId) {
         [...new FormData(form)].map(([field, raw]) => [field, raw.trim()]).filter(([, value]) => value)
     );
 
-    await request(id ? API.events.update(id) : API.events.create, {
-        method: id ? "PUT" : "POST",
-        body: payload,
-        fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco.",
-    });
+    await save(API.events, id, payload, "um evento");
 }
 
 const photosBlock = `
@@ -196,7 +192,6 @@ async function openEdit(id) {
         body: eventForm(event) + photosBlock,
         submitLabel: "Guardar alterações",
         onSubmit: () => submitEventForm("editEventModal"),
-        success: "Pronto, ficou guardado. A loja já mostra a versão nova.",
         after: loadEvents,
         afterRender: (root) => mountPhotos(root.querySelector("#ef-photos"), event),
     });
@@ -231,8 +226,7 @@ async function openDelete(id) {
                <p class="text-body-secondary mb-0">Deixa de aparecer na
                  página inicial da loja.</p>`,
         confirmLabel: "Apagar evento",
-        onConfirm: () => request(API.events.delete(id),
-                                { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
+        onConfirm: () => request(API.events.delete(id), { method: "DELETE" }),
         success: "O evento saiu da loja.",
         after: loadEvents,
     });

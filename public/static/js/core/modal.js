@@ -64,7 +64,9 @@ export const close = async (id) => {
     instance(id).hide();
 };
 
-export function formDialog({ id, body, submitLabel, onSubmit, success, after, afterRender, title }) {
+export const SAVED = "Pronto, ficou guardado. A loja já mostra a versão nova.";
+
+export function formDialog({ id, body, submitLabel, onSubmit, success = SAVED, after, afterRender, title }) {
     head(id, { title });
     bodyOf(id).innerHTML = body;
     footOf(id).innerHTML = `
@@ -79,7 +81,7 @@ export function formDialog({ id, body, submitLabel, onSubmit, success, after, af
             const result = await onSubmit(modal(id));
             await done(submit);
             await close(id);
-            if (success) Notify.success(success);
+            Notify.success(success);
             await after?.(result);
         });
     // Enter in a one-field form would otherwise submit it natively and reload the page.

@@ -8,7 +8,7 @@ import {
 } from "./variants.js";
 import { reference } from "./reference.js";
 import {
-    bodyOf, close, confirmDialog, confirmItem, done, footOf, head, modal, open, submitting,
+    bodyOf, close, confirmDialog, confirmItem, done, footOf, head, modal, open, SAVED, submitting,
 } from "../../core/modal.js";
 import { escapeHtml, icon } from "../../core/html.js";
 import { onRowClick, plural, thumb } from "../format.js";
@@ -102,7 +102,7 @@ async function openEdit(id, showing = "details", focus) {
         <button class="btn btn-primary" type="button" data-for="details" id="edit-submit">Guardar alterações</button>
         <span class="dash-save-state" data-for="variants" id="edit-state" role="status">
           <span class="disc">${icon("check", "icon-sm")}</span>
-          <span data-state-text>${SAVED}</span>
+          <span data-state-text>${ALL_SAVED}</span>
         </span>
         <button class="btn btn-primary" type="button" data-for="variants" data-bs-dismiss="modal">Concluído</button>`;
 
@@ -116,7 +116,7 @@ async function openEdit(id, showing = "details", focus) {
             listStale = true;
             await done(document.getElementById("edit-submit"));
             await close("editProductModal");
-            Notify.success("Pronto, ficou guardado. A loja já mostra a versão nova.");
+            Notify.success(SAVED);
         });
 
     document.getElementById("edit-delete").onclick = async () => {
@@ -139,7 +139,7 @@ function wireEditTabs(showing) {
 
 /* Colours and photographs save the moment they change, so the footer says so
    rather than offering a Guardar that would do nothing. */
-const SAVED = "Tudo guardado. Cores e fotografias guardam-se no momento.";
+const ALL_SAVED = "Tudo guardado. Cores e fotografias guardam-se no momento.";
 
 function saving(text = "A guardar…") {
     const state = document.querySelector("#edit-state [data-state-text]");
@@ -154,7 +154,7 @@ async function changed(productId, message, focus) {
     document.getElementById("edit-pane-variants").innerHTML = await variantsPanel(product);
     modal("editProductModal").querySelector("[data-variant-count]").textContent = product.variants.length;
     wireVariantPanel(product);
-    saving(SAVED);
+    saving(ALL_SAVED);
     Notify.success(message);
     document.querySelector(focus)?.focus();
 }
@@ -254,8 +254,7 @@ async function openDelete(id) {
             <p class="text-body-secondary mb-0">Sai da loja de imediato, com as ${plural(colours, "cor", "cores")} e as
               ${plural(photos, "fotografia", "fotografias")}. Depois não há forma de a recuperar.</p>`,
         confirmLabel: "Apagar peça",
-        onConfirm: () => request(API.products.delete(id),
-                               { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
+        onConfirm: () => request(API.products.delete(id), { method: "DELETE" }),
         success: "A peça saiu da loja.",
         after: () => fetchProducts(),
     });

@@ -1,7 +1,7 @@
 import { API, request } from "../../core/api.js";
 import { confirmDialog, formDialog, missing } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
-import { nameTaken, rowMenu } from "../format.js";
+import { rowMenu, save } from "../format.js";
 
 // "Azul-marinho" and "Azul marinho" are one colour typed twice.
 const sameName = (name) => name.normalize("NFD").replace(/[^a-z]/gi, "").toLowerCase();
@@ -62,20 +62,11 @@ export function openColorForm({ color, after }) {
             </div>
           </form>`,
         submitLabel: "Guardar alterações",
-        onSubmit: async (dialog) => {
+        onSubmit: (dialog) => {
             const name = dialog.querySelector("#cf-name").value.trim();
             if (!name) throw missing("name", "Falta o nome da cor.");
-            try {
-                return await request(API.colors.update(color.id), {
-                    method: "PUT",
-                    body: { name, hex: dialog.querySelector("#cf-hex").value },
-                    fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco.",
-                });
-            } catch (error) {
-                throw nameTaken(error, "uma cor");
-            }
+            return save(API.colors, color.id, { name, hex: dialog.querySelector("#cf-hex").value }, "uma cor");
         },
-        success: "Pronto, ficou guardado. A loja já mostra a versão nova.",
         after,
     });
 }
@@ -96,8 +87,7 @@ export function openDeleteColor({ color, using, after }) {
                </div>
                <p class="text-body-secondary mb-0">${warning}</p>`,
         confirmLabel: "Apagar cor",
-        onConfirm: () => request(API.colors.delete(color.id),
-                                 { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
+        onConfirm: () => request(API.colors.delete(color.id), { method: "DELETE" }),
         success: "Cor apagada.",
         after,
     });

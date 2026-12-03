@@ -1,7 +1,7 @@
-import { API, list, request } from "../../core/api.js";
+import { API, list } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
 import { escapeHtml } from "../../core/html.js";
-import { emptyState, loadFailed, nameTaken, onRowClick, plural } from "../format.js";
+import { emptyState, loadFailed, onRowClick, plural, save } from "../format.js";
 import { colorList, openColorForm, openDeleteColor } from "./palette.js";
 import { openDeleteSet, openSetForm, setRow } from "./sets.js";
 import { submitting } from "../../core/modal.js";
@@ -99,15 +99,7 @@ document.getElementById("color-form").addEventListener("submit", (event) => {
     if (!name) return;
 
     return submitting(event.submitter ?? event.target.querySelector("button"), async () => {
-        try {
-            await request(API.colors.create, {
-                method: "POST",
-                body: { name, hex: document.getElementById("color-hex").value },
-                fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco.",
-            });
-        } catch (error) {
-            throw nameTaken(error, "uma cor");
-        }
+        await save(API.colors, null, { name, hex: document.getElementById("color-hex").value }, "uma cor");
         nameInput.value = "";
         Notify.success("Cor adicionada.");
         await loadColors();
