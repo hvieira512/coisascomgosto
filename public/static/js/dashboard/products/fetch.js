@@ -112,14 +112,13 @@ const countMissing = async (total) => {
 
     const { pagination } = await request(API.products.list, {
         params: { ...filterParams({ photos: "none" }), limit: 1 },
-        partial: true,
     });
     return pagination.total;
 };
 
 const countCatalogue = async () => {
     if (!isFiltered()) return null;
-    const { pagination } = await request(API.products.list, { params: { limit: 1 }, partial: true });
+    const { pagination } = await request(API.products.list, { params: { limit: 1 } });
     return pagination.total;
 };
 

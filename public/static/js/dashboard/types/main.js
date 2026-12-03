@@ -143,9 +143,7 @@ async function openDeleteType(id) {
     const pieces = type.pieces ?? 0;
 
     if (pieces) {
-        const { products } = await request(API.products.list, {
-            params: { type_id: type.id, limit: 4 }, partial: true,
-        });
+        const { products } = await request(API.products.list, { params: { type_id: type.id, limit: 4 } });
         const thumbs = products.map((product) => thumb(product, "")).join("");
 
         blockedDialog({

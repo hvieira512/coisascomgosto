@@ -561,9 +561,8 @@ so there are no roles. Passwords are stored as bcrypt (the `hashed` cast on
 ```
 
 Non-numeric or non-positive values return `400`. The dashboard's product list
-pages with `page`; the other screens still load whole lists, so `core/api.js`
-compares `pagination.total` against what arrived and throws rather than
-rendering a count that is quietly short; the cap is `Controller::MAX_LIMIT`.
+pages with `page`; the other screens load whole lists through `list()` in
+`core/api.js`, which walks every page at the cap, `Controller::MAX_LIMIT`.
 Counts those screens show (`pieces` on collections and colour sets, products
 without photographs via `has_photos=0`) come from the server, not from the list.
 
