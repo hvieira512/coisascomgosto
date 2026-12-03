@@ -12,3 +12,6 @@ storage/framework/cache/data/*
 storage/framework/sessions/*
 storage/framework/testing/
 storage/framework/views/*
+# Seed photographs are for local development; production never seeds.
+public/static/img/products/seed/
+public/static/img/events/seed/

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\ProductImage;
 use App\Models\ProductType;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -83,6 +84,23 @@ describe('reseeding the catalogue', function () {
 
         expect(ProductType::where('name', 'Tipo de teste')->exists())->toBeFalse()
             ->and(ProductType::where('name', 'Caixa')->exists())->toBeTrue();
+    });
+
+    it('points every photograph at a file in the repository', function () {
+        seedCatalogue();
+
+        $missing = ProductImage::pluck('url')->reject(fn ($url) => is_file(public_path($url)));
+
+        expect(ProductImage::count())->toBeGreaterThan(0)
+            ->and($missing->all())->toBe([]);
+    });
+
+    // Newest first is the shop's order, so pieces seeded a second apart would
+    // swap places between runs and the appearance baselines with them.
+    it('gives every piece the same age', function () {
+        seedCatalogue();
+
+        expect(DB::table('products')->distinct()->count('created_at'))->toBe(1);
     });
 
     it('does not mind an empty users table', function () {
