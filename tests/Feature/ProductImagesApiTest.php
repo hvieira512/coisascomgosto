@@ -60,7 +60,8 @@ describe('the tile the catalogue shows', function () {
         imagesAdd($piece, '/static/img/products/first.jpg', ['position' => 1]);
         imagesAdd($piece, '/static/img/products/second.jpg', ['position' => 2]);
 
-        $this->getJson("/api/products/{$piece['product']['id']}")->assertJsonPath('primary_image.url', '/static/img/products/first.jpg');
+        $body = $this->getJson("/api/products/{$piece['product']['id']}")->assertJsonPath('primary_image.url', '/static/img/products/first.jpg')->json();
+        expect($body['primary_image'])->toBe($body['variants'][0]['images'][0]);
     });
 });
 
