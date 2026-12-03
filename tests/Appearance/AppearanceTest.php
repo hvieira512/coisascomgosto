@@ -1,6 +1,7 @@
 <?php
 
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /*
@@ -58,6 +59,10 @@ const APPEARANCE_CHANNEL_DELTA = 24;
 const APPEARANCE_ALLOWED_FRACTION = 0.001;
 
 beforeEach(function () {
+    // The dashboard greets by the hour and dates its heading: one fixed
+    // afternoon, so the capture says "Boa tarde" on any day it runs.
+    $this->travelTo(Carbon::parse('2026-12-02 15:00', 'Europe/Lisbon'));
+
     // The seeded catalogue — fourteen pieces with their real photographs — is
     // what makes a pixel comparison meaningful at all.
     (new DatabaseSeeder)->run();

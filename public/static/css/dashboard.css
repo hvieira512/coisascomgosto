@@ -48,7 +48,7 @@
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {
-    animation-duration: 150ms;
+    animation-duration: var(--t-base);
 }
 
 .dash-work {
@@ -557,7 +557,7 @@
 
 .dash-rows.is-loading {
     opacity: .5;
-    transition: opacity .15s ease;
+    transition: opacity var(--t-base) var(--e-out);
 }
 
 .dash-pager {
@@ -884,7 +884,7 @@
 }
 
 [data-step] {
-    animation: step-in .22s cubic-bezier(.2, .8, .2, 1);
+    animation: step-in var(--t-base) var(--e-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1151,6 +1151,21 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+}
+
+/* The same strip with nothing to ask of anyone: good news, or all in order. */
+.dash-todo.is-calm {
+    background: var(--ccg-surface);
+    color: var(--ccg-ink-muted);
+}
+
+.dash-todo.is-calm .disc {
+    background: var(--ccg-calm);
+    color: var(--ccg-heading);
+}
+
+.dash-todo.is-calm h2 {
+    color: var(--ccg-heading);
 }
 
 .dash-stat {

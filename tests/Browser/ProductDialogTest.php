@@ -175,12 +175,12 @@ describe('the step dialog', function () {
         productDialogOpenWizard($page);
 
         $page->click('#newProductModal [data-step-next]');
-        waitUntil($page, "document.querySelector('#toasts')?.innerText.includes('nome é obrigatório')");
+        waitUntil($page, "document.querySelector('#newProductModal .field-error')?.textContent === 'Falta o nome da peça.'");
         expect(productDialogStepLabel($page))->toContain('Passo 1 de 2');
 
         $page->fill('#newProductModal [name="name"]', 'Caixa Redonda');
         $page->click('#newProductModal [data-step-next]');
-        waitUntil($page, "document.querySelector('#toasts')?.innerText.includes('tipo é obrigatório')");
+        waitUntil($page, "document.querySelector('#newProductModal .field-error')?.textContent === 'Falta escolher o tipo.'");
         expect(productDialogStepLabel($page))->toContain('Passo 1 de 2');
     });
 
@@ -201,8 +201,8 @@ describe('the step dialog', function () {
         // either way, the question is what a person sees at those coordinates.
         $page = productDialogVisit();
         productDialogOpenWizard($page);
-        productDialogSelectType($page);
-        $page->click('#newProductModal [data-step-next]');
+        // A missing field is said under it now, so the toast is raised directly.
+        $page->script("import('/static/js/core/notify.js').then(({ Notify }) => Notify.error('Não ficou guardado.'))");
         waitUntil($page, "visible('#toasts .toast.show')");
 
         $onTop = productDialogJs($page, <<<'JS'
@@ -482,7 +482,7 @@ describe('the photo picker', function () {
     });
 
     it('draws 120px tiles', function () {
-        $box = productDialogJs($this->page, "(() => { const b = document.querySelector('#editProductModal .photo-slot').getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; })()");
+        $box = productDialogJs($this->page, "(() => { const slot = document.querySelector('#editProductModal .photo-slot'); return [slot.offsetWidth, slot.offsetHeight]; })()");
 
         expect($box)->toBe([120, 120]);
     });
@@ -505,7 +505,7 @@ describe('the photo picker', function () {
         file_put_contents($notes, 'nada');
 
         $this->page->attach('#editProductModal .photo-slot input[type="file"]', $notes);
-        waitUntil($this->page, "document.querySelector('#toasts')?.innerText.includes('não é uma imagem')");
+        waitUntil($this->page, "document.querySelector('#toasts')?.innerText.includes('não é uma fotografia')");
 
         expect($this->getJson('/api/products/')->json('products.0.variants.0.images'))->toBe([]);
     });

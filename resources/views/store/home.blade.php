@@ -103,7 +103,7 @@
 
 <section class="container store-band" id="origem" aria-labelledby="h-origem">
     <div class="origin-card">
-        <img class="origin-photo" src="/static/img/hero.webp" width="1200" height="900"
+        <img class="origin-photo fade-in" src="/static/img/hero.webp" width="1200" height="900"
              alt="Os dois artesãos da Coisas com Gosto na banca da feira" loading="lazy">
         <div class="origin-text">
             <p class="eyebrow eyebrow-accent">Origem</p>
@@ -146,13 +146,18 @@
     </ol>
 </section>
 
+@include('store.components.how-we-work')
+
 @if ($featured || $series->isNotEmpty())
 @include('store.components.events')
 @endif
+
+@include('store.components.faq')
 
 @endsection
 
 @section('page_scripts')
 <script type="module" src="/static/js/store/showcase.js"></script>
 <script type="module" src="/static/js/store/piece-row.js"></script>
+<script type="module" src="/static/js/store/reveal.js"></script>
 @endsection

@@ -18,13 +18,13 @@ export async function uploadImage(productId, { file, variantId, alt }) {
     await request(API.products.uploadImage(productId), {
         method: "POST",
         body,
-        fallback: "Não foi possível carregar a fotografia.",
+        fallback: "Esta fotografia não ficou guardada. Tente outra vez daqui a pouco.",
     });
 }
 
 export async function removeImage(productId, imageId) {
     await request(API.products.image(productId, imageId), {
         method: "DELETE",
-        fallback: "Não foi possível remover a fotografia.",
+        fallback: "Não conseguimos remover a fotografia. Tente outra vez daqui a pouco.",
     });
 }

@@ -4,10 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'CoisasComGosto')</title>
+    <title>@yield('title', 'Coisas com Gosto')</title>
 @php($description = $__env->yieldContent('description', 'Artesanato com alma minhota: madeira e tecido trabalhados um a um, com os motivos que atravessam gerações no Alto Minho.'))
     <meta name="description" content="{!! $description !!}">
-    <meta property="og:title" content="@yield('title', 'CoisasComGosto')">
+    <meta property="og:title" content="@yield('title', 'Coisas com Gosto')">
     <meta property="og:description" content="{!! $description !!}">
     <meta property="og:image" content="@yield('image', url('/static/img/hero-lid.jpg'))">
     <meta property="og:type" content="website">

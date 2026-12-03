@@ -1,5 +1,5 @@
 import { API, request } from "../../core/api.js";
-import { confirmDialog, formDialog } from "../../core/modal.js";
+import { confirmDialog, formDialog, missing } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
 import { nameTaken, rowMenu } from "../format.js";
 
@@ -64,18 +64,18 @@ export function openColorForm({ color, after }) {
         submitLabel: "Guardar alterações",
         onSubmit: async (dialog) => {
             const name = dialog.querySelector("#cf-name").value.trim();
-            if (!name) throw new Error("O nome é obrigatório.");
+            if (!name) throw missing("name", "Falta o nome da cor.");
             try {
                 return await request(API.colors.update(color.id), {
                     method: "PUT",
                     body: { name, hex: dialog.querySelector("#cf-hex").value },
-                    fallback: "Não foi possível guardar.",
+                    fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco.",
                 });
             } catch (error) {
                 throw nameTaken(error, "uma cor");
             }
         },
-        success: "Cor actualizada.",
+        success: "Pronto, ficou guardado. A loja já mostra a versão nova.",
         after,
     });
 }
@@ -97,7 +97,7 @@ export function openDeleteColor({ color, using, after }) {
                <p class="text-body-secondary mb-0">${warning}</p>`,
         confirmLabel: "Apagar cor",
         onConfirm: () => request(API.colors.delete(color.id),
-                                 { method: "DELETE", fallback: "Não foi possível apagar." }),
+                                 { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
         success: "Cor apagada.",
         after,
     });
