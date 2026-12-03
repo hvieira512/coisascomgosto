@@ -96,19 +96,23 @@ class DatabaseSeeder extends Seeder
         // cross a second, which would reorder them from one run to the next.
         DB::table('products')->update(['created_at' => now()]);
 
+        // [year, name, what its photos' alt text calls it, first day, last day, place, photographs]
+        $editions = [];
         foreach ($catalogue['romaria'] as $year => [$from, $to, $photos]) {
-            $event = Event::create([
-                'name' => "Exposição/Feira de Artesanato da Romaria d'Agonia",
-                'location' => 'Jardim Público, Viana do Castelo',
-                'starts_on' => $from,
-                'ends_on' => $to,
-            ]);
+            $editions[] = [$year, "Exposição/Feira de Artesanato da Romaria d'Agonia", "Romaria d'Agonia", $from, $to, 'Jardim Público, Viana do Castelo', $photos];
+        }
+        foreach ($catalogue['natal'] as $year => [$from, $to, $place, $photos]) {
+            $editions[] = [$year, 'Mercado de Natal', 'Mercado de Natal', $from, $to, $place, $photos];
+        }
+
+        foreach ($editions as [$year, $name, $short, $from, $to, $place, $photos]) {
+            $event = Event::create(['name' => $name, 'location' => $place, 'starts_on' => $from, 'ends_on' => $to]);
             foreach ($photos as $index => $id) {
-                $credit = $catalogue['romaria_credits'][$id] ?? null;
+                $credit = $catalogue['credits'][$id] ?? null;
                 EventPhoto::create([
                     'event_id' => $event->id,
                     'url' => "/static/img/events/seed/{$id}.jpg",
-                    'alt' => "Romaria d'Agonia {$year}".($credit ? ", fotografia {$credit}" : ''),
+                    'alt' => "{$short} {$year}".($credit ? ", {$credit}" : ''),
                     'position' => $index + 1,
                 ]);
             }
@@ -117,6 +121,6 @@ class DatabaseSeeder extends Seeder
         Contact::updateOrCreate(['id' => 1], self::CONTACT);
 
         $this->command?->info(sprintf('Seeded %d products, %d product types, %d colour sets, %d images, %d events.',
-            count($catalogue['products']), count($catalogue['types']), count($catalogue['color_sets']), $images, count($catalogue['romaria'])));
+            count($catalogue['products']), count($catalogue['types']), count($catalogue['color_sets']), $images, count($editions)));
     }
 }
