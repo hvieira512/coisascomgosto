@@ -126,6 +126,18 @@ h3 {
     }
 }
 
+/* Sections waiting below the screen rise in once seen (store/reveal.js, which
+   alone adds these classes), each part --reveal-step after the one before. */
+.reveal-wait [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+}
+
+.reveal-in [data-reveal] {
+    transition: opacity var(--t-page) var(--e-out), transform var(--t-page) var(--e-out);
+    transition-delay: calc(var(--reveal-step, 0) * var(--t-fast) / 2);
+}
+
 .store-logo {
     border-radius: 50%;
     background: var(--ccg-surface);
