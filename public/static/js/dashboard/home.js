@@ -151,14 +151,6 @@ function renderCatalogue({ catalogue }) {
     });
 }
 
-function markWindow(days) {
-    document.querySelectorAll("[data-days]").forEach((button) => {
-        const on = Number(button.dataset.days) === days;
-        button.classList.toggle("active", on);
-        button.setAttribute("aria-pressed", String(on));
-    });
-}
-
 // In place of the figures, with a way to ask again; the panels below stop pulsing.
 function failed(days) {
     document.getElementById("totals").innerHTML = `
@@ -178,7 +170,7 @@ let latest = 0;
 async function load(days) {
     // Two period buttons pressed quickly: only the last one pressed may paint.
     const call = ++latest;
-    markWindow(days);
+    document.getElementById(`days-${days}`).checked = true;
 
     let overview;
     try {
@@ -197,11 +189,8 @@ async function load(days) {
     renderMostViewed(overview, days);
 }
 
-document.querySelector("[data-days]")?.parentElement?.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-days]");
-    if (!button) return;
-
-    const days = Number(button.dataset.days);
+document.querySelector(".dash-periods").addEventListener("change", (event) => {
+    const days = Number(event.target.value);
     const url = new URL(window.location.href);
     url.searchParams.set("dias", String(days));
     window.history.replaceState({}, "", url);

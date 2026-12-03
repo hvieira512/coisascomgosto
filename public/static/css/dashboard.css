@@ -1212,6 +1212,22 @@
     gap: 0;
 }
 
+/* The home's period is a radio (btn-check) drawn as the pill its label is. */
+label.nav-link {
+    cursor: pointer;
+}
+
+.dash-periods .btn-check:checked + .nav-link {
+    background: var(--bs-nav-pills-link-active-bg);
+    color: var(--bs-nav-pills-link-active-color);
+    font-weight: 700;
+}
+
+.dash-periods .btn-check:focus-visible + .nav-link {
+    outline: 3px solid var(--bs-focus-ring-color);
+    outline-offset: 3px;
+}
+
 .dash-figure {
     display: flex;
     flex-direction: column;
