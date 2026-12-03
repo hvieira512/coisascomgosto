@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 class ContactController extends Controller
 {
     // Each field and the length of its column.
-    private const FIELDS = ['seller_name' => 120, 'seller_nif' => 9, 'address' => 255, 'email' => 190, 'whatsapp' => 40, 'maps_url' => 500, 'facebook_url' => 500, 'instagram_url' => 500];
+    private const FIELDS = ['seller_name' => 120, 'seller_nif' => 9, 'address' => 255, 'email' => 190, 'second_email' => 190, 'whatsapp' => 40, 'maps_url' => 500, 'facebook_url' => 500, 'instagram_url' => 500];
 
     public function show(): ContactResource
     {
