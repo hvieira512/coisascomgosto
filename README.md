@@ -63,10 +63,11 @@ another one, which is the only undo that survives having already run somewhere.
 ### Photographs are never deleted by the application
 
 Removing a photograph in the dashboard marks its row
-(`product_images.deleted_at`, Eloquent's soft delete) and leaves the file where
-it is. Deleting a piece or a colour removes the rows — a marked photograph of a
-colour that no longer exists is a state nothing could present — and still leaves
-the files. Replacing a collection cover leaves the one it replaced.
+(`product_images.deleted_at` or `event_photos.deleted_at`, Eloquent's soft
+delete) and leaves the file where it is. Deleting a piece, a colour or an event
+removes the rows — a marked photograph of a colour that no longer exists is a
+state nothing could present — and still leaves the files. Replacing a
+collection cover leaves the one it replaced.
 
 The reason is that the owners' only copy of a photograph may be the one they
 uploaded from a phone two years ago. A mis-tap must be recoverable; the
@@ -83,13 +84,21 @@ docker compose exec web php artisan app:sweep --days=7
 
 It purges rows marked longer ago than the window, then removes files no row
 points at — counting a marked photograph and every collection cover as in use.
-Age is read off the file's own mtime rather than any row, since an upload whose
-request failed after the file was written has no row at all and must not be
-collected while a request is still running. It also prunes storefront events
-older than 400 days: a year, plus the window the dashboard compares against.
-Nothing calls it automatically; run it by hand or from cron.
+The window counts from the first sweep that found the file unused
+(`unreferenced_files`), not from its upload: a cascade leaves no mark on the
+rows it drops, so a photograph of a piece deleted today still has its 30 days.
+A file used again loses its mark. Since the clock starts at a sweep, it has to
+run regularly: in production a weekly cron runs it (see "Backups").
 
-Putting a photograph back is `ProductImage::withTrashed()->find($id)->restore()`.
+Storefront events older than 400 days (a year, plus the window the dashboard
+compares against) are pruned by their own command, safe to run from cron:
+
+```bash
+docker compose exec web php artisan app:prune-events
+```
+
+Putting a photograph back is `ProductImage::withTrashed()->find($id)->restore()`
+(`EventPhoto::` for an event's).
 There is no button for it yet: the row is kept so that recovery is possible at
 all.
 
@@ -171,7 +180,11 @@ push to `main` that passes the checks goes live on its own, through the
    what `ssh-keyscan -t ed25519 ADDRESS` prints from any machine. Without it
    the deploy job trusts whatever answers at the address that day, and says so
    in a warning on every run; with it, a server that is not the one set up here
-   is refused.
+   is refused. The job sends `deploy SHA`, the commit its checks passed on, and
+   that is all the key may do: its `authorized_keys` line forces
+   `/usr/local/bin/coisascomgosto-deploy`, which checks the commit is on
+   `main`, checks it out detached and runs `deploy/deploy.sh`. No shell, no
+   forwarding; your own keys are untouched.
 5. **Accounts** are made on the server, as in development:
 
    ```bash
@@ -184,19 +197,35 @@ What the production stack does differently, for whoever changes it:
 - `APP_ENV=production` and `APP_DEBUG=false`. The entrypoint then runs
   `php artisan optimize`, so config, routes and views are compiled once.
 - **Migrations run in the deploy, not on start.** `deploy/deploy.sh` builds the
-  image, migrates with it, and only then swaps the container, so a migration
-  that fails leaves the old container serving. `up --wait` then holds for the
-  healthcheck — the landing page, fetched over the container's own plain-HTTP
-  port — and fails the job if it never answers.
+  image, dumps the database to `~/backups/predeploy-SHA/`, migrates with the
+  new image, and only then swaps the container, so a migration that fails
+  leaves the old container serving, and one that rewrites data wrongly is
+  undone with `deploy/restore.sh ~/backups/predeploy-SHA`. `up --wait` then
+  holds for the healthcheck — the landing page, fetched over the container's
+  own plain-HTTP port. If it never answers, the script starts the last release
+  that did (the image tagged `coisascomgosto-web:previous`) and fails the job.
+- **Every deploy pulls the base images** (`build --pull`, `pull db`), so the
+  patch releases of PHP 8.4, FrankenPHP and MySQL 8.4 arrive with it; the tags
+  stay on their minor line.
 - PHP runs on its own `php.ini-production` in both stacks (`Dockerfile`), with
   `docker/php.ini` over it. Only production also stops opcache checking the
   scripts' mtime (`FRANKENPHP_CONFIG` in `compose.prod.yml`): the source is
   baked into the image there, and bind-mounted in development.
+- **Headers.** `docker/headers.caddy` holds what both stacks send
+  (`Cache-Control`: `no-cache` on `/static/`, a year and `immutable` on the
+  uploaded photographs, whose names never repeat; and a Content-Security-Policy that allows only
+  the site's own scripts, styles, fonts and images, everywhere but `/api/docs`,
+  whose viewer comes from a CDN). The Dockerfile imports it, and
+  `compose.prod.yml` imports it again, since its `CADDY_SERVER_EXTRA_DIRECTIVES`
+  replaces the Dockerfile's, then adds HSTS and the other HTTPS headers. A
+  header put anywhere else reaches one stack only.
 - `APP_KEY` and a `JWT_SECRET_KEY` of its own, 32 bytes or more. The app refuses
   to serve on the placeholder.
-- **Volumes on `public/static/img/products` and `public/static/img/collections`.**
+- **Volumes on `public/static/img/products`, `public/static/img/collections` and
+  `public/static/img/events`.**
   Uploaded photographs are written there; in a container without one they are
-  gone at the next deploy.
+  gone at the next deploy. One more on `storage/framework/cache`, so the login
+  and storefront-events rate limits survive a deploy.
 - `SERVER_NAME` holds the domain, and FrankenPHP's Caddy serves it on 80 and
   443 with a certificate it fetches and renews itself. The session cookie is
   `Secure` outside debug, so plain HTTP would not keep anyone signed in. Nothing
@@ -218,10 +247,16 @@ git log --oneline -5                                       # the sha to go back 
 git checkout -q SHA && deploy/deploy.sh
 ```
 
+The containers log to the server's journal, so the logs of containers earlier
+deploys replaced are still there:
+`journalctl CONTAINER_NAME=coisascomgosto-web-1 --since yesterday`. The
+journal rotates itself; the nightly backup's ping fails when the disk is 90%
+full.
+
 The schema stays where the newest migration left it — there is no `down`, see
 "Changing the schema" — so a migration must leave the release before it able to
-run: add first, remove in a later release. Once `main` carries the fix,
-`git checkout -q main`, or the next deploy's pull has no branch to pull into.
+run: add first, remove in a later release. The next deploy checks out its own
+commit, so nothing needs putting back afterwards.
 
 ### Knowing it is down
 
@@ -236,12 +271,34 @@ installed on the server.
 
 `deploy/backup.sh` runs every night at 03:30 as `deploy` — a cron that
 `deploy/setup-server.sh` installs — and writes `~/backups/DATE/` on the server:
-a `mysqldump --single-transaction` of the database and a tar of the two
+a `mysqldump --single-transaction` of the database and a tar of the three
 photograph volumes. Fourteen nights are kept there. Set `BACKUP_REMOTE` in
-`.env` to an rclone remote and path (`b2:coisascomgosto/backups`, after
-`rclone config` as `deploy` on the server) and each night is also copied off
-the server, where it stays until something deletes it there. Unset, the copy
-stays on the server and the log, `~/backups.log`, says so every night.
+`.env` to an rclone remote (`b2crypt:`) and each night is also copied off the
+server. Unset, the copy stays on the server and the log, `~/backups.log`, says
+so every night.
+
+After the backup, the same crontab prunes storefront events older than 400
+days (`app:prune-events`, 03:45 nightly, `~/prune.log`) and runs `app:sweep`
+(04:15 on Sundays, `~/sweep.log`), which deletes what has been unused for 30
+days. Re-running `deploy/setup-server.sh` adds any of the three lines that is
+missing, and prints the deploy key only on the run that makes it.
+
+The copy off the server is encrypted: the dumps hold the accounts' password
+hashes and the contacts. `b2crypt` is an rclone `crypt` remote wrapping the
+`b2` remote (`b2:coisascomgosto-backups/crypt`), both made with `rclone config`
+as `deploy` on the server. Its password is chosen by hand when the remote is
+made and kept in the password manager as well: rclone's config on the server
+holds it only obscured, and with the server gone that copy is the only way to
+read a backup. The bucket ages the copies out itself (lifecycle: hidden 90 days
+after upload, deleted 30 days after hiding), and the B2 key on the server has
+no delete capability, so whoever takes the server can hide the backups but not
+erase them for another 30 days.
+
+A night that fails leaves no folder behind, exits non-zero, and pings
+`BACKUP_PING_URL` with `/fail`; a good night pings it plain. Point that at a
+free [healthchecks.io](https://healthchecks.io) check with a one-day period: it
+emails when a night fails or no ping arrives at all (the server is gone, cron
+stopped). The same ping fails when the disk is 90% full.
 
 To put a night back, database and photographs both:
 
@@ -250,10 +307,18 @@ ssh deploy@ADDRESS
 cd /srv/coisascomgosto && deploy/restore.sh ~/backups/2026-11-27
 ```
 
-A night that is only on the remote comes back first with
-`rclone copy BACKUP_REMOTE/2026-11-27 ~/backups/2026-11-27`. The database is
-replaced by the dump; the photographs are extracted over the ones there, so a
-photograph uploaded since the backup stays.
+A night that is only on the remote comes back first, decrypted on the way, with
+`rclone copy b2crypt:2026-11-27 ~/backups/2026-11-27`. On a new server, make
+the two remotes again first (`rclone config`: the `b2` remote with a B2 key,
+then `b2crypt` of type `crypt` over `b2:coisascomgosto-backups/crypt`, standard
+filename encryption, the password from the password manager, no salt password
+unless one was set). The database is
+dropped, recreated from the dump and migrated up to the running code, so a
+table a later migration made does not linger to block the next deploy; the
+photographs are extracted over the ones there, so a photograph uploaded since
+the backup stays. A dump that is empty or cut off is refused before anything is
+touched. The same script puts back a `predeploy-SHA` folder, which holds only
+the database.
 
 ### Running outside Docker
 
@@ -274,8 +339,19 @@ a stand-in, so the SQL that ships is the SQL that is tested:
 ```bash
 docker compose up -d db
 npm ci && npx playwright install chromium     # once, for the browser tests
-vendor/bin/pest                               # everything
+vendor/bin/pest                               # Feature and Browser
 vendor/bin/pest tests/Feature                 # without a browser
+```
+
+The appearance baselines (`tests/Appearance/`, screenshots compared against
+`tests/baselines/`) are a suite of their own that a plain run leaves out:
+Chromium draws text differently on macOS and Linux, so CI cannot compare them.
+Run them by hand after changing how a page looks:
+
+```bash
+vendor/bin/pest --testsuite=Appearance                          # compare
+SCREENSHOTS=update vendor/bin/pest --testsuite=Appearance \
+  --filter=store-home                                           # recapture one page
 ```
 
 `phpunit.xml` points the suite at `coisascomgosto_test`, and `tests/TestCase.php`
@@ -364,8 +440,9 @@ delete one row, and MySQL takes the rest with it.
 | colour set | deletes the variants using it, and their photographs' rows | `CASCADE` |
 | size | unlinks it from products, clears it as any default size | `CASCADE`, `SET NULL` |
 | product type | refused while any piece uses it — `409` with the count | `RESTRICT` |
-| product | deletes its photographs' rows, sizes, materials and variants | `CASCADE` |
+| product | deletes its photographs' rows, sizes, materials and variants; its storefront events stay, under the name it had | `CASCADE`, `SET NULL` |
 | variant | deletes its photographs' rows | `CASCADE` |
+| event | deletes its photographs' rows | `CASCADE` |
 
 `RESTRICT` on `products.type_id` is the one that is not a cascade: `type_id` is
 `NOT NULL`, so there is no unfiled-piece state to fall back on.
@@ -517,6 +594,14 @@ like any other wrong type: omit it instead.
   one-day event. The landing page's "Por onde andamos" groups the editions of
   one event by name, a leading Roman numeral ignored (`Event::series`), and
   features the series with the most editions.
+- **Event photographs** are a sub-resource too: `POST /events/<id>/photos`
+  (`multipart/form-data`, the same checks and re-encoding as a piece's, stored
+  under `public/static/img/events/`) adds one after the others,
+  `PUT /events/<id>/photos/order` with `{"ids": [...]}` naming every one of
+  them reorders, and `DELETE /events/<id>/photos/<photo>` marks one removed.
+  `GET /events/<id>` lists them in order. On the landing page a card shows the
+  first four of its series, newest edition first, and the rest as "+N"; a tap
+  opens them all in the lightbox. Their alt text is the event's name and year.
 - **`/storefront-events`** is the one public write outside `/auth`. It answers
   `204` and nothing else, drops ids that do not exist rather than refusing them,
   and stores no identifier of the visitor.

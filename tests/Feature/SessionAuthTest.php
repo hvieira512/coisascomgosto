@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EndRevokedSession;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +18,7 @@ function sessionForged(): User
 {
     $user = makeUser('forged');
     test()->actingAs($user);
+    session()->put(EndRevokedSession::KEY, $user->token_version);
 
     return $user;
 }
@@ -179,6 +181,18 @@ describe('signing out', function () {
         $this->getJson('/api/auth/me')->assertUnauthorized();
     });
 
+    // The session is the cookie itself, so a copy taken before the sign-out
+    // would otherwise go on working.
+    it('ends every other session of the account', function () {
+        $user = signIn();
+
+        $user->increment('token_version');
+
+        $this->getJson('/api/auth/me')->assertUnauthorized();
+        $this->get('/dashboard/home')->assertRedirect('/auth');
+        $this->assertGuest();
+    });
+
     it('is not an error when signed out', function () {
         $this->postJson('/api/auth/logout')->assertOk()->assertJsonPath('message', 'No user logged in');
     });
@@ -210,7 +224,10 @@ describe('me', function () {
 
     // A session can outlive the row it points at.
     it('rejects a stale session', function () {
-        signIn((new User(['username' => 'ghost']))->forceFill(['id' => 999999]));
+        makeUser('ghost');
+        $this->postJson('/api/auth/login', ['username' => 'ghost', 'password' => 'Passw0rd!'])->assertOk();
+        User::where('username', 'ghost')->delete();
+        Auth::forgetGuards();
 
         $this->getJson('/api/auth/me')->assertUnauthorized();
     });
@@ -221,6 +238,19 @@ describe('documented status codes', function () {
         $responses = $this->getJson('/api/swagger.json')->json('paths./users.get.responses');
 
         expect($responses)->toHaveKey('401');
+    });
+
+    it('documents the 400 of a write and the 404 of an address with an id', function () {
+        $paths = $this->getJson('/api/swagger.json')->json('paths');
+
+        expect($paths['/products']['post']['responses'])->toHaveKey('400')->not->toHaveKey('422')
+            ->and($paths['/products/{product}/images/upload']['post']['responses'])->toHaveKey('400')->not->toHaveKey('422')
+            ->and($paths['/products/{product}']['get']['responses'])->toHaveKey('404');
+    });
+
+    it('lists no route that is not part of the API', function () {
+        expect(array_keys($this->getJson('/api/swagger.json')->json('paths')))
+            ->not->toContain('/docs', '/swagger.json', '/{fallbackPlaceholder}');
     });
 
     it('documents no 401 on a public endpoint', function () {

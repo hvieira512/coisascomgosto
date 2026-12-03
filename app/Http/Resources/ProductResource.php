@@ -33,6 +33,7 @@ class ProductResource extends JsonResource
             'sizes' => SizeResource::collection($this->sizes),
             'variants' => $variants,
             'primary_image' => $primary,
+            'is_new' => $this->resource->isNew(),
         ];
     }
 }

@@ -11,6 +11,7 @@ use App\Models\StorefrontEvent;
 use Dedoc\Scramble\Attributes\Response as ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 
@@ -24,9 +25,11 @@ use Illuminate\Validation\Rule;
  */
 class StorefrontEventController extends Controller
 {
-    // Sixty events from one address a minute. A visitor reading a piece sends
-    // one view and maybe an enquiry; sixty is a flood.
-    public const PER_MINUTE = 60;
+    // A visitor sends one event a page at most. The day's cap is what keeps a
+    // script from forging the dashboard's figures: 300 rows, not 86,000.
+    public const PER_MINUTE = 20;
+
+    public const PER_DAY = 300;
 
     #[ApiResponse(400, 'Unknown kind, or a malformed body')]
     #[ApiResponse(403, 'Missing the X-Requested-With header')]
@@ -34,11 +37,13 @@ class StorefrontEventController extends Controller
     public function store(Request $request): Response
     {
         // First, before any work. The address is used here and never stored.
-        $key = 'storefront-events:'.$request->ip();
-        if (RateLimiter::tooManyAttempts($key, self::PER_MINUTE)) {
+        $minute = 'storefront-events:'.$request->ip();
+        $day = 'storefront-events-day:'.$request->ip();
+        if (RateLimiter::tooManyAttempts($minute, self::PER_MINUTE) || RateLimiter::tooManyAttempts($day, self::PER_DAY)) {
             $this->fail(429, 'Too many events. Slow down.');
         }
-        RateLimiter::hit($key, 60);
+        RateLimiter::hit($minute, 60);
+        RateLimiter::hit($day, 86400);
 
         // A crawler cannot set a header outside the CORS safelist, and a
         // cross-site form cannot set one at all.
@@ -47,18 +52,19 @@ class StorefrontEventController extends Controller
         }
 
         $data = $this->payload($request, [
-            'kind' => ['present', 'string', Rule::in(StorefrontEvent::KINDS)],
-            'product_id' => ['sometimes', 'integer:strict'],
-            'variant_id' => ['sometimes', 'integer:strict'],
-            'size_id' => ['sometimes', 'integer:strict'],
-            'facet' => ['sometimes', 'string', 'max:20'],
-            'facet_label' => ['sometimes', 'string'],
+            'kind' => ['required', 'string', Rule::in(StorefrontEvent::KINDS)],
+            'product_id' => ['sometimes', 'filled', 'integer:strict'],
+            'variant_id' => ['sometimes', 'filled', 'integer:strict'],
+            'size_id' => ['sometimes', 'filled', 'integer:strict'],
+            'facet' => ['sometimes', 'string', Rule::in(array_keys(StorefrontEvent::FACETS))],
+            'facet_id' => ['sometimes', 'filled', 'integer:strict'],
             'term' => ['sometimes', 'string'],
-            'results' => ['sometimes', 'integer:strict', 'max:2147483647'],
+            'results' => ['sometimes', 'filled', 'integer:strict', 'max:2147483647'],
         ], ['kind.in' => 'kind must be one of: '.implode(', ', StorefrontEvent::KINDS).'.']);
 
         $productId = $data['product_id'] ?? null;
-        if ($productId !== null && ! Product::whereKey($productId)->exists()) {
+        $productName = $productId === null ? null : Product::whereKey($productId)->value('name');
+        if ($productId !== null && $productName === null) {
             // Deleted between the page loading and this arriving, or somebody
             // poking at the endpoint. Nothing to count, nothing to say.
             return response()->noContent();
@@ -76,18 +82,23 @@ class StorefrontEventController extends Controller
             $sizeId = null;
         }
 
-        $label = $data['facet_label'] ?? '';
+        $facet = $data['facet'] ?? null;
+        if ($facet !== null && ! DB::table(StorefrontEvent::FACETS[$facet][0])->where('id', $data['facet_id'] ?? null)->exists()) {
+            return response()->noContent();
+        }
+
         $term = $data['term'] ?? '';
 
         StorefrontEvent::create([
             'kind' => $data['kind'],
             'product_id' => $productId,
+            // Outlives the piece, so its history can still be named once it is deleted.
+            'product_name' => $productName,
             'variant_id' => $variantId,
             'size_id' => $sizeId,
-            'facet' => $data['facet'] ?? null,
-            // A label is a name the owners gave something, so it keeps its case.
-            // A search term is lowercased so two spellings do not split a count.
-            'facet_label' => $label !== '' ? StorefrontEvent::tidy($label) : null,
+            'facet' => $facet,
+            'facet_id' => $facet !== null ? $data['facet_id'] : null,
+            // Lowercased so two spellings do not split a count.
             'term' => $term !== '' ? mb_strtolower(StorefrontEvent::tidy($term)) : null,
             'results' => $data['results'] ?? null,
         ]);

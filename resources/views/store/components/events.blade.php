@@ -5,7 +5,7 @@
     [$shown, $more] = $series->partition(fn ($editions, $index) => $index < 6);
 @endphp
 
-<section class="container store-band store-band-last" id="events" aria-labelledby="h-events">
+<section class="container store-band" id="events" aria-labelledby="h-events">
     <header class="events-header">
         <p class="eyebrow eyebrow-accent">Eventos</p>
         <h2 class="store-heading mb-2" id="h-events">Por onde andamos</h2>
@@ -60,6 +60,7 @@
         @if ($missed->isNotEmpty())
         <p class="events-missed">{{ $missed->count() === 1 ? 'Só falhámos' : 'Falhámos' }} {{ $missed->join(', ', ' e ') }}.</p>
         @endif
+        @include('store.components.event-photos', ['editions' => $featured])
     </article>
     @endif
 
@@ -83,5 +84,10 @@
             @endforeach
         </ul>
     </details>
+    @endif
+
+    @if ($events->contains(fn ($event) => $event->photos->isNotEmpty()))
+    <link rel="stylesheet" href="/static/photoswipe/photoswipe.css">
+    <script type="module" src="/static/js/store/event-photos.js"></script>
     @endif
 </section>

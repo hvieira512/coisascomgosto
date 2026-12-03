@@ -1,12 +1,12 @@
 @extends('layouts.store')
 
 @section('page_title', 'Peças')
-@section('description', 'Peças feitas à mão por encomenda. Preços sob consulta: fale connosco e dizemos-lhe tudo.')
+@section('description', 'Peças feitas à mão, por encomenda. O preço depende do tamanho e das cores: pergunte-nos e respondemos com gosto.')
 
 @php($groups = [
-    ['key' => 'collection_id', 'label' => 'Coleção', 'endpoint' => '/api/collections/', 'items' => 'collections', 'facet' => 'collections'],
-    ['key' => 'type_id', 'label' => 'Tipo', 'endpoint' => '/api/product-types/', 'items' => 'product_types', 'facet' => 'types'],
-    ['key' => 'material_id', 'label' => 'Material', 'endpoint' => '/api/materials/', 'items' => 'materials', 'facet' => 'materials'],
+    ['key' => 'collection_id', 'label' => 'Coleção', 'facet' => 'collections'],
+    ['key' => 'type_id', 'label' => 'Tipo', 'facet' => 'types'],
+    ['key' => 'material_id', 'label' => 'Material', 'facet' => 'materials'],
 ])
 
 @section('content')
@@ -16,7 +16,7 @@
             <p class="eyebrow eyebrow-accent">Catálogo</p>
             <h1 class="store-title">Tudo o que fazemos</h1>
             <p class="lead-text-sm measure-wide mt-2 mb-0">
-                Peças feitas à mão por encomenda. Preços sob consulta: fale connosco e dizemos-lhe tudo.
+                Peças feitas à mão, por encomenda. O preço depende do tamanho e das cores: pergunte-nos e respondemos com gosto.
             </p>
         </header>
 
@@ -59,8 +59,7 @@
                                     <div class="collapse show" id="filter-{{ $group['facet'] }}">
                                         <div class="filter-options placeholder-glow" role="group"
                                              aria-labelledby="filter-{{ $group['facet'] }}-label"
-                                             data-filter-group="{{ $group['key'] }}" data-endpoint="{{ $group['endpoint'] }}"
-                                             data-collection-key="{{ $group['items'] }}" data-facet="{{ $group['facet'] }}">
+                                             data-filter-group="{{ $group['key'] }}" data-facet="{{ $group['facet'] }}">
                                             @foreach ([8, 6, 7] as $width)
                                                 <span class="filter-entry-skeleton" aria-hidden="true">
                                                     <span class="placeholder col-{{ $width }}"></span>
@@ -110,13 +109,33 @@
 
                 <ul id="active-filters" class="active-filters list-unstyled" aria-label="Filtros escolhidos" hidden></ul>
 
-                <div id="product-results"></div>
+                {{-- Served full so the page doesn't jump when the pieces arrive; products.js copies a card to draw later skeletons. --}}
+                <div id="product-results" class="row row-cols-2 row-cols-xl-3 g-2 g-lg-3" aria-busy="true">
+                    @for ($i = 0; $i < 12; $i++)
+                        <div class="col" aria-hidden="true">
+                            <div class="photo-card product-card product-skeleton placeholder-glow h-100">
+                                <span class="photo-card-media placeholder"></span>
+                                <span class="photo-card-name"><span class="placeholder col-8"></span></span>
+                                <span class="photo-card-sub product-card-type"><span class="placeholder col-4"></span></span>
+                                <span class="product-card-sets"><span class="placeholder skeleton-pill"></span></span>
+                            </div>
+                        </div>
+                    @endfor
+                </div>
 
                 <div id="grid-empty" class="card empty-state" hidden>
                     <span class="disc disc-lg disc-calm"><x-icon name="search-x"/></span>
                     <h2 class="h3" data-empty-message></h2>
                     <p class="mb-0" data-empty-hint></p>
-                    <button class="btn btn-primary mt-3 align-self-stretch align-self-lg-start" type="button" data-clear-filters hidden>Limpar filtros</button>
+                    <div class="d-flex flex-column flex-lg-row gap-2 mt-3 align-self-stretch align-self-lg-start">
+                        <button class="btn btn-primary" type="button" data-clear-filters hidden>Ver todas as peças</button>
+                        <button class="btn btn-primary" type="button" id="results-retry" hidden>Tentar outra vez</button>
+                        @if ($contact->whatsappUrl())
+                        <a class="btn btn-secondary bg-white" id="empty-ask" href="{{ $contact->whatsappUrl() }}" target="_blank" rel="noopener" hidden>
+                            <x-icon name="message-circle"/><span>Perguntar no WhatsApp</span>
+                        </a>
+                        @endif
+                    </div>
                 </div>
 
                 <nav id="pagination" class="mt-4 mt-lg-5 d-flex flex-column align-items-center" aria-label="Páginas" hidden>
@@ -127,6 +146,13 @@
         </div>
     </div>
 </section>
+@endsection
+
+{{-- The pieces wait on a chain four imports deep; fetching every link at once saves about half a second on a slow phone. --}}
+@section('head')
+@foreach (['core/api.js', 'core/html.js', 'core/color-set.js', 'core/placeholder.js', 'store/filters.js', 'store/track.js', 'store/catalogue/cards.js', 'store/catalogue/facets.js', 'store/catalogue/pagination.js', 'store/catalogue/type-pills.js'] as $module)
+<link rel="modulepreload" href="/static/js/{{ $module }}">
+@endforeach
 @endsection
 
 @section('page_scripts')

@@ -19,19 +19,19 @@ it('signs an account in with its name and password', function () {
     makeUser('alice', 'Passw0rd!');
 
     loginPageSubmit('alice', 'Passw0rd!')
-        ->assertPathIs('/dashboard/home')->assertSee('Olá, alice')->assertNoJavaScriptErrors();
+        ->assertPathIs('/dashboard/home')->assertSee('Eis o que se passou na loja.')->assertNoJavaScriptErrors();
 });
 
 it('says so when the password is wrong', function () {
     makeUser('alice', 'Passw0rd!');
 
-    loginPageSubmit('alice', 'errada')->assertSee('Palavra-passe errada.')->assertPathIs('/auth');
+    loginPageSubmit('alice', 'errada')->assertSee('A palavra-passe não está certa.')->assertPathIs('/auth');
 });
 
 // Accounts are made from the console; the page used to offer anyone one.
 it('tells an unknown name there is no such account, and offers nothing else', function () {
     loginPageSubmit('bea', 'qualquer')
-        ->assertSee('Não há nenhuma conta com esse nome.')
+        ->assertSee('Não encontrámos esse utilizador.')
         ->assertMissing('#emailField')
         ->assertPathIs('/auth')
         ->assertNoJavaScriptErrors();
@@ -58,4 +58,10 @@ it('shows and hides the password on request', function () {
     $page->click('#revealPassword');
     $page->assertAttribute('#passwordField', 'type', 'password')
         ->assertAttribute('#revealPassword', 'aria-pressed', 'false');
+});
+
+it('sends the password as typed, spaces and all', function () {
+    makeUser('alice', ' pad pass ');
+
+    loginPageSubmit('alice', ' pad pass ')->assertPathIs('/dashboard/home');
 });

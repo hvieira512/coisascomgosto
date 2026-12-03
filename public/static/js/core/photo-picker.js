@@ -9,11 +9,11 @@ export const PhotoPicker = (function () {
 
     function acceptable(file) {
         if (!file.type.startsWith("image/")) {
-            Notify.error(`"${file.name}" não é uma imagem.`);
+            Notify.error(`“${file.name}” não é uma fotografia. Escolha uma imagem (JPG, PNG ou WebP).`);
             return false;
         }
         if (file.size > MAX_BYTES) {
-            Notify.error(`"${file.name}" passa dos ${MAX_BYTES / 1024 / 1024} MB.`);
+            Notify.error(`Esta fotografia é grande demais (mais de ${MAX_BYTES / 1024 / 1024} MB). Escolha outra, ou tire-a de novo com menos qualidade.`);
             return false;
         }
         return true;
@@ -21,7 +21,7 @@ export const PhotoPicker = (function () {
 
     function mount(container, {
         multiple = false, hint = DEFAULT_HINT, initial = [], onRemoveStored = null,
-        onAdd = null,
+        onAdd = null, onMove = null,
     } = {}) {
         const items = initial.map((item) => ({ ...item }));
 
@@ -39,12 +39,24 @@ export const PhotoPicker = (function () {
         }
 
         function draw() {
-            const slots = items.map((item, index) => `
-                <button type="button" class="photo-slot is-filled" data-photo-remove="${index}"
-                        title="Remover" aria-label="Remover esta fotografia">
-                  <img src="${escapeHtml(preview(item))}" alt="">
-                  <span class="photo-slot-x disc" aria-hidden="true">${icon("x", "icon-sm")}</span>
-                </button>`);
+            const slots = items.map((item, index) => {
+                const tile = `
+                  <button type="button" class="photo-slot is-filled" data-photo-remove="${index}"
+                          title="Remover" aria-label="Remover esta fotografia">
+                    <img src="${escapeHtml(preview(item))}" alt="">
+                    <span class="photo-slot-x disc" aria-hidden="true">${icon("x", "icon-sm")}</span>
+                  </button>`;
+                if (!onMove) return tile;
+
+                // A sibling of the tile, not inside it: a button cannot hold another.
+                return `
+                  <div class="photo-tile">${tile}${index ? `
+                    <button type="button" class="photo-slot-move" data-photo-move="${index}"
+                            title="Passar para antes" aria-label="Passar esta fotografia para antes">
+                      <span class="disc" aria-hidden="true">${icon("arrow-left", "icon-sm")}</span>
+                    </button>` : ""}
+                  </div>`;
+            });
 
             if (multiple || items.length === 0) {
                 slots.push(`
@@ -94,9 +106,9 @@ export const PhotoPicker = (function () {
             const item = items[index];
             if (item.id && onRemoveStored) {
                 try {
-                    await onRemoveStored(item);
+                    if (await onRemoveStored(item) === false) return;
                 } catch (error) {
-                    if (error.message) Notify.error(error.message);
+                    Notify.error(error.message);
                     return;
                 }
             }
@@ -105,12 +117,36 @@ export const PhotoPicker = (function () {
             draw();
         }
 
+        // Swaps it with the one before; drawn at once, put back if the server refuses.
+        async function moveEarlier(index) {
+            const swap = () => {
+                [items[index - 1], items[index]] = [items[index], items[index - 1]];
+                draw();
+            };
+            swap();
+            (container.querySelector(`[data-photo-move="${index - 1}"]`)
+                ?? container.querySelector(`[data-photo-remove="${index - 1}"]`))?.focus();
+
+            container.classList.add("is-busy");
+            try {
+                await onMove(items);
+            } catch (error) {
+                swap();
+                Notify.error(error.message);
+            } finally {
+                container.classList.remove("is-busy");
+            }
+        }
+
         container.addEventListener("change", (event) => {
             const input = event.target.closest('input[type="file"]');
             if (input?.files?.length) accept(input.files);
         });
 
         container.addEventListener("click", (event) => {
+            const move = event.target.closest("[data-photo-move]");
+            if (move) return moveEarlier(Number(move.dataset.photoMove));
+
             const filled = event.target.closest("[data-photo-remove]");
             if (filled) remove(Number(filled.dataset.photoRemove));
         });
@@ -140,9 +176,8 @@ export const PhotoPicker = (function () {
 
         return {
             files: () => items.filter((item) => item.file).map((item) => item.file),
-            items: () => items.map((item) => ({ ...item })),
         };
     }
 
-    return { mount, MAX_BYTES };
+    return { mount };
 })();

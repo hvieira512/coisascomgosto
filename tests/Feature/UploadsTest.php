@@ -4,6 +4,7 @@ use App\Models\ProductImage;
 use App\Support\Uploads;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 
@@ -132,12 +133,12 @@ describe('the upload endpoint', function () {
             ->assertJsonPath('variant_id', $variant['id']);
     });
 
-    it('answers 404 for a variant of another product', function () {
+    it('answers 400 for a variant of another product', function () {
         $product = uploadsProduct();
         $other = makeProduct('Outra');
         $variant = makeVariant($other, makeColorSet('Azul', [makeColor('Azul', '#2C5FA8')['id']]));
 
-        uploadsPost($product, form: ['variant_id' => (string) $variant['id']])->assertNotFound();
+        uploadsPost($product, form: ['variant_id' => (string) $variant['id']])->assertStatus(400);
     });
 
     it('leaves the file when the image is deleted', function () {
@@ -317,6 +318,45 @@ describe('the sweep is the only thing that deletes', function () {
         expect(uploadsPathOf($made['url']))->not->toBeFile();
     });
 
+    // A cascade leaves no deleted_at behind, and the file's mtime is its upload
+    // date: the thirty days count from the first sweep that finds it unused.
+    it('keeps a photograph of a deleted piece for thirty days from the deletion', function () {
+        $product = uploadsProduct();
+        $made = uploadsPost($product)->json();
+        uploadsAge($made['url'], 400);
+        $this->deleteJson("/api/products/{$product['id']}")->assertOk();
+
+        $this->artisan('app:sweep')->expectsOutputToContain('Files removed: 0.')->assertSuccessful();
+        $this->travel(29)->days();
+        $this->artisan('app:sweep')->expectsOutputToContain('Files removed: 0.')->assertSuccessful();
+        expect(uploadsPathOf($made['url']))->toBeFile();
+
+        $this->travel(2)->days();
+        $this->artisan('app:sweep')->expectsOutputToContain('Files removed: 1.')->assertSuccessful();
+        expect(uploadsPathOf($made['url']))->not->toBeFile()
+            ->and(DB::table('unreferenced_files')->count())->toBe(0);
+    });
+
+    // Restoring a deleted piece from the backup must not find its clock running.
+    it('forgets the mark of a file that is used again', function () {
+        $path = uploadsOrphan(400);
+        $this->artisan('app:sweep')->assertSuccessful();
+
+        $product = uploadsProduct();
+        ProductImage::create(['product_id' => $product['id'], 'variant_id' => $product['variant_id'], 'url' => '/'.Uploads::PRODUCTS.'/'.basename($path)]);
+        $this->artisan('app:sweep')->assertSuccessful();
+
+        expect(DB::table('unreferenced_files')->count())->toBe(0);
+    });
+
+    it('marks nothing on a dry run', function () {
+        uploadsOrphan(400);
+
+        $this->artisan('app:sweep', ['--dry-run' => true])->expectsOutputToContain('0 file(s) would go')->assertSuccessful();
+
+        expect(DB::table('unreferenced_files')->count())->toBe(0);
+    });
+
     // The sweep only looks inside the two upload folders, so files placed by
     // hand cannot be collected.
     it('never reaches a seeded asset', function () {
@@ -362,10 +402,32 @@ describe('what is actually in the file', function () {
 
     // The suffix is what the browser will be told the file is when it is served.
     it('stores the suffix of the real format', function () {
-        $url = uploadsPost(uploadsProduct(), uploadsFile('enganador.jpg', uploadsBytes(photo('x.png', 'png'))))->json('url');
+        $url = uploadsPost(uploadsProduct(), uploadsFile('enganador.png', uploadsBytes(photo('x.jpg'))))->json('url');
 
-        expect($url)->toEndWith('.png')
-            ->and(getimagesize(uploadsPathOf($url))[2])->toBe(IMAGETYPE_PNG);
+        expect($url)->toEndWith('.jpg')
+            ->and(getimagesize(uploadsPathOf($url))[2])->toBe(IMAGETYPE_JPEG);
+    });
+
+    it('keeps a WebP as WebP', function () {
+        $url = uploadsPost(uploadsProduct(), photo('foto.webp', 'webp'))->json('url');
+
+        expect($url)->toEndWith('.webp')
+            ->and(getimagesize(uploadsPathOf($url))[2])->toBe(IMAGETYPE_WEBP);
+    });
+
+    it('stores a PNG as WebP, keeping its transparency', function () {
+        $image = imagecreatetruecolor(8, 8);
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        imagefill($image, 0, 0, imagecolorallocatealpha($image, 0, 0, 0, 127));
+        ob_start();
+        imagepng($image);
+
+        $url = uploadsPost(uploadsProduct(), uploadsFile('recorte.png', ob_get_clean()))->assertCreated()->json('url');
+
+        $stored = imagecreatefromwebp(uploadsPathOf($url));
+        expect($url)->toEndWith('.webp')
+            ->and(imagecolorsforindex($stored, imagecolorat($stored, 4, 4))['alpha'])->toBe(127);
     });
 
     // Markup with a .png suffix, which a browser would otherwise be free to interpret.
@@ -406,6 +468,13 @@ describe('metadata is stripped', function () {
 
         [$width, $height, $type] = getimagesize(uploadsPathOf($url));
         expect([$width, $height, $type])->toBe([64, 48, IMAGETYPE_JPEG]);
+    });
+
+    it('scales a large photograph down to the long edge, keeping its shape', function () {
+        $edge = Uploads::MAX_EDGE;
+        $url = uploadsPost(uploadsProduct(), photo('foto.jpg', 'jpeg', $edge + 400, intdiv($edge + 400, 2)))->json('url');
+
+        expect(array_slice(getimagesize(uploadsPathOf($url)), 0, 2))->toBe([$edge, intdiv($edge, 2)]);
     });
 });
 

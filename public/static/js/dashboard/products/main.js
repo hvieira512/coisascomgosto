@@ -1,4 +1,5 @@
 import { API, request } from "../../core/api.js";
+import { ColorSet } from "../../core/color-set.js";
 import { Notify } from "../../core/notify.js";
 import { allImages, removeImage, uploadImage } from "./images.js";
 import {
@@ -7,11 +8,11 @@ import {
 } from "./variants.js";
 import { reference } from "./reference.js";
 import {
-    bodyOf, close, confirmDialog, confirmItem, footOf, head, modal, open, submitting,
+    bodyOf, close, confirmDialog, confirmItem, done, footOf, head, modal, open, submitting,
 } from "../../core/modal.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { onRowClick, plural } from "../format.js";
-import { fetchProducts, thumb } from "./fetch.js";
+import { onRowClick, plural, thumb } from "../format.js";
+import { fetchProducts } from "./fetch.js";
 import { mountFilters } from "./filters.js";
 import { newProductStep, productForm, submitProductForm, validateIdentity } from "./form.js";
 import { stepDialog } from "../../core/steps.js";
@@ -47,7 +48,7 @@ async function openCreate() {
             await addVariants(id, picks);
             return { id, withColours: picks.length > 0 };
         },
-        success: "Peça criada.",
+        success: "Peça criada. Já aparece no catálogo; junte-lhe cores e fotografias quando puder.",
         after: async ({ id, withColours }) => {
             await fetchProducts();
             await openEdit(id, withColours ? "variants" : "details");
@@ -62,21 +63,31 @@ const tab = (key, label, active) => `
               aria-selected="${active}">${label}</button>
     </li>`;
 
-async function openEdit(id, showing = "details") {
+const heading = (product) => head("editProductModal", {
+    title: product.name,
+    eyebrow: `Editar peça · ${escapeHtml(product.type.name)}`,
+    lead: thumb(product, ""),
+});
+
+// Colour and photo changes save at once but the list is redrawn only when the editor closes.
+let listStale = false;
+modal("editProductModal").addEventListener("hidden.bs.modal", () => {
+    if (!listStale) return;
+    listStale = false;
+    fetchProducts().catch(failed);
+});
+
+async function openEdit(id, showing = "details", focus) {
     const product = await getProduct(id);
     const onVariants = showing === "variants";
 
-    head("editProductModal", {
-        title: product.name,
-        eyebrow: `Editar peça · ${escapeHtml(product.type.name)}`,
-        lead: thumb(product).replace("dash-row-thumb", ""),
-    });
+    heading(product);
 
     bodyOf("editProductModal").innerHTML = `
         <ul class="nav nav-pills dash-periods d-inline-flex mb-3" id="edit-tabs" role="tablist">
           ${tab("details", "Detalhes", !onVariants)}
           ${tab("variants", `<span class="d-none d-sm-inline">Cores e fotografias</span><span class="d-sm-none">Cores e fotos</span>
-              <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">${product.variants.length}</span>`, onVariants)}
+              <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis" data-variant-count>${product.variants.length}</span>`, onVariants)}
         </ul>
         <div class="tab-content">
           <div class="tab-pane fade${onVariants ? "" : " show active"}" id="edit-pane-details" role="tabpanel"
@@ -91,20 +102,21 @@ async function openEdit(id, showing = "details") {
         <button class="btn btn-primary" type="button" data-for="details" id="edit-submit">Guardar alterações</button>
         <span class="dash-save-state" data-for="variants" id="edit-state" role="status">
           <span class="disc">${icon("check", "icon-sm")}</span>
-          <span data-state-text>Tudo guardado. Cores e fotografias guardam-se no momento.</span>
+          <span data-state-text>${SAVED}</span>
         </span>
         <button class="btn btn-primary" type="button" data-for="variants" data-bs-dismiss="modal">Concluído</button>`;
 
-    open("editProductModal");
+    open("editProductModal", { focus });
     wireEditTabs(onVariants ? "variants" : "details");
     wireVariantPanel(product);
 
     document.getElementById("edit-submit").onclick = (event) =>
         submitting(event.currentTarget, async () => {
             await submitProductForm(modal("editProductModal"));
+            listStale = true;
+            await done(document.getElementById("edit-submit"));
             await close("editProductModal");
-            Notify.success("Peça actualizada.");
-            await fetchProducts();
+            Notify.success("Pronto, ficou guardado. A loja já mostra a versão nova.");
         });
 
     document.getElementById("edit-delete").onclick = async () => {
@@ -127,54 +139,75 @@ function wireEditTabs(showing) {
 
 /* Colours and photographs save the moment they change, so the footer says so
    rather than offering a Guardar that would do nothing. */
+const SAVED = "Tudo guardado. Cores e fotografias guardam-se no momento.";
+
 function saving(text = "A guardar…") {
     const state = document.querySelector("#edit-state [data-state-text]");
     if (state) state.textContent = text;
 }
 
-async function changed(productId, message) {
+/** Redraws only the colours pane, so the Detalhes tab keeps what is typed and focus lands back where it was. */
+async function changed(productId, message, focus) {
+    listStale = true;
+    const product = await getProduct(productId);
+    heading(product);
+    document.getElementById("edit-pane-variants").innerHTML = await variantsPanel(product);
+    modal("editProductModal").querySelector("[data-variant-count]").textContent = product.variants.length;
+    wireVariantPanel(product);
+    saving(SAVED);
     Notify.success(message);
-    await fetchProducts();
-    await openEdit(productId, "variants");
+    document.querySelector(focus)?.focus();
+}
+
+/* A second modal can't sit over the editor (each traps focus), so the editor
+   steps aside for the confirm and comes back on the colours tab either way. */
+async function confirmOverEditor(product, { focus, ...dialog }) {
+    await close("editProductModal");
+    modal("deleteProductModal").addEventListener("hidden.bs.modal",
+        () => openEdit(product.id, "variants", focus).catch(failed), { once: true });
+    confirmDialog({
+        id: "deleteProductModal",
+        ...dialog,
+        onConfirm: async () => {
+            await dialog.onConfirm();
+            listStale = true;
+        },
+    });
 }
 
 function wireVariantPanel(product) {
     document.getElementById("add-variant").onclick = (event) =>
         submitting(event.currentTarget, async () => {
             saving();
+            let variant;
             try {
-                await addVariant(product.id, document.getElementById("variant-picker").value);
+                variant = await addVariant(product.id, document.getElementById("variant-picker").value);
             } catch (error) {
                 saving("Não ficou guardado.");
                 throw error;
             }
-            await changed(product.id, "Conjunto juntado.");
+            // Its photographs are what comes next.
+            await changed(product.id, "Conjunto juntado.", `[data-variant-photos="${variant.id}"] input[type="file"]`);
         });
 
     document.querySelectorAll("[data-remove-variant]").forEach((button) => {
-        button.onclick = async () => {
+        button.onclick = () => {
             const removing = product.variants.find(
                 (variant) => String(variant.id) === button.dataset.removeVariant
             );
-            const photos = removing?.images?.length ?? 0;
+            const photos = removing.images?.length ?? 0;
 
-            const confirmed = await Notify.confirm(`Tirar ${removing.color_set.name} desta peça?`, {
-                text: photos
-                    ? `${plural(photos, "fotografia desta cor", "fotografias desta cor")} também ${photos === 1 ? "desaparece" : "desaparecem"}.`
-                    : "",
-                danger: true,
-                confirmText: "Tirar",
+            confirmOverEditor(product, {
+                title: `Tirar ${removing.color_set.name} desta peça?`,
+                body: `
+                    ${confirmItem(ColorSet.badge(removing.color_set), escapeHtml(product.name))}
+                    ${photos ? `<p class="text-body-secondary mb-0">${plural(photos, "fotografia desta cor", "fotografias desta cor")}
+                      também ${photos === 1 ? "desaparece" : "desaparecem"}.</p>` : ""}`,
+                confirmLabel: "Tirar",
+                onConfirm: () => removeVariant(product.id, removing.id),
+                success: "Conjunto tirado.",
+                focus: "#variant-picker",
             });
-            if (!confirmed) return;
-
-            saving();
-            try {
-                await removeVariant(product.id, button.dataset.removeVariant);
-                await changed(product.id, "Conjunto tirado.");
-            } catch (error) {
-                saving("Não ficou guardado.");
-                Notify.error(error.message);
-            }
         };
     });
 
@@ -189,18 +222,20 @@ function wireVariantPanel(product) {
                 saving("Não ficou guardado.");
                 throw error;
             }
-            await changed(product.id, files.length === 1 ? "Fotografia adicionada." : "Fotografias adicionadas.");
+            await changed(product.id, files.length === 1 ? "Fotografia adicionada." : "Fotografias adicionadas.",
+                          `[data-variant-photos="${variant.id}"] input[type="file"]`);
         },
-        onRemove: async (image) => {
-            const confirmed = await Notify.confirm("Remover esta fotografia?", {
-                danger: true,
-                confirmText: "Remover",
+        onRemove: (variant, image) => {
+            confirmOverEditor(product, {
+                title: "Remover esta fotografia?",
+                body: confirmItem(`<img src="${escapeHtml(image.url)}" alt="">`,
+                                  escapeHtml(product.name), escapeHtml(variant.color_set.name)),
+                confirmLabel: "Remover",
+                onConfirm: () => removeImage(product.id, image.id),
+                success: "Fotografia removida.",
+                focus: `[data-variant-photos="${variant.id}"] .photo-slot`,
             });
-            if (!confirmed) throw new Error("");
-
-            saving();
-            await removeImage(product.id, image.id);
-            await changed(product.id, "Fotografia removida.");
+            return false;
         },
     });
 }
@@ -214,14 +249,14 @@ async function openDelete(id) {
         id: "deleteProductModal",
         title: "Apagar esta peça?",
         body: `
-            ${confirmItem(thumb(product).replace("dash-row-thumb", ""), escapeHtml(product.name),
+            ${confirmItem(thumb(product, ""), escapeHtml(product.name),
                 `${plural(colours, "conjunto de cor", "conjuntos de cor")} · ${plural(photos, "fotografia", "fotografias")}`)}
-            <p class="text-body-secondary mb-0">Remove também as suas ${plural(colours, "cor", "cores")} e
-              ${plural(photos, "fotografia", "fotografias")}. Não pode ser anulado.</p>`,
+            <p class="text-body-secondary mb-0">Sai da loja de imediato, com as ${plural(colours, "cor", "cores")} e as
+              ${plural(photos, "fotografia", "fotografias")}. Depois não há forma de a recuperar.</p>`,
         confirmLabel: "Apagar peça",
         onConfirm: () => request(API.products.delete(id),
-                               { method: "DELETE", fallback: "Não foi possível apagar." }),
-        success: "Peça apagada.",
+                               { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
+        success: "A peça saiu da loja.",
         after: () => fetchProducts(),
     });
 }

@@ -6,10 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ImageResource;
 use App\Models\Product;
 use App\Models\ProductImage;
-use App\Models\ProductVariant;
 use App\Support\Uploads;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 
 /**
  * Photographs of a piece, uploaded or referenced by path. Every one belongs to
@@ -18,10 +19,9 @@ use Illuminate\Http\Request;
 class ProductImageController extends Controller
 {
     private const RULES = [
-        'url' => ['present', 'string', 'max:500'],
+        'url' => ['required', 'string', 'max:500', 'starts_with:/static/img/'],
         'alt' => ['sometimes', 'string', 'max:255'],
-        'position' => ['sometimes', 'integer:strict', 'max:2147483647'],
-        'variant_id' => ['present', 'integer:strict'],
+        'position' => ['sometimes', 'filled', 'integer:strict', 'max:2147483647'],
     ];
 
     /** A piece's photographs in display order, or one colour's with ?variant_id=. */
@@ -29,7 +29,7 @@ class ProductImageController extends Controller
     {
         $this->findOr404(Product::class, $product, 'Product');
 
-        $variantId = filter_var($request->query('variant_id'), FILTER_VALIDATE_INT, ['flags' => FILTER_NULL_ON_FAILURE]);
+        $variantId = filter_var($request->query->get('variant_id'), FILTER_VALIDATE_INT, ['flags' => FILTER_NULL_ON_FAILURE]);
         $images = ProductImage::where('product_id', $product)
             ->when($variantId !== null, fn ($q) => $q->where('variant_id', $variantId))
             ->orderBy('position')->orderBy('id')->get();
@@ -40,9 +40,8 @@ class ProductImageController extends Controller
     /** Attach a photograph already served from somewhere, by its URL. */
     public function store(Request $request, int $product): JsonResponse
     {
-        $data = $this->payload($request, self::RULES);
         $this->findOr404(Product::class, $product, 'Product');
-        $this->variantOf($data['variant_id'], $product);
+        $data = $this->payload($request, self::RULES + ['variant_id' => ['required', 'integer:strict', $this->colourOf($product)]]);
 
         $image = ProductImage::create([
             'product_id' => $product,
@@ -58,26 +57,20 @@ class ProductImageController extends Controller
     /** Upload a photograph and attach it to one of the piece's colours. */
     public function upload(Request $request, int $product): JsonResponse
     {
-        $variantId = filter_var($request->input('variant_id'), FILTER_VALIDATE_INT, ['flags' => FILTER_NULL_ON_FAILURE]);
-        if ($variantId === null) {
-            $this->fail(400, 'variant_id: The colour set this photograph shows. Required: a piece looks different in each colour, so every photograph belongs to one.');
-        }
-        if (! $request->hasFile('file')) {
-            $this->fail(400, 'file: Photograph: jpg, png or webp, up to 5 MB');
-        }
-        if (mb_strlen((string) $request->input('alt')) > 255) {
-            $this->fail(400, 'alt: At most 255 characters.');
-        }
-
         $this->findOr404(Product::class, $product, 'Product');
-        $this->variantOf($variantId, $product);
-        $url = Uploads::save($request->file('file'));
+        // Every photograph belongs to a colour: a piece looks different in each.
+        $data = $request->validate([
+            'variant_id' => ['required', 'integer', $this->colourOf($product)],
+            'file' => ['required', 'file'],
+            'alt' => ['sometimes', 'string', 'max:255'],
+        ]);
+        $url = Uploads::save($data['file']);
 
         $image = ProductImage::create([
             'product_id' => $product,
-            'variant_id' => $variantId,
+            'variant_id' => $data['variant_id'],
             'url' => $url,
-            'alt' => $request->input('alt'),
+            'alt' => $data['alt'] ?? null,
         ]);
 
         return (new ImageResource($image->refresh()))->response()->setStatusCode(201);
@@ -86,9 +79,8 @@ class ProductImageController extends Controller
     /** Change a photograph's URL, alt text, position or colour. */
     public function update(Request $request, int $product, int $image): ImageResource
     {
-        $data = $this->payload($request, self::RULES);
         $row = $this->imageOf($image, $product);
-        $this->variantOf($data['variant_id'], $product);
+        $data = $this->payload($request, self::RULES + ['variant_id' => ['required', 'integer:strict', $this->colourOf($product)]]);
 
         $row->update([
             'url' => $data['url'],
@@ -109,11 +101,10 @@ class ProductImageController extends Controller
         return new ImageResource($row);
     }
 
-    private function variantOf(int $variantId, int $productId): void
+    /** One of this piece's own colours. */
+    private function colourOf(int $productId): Exists
     {
-        if (! ProductVariant::where(['id' => $variantId, 'product_id' => $productId])->exists()) {
-            $this->fail(404, "Variant #{$variantId} does not belong to product #{$productId}");
-        }
+        return Rule::exists('product_variants', 'id')->where('product_id', $productId);
     }
 
     private function imageOf(int $imageId, int $productId): ProductImage

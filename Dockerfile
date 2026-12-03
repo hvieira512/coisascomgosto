@@ -24,8 +24,10 @@ RUN composer dump-autoload --optimize --no-dev \
 
 # Runs as a non-root user. Only storage/, bootstrap/cache and the photograph
 # folders are written at runtime. The capability is what lets that user bind
-# 80 and 443 in production.
+# 80 and 443 in production. events/ has nothing in the repository; made here,
+# its volume starts out owned by app rather than root.
 RUN useradd --create-home --shell /bin/bash app \
+    && mkdir -p /app/public/static/img/events \
     && chown -R app:app /app/storage /app/bootstrap/cache /app/public/static/img /data /config \
     && setcap cap_net_bind_service=+ep /usr/local/bin/frankenphp
 USER app
@@ -35,12 +37,9 @@ USER app
 # it fetches and renews itself.
 ENV SERVER_NAME=:8000
 
-# The scripts are ES modules importing each other by plain path, so nothing
-# busts their cache: without this a browser kept running last deploy's JS.
-# no-cache still caches, it just asks first — a 304 when nothing changed.
-# ponytail: photographs revalidate too though their names never repeat; give
-# /static/img its own immutable rule if those 304s ever show up.
-ENV CADDY_SERVER_EXTRA_DIRECTIVES='header /static/* Cache-Control "no-cache"'
+# Cache-Control and the Content-Security-Policy, from the source in both
+# stacks (development bind-mounts it over /app).
+ENV CADDY_SERVER_EXTRA_DIRECTIVES='import /app/docker/headers.caddy'
 EXPOSE 8000
 
 ENTRYPOINT ["docker/entrypoint.sh"]

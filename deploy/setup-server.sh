@@ -30,6 +30,9 @@ done
 # Security updates install themselves, and the clock is the shop's, so the
 # nightly backup runs at 03:30 in Portugal.
 apt-get update -q >/dev/null && apt-get install -y -q unattended-upgrades >/dev/null
+# Not every image switches the daily run on (netcup's Debian 13 did not).
+printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' \
+    > /etc/apt/apt.conf.d/20auto-upgrades
 timedatectl set-timezone Europe/Lisbon
 # Docker from Docker's own script: Ubuntu's package lags behind.
 command -v docker >/dev/null || curl -fsSL https://get.docker.com | sh
@@ -39,6 +42,8 @@ command -v docker >/dev/null || curl -fsSL https://get.docker.com | sh
 # opened the server opens it too.
 KEYS=$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)/.ssh/authorized_keys
 id deploy >/dev/null 2>&1 || useradd --create-home --shell /bin/bash --groups docker deploy
+# The containers log to the system journal, which this group may read.
+usermod -aG systemd-journal deploy
 install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
 [ -f /home/deploy/.ssh/authorized_keys ] \
     || install -m 600 -o deploy -g deploy "$KEYS" /home/deploy/.ssh/authorized_keys
@@ -72,21 +77,54 @@ if [ ! -f "$DIR/.env" ]; then
 fi
 
 # A key of its own for the deploy job. The private half goes into the GitHub
-# secret DEPLOY_SSH_KEY; it is printed once, below, and otherwise never leaves
-# the server.
+# secret DEPLOY_SSH_KEY; it is printed below on the run that makes it, and
+# otherwise never leaves the server. It may run one thing, `deploy SHA`, for a
+# commit on main: no shell, no forwarding. The command lives outside the
+# checkout, so a rollback to an older commit cannot take it away.
+NEW_KEY=
 if [ ! -f /home/deploy/.ssh/github-deploy ]; then
     su deploy -c "ssh-keygen -q -t ed25519 -N '' -C github-deploy -f /home/deploy/.ssh/github-deploy"
-    cat /home/deploy/.ssh/github-deploy.pub >> /home/deploy/.ssh/authorized_keys
+    NEW_KEY=1
 fi
+cat > /usr/local/bin/coisascomgosto-deploy <<EOF
+#!/bin/sh
+set -euf
+set -- \${SSH_ORIGINAL_COMMAND:-}
+[ \$# = 2 ] && [ "\$1" = deploy ] && printf %s "\$2" | grep -Eqx '[0-9a-f]{40}' \\
+    || { echo "usage: deploy SHA" >&2; exit 2; }
+cd $DIR
+git fetch -q origin main
+git merge-base --is-ancestor "\$2" origin/main || { echo "\$2 is not on main" >&2; exit 1; }
+git checkout -q --detach "\$2"
+exec deploy/deploy.sh
+EOF
+chmod 755 /usr/local/bin/coisascomgosto-deploy
+AUTH=/home/deploy/.ssh/authorized_keys
+{ grep -v ' github-deploy$' $AUTH || true
+  printf 'restrict,command="/usr/local/bin/coisascomgosto-deploy" %s\n' "$(cat /home/deploy/.ssh/github-deploy.pub)"
+} > $AUTH.new
+install -m 600 -o deploy -g deploy $AUTH.new $AUTH && rm $AUTH.new
 
 su deploy -c "cd $DIR && deploy/deploy.sh"
 
 # The nightly backup (deploy/backup.sh) as the deploy user, into ~/backups, and
-# rclone for its off-site copy once BACKUP_REMOTE in .env names a remote.
+# rclone for its off-site copy once BACKUP_REMOTE in .env names a remote. The
+# remotes (b2, and the b2crypt that encrypts over it) are made by hand with
+# `rclone config` as deploy: the crypt password is typed by a person, never
+# generated here (README, "Backups").
 command -v rclone >/dev/null || { apt-get update -q && apt-get install -y -q rclone; }
 command -v crontab >/dev/null || { apt-get update -q && apt-get install -y -q cron; }
-su deploy -c "crontab -l 2>/dev/null | grep -q deploy/backup.sh \
-    || (crontab -l 2>/dev/null; echo '30 3 * * * $DIR/deploy/backup.sh >> /home/deploy/backups.log 2>&1') | crontab -"
+# Each line goes in once, recognised by what it runs. After the backup, the
+# events older than 400 days go nightly, and app:sweep runs weekly, so files
+# unused for 30 days (counted from the sweep that first saw them unused) go.
+cron() {
+    su deploy -c "crontab -l 2>/dev/null | grep -qF '$1' \
+        || (crontab -l 2>/dev/null; echo '$2 $1') | crontab -"
+}
+ARTISAN="cd $DIR && docker compose -f compose.prod.yml exec -T web php artisan"
+cron "$DIR/deploy/backup.sh >> /home/deploy/backups.log 2>&1" '30 3 * * *'
+cron "$ARTISAN app:prune-events >> /home/deploy/prune.log 2>&1" '45 3 * * *'
+cron "$ARTISAN app:sweep >> /home/deploy/sweep.log 2>&1" '15 4 * * 0'
 
 ADDRESS=$(curl -fsS https://api.ipify.org || hostname -I | cut -d' ' -f1)
 # The known_hosts line the deploy job pins this server by: what ssh-keyscan
@@ -102,7 +140,11 @@ In GitHub, Settings > Secrets and variables > Actions, add:
   Variables   DEPLOY_HOST = $ADDRESS
               DEPLOY_USER = deploy
               DEPLOY_HOST_KEY = $HOST_KEY
-  Secret      DEPLOY_SSH_KEY = everything between the lines below, BEGIN and END included
-
 EOF
-cat /home/deploy/.ssh/github-deploy
+if [ -n "$NEW_KEY" ]; then
+    echo '  Secret      DEPLOY_SSH_KEY = everything between the lines below, BEGIN and END included'
+    echo
+    cat /home/deploy/.ssh/github-deploy
+else
+    echo '  The secret DEPLOY_SSH_KEY is unchanged: the key was made on an earlier run.'
+fi

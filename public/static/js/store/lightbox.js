@@ -35,7 +35,7 @@ export const StoreLightbox = {
             zoomTitle: "Ampliar",
             arrowPrevTitle: "Anterior",
             arrowNextTitle: "Seguinte",
-            errorMsg: "Não foi possível carregar a fotografia.",
+            errorMsg: "Esta fotografia não abriu. Feche e tente outra vez.",
         });
         lightbox.on("destroy", () => { open = false; });
         lightbox.init();

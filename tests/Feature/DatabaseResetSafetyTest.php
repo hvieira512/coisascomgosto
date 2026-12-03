@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\ProductImage;
 use App\Models\ProductType;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Process;
  * suite, and reseeding the catalogue leaves the accounts alone.
  */
 
-function initDbSeed(): void
+function seedCatalogue(): void
 {
     test()->artisan('db:seed', ['--force' => true])->assertSuccessful();
 }
@@ -31,11 +32,25 @@ describe('the destructive commands', function () {
     })->with(['migrate:fresh', 'migrate:reset', 'migrate:refresh', 'db:wipe']);
 });
 
+describe('db:seed', function () {
+    it('refuses to run in production, and the catalogue survives', function () {
+        ProductType::create(['name' => 'Tipo de teste']);
+
+        $result = Process::path(base_path())
+            ->env(['APP_ENV' => 'production', 'MYSQL_DATABASE' => config('database.connections.mysql.database')])
+            ->run([PHP_BINARY, 'artisan', 'db:seed', '--force', '--no-interaction']);
+
+        expect($result->failed())->toBeTrue($result->output())
+            ->and($result->output())->toContain('prohibited')
+            ->and(ProductType::where('name', 'Tipo de teste')->exists())->toBeTrue();
+    });
+});
+
 describe('reseeding the catalogue', function () {
     it('keeps the accounts', function () {
         makeUser('hugo');
 
-        initDbSeed();
+        seedCatalogue();
 
         expect(User::pluck('username')->all())->toBe(['hugo']);
     });
@@ -44,7 +59,7 @@ describe('reseeding the catalogue', function () {
     it('keeps the password hash and the email', function () {
         $hugo = makeUser('hugo');
 
-        initDbSeed();
+        seedCatalogue();
 
         expect(DB::table('users')->where('username', 'hugo')->first())
             ->password->toBe($hugo->password)
@@ -55,7 +70,7 @@ describe('reseeding the catalogue', function () {
         $first = makeUser('hugo');
         $second = makeUser('maria');
 
-        initDbSeed();
+        seedCatalogue();
 
         expect(User::orderBy('id')->pluck('username', 'id')->all())->toBe([$first->id => 'hugo', $second->id => 'maria']);
     });
@@ -65,14 +80,31 @@ describe('reseeding the catalogue', function () {
         ProductType::create(['name' => 'Tipo de teste']);
         makeUser('hugo');
 
-        initDbSeed();
+        seedCatalogue();
 
         expect(ProductType::where('name', 'Tipo de teste')->exists())->toBeFalse()
             ->and(ProductType::where('name', 'Caixa')->exists())->toBeTrue();
     });
 
+    it('points every photograph at a file in the repository', function () {
+        seedCatalogue();
+
+        $missing = ProductImage::pluck('url')->reject(fn ($url) => is_file(public_path($url)));
+
+        expect(ProductImage::count())->toBeGreaterThan(0)
+            ->and($missing->all())->toBe([]);
+    });
+
+    // Newest first is the shop's order, so pieces seeded a second apart would
+    // swap places between runs and the appearance baselines with them.
+    it('gives every piece the same age', function () {
+        seedCatalogue();
+
+        expect(DB::table('products')->distinct()->count('created_at'))->toBe(1);
+    });
+
     it('does not mind an empty users table', function () {
-        initDbSeed();
+        seedCatalogue();
 
         expect(User::count())->toBe(0);
     });

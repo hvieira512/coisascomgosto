@@ -33,6 +33,15 @@ describe('the query string', function () {
         $this->getJson("/api/materials/?page={$value}")->assertStatus(400);
     })->with(['abc', '1.5', '']);
 
+    it('searches for % and _ as they are typed', function () {
+        makeMaterial('Madeira');
+        makeMaterial('50% lã');
+        makeMaterial('fio_azul');
+
+        expect($this->getJson('/api/materials/?q='.urlencode('%'))->json('materials.*.name'))->toBe(['50% lã'])
+            ->and($this->getJson('/api/materials/?q=_')->json('materials.*.name'))->toBe(['fio_azul']);
+    });
+
     it('refuses a page or limit below one', function (string $value) {
         $this->getJson("/api/materials/?page={$value}")->assertStatus(400);
         $this->getJson("/api/materials/?limit={$value}")->assertStatus(400);

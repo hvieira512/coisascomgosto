@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\CollectionResource;
 use App\Http\Resources\ColorSetResource;
 use App\Models\Collection;
-use App\Models\ColorSet;
 use App\Support\Uploads;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,9 +18,8 @@ use Illuminate\Http\Request;
 class CollectionController extends Controller
 {
     private const RULES = [
-        'name' => ['present', 'string', 'max:120'],
-        'description' => ['sometimes', 'string'],
-        'image_url' => ['sometimes', 'string', 'max:500'],
+        'name' => ['required', 'string', 'max:120'],
+        'description' => ['sometimes', 'string', 'max:5000'],
     ];
 
     /** List collections, searched by name with ?q=. */
@@ -33,7 +31,6 @@ class CollectionController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $this->payload($request, self::RULES);
-        $this->rejectTakenName(Collection::class, 'Collection', $data['name']);
 
         $collection = Collection::create($data);
 
@@ -45,16 +42,15 @@ class CollectionController extends Controller
         return new CollectionResource($this->find($collection));
     }
 
+    /** Its name and description. The cover has endpoints of its own and is left alone. */
     public function update(Request $request, int $collection): CollectionResource
     {
         $data = $this->payload($request, self::RULES);
         $row = $this->find($collection);
-        $this->rejectTakenName(Collection::class, 'Collection', $data['name'], $row->id);
 
         $row->update([
             'name' => $data['name'],
             'description' => $data['description'] ?? null,
-            'image_url' => $data['image_url'] ?? null,
         ]);
 
         return new CollectionResource($this->find($row->id));
@@ -85,10 +81,9 @@ class CollectionController extends Controller
     {
         $data = $this->payload($request, [
             'color_set_ids' => ['present', 'list'],
-            'color_set_ids.*' => ['integer:strict'],
+            'color_set_ids.*' => ['integer:strict', 'exists:color_sets,id'],
         ]);
         $row = $this->find($collection);
-        $this->rejectUnknownIds(ColorSet::class, $data['color_set_ids'], 'colour set');
 
         $row->colorSets()->sync(array_unique($data['color_set_ids']));
 
@@ -96,19 +91,17 @@ class CollectionController extends Controller
     }
 
     /** Upload the photograph that stands for this collection. */
-    public function storeCover(Request $request, int $collection): CollectionResource|JsonResponse
+    public function storeCover(Request $request, int $collection): CollectionResource
     {
+        $file = $request->validate(['file' => ['required', 'file']])['file'];
         $row = $this->find($collection);
-        $replacing = $row->image_url !== null;
-        $url = Uploads::save($request->file('file'), Uploads::COLLECTIONS);
+        $url = Uploads::save($file, Uploads::COLLECTIONS);
 
         // The file it replaces is left for the sweep. A cover pointed at one of
         // the pieces' own photographs cannot take that photograph with it.
         $row->update(['image_url' => $url]);
 
-        $resource = new CollectionResource($this->find($row->id));
-
-        return $replacing ? $resource : $resource->response()->setStatusCode(201);
+        return new CollectionResource($this->find($row->id));
     }
 
     public function destroyCover(int $collection): CollectionResource

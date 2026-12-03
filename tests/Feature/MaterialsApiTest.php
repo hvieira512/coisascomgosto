@@ -61,6 +61,13 @@ describe('creating', function () {
         $this->postJson('/api/materials/', ['name' => 'Madeira'])->assertStatus(409);
     });
 
+    // The collation ignores case, accents and trailing spaces: see bootstrap/app.php.
+    it('counts a name that differs only in case, accents or trailing spaces as taken', function (string $name) {
+        makeMaterial('Madeira');
+
+        $this->postJson('/api/materials/', ['name' => $name])->assertStatus(409);
+    })->with(['madeira', 'MADEIRA', 'Madéira', 'Madeira ']);
+
     it('refuses a missing name with 400', function () {
         $this->postJson('/api/materials/', [])->assertStatus(400);
     });
@@ -138,4 +145,12 @@ describe('deleting', function () {
 
         expect($this->getJson("/api/products/{$product['id']}")->json('materials.*.name'))->toBe(['Madeira']);
     });
+});
+
+describe('materials', function () {
+    it('ignores a blank search', function (string $blank) {
+        makeMaterial('Madeira');
+
+        expect($this->getJson("/api/materials/?q={$blank}")->json('pagination.total'))->toBe(1);
+    })->with(['', '%20%20%20']);
 });

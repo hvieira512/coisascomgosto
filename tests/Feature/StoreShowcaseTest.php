@@ -62,6 +62,17 @@ it('takes the five newest for the stack and the ten newest for the row', functio
         ->and(showcaseNames('pieces'))->toBe(array_map(fn ($n) => "Peça {$n}", range(12, 3)));
 });
 
+// A piece imported later can carry an earlier date; the date wins, the id breaks a tie.
+it('reckons the newest by when a piece was made, then by id', function () {
+    $old = showcasePiece('Antiga');
+    showcasePiece('Mesmo dia A');
+    showcasePiece('Mesmo dia B');
+    Product::whereKey($old['id'])->update(['created_at' => now()->addDay()]);
+    Product::whereKeyNot($old['id'])->update(['created_at' => now()]);
+
+    expect(showcaseNames('pieces'))->toBe(['Antiga', 'Mesmo dia B', 'Mesmo dia A']);
+});
+
 it('shows the photograph of the first colourway that has one', function () {
     $piece = makeProduct('Bastidor Bordado', typeId: productType()['id']);
     makeVariant($piece, makeColorSet('Azul e Branco', [makeColor('Azul', '#2C5FA8')['id']]));

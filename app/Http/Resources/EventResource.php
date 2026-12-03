@@ -20,6 +20,7 @@ class EventResource extends JsonResource
             'ends_on' => $this->ends_on?->format('Y-m-d'),
             'url' => $this->url,
             'year' => $this->starts_on?->format('Y'),
+            'photos' => EventPhotoResource::collection($this->whenLoaded('photos')),
         ];
     }
 }

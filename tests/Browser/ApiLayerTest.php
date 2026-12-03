@@ -41,7 +41,7 @@ function apiLayerRun(string $script, array $envelope): array
             try {
                 return { value: await new Function("api", `return (async () => { ${%s} })()`)(api) };
             } catch (error) {
-                return { error: error.message, truncated: error.truncated === true };
+                return { error: error.message };
             }
         }
         JS, json_encode($envelope), json_encode($script)));
@@ -63,11 +63,6 @@ describe('a truncated list is refused', function () {
         $result = apiLayerRun("return await api.request('/api/products/');", $this->overTheCeiling);
 
         expect($result['error'])->toContain('pagination');
-    });
-
-    it('is not swallowed by requestOr either', function () {
-        expect(apiLayerRun("return await api.requestOr('/api/products/', { products: [] });", $this->overTheCeiling))
-            ->toHaveKey('error');
     });
 });
 

@@ -1,6 +1,18 @@
 import { escapeHtml, icon } from "../core/html.js";
+import { ProductPlaceholder } from "../core/placeholder.js";
 
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/** A piece's first photograph, or the drawing its type lends. */
+export const thumb = (product, className = "dash-row-thumb") => product.primary_image
+    ? `<img class="${className}" src="${escapeHtml(product.primary_image.url)}" alt="">`
+    : ProductPlaceholder.markup(product, className);
+
+/** The same error, so the fields it names can still be marked. */
+export function nameTaken(error, what) {
+    if (error.status === 409) error.message = `Já existe ${what} com esse nome.`;
+    return error;
+}
 
 /** "N peças", or a quiet pill when there are none. */
 export const piecesCell = (pieces) => pieces
@@ -68,3 +80,14 @@ export const emptyState = ({ icon: name, title, text, action = "" }) => `
       <p>${text}</p>
       ${action}
     </li>`;
+
+/** A list that would not load says so where it would be, with a way to ask again. */
+export function loadFailed(target, error, retry) {
+    target.innerHTML = emptyState({
+        icon: "triangle-alert",
+        title: escapeHtml(error.message),
+        text: "Veja se a internet está ligada e carregue em “Tentar outra vez”.",
+        action: `<button class="btn btn-primary" type="button" data-retry>Tentar outra vez</button>`,
+    });
+    target.querySelector("[data-retry]").addEventListener("click", retry, { once: true });
+}

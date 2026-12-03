@@ -31,6 +31,9 @@ class Product extends Model
         'variants.images',
     ];
 
+    /** What a storefront card shows. */
+    public const CARD = ['type', 'variants.colorSet.colors', 'variants.images'];
+
     public function type(): BelongsTo
     {
         return $this->belongsTo(ProductType::class, 'type_id');
@@ -112,26 +115,38 @@ class Product extends Model
     }
 
     /**
-     * The newest pieces with a photograph, loaded with what a card shows. A
-     * piece keeps no timestamps, so the newest is the highest id.
+     * Newest first, as Collection's cover reckons it too. Pieces made in the
+     * same second (a seed, an import) tie on the timestamp, so the id decides.
      */
+    public function scopeNewest(Builder $query): void
+    {
+        $query->orderByDesc('products.created_at')->orderByDesc('products.id');
+    }
+
+    /** The newest pieces with a photograph, loaded with what a card shows. */
     public static function showcase(int $limit): EloquentCollection
     {
         return self::query()->photographed()
-            ->with(['type', 'variants.colorSet.colors', 'variants.images'])
-            ->orderByDesc('id')->limit($limit)->get();
+            ->with(self::CARD)
+            ->newest()->limit($limit)->get();
     }
 
     /** Other photographed pieces offered in a colour set of the collection, newest first, loaded for a card. */
     public static function alongside(int $collectionId, int $exceptId, int $limit): EloquentCollection
     {
         return self::query()->photographed()->whereKeyNot($exceptId)
-            ->whereExists(fn ($q) => $q->select(DB::raw(1))->from('product_variants as v')
-                ->join('collection_color_sets as ccs', 'ccs.color_set_id', '=', 'v.color_set_id')
-                ->whereColumn('v.product_id', 'products.id')
-                ->where('ccs.collection_id', $collectionId))
-            ->with(['type', 'variants.colorSet.colors', 'variants.images'])
-            ->orderByDesc('id')->limit($limit)->get();
+            ->filtered(null, [], [$collectionId])
+            ->with(self::CARD)
+            ->newest()->limit($limit)->get();
+    }
+
+    /** How long a piece wears the shop's NOVO badge. */
+    public const NEW_DAYS = 30;
+
+    /** Whether the piece came in the last NEW_DAYS days. */
+    public function isNew(): bool
+    {
+        return $this->created_at !== null && now()->subDays(self::NEW_DAYS)->lessThanOrEqualTo($this->created_at);
     }
 
     /** The colourway a card shows: the first one with a photograph. */

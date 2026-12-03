@@ -1,69 +1,49 @@
-const Notify = (function () {
-    if (typeof Swal === "undefined") {
-        console.error("SweetAlert2 is not loaded — notifications are disabled.");
+import { icon } from "./html.js";
+
+/**
+ * News in the brand's navy, gone after four seconds (Bootstrap holds it while
+ * the pointer or focus is on it). An error stays until closed: it says what
+ * to do, and that needs reading.
+ */
+function toast(kind, message, link) {
+    if (!message) return;
+
+    let region = document.getElementById("toasts");
+    if (!region) {
+        region = document.createElement("div");
+        region.id = "toasts";
+        region.className = "toast-container position-fixed top-0 end-0 p-3";
+        document.body.append(region);
     }
+    if ([...region.children].some((shown) => shown.dataset.message === message)) return;
 
-    const BRAND = "#4472C4";
-    const DANGER = "#C62828";
-
-    const TOAST_DEFAULTS = {
-        toast: true,
-        position: "top-end",
-        showConfirmButton: false,
-        timer: 3200,
-        timerProgressBar: true,
-        didOpen: (toast) => {
-            toast.addEventListener("mouseenter", Swal.stopTimer);
-            toast.addEventListener("mouseleave", Swal.resumeTimer);
-        },
-    };
-
-    function toast(icon, title) {
-        if (typeof Swal === "undefined") return Promise.resolve();
-        return Swal.fire({ ...TOAST_DEFAULTS, icon, title });
+    const failed = kind === "danger";
+    const element = document.createElement("div");
+    element.className = `toast toast-ccg ${failed ? "is-error" : "is-success"}`;
+    element.dataset.message = message;
+    element.setAttribute("role", failed ? "alert" : "status");
+    element.innerHTML = `
+        <div class="d-flex align-items-start">
+          <span class="toast-disc" aria-hidden="true">${icon(failed ? "circle-alert" : "check", "icon-sm")}</span>
+          <div class="toast-body"></div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Fechar"></button>
+        </div>`;
+    const body = element.querySelector(".toast-body");
+    body.textContent = message;
+    if (link) {
+        const anchor = document.createElement("a");
+        anchor.className = "d-block mt-1 fw-bold text-reset";
+        anchor.href = link.href;
+        anchor.target = "_blank";
+        anchor.textContent = link.label;
+        body.append(anchor);
     }
+    element.addEventListener("hidden.bs.toast", () => element.remove());
+    region.append(element);
+    bootstrap.Toast.getOrCreateInstance(element, { delay: 4000, autohide: !failed }).show();
+}
 
-    return {
-        success: (message) => toast("success", message),
-        error: (message) => toast("error", message),
-
-        prompt: async (title, { value = "", confirmText = "Guardar" } = {}) => {
-            if (typeof Swal === "undefined") return null;
-
-            const result = await Swal.fire({
-                title,
-                input: "text",
-                inputValue: value,
-                showCancelButton: true,
-                confirmButtonText: confirmText,
-                cancelButtonText: "Cancelar",
-                confirmButtonColor: BRAND,
-                cancelButtonColor: "#6B7280",
-                reverseButtons: true,
-                inputValidator: (entered) =>
-                    entered.trim() ? undefined : "Escreva um nome.",
-            });
-            return result.isConfirmed ? result.value.trim() : null;
-        },
-
-        confirm: async (title, { text = "", confirmText = "Confirmar",
-                                 danger = false } = {}) => {
-            if (typeof Swal === "undefined") return false;
-
-            const result = await Swal.fire({
-                title,
-                text,
-                icon: danger ? "warning" : "question",
-                showCancelButton: true,
-                confirmButtonText: confirmText,
-                cancelButtonText: "Cancelar",
-                confirmButtonColor: danger ? DANGER : BRAND,
-                cancelButtonColor: "#6B7280",
-                reverseButtons: true,
-            });
-            return result.isConfirmed === true;
-        },
-    };
-})();
-
-export { Notify };
+export const Notify = {
+    success: (message) => toast("success", message),
+    error: (message, link) => toast("danger", message, link),
+};

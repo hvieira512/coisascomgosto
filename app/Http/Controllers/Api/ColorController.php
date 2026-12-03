@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 /** The single colours colour sets are built from. */
 class ColorController extends Controller
 {
-    private const RULES = ['name' => ['present', 'string', 'max:80'], 'hex' => ['sometimes', 'string', 'max:9']];
+    private const RULES = ['name' => ['required', 'string', 'max:80'], 'hex' => ['sometimes', 'string', 'max:9']];
 
     /** List colours, searched by name with ?q=. */
     public function index(Request $request): array
@@ -22,7 +22,6 @@ class ColorController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $this->payload($request, self::RULES);
-        $this->rejectTakenName(Color::class, 'Colour', $data['name']);
 
         return (new ColorResource(Color::create($data)))->response()->setStatusCode(201);
     }
@@ -36,7 +35,6 @@ class ColorController extends Controller
     {
         $data = $this->payload($request, self::RULES);
         $row = $this->findOr404(Color::class, $color, 'Colour');
-        $this->rejectTakenName(Color::class, 'Colour', $data['name'], $row->id);
 
         $row->update(['name' => $data['name'], 'hex' => $data['hex'] ?? null]);
 

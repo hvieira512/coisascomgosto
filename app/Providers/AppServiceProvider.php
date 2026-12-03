@@ -6,11 +6,14 @@ use App\Models\Contact;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\Operation;
+use Dedoc\Scramble\Support\Generator\Reference;
 use Dedoc\Scramble\Support\Generator\Response as ApiResponse;
 use Dedoc\Scramble\Support\Generator\SecurityScheme;
 use Dedoc\Scramble\Support\RouteInfo;
+use Illuminate\Database\Console\Seeds\SeedCommand;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -18,8 +21,8 @@ use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
 {
-    // The values .env.example ships. They are public, so a deployment signing
-    // with one could have its sessions and tokens forged.
+    // The value .env.example ships. It is public, so a deployment signing with
+    // it could have its sessions and tokens forged.
     private const PLACEHOLDER_SECRETS = ['dev-jwt-secret-change-me-it-is-in-the-repository'];
 
     // MySQL's ER_NO_SUCH_TABLE.
@@ -38,9 +41,23 @@ class AppServiceProvider extends ServiceProvider
 
         // A padlock on every operation behind AuthenticateApi, and on
         // /auth/refresh, which takes the refresh token in the same header.
+        // The errors follow bootstrap/app.php: a failed validation is 400, not
+        // Laravel's 422.
         Scramble::configure()
+            ->routes(fn (Route $route) => str_starts_with($route->uri(), 'api/') && ! $route->isFallback
+                && ! in_array($route->uri(), ['api/docs', 'api/swagger.json'], true))
             ->withDocumentTransformers(fn (OpenApi $openApi) => $openApi->secure(SecurityScheme::http('bearer', 'JWT')->as('Bearer')))
             ->withOperationTransformers(function (Operation $operation, RouteInfo $route) {
+                // The only reference Scramble adds is its ValidationException response.
+                $validated = collect($operation->responses)->filter(fn ($response) => $response instanceof Reference)
+                    ->each(fn (Reference $response) => $response->resolve()->setCode(400))->isNotEmpty();
+                if (! $validated && array_intersect(['POST', 'PUT'], $route->route->methods())) {
+                    $operation->addResponse(ApiResponse::make(400)->setDescription('The input failed validation: `{message, errors: {field: [messages]}}`'));
+                }
+                if (str_contains($route->route->uri(), '{')) {
+                    $operation->addResponse(ApiResponse::make(404)->setDescription('Nothing at this address: `{message}`'));
+                }
+
                 if (in_array('auth.api', $route->route->gatherMiddleware(), true)) {
                     $operation->addResponse(ApiResponse::make(401)->setDescription('Missing, malformed or expired access token, and no session'));
                     if (! in_array('GET', $route->route->methods(), true)) {
@@ -53,28 +70,33 @@ class AppServiceProvider extends ServiceProvider
 
         JsonResource::withoutWrapping();
 
-        // The shop's own details, for the footer, the enquiry button and the
+        // The shop's own details, for the footer, the enquiry buttons and the
         // legal pages.
         // The one failure swallowed is the table not existing yet, between a clone
         // and the first migration: the person setting the project up should see a
         // shop, not a stack trace. Anything else propagates — a shop quietly
         // serving no contact details is worse than an error that says so.
-        View::composer(['store.components.footer', 'store.product', 'store.terms', 'store.privacy'], function ($view) {
-            try {
-                $contact = Contact::shop();
-            } catch (QueryException $error) {
-                if (($error->errorInfo[1] ?? null) !== self::NO_SUCH_TABLE) {
-                    throw $error;
+        // Once per request: the product page composes itself and the footer.
+        View::composer(['store.components.footer', 'store.home', 'store.products', 'store.product', 'store.terms', 'store.privacy'], function ($view) {
+            $view->with('contact', once(function () {
+                try {
+                    return Contact::shop() ?? new Contact;
+                } catch (QueryException $error) {
+                    if (($error->errorInfo[1] ?? null) !== self::NO_SUCH_TABLE) {
+                        throw $error;
+                    }
+
+                    return new Contact;
                 }
-                $contact = null;
-            }
-            $view->with('contact', $contact ?? new Contact);
+            }));
         });
 
         // migrate:fresh, migrate:reset, migrate:refresh and db:wipe drop the
         // accounts with everything else, and once that logged the owners out of
         // their own dashboard. The test suite rebuilds its own schema.
         DB::prohibitDestructiveCommands(! $this->app->runningUnitTests());
+        // The seeder truncates the catalogue: on the live shop that is every piece gone.
+        SeedCommand::prohibit($this->app->isProduction());
 
         // Loud rather than convenient: a deployment that serves normally with a
         // known key looks exactly like one that is safe. Not in the console, so

@@ -18,7 +18,7 @@ it('describes the home page with the shop line and the lid', function () {
 
 it('describes the catalogue in its own words', function () {
     $this->get('/products')->assertOk()
-        ->assertSee('<meta name="description" content="Peças feitas à mão por encomenda.', false)
+        ->assertSee('<meta name="description" content="Peças feitas à mão, por encomenda.', false)
         ->assertSee('<meta property="og:title" content="Peças · Coisas com Gosto">', false)
         ->assertSee('<meta property="og:image" content="http://localhost/static/img/hero-lid.jpg">', false);
 });
@@ -60,4 +60,12 @@ it('keeps the page for a piece that does not exist, answered as not found', func
     $this->get('/products/9999')->assertNotFound()
         ->assertSee('<title>Peça · Coisas com Gosto</title>', false)
         ->assertSee('id="detail-error"', false);
+});
+
+it('escapes a piece\'s name in the title once, not twice', function () {
+    signIn();
+    $product = makeProduct('Linhas & Laços');
+
+    $this->get("/products/{$product['id']}")->assertOk()
+        ->assertSee('<title>Linhas &amp; Laços · Coisas com Gosto</title>', false);
 });

@@ -3,29 +3,84 @@
 @section('page_title', 'Início')
 
 @section('content')
-@include('dashboard.components.page-head', ['eyebrow' => 'Painel',
-    'title' => 'Olá, '.auth()->user()->username, 'subtitle' => 'O que os visitantes andam a ver.'])
+@php
+    $greeting = match (true) {
+        $now->hour >= 6 && $now->hour < 12 => 'Bom dia',
+        $now->hour >= 12 && $now->hour < 20 => 'Boa tarde',
+        default => 'Boa noite',
+    };
+@endphp
+@include('dashboard.components.page-head', ['eyebrow' => ucfirst($now->locale('pt')->translatedFormat('l, j \d\e F')),
+    'title' => $greeting, 'subtitle' => 'Eis o que se passou na loja.'])
 
-<section class="dash-todo mb-3" id="todo" aria-labelledby="todo-title" hidden></section>
+{{-- The good news first; nothing at all in a week without one. --}}
+@if ($asked['count'])
+<section class="dash-todo is-calm mb-3" id="asked-week" aria-labelledby="asked-week-title">
+    <span class="disc disc-lg"><x-icon name="message-circle" class="icon-lg"/></span>
+    <div class="flex-grow-1 min-w-0">
+        <h2 id="asked-week-title">{{ $asked['count'] === 1 ? '1 pedido de informação' : $asked['count'].' pedidos de informação' }} esta semana</h2>
+        @if ($asked['piece'])
+        <p class="mb-0">A peça por que mais perguntam: {{ $asked['piece'] }}@if ($asked['colour']), em {{ $asked['colour'] }}@endif.</p>
+        @endif
+    </div>
+</section>
+@endif
+
+{{-- What the shop is missing, each linked to its fix. Drawn here rather than by home.js: it sits
+     above everything, so arriving late it pushed the whole page down. --}}
+@php
+    $pieces = $unphotographed->count();
+    $covers = $uncovered->count();
+@endphp
+@if ($pieces || $covers)
+<section class="dash-todo mb-3" id="todo" aria-labelledby="todo-title">
+    <span class="disc disc-lg"><x-icon name="image-off" class="icon-lg"/></span>
+    <div class="flex-grow-1 min-w-0" style="flex-basis: 20rem">
+        <p class="fs-7 mb-1">Por fazer</p>
+        @if ($pieces)
+        <h2 id="todo-title">{{ $pieces === 1 ? $unphotographed->first().' ainda não tem fotografia' : $pieces.' peças ainda não têm fotografia' }}</h2>
+        <p class="mb-0">Na loja {{ $pieces === 1 ? 'aparece' : 'aparecem' }} com o desenho do tipo.@if ($covers)
+            {{ $uncovered->join(', ', ' e ') }} também {{ $covers === 1 ? 'está' : 'estão' }} sem capa.@endif</p>
+        @else
+        <h2 id="todo-title">{{ $covers === 1 ? $uncovered->first().' ainda não tem capa' : $covers.' coleções ainda não têm capa' }}</h2>
+        <p class="mb-0">No catálogo {{ $covers === 1 ? 'aparece' : 'aparecem' }} sem fotografia.</p>
+        @endif
+    </div>
+    <div class="d-flex flex-wrap gap-3">
+        @if ($pieces)<a href="/dashboard/products?fotos=none">{{ $pieces === 1 ? 'Fotografar a peça' : 'Fotografar as peças' }}</a>@endif
+        @if ($covers)<a href="/dashboard/collections">Ver coleções</a>@endif
+    </div>
+</section>
+@else
+<section class="dash-todo is-calm mb-3" id="all-done" aria-labelledby="all-done-title">
+    <span class="disc disc-lg"><x-icon name="check" class="icon-lg"/></span>
+    <div class="flex-grow-1 min-w-0">
+        <p class="fs-7 mb-1">Tudo em dia</p>
+        <h2 id="all-done-title">Todas as peças têm fotografia e todas as coleções têm capa</h2>
+        <p class="mb-0">Quando houver algo por fazer, aparece aqui.</p>
+    </div>
+</section>
+@endif
 
 @php
     $stats = [
-        ['products', 'package', 'dashboard.products'],
-        ['color_sets', 'palette', 'dashboard.colors'],
-        ['collections', 'layers', 'dashboard.collections'],
-        ['colors', null, 'dashboard.colors'],
+        ['products', 'package', 'dashboard.products', 'peças'],
+        ['color_sets', 'palette', 'dashboard.colors', 'conjuntos de cor'],
+        ['collections', 'layers', 'dashboard.collections', 'coleções'],
+        ['colors', null, 'dashboard.colors', 'cores'],
     ];
 @endphp
+{{-- The labels are there from the first paint so the tiles keep their height; home.js sets the singular. --}}
 <div class="row row-cols-2 row-cols-lg-4 g-3 mb-3" id="catalogue-line">
-    @foreach ($stats as [$key, $icon, $route])
+    @foreach ($stats as [$key, $icon, $route, $label])
     <div class="col">
         <a class="dash-stat" href="{{ route($route, absolute: false) }}" data-stat="{{ $key }}">
             @if ($icon)
             <span class="disc disc-md disc-calm"><x-icon :name="$icon"/></span>
             @else
-            <span class="dash-stat-dots" data-stat-dots aria-hidden="true"></span>
+            <span class="dash-stat-dots" aria-hidden="true">@foreach ($swatches as $hex)<span class="dash-swatch" style="background:{{ $hex }}"></span>@endforeach</span>
             @endif
-            <span class="min-w-0"><b class="placeholder-glow"><span class="placeholder col-6"></span></b><span data-stat-label></span></span>
+            <span class="min-w-0"><b class="placeholder-glow"><span class="placeholder col-6"></span></b><span data-stat-label>{{ $label }}</span></span>
         </a>
     </div>
     @endforeach
@@ -44,7 +99,25 @@
                 <button class="nav-link" type="button" data-days="90" aria-pressed="false">90 dias</button>
             </div>
         </header>
-        <div id="totals"><x-skeleton :rows="2"/></div>
+        {{-- Shaped like the figures home.js draws, sparkline included, so nothing below moves when they come. --}}
+        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-2" id="totals">
+            @for ($i = 0; $i < 5; $i++)
+            <div class="col" aria-hidden="true">
+                <div class="dash-figure placeholder-glow">
+                    <span class="fs-7"><span class="placeholder col-8"></span></span>
+                    <b class="dash-figure-value"><span class="placeholder col-4"></span></b>
+                    <span class="d-block mt-auto pt-3"><span class="d-block" style="height: 36px"></span></span>
+                </div>
+            </div>
+            @endfor
+        </div>
+        <dl class="dash-defs row row-cols-1 row-cols-md-3 g-2 mb-0" id="totals-defs">
+            <div class="col"><dt>Visita</dt><dd>Alguém a abrir a loja. Conta uma vez por visita.</dd></div>
+            <div class="col"><dt>Abertura</dt><dd>A página de uma peça. Também uma vez por visita.</dd></div>
+            <div class="col"><dt>Pedido</dt><dd>Um clique em «Perguntar por esta peça».</dd></div>
+        </dl>
+        <p class="dash-defs mb-0 text-body-secondary" id="totals-none" hidden>Ainda não há nada registado.
+            A contagem começa quando alguém visitar a loja.</p>
     </div>
 </section>
 

@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ColorSetResource;
-use App\Models\Collection;
-use App\Models\Color;
 use App\Models\ColorSet;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,11 +16,11 @@ use Illuminate\Support\Facades\DB;
 class ColorSetController extends Controller
 {
     private const RULES = [
-        'name' => ['present', 'string', 'max:120'],
+        'name' => ['required', 'string', 'max:120'],
         'collection_ids' => ['sometimes', 'list'],
-        'collection_ids.*' => ['integer:strict'],
-        'color_ids' => ['present', 'list'],
-        'color_ids.*' => ['integer:strict'],
+        'collection_ids.*' => ['integer:strict', 'exists:collections,id'],
+        'color_ids' => ['present', 'list', 'min:1'],
+        'color_ids.*' => ['integer:strict', 'exists:colors,id'],
     ];
 
     /** List colour sets, searched by name with ?q=, or only one collection's with ?collection_id=. */
@@ -30,7 +28,7 @@ class ColorSetController extends Controller
     {
         $query = ColorSet::withDetail()->orderBy('color_sets.id');
 
-        $collectionId = filter_var($request->query('collection_id'), FILTER_VALIDATE_INT, ['flags' => FILTER_NULL_ON_FAILURE]);
+        $collectionId = filter_var($request->query->get('collection_id'), FILTER_VALIDATE_INT, ['flags' => FILTER_NULL_ON_FAILURE]);
         if ($collectionId !== null) {
             $query->whereHas('collections', fn ($q) => $q->where('collections.id', $collectionId));
         }
@@ -41,8 +39,6 @@ class ColorSetController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $this->payload($request, self::RULES);
-        $this->checkReferences($data);
-        $this->rejectTaken($data['name']);
 
         $set = DB::transaction(function () use ($data) {
             $set = ColorSet::create(['name' => $data['name']]);
@@ -65,8 +61,6 @@ class ColorSetController extends Controller
     {
         $data = $this->payload($request, self::RULES);
         $set = $this->find($colorSet);
-        $this->checkReferences($data);
-        $this->rejectTaken($data['name'], $set->id);
 
         DB::transaction(function () use ($set, $data) {
             $set->update(['name' => $data['name']]);
@@ -84,17 +78,6 @@ class ColorSetController extends Controller
         $set->delete();
 
         return new ColorSetResource($set);
-    }
-
-    private function checkReferences(array $data): void
-    {
-        $this->rejectUnknownIds(Collection::class, $data['collection_ids'] ?? [], 'collection');
-        $this->rejectUnknownIds(Color::class, $data['color_ids'], 'colour');
-    }
-
-    private function rejectTaken(string $name, ?int $except = null): void
-    {
-        $this->rejectTakenName(ColorSet::class, 'Colour set', $name, $except, "The colour set '{$name}' already exists.");
     }
 
     private function find(int $id): ColorSet

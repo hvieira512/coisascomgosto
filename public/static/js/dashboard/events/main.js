@@ -1,10 +1,11 @@
 import { API, list, request } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
-import { confirmDialog, confirmItem, formDialog, modal } from "../../core/modal.js";
+import { confirmDialog, confirmItem, formDialog, missing, modal } from "../../core/modal.js";
+import { PhotoPicker } from "../../core/photo-picker.js";
 import { stepDialog } from "../../core/steps.js";
 import { escapeHtml, icon } from "../../core/html.js";
 import { dateParts, stateChip } from "./dates.js";
-import { emptyState, onRowClick, plural, rowMenu } from "../format.js";
+import { emptyState, loadFailed, onRowClick, plural, rowMenu } from "../format.js";
 
 function eventRow(event) {
     const { days, month } = dateParts(event);
@@ -40,9 +41,9 @@ async function renderStore(events) {
 async function loadEvents() {
     let events;
     try {
-        events = await list(API.events.list, "events", { fallback: "Erro ao buscar eventos." });
+        events = await list(API.events.list, "events", { fallback: "Não conseguimos abrir os eventos." });
     } catch (error) {
-        Notify.error(error.message);
+        loadFailed(document.getElementById("event-rows"), error, loadEvents);
         return;
     }
 
@@ -58,8 +59,8 @@ async function loadEvents() {
             <ul class="dash-rows" style="--dash-cols: var(--event-cols)">${those.map(eventRow).join("")}</ul>`).join("")
         : `<ul class="dash-rows">${emptyState({
             icon: "calendar",
-            title: "Ainda sem eventos",
-            text: "Junte o primeiro com «Novo evento». Aparece na página inicial da loja.",
+            title: "Ainda sem eventos.",
+            text: "Quando forem a uma feira, juntem-na aqui com «Novo evento»: aparece na página inicial, em “Por onde andamos”.",
         })}</ul>`;
 
     renderStore(events);
@@ -75,7 +76,7 @@ function eventForm(event = null) {
       <div data-step="when">
         <div class="mb-3">
           <label class="form-label fs-7" for="ef-name">Nome</label>
-          <input class="form-control" id="ef-name" name="name" required
+          <input class="form-control" id="ef-name" name="name" required maxlength="180"
                  value="${escapeHtml(event?.name ?? "")}"
                  placeholder="Feira de Artesanato da Romaria d'Agonia">
         </div>
@@ -121,30 +122,69 @@ function eventForm(event = null) {
 function validateWhen(root) {
     const { name, starts_on, ends_on } = Object.fromEntries(new FormData(root.querySelector("#event-form")));
 
-    if (!name.trim()) throw new Error("O nome é obrigatório.");
-    if (!starts_on) throw new Error("A data de início é obrigatória.");
+    if (!name.trim()) throw missing("name", "Falta o nome do evento.");
+    if (!starts_on) throw missing("starts_on", "Falta o primeiro dia.");
     if (ends_on && ends_on < starts_on) {
-        throw new Error("O fim não pode ser anterior ao início.");
+        throw missing("ends_on", "O último dia vem antes do primeiro. Troque as datas.");
     }
 }
 
 async function submitEventForm(modalId) {
+    validateWhen(modal(modalId));
     const form = modal(modalId).querySelector("#event-form");
     const id = form.dataset.eventId;
     const payload = Object.fromEntries(
         [...new FormData(form)].map(([field, raw]) => [field, raw.trim()]).filter(([, value]) => value)
     );
 
-    if (!payload.name) throw new Error("O nome é obrigatório.");
-    if (!payload.starts_on) throw new Error("A data de início é obrigatória.");
-    if (payload.ends_on && payload.ends_on < payload.starts_on) {
-        throw new Error("O fim não pode ser anterior ao início.");
-    }
-
     await request(id ? API.events.update(id) : API.events.create, {
         method: id ? "PUT" : "POST",
         body: payload,
-        fallback: "Não foi possível guardar.",
+        fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco.",
+    });
+}
+
+const photosBlock = `
+    <div class="mt-4">
+      <span class="form-label fs-7 d-block">Fotografias</span>
+      <p class="help mt-0">Aparecem com o evento na página inicial, por esta ordem. Ficam guardadas
+        logo que as escolhe.</p>
+      <div id="ef-photos"></div>
+    </div>`;
+
+// Each change is saved as it is made, then the tray is drawn again from what the server holds.
+function mountPhotos(host, event) {
+    host.innerHTML = "<div></div>";
+    PhotoPicker.mount(host.firstElementChild, {
+        multiple: true,
+        hint: "Arraste, escolha ou tire",
+        initial: event.photos.map(({ id, url }) => ({ id, url })),
+        onAdd: async (files) => {
+            try {
+                for (const file of files) {
+                    const body = new FormData();
+                    body.append("file", file);
+                    await request(API.events.photos(event.id), {
+                        method: "POST", body, fallback: "Esta fotografia não ficou guardada. Tente outra vez daqui a pouco.",
+                    });
+                }
+            } finally {
+                mountPhotos(host, await getEvent(event.id));
+                loadEvents();
+            }
+        },
+        onRemoveStored: async (photo) => {
+            await request(API.events.photo(event.id, photo.id),
+                          { method: "DELETE", fallback: "Não conseguimos remover a fotografia. Tente outra vez daqui a pouco." });
+            loadEvents();
+        },
+        onMove: async (photos) => {
+            await request(API.events.photoOrder(event.id), {
+                method: "PUT", body: { ids: photos.map((photo) => photo.id) },
+                fallback: "A nova ordem não ficou guardada. Tente outra vez daqui a pouco.",
+            });
+            loadEvents();
+        },
     });
 }
 
@@ -153,11 +193,12 @@ async function openEdit(id) {
 
     formDialog({
         id: "editEventModal",
-        body: eventForm(event),
+        body: eventForm(event) + photosBlock,
         submitLabel: "Guardar alterações",
         onSubmit: () => submitEventForm("editEventModal"),
-        success: "Evento actualizado.",
+        success: "Pronto, ficou guardado. A loja já mostra a versão nova.",
         after: loadEvents,
+        afterRender: (root) => mountPhotos(root.querySelector("#ef-photos"), event),
     });
 }
 
@@ -169,7 +210,7 @@ function openCreate(id) {
         validate: [validateWhen, validateWhen],
         finishLabel: "Criar evento",
         onFinish: () => submitEventForm(id),
-        success: "Evento criado.",
+        success: "Evento juntado. Já aparece em “Por onde andamos”, na página inicial.",
         after: loadEvents,
     });
 }
@@ -191,8 +232,8 @@ async function openDelete(id) {
                  página inicial da loja.</p>`,
         confirmLabel: "Apagar evento",
         onConfirm: () => request(API.events.delete(id),
-                                { method: "DELETE", fallback: "Não foi possível apagar." }),
-        success: "Evento apagado.",
+                                { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
+        success: "O evento saiu da loja.",
         after: loadEvents,
     });
 }

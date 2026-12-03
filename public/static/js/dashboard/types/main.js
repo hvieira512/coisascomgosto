@@ -1,8 +1,7 @@
 import { API, list, request } from "../../core/api.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { ProductPlaceholder } from "../../core/placeholder.js";
-import { emptyState, onRowClick, piecesCell, plural, rowMenu } from "../format.js";
-import { blockedDialog, confirmDialog, formDialog } from "../../core/modal.js";
+import { emptyState, loadFailed, nameTaken, onRowClick, piecesCell, plural, rowMenu, thumb } from "../format.js";
+import { blockedDialog, confirmDialog, formDialog, missing } from "../../core/modal.js";
 import { Notify } from "../../core/notify.js";
 import { mountMaterials } from "./materials.js";
 
@@ -20,7 +19,7 @@ let types = [];
 // family tiles borrow it. Without one the type shows the drawing it lends.
 function typeRow(type) {
     const pieces = type.pieces ?? 0;
-    const drawing = icon(type.icon || "tag");
+    const drawing = icon(type.drawing);
 
     return `
       <li class="dash-row" data-type-id="${type.id}">
@@ -43,7 +42,7 @@ function typeRow(type) {
 // The count comes with the type, from the same query the shop's landing page asks.
 async function loadTypes() {
     types = await list(API.productTypes.list, "product_types",
-                       { fallback: "Erro ao carregar os tipos." });
+                       { fallback: "Não conseguimos abrir os tipos." });
 
     document.getElementById("type-rows").innerHTML = types.length
         ? types.map(typeRow).join("")
@@ -74,7 +73,7 @@ function typeForm(type = null) {
     <form id="type-form" data-type-id="${type?.id ?? ""}">
       <div class="mb-3">
         <label class="form-label" for="tf-name">Nome</label>
-        <input class="form-control" id="tf-name" name="name" required
+        <input class="form-control" id="tf-name" name="name" required maxlength="180"
                value="${escapeHtml(type?.name ?? "")}" placeholder="Caixa">
         <p class="help mb-0">A família da peça. A forma vai no nome da peça — "Caixa rectangular".</p>
       </div>
@@ -111,7 +110,7 @@ function payloadFrom(dialog) {
     const payload = Object.fromEntries(
         [...new FormData(form)].map(([field, raw]) => [field, raw.trim()]).filter(([, value]) => value)
     );
-    if (!payload.name) throw new Error("O nome é obrigatório.");
+    if (!payload.name) throw missing("name", "Falta o nome do tipo.");
 
     return { id: form.dataset.typeId, payload };
 }
@@ -124,11 +123,15 @@ function openTypeForm({ modalId, type = null }) {
         afterRender: wireIconLabel,
         onSubmit: async (dialog) => {
             const { id, payload } = payloadFrom(dialog);
-            return request(id ? API.productTypes.update(id) : API.productTypes.create,
-                           { method: id ? "PUT" : "POST", body: payload,
-                             fallback: "Não foi possível guardar." });
+            try {
+                return await request(id ? API.productTypes.update(id) : API.productTypes.create,
+                                     { method: id ? "PUT" : "POST", body: payload,
+                                       fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco." });
+            } catch (error) {
+                throw nameTaken(error, "um tipo");
+            }
         },
-        success: type ? "Tipo actualizado." : "Tipo criado.",
+        success: type ? "Pronto, ficou guardado. A loja já mostra a versão nova." : "Tipo criado.",
         after: loadTypes,
     });
 }
@@ -143,9 +146,7 @@ async function openDeleteType(id) {
         const { products } = await request(API.products.list, {
             params: { type_id: type.id, limit: 4 }, partial: true,
         });
-        const thumbs = products.map((product) => product.primary_image
-            ? `<img src="${escapeHtml(product.primary_image.url)}" alt="">`
-            : ProductPlaceholder.markup(product)).join("");
+        const thumbs = products.map((product) => thumb(product, "")).join("");
 
         blockedDialog({
             id: "deleteTypeModal",
@@ -166,7 +167,7 @@ async function openDeleteType(id) {
                  isso nada mais muda.</p>`,
         confirmLabel: "Apagar tipo",
         onConfirm: () => request(API.productTypes.delete(id),
-                                 { method: "DELETE", fallback: "Não foi possível apagar." }),
+                                 { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
         success: "Tipo apagado.",
         after: loadTypes,
     });
@@ -181,5 +182,8 @@ document.getElementById("new-type").addEventListener("click", () =>
     openTypeForm({ modalId: "newTypeModal" })
 );
 
-loadTypes().catch((error) => Notify.error(error.message));
-mountMaterials().load().catch((error) => Notify.error(error.message));
+const startTypes = () => loadTypes().catch((error) => loadFailed(document.getElementById("type-rows"), error, startTypes));
+startTypes();
+const materials = mountMaterials();
+const startMaterials = () => materials.load().catch((error) => loadFailed(document.getElementById("material-rows"), error, startMaterials));
+startMaterials();

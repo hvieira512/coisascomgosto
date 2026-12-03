@@ -18,7 +18,3 @@ export async function reference() {
     cache = { materials, types, collections, colorSets, sizes };
     return cache;
 }
-
-export function typeOptions(types) {
-    return types.map((type) => ({ id: type.id, label: type.name }));
-}

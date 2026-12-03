@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
+
 /*
  * The product page arrives drawn. It used to be filled in by its script after
  * an API call, and on a slow phone everything under the photograph jumped.
@@ -27,12 +29,21 @@ it('draws the facts on the server', function () {
         ->assertSee('Com a filigrana na tampa.');
 });
 
+// The page composes itself and the footer, and both want the shop's details.
+it('reads the shop\'s details once', function () {
+    DB::enableQueryLog();
+
+    $this->get("/products/{$this->piece['id']}")->assertOk();
+
+    expect(collect(DB::getQueryLog())->filter(fn ($query) => str_contains($query['query'], '`contacts`')))->toHaveCount(1);
+});
+
 // Sobre a peça: each value a pill into the catalogue filtered by it, after the description.
 describe('about the piece', function () {
     it('names the type, the materials and the collections as links to the catalogue', function () {
         $this->get("/products/{$this->piece['id']}")
             ->assertSeeInOrder(['Com a filigrana na tampa.', 'Sobre a peça', 'Tipo', 'Materiais', 'Coleção'])
-            ->assertSee("<a class=\"piece-fact-value\" href=\"/products?type_id={$this->type['id']}&amp;all=1\">Caixa</a>", false)
+            ->assertSee("<a class=\"piece-fact-value\" href=\"/products?type_id={$this->type['id']}\">Caixa</a>", false)
             ->assertSee("<a class=\"piece-fact-value\" href=\"/products?material_id={$this->wood['id']}\">Madeira</a>", false)
             ->assertSee("<a class=\"piece-fact-value\" href=\"/products?collection_id={$this->filigree['id']}\">Filigrana</a>", false);
     });

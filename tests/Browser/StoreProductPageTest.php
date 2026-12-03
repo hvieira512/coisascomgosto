@@ -97,7 +97,7 @@ describe('the WhatsApp request', function () {
     it('says it carries the piece and the colour before a size is chosen', function () {
         $page = productPageOpen($this->piece);
 
-        expect(productPageNote($page))->toBe('Abre o WhatsApp com a peça e a cor já escritas.');
+        expect(productPageNote($page))->toBe('Abre o WhatsApp com a peça e a cor já escritas. Sem compromisso: perguntar não é encomendar.');
         expect(urldecode($page->attribute('#enquiry-link', 'href')))
             ->toContain('"Caixa Redonda"')->toContain('em Branco e Dourado')->not->toContain('tamanho');
     });
@@ -107,7 +107,7 @@ describe('the WhatsApp request', function () {
         $page->click('.variant-option[title="Azul e Branco"]');
         $page->click('#size-options .segment >> nth=1');
 
-        expect(productPageNote($page))->toBe('Abre o WhatsApp com a peça, a cor e o tamanho já escritos.');
+        expect(productPageNote($page))->toBe('Abre o WhatsApp com a peça, a cor e o tamanho já escritos. Sem compromisso: perguntar não é encomendar.');
         expect(urldecode($page->attribute('#enquiry-link', 'href')))
             ->toContain('em Azul e Branco')->toContain("tamanho {$this->sizes[1]['name']}");
     });
@@ -156,7 +156,7 @@ it('says so when the piece does not exist', function () {
     $page = visit('/products/99999');
     waitUntil($page, "!document.getElementById('detail-error').hidden");
 
-    $page->assertSee('Peça não encontrada.')->assertMissing('#product-detail');
+    $page->assertSee('Esta peça já não está no catálogo.')->assertMissing('#product-detail');
 });
 
 // The back link was always the bare catalogue, so a shopper who had filtered lost the filter.

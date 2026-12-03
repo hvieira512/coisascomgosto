@@ -12,7 +12,9 @@ services:
   db:
     image: mysql:8.4
     restart: unless-stopped
-    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+    # The host's journal, which outlives the container a deploy replaces and
+    # rotates itself: journalctl CONTAINER_NAME=coisascomgosto-db-1
+    logging: {driver: journald}
     # Only what the image bootstraps itself from, not the whole .env with the
     # app's secrets in it.
     environment:
@@ -34,8 +36,10 @@ services:
 
   web:
     build: .
+    # Named, so deploy/deploy.sh can put the previous release back under it.
+    image: coisascomgosto-web
     restart: unless-stopped
-    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+    logging: {driver: journald}
     depends_on:
       db:
         condition: service_healthy
@@ -51,11 +55,11 @@ services:
       # scripts without checking their mtime on every request. Not in
       # docker/php.ini: development bind-mounts the source and must see edits.
       FRANKENPHP_CONFIG: php_ini opcache.validate_timestamps 0
-      # The Dockerfile's Cache-Control rule again, since this replaces it, and
-      # what a public site should send. No Content-Security-Policy yet: Font
-      # Awesome still loads from a CDN, and the policy comes with its vendoring.
+      # This replaces the Dockerfile's value, so it imports the same shared
+      # headers (Cache-Control, the CSP), then adds what only a public site
+      # over HTTPS should send.
       CADDY_SERVER_EXTRA_DIRECTIVES: |
-        header /static/* Cache-Control "no-cache"
+        import /app/docker/headers.caddy
         header {
             Strict-Transport-Security "max-age=31536000"
             X-Content-Type-Options nosniff
@@ -64,8 +68,8 @@ services:
             -Server
         }
     # The landing page, which also proves the database answers. `up --wait`
-    # holds for this, so a deploy whose container never serves fails instead
-    # of leaving a dead site.
+    # holds for this, and deploy/deploy.sh puts the previous image back when
+    # it never passes.
     healthcheck:
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8000/"]
       interval: 10s
@@ -80,6 +84,10 @@ services:
       # Uploaded photographs outlive the container.
       - product_photos:/app/public/static/img/products
       - collection_photos:/app/public/static/img/collections
+      - event_photos:/app/public/static/img/events
+      # The file cache, so the login and storefront-events rate limits are
+      # not reset by every deploy.
+      - app_cache:/app/storage/framework/cache
       # Caddy's certificates and state.
       - caddy_data:/data
       - caddy_config:/config
@@ -88,5 +96,7 @@ volumes:
   mysql_data:
   product_photos:
   collection_photos:
+  event_photos:
+  app_cache:
   caddy_data:
   caddy_config:

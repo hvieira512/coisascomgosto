@@ -19,6 +19,8 @@ function contactsSection(string $path = '/'): string
 function contactsVisibleText(string $markup): string
 {
     $markup = preg_replace('#<span class="visually-hidden">.*?</span>#s', '', $markup);
+    // A line-break hint inside a handle, not a gap in it.
+    $markup = str_replace('<wbr>', '', $markup);
 
     return preg_replace('/<[^>]+>/', ' ', $markup);
 }
