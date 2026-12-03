@@ -43,6 +43,9 @@ return [
         'Rosa e Branco' => [['Rosa', 'Branco'], ['Filigrana']],
         'Natural e Dourado' => [['Natural', 'Dourado'], ['Filigrana']],
         'Preto e Branco' => [['Preto', 'Branco'], ['Filigrana']],
+        'Verde e Branco' => [['Verde', 'Branco'], ['Filigrana']],
+        'Verde e Dourado' => [['Verde', 'Dourado'], ['Filigrana']],
+        'Azul e Prateado' => [['Azul-marinho', 'Prateado'], ['Filigrana']],
         'Rosa e Prateado' => [['Rosa', 'Prateado'], ['Filigrana']],
         'Dourado e Vermelho' => [['Dourado', 'Vermelho'], []],
         'Dourado e Azul' => [['Dourado', 'Azul'], []],
@@ -55,7 +58,8 @@ return [
         'Moldura' => ['image', 'Molduras de fotografia pintadas à mão, com a filigrana ou os bordados à volta da janela.'],
         'Coração de Viana' => ['heart', 'O coração de Viana recortado em madeira, com um nome ou uma figura em traje.'],
         'Bastidor' => ['flower-2', 'O bastidor de bordar com o tecido pintado à mão: um nome, uma frase ou o coração de Viana.'],
-        'Presépio' => ['star', 'O presépio minhoto: Manel e Maria em traje, modelados à mão.'],
+        'Estrela' => ['star', 'Estrelas de madeira para pendurar no pinheirinho, com a filigrana pintada e, se quiser, um nome.'],
+        'Presépio' => ['gift', 'O presépio minhoto: Manel e Maria em traje, modelados à mão.'],
         'Oratório' => ['house', 'Oratórios inteiramente feitos à mão, com a imagem modelada lá dentro.'],
         'Quadro' => ['palette', 'Quadros pintados à mão sobre madeira.'],
         'Íman' => ['magnet', 'Ímanes em forma de coração de Viana, em várias cores.'],
@@ -82,6 +86,7 @@ return [
             'Preto e Prateado' => [
                 ['seed/caixa-lenco-preto-prateado-2.jpg', 'Caixa preta com rosas vermelhas na tampa e filigrana prateada'],
             ],
+            'Branco e Rosa' => [['seed/caixa-lenco-branco-rosa.jpg', 'Caixa quadrada branca com o lenço regional na tampa e filigrana cor-de-rosa']],
             'Azul e Branco' => [['seed/caixa-lenco-azul-branco.jpg', 'Caixa branca com o lenço azul e vermelho na tampa e filigrana azul']],
         ]],
         'Guarda-joias' => ['Caixa', 'Guarda-joias pintado à mão, com várias divisões por dentro: com os corações de filigrana a dourado, ou com os bordados a três cores, vermelho, azul e branco.', ['Madeira'], [
@@ -192,6 +197,15 @@ return [
             'Dourado e Azul' => [['seed/presepio-azul.jpg', 'Presépio minhoto com a Maria de lenço azul sobre um coração dourado']],
             'Dourado e Verde' => [['seed/presepio-verde.jpg', 'Presépio minhoto com a Maria de lenço verde sobre um coração dourado']],
         ]],
+        'Presépio Porta-velas' => ['Presépio', 'O presépio minhoto num suporte para velas: um coração branco com a filigrana a dourado, o Manel, a Maria e o Menino, e o lugar para uma vela pequena.', ['Madeira', 'Pasta de modelar'], [
+            'Branco e Dourado' => [['seed/presepio-porta-velas.jpg', 'Coração branco e dourado com o presépio minhoto e uma vela acesa']],
+        ]],
+        'Estrela com Nome' => ['Estrela', 'Estrela de madeira para pendurar no pinheirinho, com as volutas da filigrana a dourado e o nome de quem a recebe.', ['Madeira'], [
+            'Branco e Dourado' => [
+                ['seed/estrela-nome.jpg', 'Estrela branca com Avô escrito a dourado, na mão'],
+                ['seed/estrela-dourado.jpg', 'Estrela branca com filigrana dourada, pendurada no pinheiro'],
+            ],
+        ]],
         'Presépio Três Corações' => ['Presépio', 'Três corações de Viana em filigrana dourada, de pé sobre uma base redonda branca com as ramagens pintadas à mão.', ['Madeira'], [
             'Branco e Dourado' => [['seed/presepio-tres-coracoes.jpg', 'Três corações de filigrana dourada de pé sobre uma base redonda branca']],
         ]],
@@ -258,6 +272,9 @@ return [
             'Azul-marinho e Dourado' => [['seed/mini-bastidor-azul-marinho.jpg', 'Mini bastidor azul-marinho com o coração de Viana a dourado, no pinheiro']],
             'Branco e Dourado' => [['seed/mini-bastidor-dourado.jpg', 'Mini bastidor branco com o coração de Viana a dourado']],
             'Rosa e Branco' => [['seed/mini-bastidor-rosa.jpg', 'Mini bastidor na mão, com coração de filigrana cor-de-rosa']],
+            'Verde e Branco' => [['seed/mini-bastidor-verde-branco.jpg', 'Mini bastidor verde com o coração de Viana a branco, no pinheiro']],
+            'Verde e Dourado' => [['seed/mini-bastidor-verde-dourado.jpg', 'Dois mini bastidores verdes com o coração de Viana a dourado']],
+            'Azul e Prateado' => [['seed/mini-bastidor-azul-prateado.jpg', 'Mini bastidor azul com o coração de Viana a prateado, na mão']],
         ]],
         'Bastidor com Nome' => ['Bastidor', 'Mini bastidor minhoto personalizado: escolha o nome ou uma pequena frase, e nós escrevemo-lo à mão entre as volutas.', ['Madeira', 'Tecido'], [
             'Branco e Dourado' => [
@@ -267,6 +284,7 @@ return [
                 ['seed/bastidor-nome-feliz-natal.jpg', 'Bastidor branco com Feliz Natal escrito a dourado'],
             ],
             'Azul e Branco' => [['bastidor-azul-nome.jpg', 'Bastidor com coração azul e um nome']],
+            'Verde e Branco' => [['seed/bastidor-nome-verde.jpg', 'Quatro mini bastidores verdes com nomes a branco, no pinheiro']],
             'Branco e Prateado' => [['bastidor-nome.jpg', 'Bastidor com um nome ao centro entre ramagens prateadas']],
         ]],
         'Bastidor Viana é Amor' => ['Bastidor', 'Bastidor com "Viana é Amor" escrito à mão ao centro e as volutas da filigrana à volta.', ['Madeira', 'Tecido'], [
@@ -301,6 +319,7 @@ return [
         ]],
         'Porta-velas Coração' => ['Porta-velas', 'Porta-velas em forma de coração de Viana, com lugar para uma vela pequena e a filigrana à volta.', ['Madeira'], [
             'Preto e Prateado' => [['seed/porta-velas-coracao-preto.jpg', 'Porta-velas preto em coração com filigrana prateada e uma vela']],
+            'Branco e Dourado' => [['seed/porta-velas-coracao-dourado.jpg', 'Porta-velas branco em coração com filigrana dourada e uma vela vermelha, no pinheiro']],
         ]],
     ],
 
