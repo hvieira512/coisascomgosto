@@ -47,7 +47,7 @@ describe('the dashboard chrome', function () {
             ->assertSee('data-bs-target="#moreSheet"', false);
     });
 
-    it('has the product list container fetch.js renders into', function () {
+    it('has the product list container list.js renders into', function () {
         $this->get('/dashboard/products')->assertSee('id="product-list"', false);
     });
 

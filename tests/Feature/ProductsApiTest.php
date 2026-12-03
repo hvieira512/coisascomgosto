@@ -315,7 +315,7 @@ describe('deleting', function () {
 });
 
 // What the dashboard filter bar sends. Filtering on photographs happens on the
-// fetched page in fetch.js, so it is deliberately absent here.
+// fetched page in list.js, so it is deliberately absent here.
 describe('dashboard filters', function () {
     it('narrows by name', function () {
         makeProduct('Bastidor Bordado');
