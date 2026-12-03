@@ -1,5 +1,5 @@
 import { API, request } from "../../core/api.js";
-import { ColorSet } from "../../core/color-set.js";
+import { ColorSet, NO_HEX } from "../../core/color-set.js";
 import { confirmDialog, formDialog, missing, modal } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
 import { choiceChip, piecesCell, plural, rowMenu, save } from "../format.js";
@@ -19,7 +19,7 @@ export function setRow(set, pieces) {
 function setForm(set, colors, collections) {
     const mine = new Set((set?.collections ?? []).map((c) => c.id));
     const used = new Set((set?.colors ?? []).map((c) => c.id));
-    const swatch = (color) => `<span class="swatch" style="background:${escapeHtml(color.hex || "#CCCCCC")}"></span>`;
+    const swatch = (color) => `<span class="swatch" style="background:${escapeHtml(color.hex || NO_HEX)}"></span>`;
 
     return `
     <form id="set-form" data-set-id="${set?.id ?? ""}">

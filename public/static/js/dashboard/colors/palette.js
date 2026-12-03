@@ -1,6 +1,7 @@
 import { API, request } from "../../core/api.js";
 import { confirmDialog, formDialog, missing } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
+import { NO_HEX } from "../../core/color-set.js";
 import { rowMenu, save } from "../format.js";
 
 // "Azul-marinho" and "Azul marinho" are one colour typed twice.
@@ -36,7 +37,7 @@ export function colorList(colors, sets) {
         const flag = flagged.get(color.id);
         return `
           <li${flag ? ' class="is-flagged"' : ""}>
-            <span class="dash-swatch" style="background:${escapeHtml(color.hex || "#CCCCCC")}"></span>
+            <span class="dash-swatch" style="background:${escapeHtml(color.hex || NO_HEX)}"></span>
             <span class="flex-grow-1 fw-medium" data-color-name="${color.id}">${escapeHtml(color.name)}</span>
             ${rowMenu("color", color.id, color.name, { pencil: false, deleteLabel: "Apagar cor…" })}
             ${flag ? `<p class="dash-flag-note">Parece repetir «${escapeHtml(flag.original.name)}»${
@@ -57,7 +58,7 @@ export function openColorForm({ color, after }) {
             </div>
             <div class="d-flex align-items-center gap-3">
               <input class="dash-swatch-input" type="color" id="cf-hex"
-                     value="${escapeHtml(color.hex || "#CCCCCC")}">
+                     value="${escapeHtml(color.hex || NO_HEX)}">
               <label class="form-label mb-0" for="cf-hex">Cor — toque no círculo para a mudar</label>
             </div>
           </form>`,
@@ -82,7 +83,7 @@ export function openDeleteColor({ color, using, after }) {
         id: "deleteColorModal",
         title: "Apagar esta cor?",
         body: `<div class="dash-confirm-item">
-                 <span class="dash-swatch" style="background:${escapeHtml(color.hex || "#CCCCCC")}"></span>
+                 <span class="dash-swatch" style="background:${escapeHtml(color.hex || NO_HEX)}"></span>
                  <span class="fw-bold">${escapeHtml(color.name)}</span>
                </div>
                <p class="text-body-secondary mb-0">${warning}</p>`,
