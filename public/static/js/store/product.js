@@ -1,6 +1,6 @@
 import { ColorSet } from "../core/color-set.js";
 import { escapeHtml } from "../core/html.js";
-import { StoreGallery } from "./gallery.js";
+import { createGallery } from "./gallery.js";
 import { Track } from "./track.js";
 
 // The page arrives drawn; this wires the choices, the gallery and the request.
@@ -42,7 +42,7 @@ function renderEnquiry() {
         <span class="enquiry-choice d-md-none">${colour ? ColorSet.dots(chosen.variant.color_set) : ""}${escapeHtml(colour ? [colour, size].filter(Boolean).join(" · ") : [product.name, size].filter(Boolean).join(" · "))}</span>`;
 }
 
-const gallery = StoreGallery.create(root, product, chosen.variant?.images ?? []);
+const gallery = createGallery(root, product, chosen.variant?.images ?? []);
 if (!chosen.variant?.images.length) gallery.render([], chosen.variant);
 
 // Pinned only while it fits, with the 1.5rem it sits below the top at; a
