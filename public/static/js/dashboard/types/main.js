@@ -1,6 +1,6 @@
 import { API, list, request } from "../../core/api.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { emptyState, loadFailed, nameTaken, onRowClick, piecesCell, plural, rowMenu, thumb } from "../format.js";
+import { emptyState, loadFailed, onRowClick, piecesCell, plural, rowMenu, save, thumb } from "../format.js";
 import { blockedDialog, confirmDialog, formDialog, missing } from "../../core/modal.js";
 import { Notify } from "../../core/notify.js";
 import { mountMaterials } from "./materials.js";
@@ -121,17 +121,11 @@ function openTypeForm({ modalId, type = null }) {
         body: typeForm(type),
         submitLabel: type ? "Guardar alterações" : "Criar tipo",
         afterRender: wireIconLabel,
-        onSubmit: async (dialog) => {
+        onSubmit: (dialog) => {
             const { id, payload } = payloadFrom(dialog);
-            try {
-                return await request(id ? API.productTypes.update(id) : API.productTypes.create,
-                                     { method: id ? "PUT" : "POST", body: payload,
-                                       fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco." });
-            } catch (error) {
-                throw nameTaken(error, "um tipo");
-            }
+            return save(API.productTypes, id, payload, "um tipo");
         },
-        success: type ? "Pronto, ficou guardado. A loja já mostra a versão nova." : "Tipo criado.",
+        success: type ? undefined : "Tipo criado.",
         after: loadTypes,
     });
 }
@@ -164,8 +158,7 @@ async function openDeleteType(id) {
         body: `<p class="mb-0">Apagar <strong>${escapeHtml(type.name)}</strong>. Não tem peças, por
                  isso nada mais muda.</p>`,
         confirmLabel: "Apagar tipo",
-        onConfirm: () => request(API.productTypes.delete(id),
-                                 { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
+        onConfirm: () => request(API.productTypes.delete(id), { method: "DELETE" }),
         success: "Tipo apagado.",
         after: loadTypes,
     });

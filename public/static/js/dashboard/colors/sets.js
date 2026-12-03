@@ -3,7 +3,7 @@ import { ColorSet } from "../../core/color-set.js";
 import { confirmDialog, formDialog, missing, modal } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
 import { picked, pickChip, wirePicks } from "../picks.js";
-import { nameTaken, piecesCell, plural, rowMenu } from "../format.js";
+import { piecesCell, plural, rowMenu, save } from "../format.js";
 
 export function setRow(set, pieces) {
     const collections = (set.collections ?? []).map((c) => escapeHtml(c.name)).join(" · ");
@@ -116,17 +116,11 @@ export function openSetForm({ modalId, set = null, colors, collections, after })
         body: setForm(set, colors, collections),
         submitLabel: set ? "Guardar alterações" : "Criar conjunto",
         afterRender: () => { read = wireSetForm(modalId, set, colors); },
-        onSubmit: async () => {
+        onSubmit: () => {
             const { id, payload } = read();
-            try {
-                return await request(id ? API.colorSets.update(id) : API.colorSets.create,
-                                     { method: id ? "PUT" : "POST", body: payload,
-                                       fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco." });
-            } catch (error) {
-                throw nameTaken(error, "um conjunto");
-            }
+            return save(API.colorSets, id, payload, "um conjunto");
         },
-        success: set ? "Pronto, ficou guardado. A loja já mostra a versão nova." : "Conjunto criado.",
+        success: set ? undefined : "Conjunto criado.",
         after,
     });
 }
@@ -144,8 +138,7 @@ export function openDeleteSet({ set, pieces, after }) {
         body: `<div class="dash-confirm-item">${ColorSet.badge(set)}</div>
                <p class="text-body-secondary mb-0">${warning}</p>`,
         confirmLabel: "Apagar conjunto",
-        onConfirm: () => request(API.colorSets.delete(set.id),
-                                 { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
+        onConfirm: () => request(API.colorSets.delete(set.id), { method: "DELETE" }),
         success: "Conjunto apagado.",
         after,
     });

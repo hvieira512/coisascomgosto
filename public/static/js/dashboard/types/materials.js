@@ -1,7 +1,7 @@
 import { API, list, request } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
 import { escapeHtml } from "../../core/html.js";
-import { nameTaken, piecesCell, rowMenu } from "../format.js";
+import { piecesCell, rowMenu, save } from "../format.js";
 import { confirmDialog, formDialog, missing, submitting } from "../../core/modal.js";
 
 export function mountMaterials() {
@@ -46,12 +46,7 @@ export function mountMaterials() {
         if (!name) return;
 
         return submitting(event.submitter ?? event.target.querySelector("button"), async () => {
-            try {
-                await request(API.materials.create,
-                              { method: "POST", body: { name }, fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco." });
-            } catch (error) {
-                throw nameTaken(error, "um material");
-            }
+            await save(API.materials, null, { name }, "um material");
             input.value = "";
             Notify.success("Material adicionado.");
             await load();
@@ -77,17 +72,11 @@ export function mountMaterials() {
                            value="${escapeHtml(current)}">
                   </form>`,
                 submitLabel: "Guardar",
-                onSubmit: async (dialog) => {
+                onSubmit: (dialog) => {
                     const name = dialog.querySelector("#mf-name").value.trim();
                     if (!name) throw missing("name", "Falta o nome do material.");
-                    try {
-                        await request(API.materials.update(id),
-                                      { method: "PUT", body: { name }, fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco." });
-                    } catch (error) {
-                        throw nameTaken(error, "um material");
-                    }
+                    return save(API.materials, id, { name }, "um material");
                 },
-                success: "Pronto, ficou guardado. A loja já mostra a versão nova.",
                 after: load,
             });
             return;
@@ -100,8 +89,7 @@ export function mountMaterials() {
                 body: `<p class="mb-0">Apagar <strong>${escapeHtml(current)}</strong>. As peças feitas
                          dele deixam de o ter; as que também sejam feitas de outro material ficam com esse.</p>`,
                 confirmLabel: "Apagar material",
-                onConfirm: () => request(API.materials.delete(id),
-                                         { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
+                onConfirm: () => request(API.materials.delete(id), { method: "DELETE" }),
                 success: "Material apagado.",
                 after: load,
             });

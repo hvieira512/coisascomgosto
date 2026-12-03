@@ -1,6 +1,6 @@
-import { API, request } from "../../core/api.js";
+import { API } from "../../core/api.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { nameTaken } from "../format.js";
+import { save } from "../format.js";
 import { reference } from "./reference.js";
 import { missing } from "../../core/modal.js";
 
@@ -125,16 +125,7 @@ export async function submitProductForm(root = document) {
         payload.size_ids = data.getAll("size_ids").map(Number);
     }
 
-    let saved;
-    try {
-        saved = await request(id ? API.products.update(id) : API.products.create, {
-            method: id ? "PUT" : "POST",
-            body: payload,
-            fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco.",
-        });
-    } catch (error) {
-        throw nameTaken(error, "uma peça");
-    }
+    const saved = await save(API.products, id, payload, "uma peça");
 
     // A retry after a later step fails (the colours of a new piece) updates it rather than making another.
     const productId = id || saved.id;

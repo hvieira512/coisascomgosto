@@ -18,7 +18,10 @@ const shown = document.prerendering
     ? new Promise((resolve) => document.addEventListener("prerenderingchange", resolve, { once: true }))
     : null;
 
-export async function request(url, { method = "GET", body, params, fallback } = {}) {
+const NOT_SAVED = "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco.";
+const FALLBACKS = { POST: NOT_SAVED, PUT: NOT_SAVED, DELETE: "Não conseguimos apagar. Tente outra vez daqui a pouco." };
+
+export async function request(url, { method = "GET", body, params, fallback = FALLBACKS[method] } = {}) {
     await shown;
     // The header is what proves to AuthenticateApi that a write came from our
     // own code and not from a cross-site form using the session cookie.

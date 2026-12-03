@@ -4,7 +4,7 @@ import { Notify } from "../../core/notify.js";
 import { PhotoPicker } from "../../core/photo-picker.js";
 import { escapeHtml, icon } from "../../core/html.js";
 import { formDialog, missing, modal } from "../../core/modal.js";
-import { nameTaken } from "../format.js";
+import { save } from "../format.js";
 import { picked, wirePicks } from "../picks.js";
 
 function markup(collection) {
@@ -115,17 +115,7 @@ export function openCollectionForm({ modalId, collection = null, colorSets, afte
             if (!payload.name) throw missing("name", "Falta o nome da coleção.");
             if (collection?.image_url) payload.image_url = collection.image_url;
 
-            let saved;
-            try {
-                saved = await request(
-                    collection ? API.collections.update(collection.id)
-                               : API.collections.create,
-                    { method: collection ? "PUT" : "POST", body: payload,
-                      fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco." }
-                );
-            } catch (error) {
-                throw nameTaken(error, "uma coleção");
-            }
+            const saved = await save(API.collections, collection?.id, payload, "uma coleção");
 
             await request(API.collections.colorSets(saved.id), {
                 method: "PUT",
@@ -146,7 +136,7 @@ export function openCollectionForm({ modalId, collection = null, colorSets, afte
 
             return saved;
         },
-        success: collection ? "Pronto, ficou guardado. A loja já mostra a versão nova." : "Coleção criada.",
+        success: collection ? undefined : "Coleção criada.",
         after,
     });
 }

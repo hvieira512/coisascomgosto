@@ -85,8 +85,7 @@ function openDelete(id) {
                              escapeHtml(collection.name), escapeHtml(collection.description ?? ""))}
                <p class="text-body-secondary mb-0">${detail}</p>`,
         confirmLabel: "Apagar coleção",
-        onConfirm: () => request(API.collections.delete(id),
-                                 { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
+        onConfirm: () => request(API.collections.delete(id), { method: "DELETE" }),
         success: "Coleção apagada.",
         after: loadCollections,
     });

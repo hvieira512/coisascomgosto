@@ -1,3 +1,4 @@
+import { request } from "../core/api.js";
 import { escapeHtml, icon } from "../core/html.js";
 import { ProductPlaceholder } from "../core/placeholder.js";
 
@@ -8,10 +9,14 @@ export const thumb = (product, className = "dash-row-thumb") => product.primary_
     ? `<img class="${className}" src="${escapeHtml(product.primary_image.url)}" alt="">`
     : ProductPlaceholder.markup(product, className);
 
-/** The same error, so the fields it names can still be marked. */
-export function nameTaken(error, what) {
-    if (error.status === 409) error.message = `Já existe ${what} com esse nome.`;
-    return error;
+/** Creates the record, or updates it when there is an id. `what` names it when the name is taken. */
+export async function save(endpoints, id, body, what) {
+    try {
+        return await request(id ? endpoints.update(id) : endpoints.create, { method: id ? "PUT" : "POST", body });
+    } catch (error) {
+        if (error.status === 409) error.message = `Já existe ${what} com esse nome.`;
+        throw error;
+    }
 }
 
 /** "N peças", or a quiet pill when there are none. */
