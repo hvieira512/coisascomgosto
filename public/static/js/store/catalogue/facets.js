@@ -1,4 +1,4 @@
-import { StoreFilters } from "../filters.js";
+import * as StoreFilters from "../filters.js";
 import { escapeHtml } from "../../core/html.js";
 import { API, list } from "../../core/api.js";
 

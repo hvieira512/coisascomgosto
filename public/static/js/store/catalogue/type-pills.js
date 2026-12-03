@@ -1,4 +1,4 @@
-import { StoreFilters } from "../filters.js";
+import * as StoreFilters from "../filters.js";
 import { escapeHtml } from "../../core/html.js";
 
 // Below lg the types sit in a row of pills over the pieces: the same type_id
