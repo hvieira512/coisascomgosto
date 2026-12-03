@@ -92,6 +92,10 @@ class DatabaseSeeder extends Seeder
             }
         }
 
+        // The shop lists the newest pieces first. Seeding takes long enough to
+        // cross a second, which would reorder them from one run to the next.
+        DB::table('products')->update(['created_at' => now()]);
+
         foreach ($catalogue['romaria'] as $year => [$from, $to, $photos]) {
             $event = Event::create([
                 'name' => "Exposição/Feira de Artesanato da Romaria d'Agonia",
