@@ -317,11 +317,15 @@ describe('the sweep is the only thing that deletes', function () {
         uploadsAge($made['url'], 400);
 
         // Marked a moment ago, so nothing to purge yet at thirty days.
-        $this->artisan('app:sweep', ['--days' => 30])->expectsOutputToContain('Rows purged: 0.')->assertSuccessful();
+        $this->artisan('model:prune')->assertSuccessful();
+        $this->artisan('app:sweep', ['--days' => 0])->assertSuccessful();
         expect(uploadsPathOf($made['url']))->toBeFile();
 
-        $this->artisan('app:sweep', ['--days' => 0])->expectsOutputToContain('Rows purged: 1.')->assertSuccessful();
-        expect(uploadsPathOf($made['url']))->not->toBeFile();
+        $this->travel(31)->days();
+        $this->artisan('model:prune')->assertSuccessful();
+        $this->artisan('app:sweep', ['--days' => 0])->assertSuccessful();
+        expect(uploadsPathOf($made['url']))->not->toBeFile()
+            ->and(ProductImage::withTrashed()->count())->toBe(0);
     });
 
     // A cascade leaves no deleted_at behind, and the file's mtime is its upload

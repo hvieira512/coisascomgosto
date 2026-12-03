@@ -115,15 +115,16 @@ su deploy -c "cd $DIR && deploy/deploy.sh"
 command -v rclone >/dev/null || { apt-get update -q && apt-get install -y -q rclone; }
 command -v crontab >/dev/null || { apt-get update -q && apt-get install -y -q cron; }
 # Each line goes in once, recognised by what it runs. After the backup, the
-# events older than 400 days go nightly, and app:sweep runs weekly, so files
-# unused for 30 days (counted from the sweep that first saw them unused) go.
+# events older than 400 days and photograph rows removed 30 days ago go nightly
+# (model:prune), and app:sweep runs weekly, so files unused for 30 days (counted
+# from the sweep that first saw them unused) go.
 cron() {
     su deploy -c "crontab -l 2>/dev/null | grep -qF '$1' \
         || (crontab -l 2>/dev/null; echo '$2 $1') | crontab -"
 }
 ARTISAN="cd $DIR && docker compose -f compose.prod.yml exec -T web php artisan"
 cron "$DIR/deploy/backup.sh >> /home/deploy/backups.log 2>&1" '30 3 * * *'
-cron "$ARTISAN app:prune-events >> /home/deploy/prune.log 2>&1" '45 3 * * *'
+cron "$ARTISAN model:prune >> /home/deploy/prune.log 2>&1" '45 3 * * *'
 cron "$ARTISAN app:sweep >> /home/deploy/sweep.log 2>&1" '15 4 * * 0'
 
 ADDRESS=$(curl -fsS https://api.ipify.org || hostname -I | cut -d' ' -f1)

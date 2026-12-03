@@ -51,24 +51,23 @@
         @endphp
         <div id="product-detail" class="product-layout">
 
-            <section class="gallery" aria-label="Fotografias">
-                {{-- gallery.js renderSlides() redraws the track on a change of colour; keep the two alike. --}}
+            <section class="gallery carousel slide" id="gallery" aria-label="Fotografias">
                 <figure class="gallery-stage mb-0" id="gallery-stage" tabindex="{{ $images->isEmpty() ? -1 : 0 }}"
                         aria-label="Fotografias da peça: as setas mudam de fotografia, Enter amplia">
-                    <ul class="stage-track" id="stage-track" tabindex="-1" @if ($images->isEmpty()) hidden @endif>
+                    <div class="carousel-inner stage-track" id="stage-track" @if ($images->isEmpty()) hidden @endif>
                         @foreach ($images as $image)
-                        <li class="stage-slide">
-                            <img @class(['fade-in' => $loop->first]) src="{{ $image->url }}" alt="{{ $image->alt }}"
-                                 @unless ($loop->first) loading="lazy" @endunless>
-                        </li>
+                        @include('store.components.gallery-slide', ['image' => $image, 'position' => $loop->index])
                         @endforeach
-                    </ul>
+                    </div>
+                    <template id="stage-slide">@include('store.components.gallery-slide', ['image' => null, 'position' => 1])</template>
 
-                    <button class="btn btn-secondary btn-icon stage-arrow stage-arrow-left" data-prev type="button"
+                    <button class="btn btn-secondary btn-icon stage-arrow stage-arrow-left" type="button"
+                            data-bs-target="#gallery" data-bs-slide="prev"
                             aria-label="Fotografia anterior" @disabled($images->count() < 2)>
                         <x-icon name="chevron-left"/>
                     </button>
-                    <button class="btn btn-secondary btn-icon stage-arrow stage-arrow-right" data-next type="button"
+                    <button class="btn btn-secondary btn-icon stage-arrow stage-arrow-right" type="button"
+                            data-bs-target="#gallery" data-bs-slide="next"
                             aria-label="Fotografia seguinte" @disabled($images->count() < 2)>
                         <x-icon name="chevron-right"/>
                     </button>
@@ -81,34 +80,18 @@
                     <span class="stage-counter tabular" id="stage-counter" @if ($images->count() < 2) hidden @endif>1 / {{ $images->count() }}</span>
                 </figure>
 
-                <div class="stage-dots" id="stage-dots" aria-hidden="true" @if ($images->count() < 2) hidden @endif>
+                {{-- The carousel's indicators: dots on a phone, the photographs from md. --}}
+                <div class="carousel-indicators thumb-strip" id="thumb-strip" @if ($images->count() < 2) hidden @endif>
                     @foreach ($images as $image)
-                    <span @class(['is-active' => $loop->first])></span>
+                    @include('store.components.gallery-thumb', ['image' => $image, 'position' => $loop->index])
                     @endforeach
                 </div>
-
-                {{-- gallery.js renderStrip() redraws this strip on a change of colour; keep the two alike. --}}
-                <div class="thumb-strip" id="thumb-strip" @if ($images->count() < 2) hidden @endif>
-                    @if ($images->count() > 1)
-                    <div class="strip-group">
-                        <ul class="strip-track">
-                            @foreach ($images as $image)
-                            <li>
-                                <button class="strip-thumb @if ($loop->first) is-active @endif" type="button" data-index="{{ $loop->index }}"
-                                        aria-label="Ver imagem {{ $loop->iteration }}">
-                                    <img src="{{ $image->url }}" alt="{{ $image->alt }}" loading="lazy">
-                                </button>
-                            </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                    @endif
-                </div>
+                <template id="strip-thumb">@include('store.components.gallery-thumb', ['image' => null, 'position' => 1])</template>
             </section>
 
             <section class="product-info" aria-labelledby="product-name">
                 @if ($product->isNew())<span class="badge-new mb-2">Novo</span>@endif
-                <h1 class="store-title" id="product-name">{{ $product->name }}</h1>
+                <h1 class="store-heading" id="product-name">{{ $product->name }}</h1>
                 <p class="product-summary" id="product-summary">{{ implode(' · ', array_filter([
                     $product->sizes->isNotEmpty() ? $count($product->sizes->count(), 'tamanho', 'tamanhos') : null,
                     $product->variants->isNotEmpty() ? $count($product->variants->count(), 'conjunto de cores', 'conjuntos de cores') : null,

@@ -10,7 +10,7 @@
     <div class="container">
         <article class="legal-page prose measure-wide">
             <p class="eyebrow eyebrow-accent">Informação legal</p>
-            <h1 class="store-title">Política de privacidade</h1>
+            <h1 class="store-heading">Política de privacidade</h1>
             <p class="fs-7 text-body-secondary mt-2">Atualizada a 2 de dezembro de 2026</p>
 
             <p class="lead-text-sm">

@@ -8,7 +8,7 @@
         <div class="card error-card">
             <span class="disc error-mark"><img src="/static/img/logo.png" alt="" width="72" height="72"></span>
             <p class="eyebrow eyebrow-accent">Erro 500</p>
-            <h1 class="store-title mb-3">Algo falhou do nosso lado.</h1>
+            <h1 class="store-heading mb-3">Algo falhou do nosso lado.</h1>
             <p class="lead-text-sm mx-auto mb-4">
                 Não foi nada que tenha feito. Tente outra vez daqui a um minuto; se continuar, estamos no WhatsApp.
             </p>
