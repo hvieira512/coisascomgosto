@@ -13,8 +13,8 @@
                     {{ $latest->seriesName() }}
                     @endif
                 </h3>
-                @if ($latest->town())
-                <p class="event-place mb-0">{{ $latest->town() }}</p>
+                @if ($latest->location)
+                <p class="event-place mb-0">{{ $latest->location }}</p>
                 @endif
             </div>
             @if ($editions->count() > 1)

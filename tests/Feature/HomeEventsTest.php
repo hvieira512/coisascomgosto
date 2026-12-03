@@ -78,6 +78,12 @@ describe('an event', function () {
         'no location' => [null, null],
     ]);
 
+    it('shows its location on the home page as the owners wrote it', function () {
+        homeEvent('Mercado de Natal', '2025-12-05', null, ['location' => 'Viana, Coração de Natal']);
+
+        $this->get('/')->assertSee('<p class="event-place mb-0">Viana, Coração de Natal</p>', false);
+    });
+
     it('is tagged by how far it is from the shop\'s day', function (string $starts, ?string $ends, ?string $tag) {
         expect(homeEvent('Mercado de Natal', $starts, $ends)->tag('2026-12-02'))->toBe($tag);
     })->with([
