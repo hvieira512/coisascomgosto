@@ -148,6 +148,19 @@ class Uploads
         return $removed;
     }
 
+    /**
+     * A served photograph's [width, height], read from its file's header, or
+     * [null, null] when the file is not there to read.
+     *
+     * @return array{?int, ?int}
+     */
+    public static function size(string $url): array
+    {
+        $header = @getimagesize(self::root().$url);
+
+        return $header ? [$header[0], $header[1]] : [null, null];
+    }
+
     /** public/, or wherever the tests point `uploads.root` so they leave the repository alone. */
     private static function root(): string
     {

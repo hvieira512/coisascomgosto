@@ -174,6 +174,16 @@ describe('the home page', function () {
             ->and($urls($older))->toBe(["/static/img/events/{$older->id}-1.jpg", "/static/img/events/{$older->id}-2.jpg"]);
     });
 
+    // So the viewer opens at once, rather than after downloading the year to measure it.
+    it('hands the viewer each photograph\'s size, stored when it was uploaded', function () {
+        signIn();
+        $event = eventPhotosEvent();
+        $this->post("/api/events/{$event->id}/photos", ['file' => photo('feira.jpg', width: 30, height: 20)])->assertCreated();
+
+        preg_match("/data-event-photos='([^']+)'/", eventPhotosSection(), $json);
+        expect(json_decode(html_entity_decode($json[1]), true)[0])->toMatchArray(['width' => 30, 'height' => 20]);
+    });
+
     it('leaves a removed photograph out', function () {
         $event = eventPhotosEvent();
         $event->photos()->create(['url' => '/static/img/events/gone.jpg'])->delete();
