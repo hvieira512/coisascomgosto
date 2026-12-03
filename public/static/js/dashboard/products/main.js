@@ -11,7 +11,7 @@ import {
     bodyOf, close, confirmDialog, confirmItem, done, footOf, head, modal, open, SAVED, submitting,
 } from "../../core/modal.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { onRowClick, plural, thumb } from "../format.js";
+import { failed, onRowClick, plural, thumb } from "../format.js";
 import { fetchProducts, photoCount } from "./list.js";
 import { mountFilters } from "./filters.js";
 import { newProductStep, productForm, submitProductForm, validateIdentity } from "./form.js";
@@ -121,7 +121,7 @@ async function openEdit(id, showing = "details", focus) {
 
     document.getElementById("edit-delete").onclick = async () => {
         await close("editProductModal");
-        openDelete(product.id).catch((e) => Notify.error(e.message));
+        openDelete(product.id).catch(failed);
     };
 }
 
@@ -259,8 +259,6 @@ async function openDelete(id) {
         after: () => fetchProducts(),
     });
 }
-
-const failed = (error) => Notify.error(error.message);
 
 onRowClick(document.getElementById("product-list"), "product", {
     edit: (id) => openEdit(id).catch(failed),

@@ -1,11 +1,10 @@
 import { API, list, request } from "../../core/api.js";
-import { Notify } from "../../core/notify.js";
 import { confirmDialog, confirmItem, formDialog, missing, modal } from "../../core/modal.js";
 import { PhotoPicker } from "../../core/photo-picker.js";
 import { stepDialog } from "../../core/steps.js";
 import { escapeHtml, icon } from "../../core/html.js";
 import { dateParts, stateChip } from "./dates.js";
-import { emptyState, loadFailed, onRowClick, plural, rowMenu, save } from "../format.js";
+import { emptyState, failed, filled, keepTrying, onRowClick, plural, rowMenu, save } from "../format.js";
 
 function eventRow(event) {
     const { days, month } = dateParts(event);
@@ -38,14 +37,10 @@ async function renderStore(events) {
     if (response.ok) document.getElementById("event-store-preview").innerHTML = await response.text();
 }
 
-async function loadEvents() {
-    let events;
-    try {
-        events = await list(API.events.list, "events", { fallback: "Não conseguimos abrir os eventos." });
-    } catch (error) {
-        loadFailed(document.getElementById("event-rows"), error, loadEvents);
-        return;
-    }
+const loadEvents = () => keepTrying(document.getElementById("event-rows"), drawEvents);
+
+async function drawEvents() {
+    const events = await list(API.events.list, "events", { fallback: "Não conseguimos abrir os eventos." });
 
     const years = new Map();
     events.forEach((event) => {
@@ -133,9 +128,7 @@ async function submitEventForm(modalId) {
     validateWhen(modal(modalId));
     const form = modal(modalId).querySelector("#event-form");
     const id = form.dataset.eventId;
-    const payload = Object.fromEntries(
-        [...new FormData(form)].map(([field, raw]) => [field, raw.trim()]).filter(([, value]) => value)
-    );
+    const payload = filled(new FormData(form));
 
     await save(API.events, id, payload, "um evento");
 }
@@ -231,8 +224,6 @@ async function openDelete(id) {
         after: loadEvents,
     });
 }
-
-const failed = (e) => Notify.error(e.message);
 
 onRowClick(document.getElementById("event-rows"), "event", {
     edit: (id) => openEdit(id).catch(failed),

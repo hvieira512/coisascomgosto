@@ -1,8 +1,9 @@
 import { API, list, request } from "../../core/api.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { emptyState, loadFailed, onRowClick, piecesCell, plural, rowMenu, save, thumb } from "../format.js";
+import {
+    emptyState, failed, filled, keepTrying, onRowClick, piecesCell, plural, rowMenu, save, thumb,
+} from "../format.js";
 import { blockedDialog, confirmDialog, formDialog, missing } from "../../core/modal.js";
-import { Notify } from "../../core/notify.js";
 import { mountMaterials } from "./materials.js";
 
 // The drawings a piece without a photograph can borrow, named as the owners would.
@@ -107,9 +108,7 @@ function wireIconLabel(dialog) {
 
 function payloadFrom(dialog) {
     const form = dialog.querySelector("#type-form");
-    const payload = Object.fromEntries(
-        [...new FormData(form)].map(([field, raw]) => [field, raw.trim()]).filter(([, value]) => value)
-    );
+    const payload = filled(new FormData(form));
     if (!payload.name) throw missing("name", "Falta o nome do tipo.");
 
     return { id: form.dataset.typeId, payload };
@@ -166,15 +165,12 @@ async function openDeleteType(id) {
 
 onRowClick(document.getElementById("type-rows"), "type", {
     edit: (id) => openTypeForm({ modalId: "editTypeModal", type: findType(id) }),
-    delete: (id) => openDeleteType(id).catch((error) => Notify.error(error.message)),
+    delete: (id) => openDeleteType(id).catch(failed),
 });
 
 document.getElementById("new-type").addEventListener("click", () =>
     openTypeForm({ modalId: "newTypeModal" })
 );
 
-const startTypes = () => loadTypes().catch((error) => loadFailed(document.getElementById("type-rows"), error, startTypes));
-startTypes();
-const materials = mountMaterials();
-const startMaterials = () => materials.load().catch((error) => loadFailed(document.getElementById("material-rows"), error, startMaterials));
-startMaterials();
+keepTrying(document.getElementById("type-rows"), loadTypes);
+keepTrying(document.getElementById("material-rows"), mountMaterials().load);

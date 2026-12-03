@@ -68,7 +68,8 @@ export async function request(url, { method = "GET", body, params, fallback = FA
 }
 
 /** The whole list, however many pages the API cuts it into. */
-export async function list(url, key, { fallback, orEmpty = false, limit = 100 } = {}) {
+export async function list(url, key, { fallback, orEmpty = false } = {}) {
+    const limit = 100;
     const page = (n) => request(url, { params: { page: n, limit }, fallback });
 
     try {

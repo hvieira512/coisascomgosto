@@ -102,7 +102,7 @@ export const confirmItem = (picture, name, sub = "") => `
     </div>`;
 
 /** Says what goes, and the button says what it does. Focus starts on Cancelar. */
-export function confirmDialog({ id, title, body, confirmLabel = "Apagar", onConfirm, success, after }) {
+export function confirmDialog({ id, title, body, confirmLabel, onConfirm, success, after }) {
     head(id, {
         title,
         lead: `<span class="disc disc-lg bg-danger-subtle text-danger">${icon("trash-2", "icon-lg")}</span>`,

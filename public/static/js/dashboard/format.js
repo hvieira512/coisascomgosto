@@ -152,3 +152,13 @@ export function loadFailed(target, error, retry) {
     });
     target.querySelector("[data-retry]").addEventListener("click", retry, { once: true });
 }
+
+/** Runs `load`; if it fails, `target` says so and offers to run it again. */
+export const keepTrying = (target, load) =>
+    load().catch((error) => loadFailed(target, error, () => keepTrying(target, load)));
+
+export const failed = (error) => Notify.error(error.message);
+
+/** A form's fields, trimmed, without the empty ones. */
+export const filled = (data) =>
+    Object.fromEntries([...data].map(([field, raw]) => [field, raw.trim()]).filter(([, value]) => value));
