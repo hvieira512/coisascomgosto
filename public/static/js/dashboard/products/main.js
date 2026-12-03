@@ -1,7 +1,7 @@
 import { API, request } from "../../core/api.js";
 import { ColorSet } from "../../core/color-set.js";
 import { Notify } from "../../core/notify.js";
-import { allImages, removeImage, uploadImage } from "./images.js";
+import { removeImage, uploadImage } from "./images.js";
 import {
     addVariant, addVariants, removeVariant, variantChoiceStep, variantsPanel,
     wireVariantChoice, wireVariantPhotos,
@@ -12,7 +12,7 @@ import {
 } from "../../core/modal.js";
 import { escapeHtml, icon } from "../../core/html.js";
 import { onRowClick, plural, thumb } from "../format.js";
-import { fetchProducts } from "./fetch.js";
+import { fetchProducts, photoCount } from "./list.js";
 import { mountFilters } from "./filters.js";
 import { newProductStep, productForm, submitProductForm, validateIdentity } from "./form.js";
 import { stepDialog } from "../../core/steps.js";
@@ -243,7 +243,7 @@ function wireVariantPanel(product) {
 async function openDelete(id) {
     const product = await getProduct(id);
     const colours = product.variants.length;
-    const photos = allImages(product).length;
+    const photos = photoCount(product);
 
     confirmDialog({
         id: "deleteProductModal",

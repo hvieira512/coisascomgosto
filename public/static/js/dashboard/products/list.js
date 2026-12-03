@@ -6,7 +6,7 @@ import { filterParams, isFiltered, photoFilter } from "./filters.js";
 
 const productList = document.getElementById("product-list");
 
-const photoCount = (product) =>
+export const photoCount = (product) =>
     (product.images ?? []).length
     + product.variants.reduce((n, v) => n + (v.images ?? []).length, 0);
 
