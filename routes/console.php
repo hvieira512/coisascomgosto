@@ -8,25 +8,15 @@ use Illuminate\Support\Facades\Validator;
 
 /*
  * The only thing in the project that deletes a photograph. Removing one in the
- * dashboard marks its row; deleting a piece or a colour removes rows and leaves
- * the files, because the owners' only copy of a photograph may be the one they
- * uploaded. A file goes once it has been unused for --days. Run it by hand,
- * or from cron; nothing calls it automatically.
+ * dashboard marks its row, which `model:prune` drops 30 days later; deleting a
+ * piece or a colour removes rows and leaves the files, because the owners' only
+ * copy of a photograph may be the one they uploaded. A file goes once it has
+ * been unused for --days. Run it by hand, or from cron; nothing calls it
+ * automatically.
  */
 Artisan::command('app:sweep {--days=30 : How long a file must have been unreferenced} {--dry-run : List what would go, delete nothing}', function () {
     $days = (int) $this->option('days');
     $dryRun = (bool) $this->option('dry-run');
-
-    // On PHP's clock, which is the one that marked the row; MySQL's can run
-    // seconds apart. Inclusive: DATETIME keeps whole seconds, so --days=0 must
-    // still reach a row marked in the current second.
-    $purged = 0;
-    foreach (['product_images', 'event_photos'] as $table) {
-        $purged += $dryRun ? 0 : DB::table($table)
-            ->whereNotNull('deleted_at')
-            ->where('deleted_at', '<=', now()->subDays($days))
-            ->delete();
-    }
 
     // Removed photographs included: they are restorable, so still in use.
     $referenced = DB::table('product_images')->pluck('url')
@@ -54,7 +44,7 @@ Artisan::command('app:sweep {--days=30 : How long a file must have been unrefere
     }
     $this->info($dryRun
         ? count($removed).' file(s) would go; nothing was changed.'
-        : "Rows purged: {$purged}. Files removed: ".count($removed).'.');
+        : 'Files removed: '.count($removed).'.');
 })->purpose('Delete uploaded files no row has pointed at for --days');
 
 /*
@@ -81,17 +71,6 @@ Artisan::command('app:measure-photos', function () {
 
     $this->info("Measured: {$measured}. Missing files: {$missing}.");
 })->purpose('Store the size of photographs saved before sizes were');
-
-/*
- * The event log otherwise grows forever. Apart from app:sweep so it can run
- * from cron without deciding anything about photographs.
- */
-Artisan::command('app:prune-events', function () {
-    // A year of events plus the window before it, which the dashboard compares against.
-    $pruned = DB::table('storefront_events')->whereRaw('created_at < NOW() - INTERVAL 400 DAY')->delete();
-
-    $this->info("Events pruned: {$pruned}.");
-})->purpose('Delete storefront events older than 400 days');
 
 /*
  * The only way an account is made: every account can rewrite the whole

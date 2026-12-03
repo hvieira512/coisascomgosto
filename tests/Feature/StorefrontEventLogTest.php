@@ -160,7 +160,7 @@ describe('pruning', function () {
             ['kind' => 'visit', 'created_at' => DB::raw('NOW() - INTERVAL 399 DAY')],
         ]);
 
-        $this->artisan('app:prune-events')->expectsOutputToContain('Events pruned: 1.')->assertSuccessful();
+        $this->artisan('model:prune')->assertSuccessful();
 
         expect(DB::table('storefront_events')->count())->toBe(1);
     });
