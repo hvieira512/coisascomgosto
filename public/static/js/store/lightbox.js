@@ -125,11 +125,15 @@ export const StoreLightbox = {
             closing(pswp.currIndex);
             if (history.state?.viewer) history.back();
         });
+        // A close asked for while it is still opening is dropped, so Back pressed then is acted on here.
+        pswp.on("openingAnimationEnd", () => {
+            viewer = pswp;
+            if (!history.state?.viewer) pswp.close();
+        });
         pswp.on("destroy", () => {
             open = false;
             viewer = null;
         });
-        viewer = pswp;
         pswp.init();
     },
 };
