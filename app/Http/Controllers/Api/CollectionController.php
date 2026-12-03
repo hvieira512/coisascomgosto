@@ -34,86 +34,74 @@ class CollectionController extends Controller
 
         $collection = Collection::create($data);
 
-        return (new CollectionResource($this->find($collection->id)))->response()->setStatusCode(201);
+        return (new CollectionResource($collection->refresh()))->response()->setStatusCode(201);
     }
 
-    public function show(int $collection): CollectionResource
+    public function show(Collection $collection): CollectionResource
     {
-        return new CollectionResource($this->find($collection));
+        return new CollectionResource($collection);
     }
 
     /** Its name and description. The cover has endpoints of its own and is left alone. */
-    public function update(Request $request, int $collection): CollectionResource
+    public function update(Request $request, Collection $collection): CollectionResource
     {
         $data = $this->payload($request, self::RULES);
-        $row = $this->find($collection);
 
-        $row->update([
+        $collection->update([
             'name' => $data['name'],
             'description' => $data['description'] ?? null,
         ]);
 
-        return new CollectionResource($this->find($row->id));
+        return new CollectionResource($collection);
     }
 
     /** The cover file stays; the sweep collects it once nothing points at it. */
-    public function destroy(int $collection): CollectionResource
+    public function destroy(Collection $collection): CollectionResource
     {
-        $row = $this->find($collection);
-        $row->delete();
+        $collection->delete();
 
-        return new CollectionResource($row);
+        return new CollectionResource($collection);
     }
 
     /** The colour sets this collection gathers. */
-    public function colorSets(int $collection): array
+    public function colorSets(Collection $collection): array
     {
-        $row = $this->find($collection);
-
-        return ['color_sets' => ColorSetResource::collection($row->colorSets()->withDetail()->get())->resolve()];
+        return ['color_sets' => ColorSetResource::collection($collection->colorSets()->withDetail()->get())->resolve()];
     }
 
     /**
      * Replace which colour sets this collection gathers. Links rather than
      * moves: a set keeps whatever other collections it is in.
      */
-    public function replaceColorSets(Request $request, int $collection): array
+    public function replaceColorSets(Request $request, Collection $collection): array
     {
         $data = $this->payload($request, [
             'color_set_ids' => ['present', 'list'],
             'color_set_ids.*' => ['integer:strict', 'exists:color_sets,id'],
         ]);
-        $row = $this->find($collection);
 
-        $row->colorSets()->sync(array_unique($data['color_set_ids']));
+        $collection->colorSets()->sync(array_unique($data['color_set_ids']));
 
-        return $this->colorSets($row->id);
+        return $this->colorSets($collection);
     }
 
     /** Upload the photograph that stands for this collection. */
-    public function storeCover(Request $request, int $collection): CollectionResource
+    public function storeCover(Request $request, Collection $collection): CollectionResource
     {
         $file = $request->validate(['file' => ['required', 'file']])['file'];
-        $row = $this->find($collection);
         $url = Uploads::save($file, Uploads::COLLECTIONS);
 
         // The file it replaces is left for the sweep. A cover pointed at one of
         // the pieces' own photographs cannot take that photograph with it.
-        $row->update(['image_url' => $url]);
+        $collection->update(['image_url' => $url]);
 
-        return new CollectionResource($this->find($row->id));
+        return new CollectionResource($collection);
     }
 
-    public function destroyCover(int $collection): CollectionResource
+    public function destroyCover(Collection $collection): CollectionResource
     {
-        $row = $this->find($collection);
-        $row->update(['image_url' => null]);
+        $collection->update(['image_url' => null]);
 
-        return new CollectionResource($this->find($row->id));
-    }
-
-    private function find(int $id): Collection
-    {
-        return Collection::withDetail()->find($id) ?? $this->fail(404, "Collection #{$id} not found");
+        return new CollectionResource($collection);
     }
 }

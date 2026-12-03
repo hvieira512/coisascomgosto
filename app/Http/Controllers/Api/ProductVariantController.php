@@ -12,28 +12,23 @@ use Illuminate\Http\Request;
 /** The colour sets a piece is offered in. */
 class ProductVariantController extends Controller
 {
-    public function index(int $product): array
+    public function index(Product $product): array
     {
-        $this->findOr404(Product::class, $product, 'Product');
-
-        $variants = ProductVariant::where('product_id', $product)->orderBy('id')
-            ->with(['colorSet.colors', 'images'])->get();
+        $variants = $product->variants()->orderBy('id')->with(['colorSet.colors', 'images'])->get();
 
         return ['variants' => VariantResource::collection($variants)->resolve()];
     }
 
     /** Offer this piece in another colour set. */
-    public function store(Request $request, int $product): JsonResponse
+    public function store(Request $request, Product $product): JsonResponse
     {
-        $data = $this->payload($request, ['color_set_id' => ['required', 'integer:strict', 'exists:color_sets,id']]);
-        $this->findOr404(Product::class, $product, 'Product');
-        $setId = $data['color_set_id'];
+        $setId = $this->payload($request, ['color_set_id' => ['required', 'integer:strict', 'exists:color_sets,id']])['color_set_id'];
 
-        if (ProductVariant::where(['product_id' => $product, 'color_set_id' => $setId])->exists()) {
-            $this->fail(409, "Product #{$product} already has a variant in colour set #{$setId}.");
+        if ($product->variants()->where('color_set_id', $setId)->exists()) {
+            $this->fail(409, "Product #{$product->id} already has a variant in colour set #{$setId}.");
         }
 
-        $variant = ProductVariant::create(['product_id' => $product, 'color_set_id' => $setId]);
+        $variant = $product->variants()->create(['color_set_id' => $setId]);
 
         return (new VariantResource($variant->load(['colorSet.colors', 'images'])))->response()->setStatusCode(201);
     }
@@ -42,15 +37,10 @@ class ProductVariantController extends Controller
      * Stop offering this piece in one colour set. The rows of that colour's
      * photographs go with it; the files stay until the sweep.
      */
-    public function destroy(int $product, int $variant): VariantResource
+    public function destroy(Product $product, ProductVariant $variant): VariantResource
     {
-        $this->findOr404(Product::class, $product, 'Product');
+        $variant->load(['colorSet.colors', 'images'])->delete();
 
-        $row = ProductVariant::where(['id' => $variant, 'product_id' => $product])->first()
-            ?? $this->fail(404, "Variant #{$variant} does not belong to product #{$product}");
-        $row->load(['colorSet.colors', 'images']);
-        $row->delete();
-
-        return new VariantResource($row);
+        return new VariantResource($variant);
     }
 }

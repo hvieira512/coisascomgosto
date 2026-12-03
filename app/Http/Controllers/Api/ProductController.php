@@ -80,7 +80,7 @@ class ProductController extends Controller
             return $product;
         });
 
-        return (new ProductResource($this->find($product->id)))->response()->setStatusCode(201);
+        return (new ProductResource($product->loadDetail()))->response()->setStatusCode(201);
     }
 
     /**
@@ -102,42 +102,35 @@ class ProductController extends Controller
         );
     }
 
-    public function show(int $product): ProductResource
+    public function show(Product $product): ProductResource
     {
-        return new ProductResource($this->find($product));
+        return new ProductResource($product->loadDetail());
     }
 
-    public function update(Request $request, int $product): ProductResource
+    public function update(Request $request, Product $product): ProductResource
     {
         $data = $this->payload($request, self::RULES);
-        $row = $this->findOr404(Product::class, $product, 'Product');
 
-        DB::transaction(function () use ($row, $data) {
-            $row->update([
+        DB::transaction(function () use ($product, $data) {
+            $product->update([
                 'type_id' => $data['type_id'],
                 'name' => $data['name'],
                 'description' => $data['description'],
                 'default_size_id' => $data['default_size_id'] ?? null,
             ]);
-            $row->materials()->sync(array_unique($data['material_ids'] ?? []));
+            $product->materials()->sync(array_unique($data['material_ids'] ?? []));
             if (array_key_exists('size_ids', $data)) {
-                $row->sizes()->sync(array_unique($data['size_ids']));
+                $product->sizes()->sync(array_unique($data['size_ids']));
             }
         });
 
-        return new ProductResource($this->find($row->id));
+        return new ProductResource($product->loadDetail());
     }
 
-    public function destroy(int $product): ProductResource
+    public function destroy(Product $product): ProductResource
     {
-        $row = $this->find($product);
-        $row->delete();
+        $product->loadDetail()->delete();
 
-        return new ProductResource($row);
-    }
-
-    private function find(int $id): Product
-    {
-        return (Product::find($id) ?? $this->fail(404, "Product #{$id} not found"))->loadDetail();
+        return new ProductResource($product);
     }
 }
