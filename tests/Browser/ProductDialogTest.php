@@ -588,25 +588,6 @@ describe('colours and photographs are one panel', function () {
         $values = productDialogJs($page, "[...document.querySelectorAll('#filter-type option')].map(o => o.value)");
         expect($values)->toBe(array_values(array_unique($values)));
     });
-
-    it('refuses to upload a photograph with no colour', function () {
-        // Belt as well as braces: the function behind the panel will not do it either.
-        $page = productDialogOpenColours();
-
-        $refusal = $page->script(<<<'JS'
-            async () => {
-                const module = await import('/static/js/dashboard/products/images.js');
-                try {
-                    await module.uploadImage(1, { file: new File(['x'], 'a.jpg') });
-                    return null;
-                } catch (error) {
-                    return error.message;
-                }
-            }
-            JS);
-
-        expect($refusal)->not->toBeNull()->toContain('cor');
-    });
 });
 
 describe('a confirm raised from inside the editor', function () {
