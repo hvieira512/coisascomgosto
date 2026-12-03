@@ -2462,6 +2462,55 @@ a.piece-fact-value:hover {
     box-shadow: 0 0 0 2px var(--ccg-canvas), 0 0 0 4px var(--ccg-primary);
 }
 
+/* The viewer (lightbox.js): the shop's navy at night, so the photograph is
+   the only bright thing on screen. `body` outranks photoswipe.css, which the
+   pages link after this file. */
+body .pswp {
+    --pswp-bg: #0E1A2C;
+    --pswp-placeholder-bg: #1A2940;
+    --pswp-icon-color: #FFFFFF;
+    --pswp-icon-color-secondary: #0E1A2C;
+    font-family: var(--bs-body-font-family);
+}
+
+body .pswp__counter {
+    margin-top: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    opacity: 1;
+}
+
+.pswp__caption {
+    position: absolute;
+    right: 16px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    left: 16px;
+    color: #EAF0FA;
+    font-weight: 600;
+    text-align: center;
+    text-wrap: balance;
+    pointer-events: none;
+}
+
+.pswp__thumbs {
+    display: none;
+}
+
+body .pswp__error-msg {
+    color: #EAF0FA;
+    font-size: 15px;
+}
+
+.pswp:not(.pswp--ui-visible) :is(.pswp__caption, .pswp__thumbs) {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .pswp :is(.pswp__caption, .pswp__thumbs) {
+        transition: opacity .25s;
+    }
+}
+
 /* Side by side from md: on a tablet the photograph alone used to fill the screen. */
 @media (min-width: 768px) {
     .product-page {
@@ -2620,6 +2669,47 @@ a.piece-fact-value:hover {
         grid-template-columns: repeat(6, 1fr);
         gap: .625rem;
         overflow: visible;
+    }
+
+    .pswp__thumbs {
+        position: absolute;
+        right: 0;
+        bottom: 14px;
+        left: 0;
+        display: flex;
+        gap: 6px;
+        justify-content: safe center;
+        padding: 3px 16px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .pswp__thumbs button {
+        flex: none;
+        width: 52px;
+        height: 52px;
+        padding: 0;
+        overflow: hidden;
+        border: 0;
+        border-radius: 10px;
+        background: #1A2940;
+        opacity: .45;
+        cursor: pointer;
+    }
+
+    .pswp__thumbs button[aria-current="true"] {
+        box-shadow: 0 0 0 2px #0E1A2C, 0 0 0 4px #8FB0EC;
+        opacity: 1;
+    }
+
+    .pswp__thumbs img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .pswp__caption:has(~ .pswp__thumbs) {
+        bottom: 86px;
     }
 }
 
