@@ -3,7 +3,7 @@ import { Notify } from "../../core/notify.js";
 import { PhotoPicker } from "../../core/photo-picker.js";
 import { escapeHtml } from "../../core/html.js";
 import { formDialog, missing, modal } from "../../core/modal.js";
-import { colorSetChoice, save } from "../format.js";
+import { colorSetChoice, filled, save } from "../format.js";
 
 function markup(collection) {
     return `
@@ -95,9 +95,7 @@ export function openCollectionForm({ modalId, collection = null, colorSets, afte
             const data = new FormData(dialog.querySelector("#collection-form"));
             const sets = data.getAll("color_set_ids").map(Number);
             data.delete("color_set_ids");
-            const payload = Object.fromEntries(
-                [...data].map(([field, raw]) => [field, raw.trim()]).filter(([, value]) => value)
-            );
+            const payload = filled(data);
 
             if (!payload.name) throw missing("name", "Falta o nome da coleção.");
             if (collection?.image_url) payload.image_url = collection.image_url;

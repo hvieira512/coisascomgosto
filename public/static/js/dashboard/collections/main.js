@@ -1,7 +1,7 @@
 import { API, list, request } from "../../core/api.js";
 import { confirmDialog, confirmItem } from "../../core/modal.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { emptyState, loadFailed, onRowClick, piecesCell, plural, rowMenu } from "../format.js";
+import { emptyState, keepTrying, onRowClick, piecesCell, plural, rowMenu } from "../format.js";
 import { openCollectionForm } from "./form.js";
 
 let collections = [];
@@ -104,5 +104,4 @@ document.getElementById("new-collection").addEventListener("click", () =>
     })
 );
 
-const startCollections = () => loadCollections().catch((error) => loadFailed(document.getElementById("collection-rows"), error, startCollections));
-startCollections();
+keepTrying(document.getElementById("collection-rows"), loadCollections);

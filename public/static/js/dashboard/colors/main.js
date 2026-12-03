@@ -1,7 +1,8 @@
 import { API, list } from "../../core/api.js";
-import { Notify } from "../../core/notify.js";
 import { escapeHtml } from "../../core/html.js";
-import { emptyState, filterValues, loadFailed, onAddByName, onFilter, onRowClick, plural } from "../format.js";
+import {
+    emptyState, failed, filterValues, keepTrying, onAddByName, onFilter, onRowClick, plural,
+} from "../format.js";
 import { colorList, openColorForm, openDeleteColor } from "./palette.js";
 import { openDeleteSet, openSetForm, setRow } from "./sets.js";
 
@@ -94,11 +95,10 @@ document.getElementById("new-set").addEventListener("click", () =>
 );
 
 // The sets first: the colour panel flags a colour no set uses.
-const startLists = () => reloadBoth().catch((error) => loadFailed(control("set-rows"), error, startLists));
-startLists();
+keepTrying(control("set-rows"), reloadBoth);
 
 list(API.collections.list, "collections", { orEmpty: true }).then((all) => {
     collections = all;
     control("set-filter-collection").insertAdjacentHTML("beforeend",
         collections.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join(""));
-}).catch((error) => Notify.error(error.message));
+}).catch(failed);

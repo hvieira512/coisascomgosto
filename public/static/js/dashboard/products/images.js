@@ -1,9 +1,6 @@
 import { API, request } from "../../core/api.js";
 
 export async function uploadImage(productId, { file, variantId, alt }) {
-    if (!file) throw new Error("Escolha uma fotografia.");
-    if (!variantId) throw new Error("Escolha a cor a que a fotografia pertence.");
-
     const body = new FormData();
     body.append("file", file);
     body.append("variant_id", variantId);
