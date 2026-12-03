@@ -29,7 +29,7 @@ class EventController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $event = Event::create($this->fields($request));
+        $event = Event::create($this->payload($request, self::RULES));
 
         return (new EventResource($event->refresh()))->response()->setStatusCode(201);
     }
@@ -41,7 +41,7 @@ class EventController extends Controller
 
     public function update(Request $request, Event $event): EventResource
     {
-        $event->update($this->fields($request));
+        $event->update($this->replacement($request, self::RULES));
 
         return new EventResource($event->refresh());
     }
@@ -51,20 +51,5 @@ class EventController extends Controller
         $event->delete();
 
         return new EventResource($event);
-    }
-
-    /** Every field, with the ones left out cleared: a PUT replaces the event. */
-    private function fields(Request $request): array
-    {
-        $data = $this->payload($request, self::RULES);
-
-        return [
-            'name' => $data['name'],
-            'starts_on' => $data['starts_on'],
-            'location' => $data['location'] ?? null,
-            'description' => $data['description'] ?? null,
-            'ends_on' => $data['ends_on'] ?? null,
-            'url' => $data['url'] ?? null,
-        ];
     }
 }

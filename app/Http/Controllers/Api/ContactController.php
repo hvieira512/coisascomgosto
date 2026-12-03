@@ -31,10 +31,9 @@ class ContactController extends Controller
         foreach (['maps_url', 'facebook_url', 'instagram_url'] as $link) {
             $rules[$link][] = 'url:http,https';
         }
-        $data = $this->payload($request, $rules);
 
         // An upsert, so the row exists even if the schema's seed was skipped.
-        Contact::updateOrCreate(['id' => 1], array_merge(array_fill_keys(array_keys(self::FIELDS), null), $data));
+        Contact::updateOrCreate(['id' => 1], $this->replacement($request, $rules));
 
         return new ContactResource(Contact::shop());
     }
