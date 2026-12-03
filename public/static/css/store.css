@@ -1204,12 +1204,6 @@ h3 {
     color: var(--ccg-heading);
 }
 
-.events-missed {
-    margin: .75rem 0 0;
-    font-size: .8125rem;
-    line-height: 1.4;
-    color: var(--ccg-ink-muted);
-}
 
 .events-heart {
     position: absolute;
