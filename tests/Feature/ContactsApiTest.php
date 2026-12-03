@@ -80,6 +80,13 @@ describe('the contacts API', function () {
             ->assertJsonPath('address', null);
     });
 
+    it('keeps a second e-mail and shows both in the footer', function () {
+        $this->putJson('/api/contacts/', ['email' => 'geral@example.com', 'second_email' => 'loja@example.com'])
+            ->assertOk()->assertJsonPath('second_email', 'loja@example.com');
+
+        $this->get('/')->assertSee('mailto:geral@example.com', false)->assertSee('mailto:loja@example.com', false);
+    });
+
     it('stays a singleton', function () {
         $this->putJson('/api/contacts/', ['email' => 'a@example.com']);
         $this->putJson('/api/contacts/', ['email' => 'b@example.com']);

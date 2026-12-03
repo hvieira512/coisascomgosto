@@ -2,6 +2,7 @@
     $talk = array_filter([
         ['WhatsApp', 'message-circle', $contact->whatsapp, $contact->whatsappUrl(), true],
         ['E-mail', 'mail', $contact->email, $contact->email ? 'mailto:'.$contact->email : null, false],
+        ['E-mail', 'mail', $contact->second_email, $contact->second_email ? 'mailto:'.$contact->second_email : null, false],
     ], fn ($way) => $way[3]);
     $follow = array_filter([
         ['Instagram', 'brand-instagram', \App\Support\Format::socialHandle($contact->instagram_url), $contact->instagram_url, true],
