@@ -31,7 +31,7 @@ async function fill(options) {
     }
 }
 
-/** The sidebar's option lists; `onPick(group, value, label)` on a tick or untick. */
+/** The sidebar's option lists; `onPick(group, value)` on a tick or untick. */
 export function mountFacets(onPick) {
     const root = document.getElementById("filter-groups");
     const lists = [...root.querySelectorAll("[data-facet]")];
@@ -41,8 +41,7 @@ export function mountFacets(onPick) {
     root.addEventListener("change", (event) => {
         const box = event.target.closest("input[data-filter-group]");
         if (!box) return;
-        const { filterGroup, filterValue, filterLabel } = box.dataset;
-        onPick(filterGroup, filterValue, filterLabel);
+        onPick(box.dataset.filterGroup, box.dataset.filterValue);
     });
 
     return {
