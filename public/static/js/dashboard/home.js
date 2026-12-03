@@ -70,7 +70,7 @@ function renderTotals({ totals, previous, daily, window: win }, days) {
 }
 
 const quiet = (text, name = "message-circle") => `
-    <p class="dash-empty-inset mb-0"><span class="disc disc-sm disc-calm">${icon(name)}</span>${escapeHtml(text)}</p>`;
+    <p class="dash-info mb-0"><span class="disc disc-sm disc-calm">${icon(name)}</span>${escapeHtml(text)}</p>`;
 
 // "Ainda ninguém … nestes 7 dias.", and where a longer window exists, a nudge to it.
 function nothing(counting_since, days, what, name) {
@@ -163,7 +163,7 @@ function markWindow(days) {
 function failed(days) {
     document.getElementById("totals").innerHTML = `
       <div class="col-12">
-        <p class="dash-empty-inset mb-0"><span class="disc disc-sm disc-calm">${icon("triangle-alert")}</span>
+        <p class="dash-info mb-0"><span class="disc disc-sm disc-calm">${icon("triangle-alert")}</span>
           Não conseguimos abrir os números da loja. Veja se a internet está ligada.</p>
         <button class="btn btn-secondary mt-3" type="button" data-retry>Tentar outra vez</button>
       </div>`;

@@ -882,11 +882,9 @@ button.list-row:hover {
     }
 }
 
-#product-results > .col:not([aria-hidden="true"]),
-#product-results > .product-row,
+.arrive > :not([aria-hidden="true"]),
 .dash-rows > li,
-.dash-panel-rows,
-#totals > .col:not([aria-hidden="true"]) {
+.dash-panel-rows {
     animation: ccg-arrive var(--t-slow) var(--e-out);
 }
 
@@ -902,10 +900,9 @@ img.fade-in {
 
 @media (prefers-reduced-motion: reduce) {
     .placeholder-glow .placeholder,
-    #product-results > *,
+    .arrive > *,
     .dash-rows > li,
     .dash-panel-rows,
-    #totals > .col,
     .field-error {
         animation: none;
     }
