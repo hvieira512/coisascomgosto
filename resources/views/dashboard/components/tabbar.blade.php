@@ -1,21 +1,11 @@
 @php
-    $tabs = [
-        ['Início', 'dashboard.home', 'house'],
-        ['Peças', 'dashboard.products', 'package'],
-        ['Cores', 'dashboard.colors', 'palette'],
-        ['Coleções', 'dashboard.collections', 'layers'],
-    ];
-    $more = [
-        ['Tipos e materiais', 'dashboard.types', 'shapes'],
-        ['Eventos', 'dashboard.events', 'calendar'],
-        ['Contactos', 'dashboard.contacts', 'contact-round'],
-    ];
-    $inMore = collect($more)->contains(fn ($link) => request()->routeIs($link[1]));
+    [$tabs, $more] = collect($nav)->partition(fn ($link) => $link[4] !== null);
+    $inMore = $more->contains(fn ($link) => request()->routeIs($link[1]));
 @endphp
 
 {{-- Below lg: the four sections used most, and the rest in a sheet. --}}
 <nav class="dash-tabbar d-lg-none" aria-label="Painel">
-    @foreach ($tabs as [$label, $route, $icon])
+    @foreach ($tabs as [, $route, $icon, , $label])
     <a class="dash-tab @if (request()->routeIs($route)) active @endif" href="{{ route($route, absolute: false) }}"
        @if (request()->routeIs($route)) aria-current="page" @endif>
         <span class="dash-tab-icon"><x-icon :name="$icon"/></span>{{ $label }}
