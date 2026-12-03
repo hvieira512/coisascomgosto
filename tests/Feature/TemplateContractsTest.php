@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Product;
+
 /*
  * The element ids the front-end JavaScript queries. A template rewrite once
  * dropped id="form-header" and id="auth-container": the HTML was still valid,
@@ -76,7 +78,7 @@ describe('the storefront (js/store/*.js)', function () {
         $product = makeProduct('Caixa');
         // The page draws the colour and size choices only for a piece that has them.
         makeVariant($product);
-        App\Models\Product::find($product['id'])->sizes()->sync([array_values(sizes())[0]['id']]);
+        Product::find($product['id'])->sizes()->sync([array_values(sizes())[0]['id']]);
 
         $response = $this->get("/products/{$product['id']}");
         foreach (['gallery-stage', 'stage-track', 'stage-dots', 'thumb-strip', 'stage-counter', 'stage-zoom', 'variant-options', 'size-options', 'product-summary', 'enquiry-note'] as $id) {
