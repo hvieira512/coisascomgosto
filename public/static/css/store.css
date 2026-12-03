@@ -2335,6 +2335,12 @@ a.piece-fact-value:hover {
     object-fit: cover;
 }
 
+/* The whole piece, however the photo was framed: a tall bottle opener cropped
+   to the square showed only its middle. */
+.gallery-stage img {
+    object-fit: contain;
+}
+
 .gallery-stage img[hidden] {
     display: none;
 }
