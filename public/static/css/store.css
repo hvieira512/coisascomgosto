@@ -181,6 +181,88 @@ h3 {
     }
 }
 
+/* The phone menu: a sheet that settles down from just above, the links
+   following one after another; it leaves faster than it came. Bootstrap marks
+   it .showing while it arrives and .hiding while it goes. */
+@media (max-width: 991.98px) {
+    .store-menu {
+        --bs-offcanvas-height: auto;
+        --bs-offcanvas-border-width: 0;
+        --bs-offcanvas-padding-x: calc(var(--bs-gutter-x) * .5);
+        /* 44px button + 2 × 11px: the navbar's 66px row, so the header lines up. */
+        --bs-offcanvas-padding-y: .6875rem;
+        --bs-offcanvas-bg: var(--ccg-surface);
+        bottom: auto;
+        border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
+        opacity: 0;
+        /* Unrolled from under its header row, which stays where the navbar's is. */
+        transform: none;
+        clip-path: inset(0 0 calc(100% - 66px) 0 round 0 0 var(--radius-sheet) var(--radius-sheet));
+        transition: opacity var(--t-base) var(--e-in), clip-path var(--t-base) var(--e-in);
+    }
+
+    .store-menu.showing,
+    .store-menu.show:not(.hiding) {
+        opacity: 1;
+        clip-path: inset(0 0 0 0 round 0 0 var(--radius-sheet) var(--radius-sheet));
+        transition: opacity var(--t-fast) var(--e-out), clip-path var(--t-slow) var(--e-out);
+    }
+
+    .store-menu .offcanvas-body {
+        padding-top: 0;
+        padding-bottom: 1.5rem;
+    }
+
+    .store-menu .nav-link {
+        font-size: 1.125rem;
+        padding-block: .875rem;
+    }
+
+    .store-menu .nav-item {
+        opacity: 0;
+        transform: translateY(-6px);
+        transition: opacity var(--t-base) var(--e-out), transform var(--t-base) var(--e-out);
+    }
+
+    .store-menu:is(.showing, .show) .nav-item {
+        opacity: 1;
+        transform: none;
+    }
+
+    .store-menu .nav-item:nth-child(2) {
+        transition-delay: calc(var(--t-fast) / 3);
+    }
+
+    .store-menu .nav-item:nth-child(3) {
+        transition-delay: calc(var(--t-fast) * 2 / 3);
+    }
+
+    /* The menu icon turns away as the cross turns in over it. */
+    .store-nav [aria-controls="store-nav"] .icon,
+    .store-menu-close .icon {
+        transition: transform var(--t-slow) var(--e-out), opacity var(--t-base) var(--e-out);
+    }
+
+    .store-nav:has(.store-menu:is(.showing, .show:not(.hiding))) [aria-controls="store-nav"] .icon {
+        opacity: 0;
+        transform: rotate(90deg) scale(.6);
+    }
+
+    .store-menu-close .icon {
+        opacity: 0;
+        transform: rotate(-90deg) scale(.6);
+    }
+
+    .store-menu:is(.showing, .show:not(.hiding)) .store-menu-close .icon {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.offcanvas-backdrop.fade {
+    transition: opacity var(--t-slow) var(--e-out);
+}
+
 .store-footer {
     background: var(--ccg-surface);
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
