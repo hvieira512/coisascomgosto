@@ -70,7 +70,7 @@ it('says in place when the shop\'s figures would not come, and asks again', func
             ? Promise.reject(new TypeError('offline'))
             : window.realFetch(url, options);
     JS);
-    $page->click('[data-days="30"]');
+    $page->click('label[for=days-30]');
 
     waitUntil($page, "visible('#totals [data-retry]')");
     $page->assertSeeIn('#totals', 'Não conseguimos abrir os números da loja.');

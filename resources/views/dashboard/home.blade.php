@@ -93,10 +93,11 @@
                 <h2 class="h3 mb-1" id="totals-title">O que aconteceu na loja</h2>
                 <p class="fs-7 text-body-secondary mb-0" id="window-line">&nbsp;</p>
             </div>
-            <div class="nav nav-pills dash-periods" role="group" aria-label="Período">
-                <button class="nav-link" type="button" data-days="7" aria-pressed="false">7 dias</button>
-                <button class="nav-link" type="button" data-days="30" aria-pressed="false">30 dias</button>
-                <button class="nav-link" type="button" data-days="90" aria-pressed="false">90 dias</button>
+            <div class="nav nav-pills dash-periods" role="radiogroup" aria-label="Período">
+                @foreach ([7, 30, 90] as $days)
+                <input class="btn-check" type="radio" name="days" id="days-{{ $days }}" value="{{ $days }}" autocomplete="off">
+                <label class="nav-link" for="days-{{ $days }}">{{ $days }} dias</label>
+                @endforeach
             </div>
         </header>
         {{-- Shaped like the figures home.js draws, sparkline included, so nothing below moves when they come. --}}
