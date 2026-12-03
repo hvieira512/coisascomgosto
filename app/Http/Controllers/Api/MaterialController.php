@@ -26,27 +26,23 @@ class MaterialController extends Controller
         return (new MaterialResource(Material::create($data)))->response()->setStatusCode(201);
     }
 
-    public function show(int $material): MaterialResource
+    public function show(Material $material): MaterialResource
     {
-        return new MaterialResource($this->findOr404(Material::class, $material, 'Material'));
+        return new MaterialResource($material);
     }
 
-    public function update(Request $request, int $material): MaterialResource
+    public function update(Request $request, Material $material): MaterialResource
     {
-        $data = $this->payload($request, self::RULES);
-        $row = $this->findOr404(Material::class, $material, 'Material');
+        $material->update($this->payload($request, self::RULES));
 
-        $row->update($data);
-
-        return new MaterialResource($row);
+        return new MaterialResource($material);
     }
 
     /** The pieces made of it keep existing, and keep any other materials. */
-    public function destroy(int $material): MaterialResource
+    public function destroy(Material $material): MaterialResource
     {
-        $row = $this->findOr404(Material::class, $material, 'Material');
-        $row->delete();
+        $material->delete();
 
-        return new MaterialResource($row);
+        return new MaterialResource($material);
     }
 }

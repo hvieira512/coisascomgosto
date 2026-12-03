@@ -80,9 +80,7 @@ describe('the catalogue', function () {
     });
 
     it('shows a photograph once it has loaded', function () {
-        $this->postJson("/api/products/{$this->piece['id']}/images", [
-            'url' => '/static/img/hero-lid.jpg', 'variant_id' => $this->getJson("/api/products/{$this->piece['id']}")->json('variants.0.id'),
-        ])->assertCreated();
+        attachPhoto($this->piece['id'], $this->getJson("/api/products/{$this->piece['id']}")->json('variants.0.id'), '/static/img/hero-lid.jpg');
 
         $page = warmStoreCatalogue();
         waitUntil($page, "document.querySelector('#product-results img.fade-in')?.classList.contains('is-loaded')");

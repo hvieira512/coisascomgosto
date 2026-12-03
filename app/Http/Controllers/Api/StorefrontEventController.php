@@ -4,15 +4,16 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\AuthenticateApi;
+use App\Models\Collection;
+use App\Models\Material;
 use App\Models\Product;
+use App\Models\ProductType;
 use App\Models\ProductVariant;
 use App\Models\Size;
 use App\Models\StorefrontEvent;
 use Dedoc\Scramble\Attributes\Response as ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 
 /**
@@ -25,26 +26,21 @@ use Illuminate\Validation\Rule;
  */
 class StorefrontEventController extends Controller
 {
+    // Enforced by the storefront-events limiter, before the request gets here.
     // A visitor sends one event a page at most. The day's cap is what keeps a
     // script from forging the dashboard's figures: 300 rows, not 86,000.
     public const PER_MINUTE = 20;
 
     public const PER_DAY = 300;
 
+    // The catalogue filter a facet event names, and what its facet_id points at.
+    private const FACETS = ['collection_id' => Collection::class, 'type_id' => ProductType::class, 'material_id' => Material::class];
+
     #[ApiResponse(400, 'Unknown kind, or a malformed body')]
     #[ApiResponse(403, 'Missing the X-Requested-With header')]
     #[ApiResponse(429, 'Too many events from this address')]
     public function store(Request $request): Response
     {
-        // First, before any work. The address is used here and never stored.
-        $minute = 'storefront-events:'.$request->ip();
-        $day = 'storefront-events-day:'.$request->ip();
-        if (RateLimiter::tooManyAttempts($minute, self::PER_MINUTE) || RateLimiter::tooManyAttempts($day, self::PER_DAY)) {
-            $this->fail(429, 'Too many events. Slow down.');
-        }
-        RateLimiter::hit($minute, 60);
-        RateLimiter::hit($day, 86400);
-
         // A crawler cannot set a header outside the CORS safelist, and a
         // cross-site form cannot set one at all.
         if (! $request->hasHeader(AuthenticateApi::REQUIRED_HEADER)) {
@@ -56,7 +52,7 @@ class StorefrontEventController extends Controller
             'product_id' => ['sometimes', 'filled', 'integer:strict'],
             'variant_id' => ['sometimes', 'filled', 'integer:strict'],
             'size_id' => ['sometimes', 'filled', 'integer:strict'],
-            'facet' => ['sometimes', 'string', Rule::in(array_keys(StorefrontEvent::FACETS))],
+            'facet' => ['sometimes', 'string', Rule::in(array_keys(self::FACETS))],
             'facet_id' => ['sometimes', 'filled', 'integer:strict'],
             'term' => ['sometimes', 'string'],
             'results' => ['sometimes', 'filled', 'integer:strict', 'max:2147483647'],
@@ -83,7 +79,7 @@ class StorefrontEventController extends Controller
         }
 
         $facet = $data['facet'] ?? null;
-        if ($facet !== null && ! DB::table(StorefrontEvent::FACETS[$facet][0])->where('id', $data['facet_id'] ?? null)->exists()) {
+        if ($facet !== null && ! self::FACETS[$facet]::whereKey($data['facet_id'] ?? null)->exists()) {
             return response()->noContent();
         }
 

@@ -105,7 +105,7 @@ describe('the landing page', function () {
     it('leads with the pieces, then tells the story', function () {
         $piece = makeProduct('Caixa Redonda');
         $variant = makeVariant($piece);
-        created("/api/products/{$piece['id']}/images", ['url' => '/static/img/products/caixa-redonda-dourado.jpg', 'variant_id' => $variant['id']]);
+        attachPhoto($piece['id'], $variant['id'], '/static/img/products/caixa-redonda-dourado.jpg');
         $html = $this->get('/')->getContent();
 
         // Each section's own heading, not the navbar links or the hero's CTA,

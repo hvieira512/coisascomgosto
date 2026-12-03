@@ -48,40 +48,33 @@ class ColorSetController extends Controller
             return $set;
         });
 
-        return (new ColorSetResource($this->find($set->id)))->response()->setStatusCode(201);
+        return (new ColorSetResource($set->load(['colors', 'collections'])))->response()->setStatusCode(201);
     }
 
-    public function show(int $colorSet): ColorSetResource
+    public function show(ColorSet $colorSet): ColorSetResource
     {
-        return new ColorSetResource($this->find($colorSet));
+        return new ColorSetResource($colorSet);
     }
 
     /** Replaces its name, colours and collections wholesale. */
-    public function update(Request $request, int $colorSet): ColorSetResource
+    public function update(Request $request, ColorSet $colorSet): ColorSetResource
     {
         $data = $this->payload($request, self::RULES);
-        $set = $this->find($colorSet);
 
-        DB::transaction(function () use ($set, $data) {
-            $set->update(['name' => $data['name']]);
-            $set->setColors($data['color_ids']);
-            $set->collections()->sync(array_unique($data['collection_ids'] ?? []));
+        DB::transaction(function () use ($colorSet, $data) {
+            $colorSet->update(['name' => $data['name']]);
+            $colorSet->setColors($data['color_ids']);
+            $colorSet->collections()->sync(array_unique($data['collection_ids'] ?? []));
         });
 
-        return new ColorSetResource($this->find($set->id));
+        return new ColorSetResource($colorSet->load(['colors', 'collections']));
     }
 
     /** Every variant offered in it goes with it, and their photographs' rows. */
-    public function destroy(int $colorSet): ColorSetResource
+    public function destroy(ColorSet $colorSet): ColorSetResource
     {
-        $set = $this->find($colorSet);
-        $set->delete();
+        $colorSet->delete();
 
-        return new ColorSetResource($set);
-    }
-
-    private function find(int $id): ColorSet
-    {
-        return ColorSet::withDetail()->find($id) ?? $this->fail(404, "Colour set #{$id} not found");
+        return new ColorSetResource($colorSet);
     }
 }

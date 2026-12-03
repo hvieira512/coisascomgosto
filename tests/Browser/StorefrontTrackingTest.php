@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 
 /*
@@ -23,7 +24,7 @@ beforeEach(function () {
     }
 
     $this->size = $this->getJson('/api/sizes/')->json('sizes.0');
-    $this->putJson("/api/products/{$this->piece['id']}/sizes", ['size_ids' => [$this->size['id']]])->assertOk();
+    Product::find($this->piece['id'])->sizes()->sync([$this->size['id']]);
 });
 
 /**
