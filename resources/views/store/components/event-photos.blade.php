@@ -1,9 +1,13 @@
+{{-- A row of thumbnails per year, the year shown first being $showing; its year button
+     (event-year.blade.php) shows another. The lightbox gets that year's photographs only. --}}
+@foreach ($editions as $edition)
+@continue($edition->photos->isEmpty())
 @php
-    $photos = $editions->flatMap(fn ($edition) => $edition->photos->map(fn ($photo) => ['url' => $photo->url, 'alt' => $photo->alt ?? $edition->photoAlt()]));
+    $photos = $edition->photos->map(fn ($photo) => ['url' => $photo->url, 'alt' => $photo->alt ?? $edition->photoAlt()]);
     $more = $photos->count() - 4;
 @endphp
-@if ($photos->isNotEmpty())
-<ul class="list-unstyled event-photos" data-event-photos='@json($photos)' aria-label="Fotografias">
+<ul class="list-unstyled event-photos" id="event-photos-{{ $edition->id }}" data-event-photos='@json($photos)'
+    aria-label="Fotografias de {{ $edition->starts_on->year }}" @unless ($edition->is($showing)) hidden @endunless>
     @foreach ($photos->take(4) as $photo)
     <li>
         <a class="event-photo" href="{{ $photo['url'] }}" data-photo-index="{{ $loop->index }}">
@@ -15,4 +19,4 @@
     </li>
     @endforeach
 </ul>
-@endif
+@endforeach
