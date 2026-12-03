@@ -299,8 +299,7 @@ describe('a borrowed cover', function () {
             $set = makeColorSet($setName, [makeColor("{$setName} colour")['id']], [$collection['id']]);
             $product = makeProduct($productName);
             $variant = makeVariant($product, $set);
-            $image = $this->postJson("/api/products/{$product['id']}/images", ['variant_id' => $variant['id'], 'url' => $url])
-                ->assertCreated()->json();
+            $image = attachPhoto($product['id'], $variant['id'], $url);
 
             return [$collection, $set, $product, $image];
         };

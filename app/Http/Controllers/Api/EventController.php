@@ -29,45 +29,27 @@ class EventController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $event = Event::create($this->fields($request));
+        $event = Event::create($this->payload($request, self::RULES));
 
         return (new EventResource($event->refresh()))->response()->setStatusCode(201);
     }
 
-    public function show(int $event): EventResource
+    public function show(Event $event): EventResource
     {
-        return new EventResource($this->findOr404(Event::class, $event, 'Event')->load('photos'));
+        return new EventResource($event->load('photos'));
     }
 
-    public function update(Request $request, int $event): EventResource
+    public function update(Request $request, Event $event): EventResource
     {
-        $fields = $this->fields($request);
-        $row = $this->findOr404(Event::class, $event, 'Event');
-        $row->update($fields);
+        $event->update($this->replacement($request, self::RULES));
 
-        return new EventResource($row->refresh());
+        return new EventResource($event->refresh());
     }
 
-    public function destroy(int $event): EventResource
+    public function destroy(Event $event): EventResource
     {
-        $row = $this->findOr404(Event::class, $event, 'Event');
-        $row->delete();
+        $event->delete();
 
-        return new EventResource($row);
-    }
-
-    /** Every field, with the ones left out cleared: a PUT replaces the event. */
-    private function fields(Request $request): array
-    {
-        $data = $this->payload($request, self::RULES);
-
-        return [
-            'name' => $data['name'],
-            'starts_on' => $data['starts_on'],
-            'location' => $data['location'] ?? null,
-            'description' => $data['description'] ?? null,
-            'ends_on' => $data['ends_on'] ?? null,
-            'url' => $data['url'] ?? null,
-        ];
+        return new EventResource($event);
     }
 }

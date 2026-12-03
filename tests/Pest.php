@@ -4,6 +4,7 @@ use App\Http\Middleware\EndRevokedSession;
 use App\Models\Color;
 use App\Models\ColorSet;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\ProductType;
 use App\Models\ProductVariant;
 use App\Models\User;
@@ -82,6 +83,15 @@ function pieceWithVariant(string $name = 'Caixa Redonda', string $setName = 'Pre
     $variant = ProductVariant::create(['product_id' => $product->id, 'color_set_id' => $set->id]);
 
     return ['product' => $product->only('id', 'name'), 'variant' => $variant->only('id')];
+}
+
+/**
+ * A photograph of one of a piece's colours, already in place at $url. Written
+ * straight to the table: the API only takes an upload.
+ */
+function attachPhoto(int $productId, int $variantId, string $url = '/static/img/caixa.jpg', array $fields = []): array
+{
+    return ProductImage::create(['product_id' => $productId, 'variant_id' => $variantId, 'url' => $url] + $fields)->refresh()->toArray();
 }
 
 /*

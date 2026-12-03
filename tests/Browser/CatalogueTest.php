@@ -448,7 +448,7 @@ describe('on a phone', function () {
     it('shows a row\'s first colourway whole, and leaves its sizes for the computer', function () {
         $sizes = sizes();
         $piece = makeProduct('Bola', typeId: $this->ids['box']['id'], materialIds: [$this->ids['wood']['id']]);
-        test()->putJson("/api/products/{$piece['id']}/sizes", ['size_ids' => [$sizes['Pequeno']['id'], $sizes['Médio']['id']]])->assertOk();
+        Product::find($piece['id'])->sizes()->sync([$sizes['Pequeno']['id'], $sizes['Médio']['id']]);
         // The longest colourway the shop has.
         putInCollection($piece, $this->ids['filigree'], 'Azul-marinho e Dourado');
         putInCollection($piece, $this->ids['filigree'], 'Branco');

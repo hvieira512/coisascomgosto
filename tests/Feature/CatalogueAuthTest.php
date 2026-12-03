@@ -24,9 +24,7 @@ it('refuses an anonymous write with 401', function (string $method, string $path
     ['DELETE', '/api/sizes/1', null],
     ['POST', '/api/products/1/variants', ['color_set_id' => 1]],
     ['DELETE', '/api/products/1/variants/1', null],
-    ['POST', '/api/products/1/images', ['url' => '/x.jpg', 'variant_id' => 1]],
     ['DELETE', '/api/products/1/images/1', null],
-    ['PUT', '/api/products/1/sizes', ['size_ids' => []]],
 ]);
 
 // The storefront is anonymous, so every list stays readable.

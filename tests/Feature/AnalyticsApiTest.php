@@ -238,8 +238,7 @@ describe('the most viewed', function () {
     it('carries the picture the products list shows, or the drawing its type lends', function () {
         $photographed = pieceWithVariant();
         $id = $photographed['product']['id'];
-        $this->postJson("/api/products/{$id}/images", ['variant_id' => $photographed['variant']['id'], 'url' => '/static/img/caixa.jpg'])
-            ->assertCreated();
+        attachPhoto($id, $photographed['variant']['id']);
         $plain = makeProduct('Coração de Viana', typeId: makeProductType('Coração')['id']);
         foreach ([$id, $id, $plain['id']] as $piece) {
             recordEvent('view', 0, ['product_id' => $piece]);
