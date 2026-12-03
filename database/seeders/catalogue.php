@@ -143,6 +143,7 @@ return [
         ]],
         'Caixa Quadrada Baixa Bordada' => ['Caixa', 'Caixa quadrada, baixinha, decorada com os bordados a três cores: um trevo de corações rendados ao centro e as ramagens a vermelho e azul.', ['Madeira'], [
             'Branco, Vermelho e Azul' => [['seed/caixa-quadrada-baixa-bordada.jpg', 'Tampa branca com um trevo de corações rendados e ramagens a vermelho e azul']],
+            'Preto, Branco e Vermelho' => [['seed/caixa-quadrada-baixa-preto.jpg', 'Caixa quadrada baixa de tampa preta com um trevo de corações rendados a branco e base vermelha']],
         ]],
         'Caixa Pequena Quadrada' => ['Caixa', 'Caixa pequena e quadrada, com o coração de Viana a prateado em relevo na tampa.', ['Madeira'], [
             'Branco e Prateado' => [['seed/caixa-pequena-branco-prateado.jpg', 'Caixa pequena branca com coração de filigrana prateado']],
@@ -150,6 +151,12 @@ return [
         ]],
         'Caixa para a Vela de Batismo' => ['Caixa', 'Caixa comprida para guardar a vela do batismo, com "A Vela do Meu Batismo" escrito à mão; faz conjunto com uma moldura com o nome do bebé.', ['Madeira'], [
             'Branco e Prateado' => [['seed/caixa-vela-batismo.jpg', 'Conjunto de batizado: moldura branca com o nome Noah e caixa para a vela, a prateado']],
+        ]],
+        'Caixa Rectangular Bordada' => ['Caixa', 'Caixa rectangular branca com os bordados regionais pintados a dourado: um cesto de flores rendado e as ramagens à volta.', ['Madeira'], [
+            'Branco e Dourado' => [['seed/caixa-rectangular-bordada-dourado.jpg', 'Caixa rectangular branca com um cesto de flores bordado a dourado']],
+        ]],
+        'Caixa para Garrafa' => ['Caixa', 'Caixa alta para uma garrafa de vinho, com pega de corda e o coração de filigrana pintado à mão.', ['Madeira'], [
+            'Preto e Dourado' => [['seed/caixa-garrafa-preto-dourado.jpg', 'Duas caixas pretas para garrafas, com pega de corda e filigrana dourada']],
         ]],
         'Mini Caixinha' => ['Caixa', 'Uma caixinha pequena com o coração de filigrana na tampa; faz conjunto com a mini moldura.', ['Madeira'], [
             'Rosa e Prateado' => [['seed/mini-caixinha-rosa.jpg', 'Mini caixinha cor-de-rosa com coração de filigrana prateado']],
@@ -289,6 +296,9 @@ return [
         ]],
         'Bastidor Viana é Amor' => ['Bastidor', 'Bastidor com "Viana é Amor" escrito à mão ao centro e as volutas da filigrana à volta.', ['Madeira', 'Tecido'], [
             'Branco e Dourado' => [['seed/bastidor-viana-amor.jpg', 'Bastidor branco com Viana é Amor escrito a dourado']],
+        ]],
+        'Bastidor com Flores Secas' => ['Bastidor', 'Bastidor personalizado para a oferta do Domingo de Ramos: o coração de Viana a dourado, um nome escrito à mão e um raminho de flores secas.', ['Madeira', 'Tecido'], [
+            'Branco e Dourado' => [['seed/bastidor-flores-madrinha.jpg', 'Bastidor branco com Madrinha escrito a dourado, coração de Viana e flores secas cor-de-rosa']],
         ]],
         'Bastidor Minhoto' => ['Bastidor', 'O bastidor minhoto com 14 cm de diâmetro, para pôr no pinheirinho ou numa parede: o coração de Viana ou um "Feliz Natal" pintados à mão.', ['Madeira', 'Tecido'], [
             'Branco e Dourado' => [['seed/bastidor-minhoto-dourado.jpg', 'Dois bastidores brancos a dourado, um com Feliz Natal e outro com o coração de Viana']],
