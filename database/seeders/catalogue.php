@@ -46,6 +46,7 @@ return [
         'Verde e Branco' => [['Verde', 'Branco'], ['Filigrana']],
         'Verde e Dourado' => [['Verde', 'Dourado'], ['Filigrana']],
         'Azul e Prateado' => [['Azul-marinho', 'Prateado'], ['Filigrana']],
+        'Azul-marinho e Branco' => [['Azul-marinho', 'Branco'], ['Filigrana']],
         'Rosa e Prateado' => [['Rosa', 'Prateado'], ['Filigrana']],
         'Dourado e Vermelho' => [['Dourado', 'Vermelho'], []],
         'Dourado e Azul' => [['Dourado', 'Azul'], []],
@@ -65,6 +66,7 @@ return [
         'Íman' => ['magnet', 'Ímanes em forma de coração de Viana, em várias cores.'],
         'Bandeja' => ['layers', 'Bandejas de madeira com pegas, pintadas à mão.'],
         'Porta-velas' => ['circle-dot', 'Porta-velas de madeira pintados à mão, para uma vela pequena.'],
+        'Fita de Curso' => ['bookmark', 'Fitas de curso pintadas à mão, com o coração de Viana e os bordados.'],
         'Escova' => ['brush', 'Escovas de cabelo com as costas pintadas à mão.'],
         'Abre-cápsulas' => ['bottle-wine', 'Abre-cápsulas de madeira com a filigrana pintada.'],
     ],
@@ -189,6 +191,9 @@ return [
         'Mini Moldura' => ['Moldura', 'Uma moldura pequenina, com as ramagens da filigrana à volta da fotografia; faz conjunto com a mini caixinha.', ['Madeira'], [
             'Rosa e Prateado' => [['seed/mini-moldura-rosa.jpg', 'Mini moldura cor-de-rosa com ramagens prateadas']],
         ]],
+        'Moldura Senhora d\'Agonia' => ['Moldura', 'Devoção no coração: moldura branca com a filigrana a dourado e, ao lado da fotografia, a Nossa Senhora da Agonia modelada à mão.', ['Madeira', 'Pasta de modelar'], [
+            'Branco e Dourado' => [['seed/moldura-senhora-agonia.jpg', 'Moldura branca com filigrana dourada e a Senhora da Agonia ao lado da fotografia']],
+        ]],
         'Moldura para Três Fotografias' => ['Moldura', 'Moldura para três fotografias, decorada com os motivos dos bordados em prateado.', ['Madeira'], [
             'Preto e Prateado' => [['seed/moldura-tres-fotos.jpg', 'Moldura preta para três fotografias com ramagens prateadas']],
         ]],
@@ -222,6 +227,7 @@ return [
                 ['seed/presepio-bastidor-dourado-2.jpg', 'Bastidor branco com o presépio a dourado, envolto em asas'],
             ],
             'Vermelho e Branco' => [['seed/presepio-bastidor-vermelho.jpg', 'Bastidor vermelho com o presépio desenhado a branco']],
+            'Azul-marinho e Branco' => [['seed/presepio-bastidor-azul.jpg', 'Mini bastidor azul-marinho com o presépio desenhado a branco e um laço vermelho']],
         ]],
         'Presépio de Pendurar' => ['Presépio', 'O Manel e a Maria dentro de um coração de Viana com a filigrana a dourado, com fio para pendurar.', ['Madeira', 'Pasta de modelar'], [
             'Branco e Dourado' => [['seed/presepio-pendurar.jpg', 'Coração branco e dourado de pendurar com o Manel e a Maria']],
@@ -303,6 +309,12 @@ return [
         'Bastidor Minhoto' => ['Bastidor', 'O bastidor minhoto com 14 cm de diâmetro, para pôr no pinheirinho ou numa parede: o coração de Viana ou um "Feliz Natal" pintados à mão.', ['Madeira', 'Tecido'], [
             'Branco e Dourado' => [['seed/bastidor-minhoto-dourado.jpg', 'Dois bastidores brancos a dourado, um com Feliz Natal e outro com o coração de Viana']],
             'Branco e Prateado' => [['seed/bastidor-minhoto-prateado.jpg', 'Dois bastidores brancos a prateado, um com o coração de Viana e outro com Feliz Natal']],
+        ]],
+        'Fita de Curso' => ['Fita de Curso', 'Fita de curso pintada à mão sobre o cetim: o coração de Viana ou um coração rendado, com as ramagens dos bordados.', ['Tecido'], [
+            'Vermelho e Branco' => [
+                ['seed/fita-curso-1.jpg', 'Fita de curso vermelha com o coração de Viana pintado a branco'],
+                ['seed/fita-curso-2.jpg', 'Fita de curso vermelha com um coração rendado e ramagens a branco'],
+            ],
         ]],
         'Escova de Cabelo' => ['Escova', 'Escova de cabelo com as costas pintadas à mão: a filigrana, os bordados ou as flores dos trajes, em muitas cores.', ['Madeira'], [
             'Preto e Prateado' => [['seed/escovas-cores.jpg', 'Escovas de cabelo pintadas em várias cores']],
