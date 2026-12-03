@@ -3,7 +3,7 @@
 @section('page_title', 'Eventos')
 
 @section('content')
-@include('dashboard.components.page-head', ['eyebrow' => 'Oficina', 'title' => 'Eventos',
+@include('dashboard.components.page-head', ['eyebrow' => 'Atelier', 'title' => 'Eventos',
     'countId' => 'event-count', 'buttonId' => 'new-event', 'buttonLabel' => 'Novo evento'])
 
 <div id="event-rows">

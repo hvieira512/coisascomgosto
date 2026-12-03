@@ -18,8 +18,8 @@
         ['Tipos e materiais', 'dashboard.types', 'shapes', 'Catálogo', null],
         ['Cores e conjuntos', 'dashboard.colors', 'palette', 'Catálogo', 'Cores'],
         ['Coleções', 'dashboard.collections', 'layers', 'Catálogo', 'Coleções'],
-        ['Eventos', 'dashboard.events', 'calendar', 'Oficina', null],
-        ['Contactos', 'dashboard.contacts', 'contact-round', 'Oficina', null],
+        ['Eventos', 'dashboard.events', 'calendar', 'Atelier', null],
+        ['Contactos', 'dashboard.contacts', 'contact-round', 'Atelier', null],
     ];
 @endphp
 @include('dashboard.components.sidebar')

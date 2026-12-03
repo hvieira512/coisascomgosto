@@ -3,7 +3,7 @@
 @section('page_title', 'Contactos')
 
 @section('content')
-@include('dashboard.components.page-head', ['eyebrow' => 'Oficina', 'title' => 'Contactos',
+@include('dashboard.components.page-head', ['eyebrow' => 'Atelier', 'title' => 'Contactos',
     'subtitle' => 'O que aparece no rodapé de todas as páginas da loja.'])
 
 <div class="row g-4">
