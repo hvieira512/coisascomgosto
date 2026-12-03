@@ -152,8 +152,8 @@ function pick(group, value) {
 
 const facetPanel = mountFacets(pick);
 
-const typePills = mountTypePills((value, label) =>
-    value === null ? StoreFilters.clearGroup("type_id") : pick("type_id", value, label)
+const typePills = mountTypePills((value) =>
+    value === null ? StoreFilters.clearGroup("type_id") : pick("type_id", value)
 );
 
 async function loadProducts(token) {
