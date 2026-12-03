@@ -26,7 +26,7 @@
         </div>
 
         @if ($stack->isNotEmpty())
-        <div class="showcase" role="region" aria-roledescription="carrossel" aria-label="Peças da oficina" data-showcase>
+        <div class="showcase" role="region" aria-roledescription="carrossel" aria-label="Peças do atelier" data-showcase>
             <div class="showcase-stage">
                 <svg class="showcase-ornament" viewBox="0 0 640 640" aria-hidden="true" focusable="false">
                     <circle class="showcase-ring" cx="320" cy="320" r="286"/>
@@ -79,7 +79,7 @@
     <div class="container d-flex align-items-end justify-content-between gap-3 mb-3 mb-lg-4">
         <header>
             <p class="eyebrow eyebrow-accent">As peças</p>
-            <h2 class="store-heading" id="h-pecas">O que sai da oficina</h2>
+            <h2 class="store-heading" id="h-pecas">O que sai do atelier</h2>
         </header>
         <div class="d-flex align-items-center gap-3">
             <a class="btn btn-link px-0 d-none d-lg-inline-flex text-nowrap" href="{{ route('store.products', absolute: false) }}">

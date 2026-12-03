@@ -47,7 +47,7 @@
             </form>
 
             <p class="fs-7 text-body-secondary mt-3 mx-1 mb-0">
-                As contas são criadas pela oficina. Se se esqueceu da palavra-passe, peça
+                As contas são criadas pelo atelier. Se se esqueceu da palavra-passe, peça
                 uma nova a quem gere o painel.
             </p>
         </div>

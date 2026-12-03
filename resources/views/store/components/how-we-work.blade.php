@@ -9,8 +9,7 @@
             @foreach ([
                 ['message-circle', 'Pergunta', 'Por WhatsApp, e-mail ou numa feira. Sem compromisso.'],
                 ['clock', 'Respondemos', 'Em um ou dois dias, com o preço e o prazo.'],
-                ['file-check', 'Combinamos', 'Tudo por escrito. Nas peças por encomenda, um sinal antes de começar.'],
-                ['brush', 'Fazemos à mão', 'Na oficina, em Viana do Castelo, no prazo combinado.'],
+                ['brush', 'Fazemos à mão', 'No atelier, em Viana do Castelo, no prazo a combinar.'],
                 ['package-check', 'Entregamos', 'Em mão ou por CTT, com fatura-recibo.'],
             ] as [$icon, $title, $text])
             <li class="how-step">
@@ -25,6 +24,8 @@
 
         <div class="how-we-work-foot">
             <a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener"><x-icon name="book-open"/>Livro de Reclamações eletrónico<span class="visually-hidden"> (abre noutra janela)</span></a>
+            {{-- The same official platform takes praise too, under "Elogio / Sugestão". --}}
+            <a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener"><x-icon name="heart"/>Livro de Elogios eletrónico<span class="visually-hidden"> (abre noutra janela)</span></a>
             <a class="how-we-work-terms" href="{{ route('store.terms', absolute: false) }}">Encomendas e condições <x-icon name="arrow-right"/></a>
         </div>
     </div>
