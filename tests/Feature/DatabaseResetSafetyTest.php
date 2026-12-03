@@ -95,6 +95,14 @@ describe('reseeding the catalogue', function () {
             ->and($missing->all())->toBe([]);
     });
 
+    // Newest first is the shop's order, so pieces seeded a second apart would
+    // swap places between runs and the appearance baselines with them.
+    it('gives every piece the same age', function () {
+        seedCatalogue();
+
+        expect(DB::table('products')->distinct()->count('created_at'))->toBe(1);
+    });
+
     it('does not mind an empty users table', function () {
         seedCatalogue();
 
