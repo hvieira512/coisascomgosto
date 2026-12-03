@@ -140,6 +140,15 @@ class Product extends Model
             ->newest()->limit($limit)->get();
     }
 
+    /** How long a piece wears the shop's NOVO badge. */
+    public const NEW_DAYS = 30;
+
+    /** Whether the piece came in the last NEW_DAYS days. */
+    public function isNew(): bool
+    {
+        return $this->created_at !== null && now()->subDays(self::NEW_DAYS)->lessThanOrEqualTo($this->created_at);
+    }
+
     /** The colourway a card shows: the first one with a photograph. */
     public function coverVariant(): ?ProductVariant
     {

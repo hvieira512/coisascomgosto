@@ -126,6 +126,18 @@ h3 {
     }
 }
 
+/* Sections waiting below the screen rise in once seen (store/reveal.js, which
+   alone adds these classes), each part --reveal-step after the one before. */
+.reveal-wait [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+}
+
+.reveal-in [data-reveal] {
+    transition: opacity var(--t-page) var(--e-out), transform var(--t-page) var(--e-out);
+    transition-delay: calc(var(--reveal-step, 0) * var(--t-fast) / 2);
+}
+
 .store-logo {
     border-radius: 50%;
     background: var(--ccg-surface);
@@ -181,6 +193,88 @@ h3 {
     }
 }
 
+/* The phone menu: a sheet that settles down from just above, the links
+   following one after another; it leaves faster than it came. Bootstrap marks
+   it .showing while it arrives and .hiding while it goes. */
+@media (max-width: 991.98px) {
+    .store-menu {
+        --bs-offcanvas-height: auto;
+        --bs-offcanvas-border-width: 0;
+        --bs-offcanvas-padding-x: calc(var(--bs-gutter-x) * .5);
+        /* 44px button + 2 × 11px: the navbar's 66px row, so the header lines up. */
+        --bs-offcanvas-padding-y: .6875rem;
+        --bs-offcanvas-bg: var(--ccg-surface);
+        bottom: auto;
+        border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
+        opacity: 0;
+        /* Unrolled from under its header row, which stays where the navbar's is. */
+        transform: none;
+        clip-path: inset(0 0 calc(100% - 66px) 0 round 0 0 var(--radius-sheet) var(--radius-sheet));
+        transition: opacity var(--t-base) var(--e-in), clip-path var(--t-base) var(--e-in);
+    }
+
+    .store-menu.showing,
+    .store-menu.show:not(.hiding) {
+        opacity: 1;
+        clip-path: inset(0 0 0 0 round 0 0 var(--radius-sheet) var(--radius-sheet));
+        transition: opacity var(--t-fast) var(--e-out), clip-path var(--t-slow) var(--e-out);
+    }
+
+    .store-menu .offcanvas-body {
+        padding-top: 0;
+        padding-bottom: 1.5rem;
+    }
+
+    .store-menu .nav-link {
+        font-size: 1.125rem;
+        padding-block: .875rem;
+    }
+
+    .store-menu .nav-item {
+        opacity: 0;
+        transform: translateY(-6px);
+        transition: opacity var(--t-base) var(--e-out), transform var(--t-base) var(--e-out);
+    }
+
+    .store-menu:is(.showing, .show) .nav-item {
+        opacity: 1;
+        transform: none;
+    }
+
+    .store-menu .nav-item:nth-child(2) {
+        transition-delay: calc(var(--t-fast) / 3);
+    }
+
+    .store-menu .nav-item:nth-child(3) {
+        transition-delay: calc(var(--t-fast) * 2 / 3);
+    }
+
+    /* The menu icon turns away as the cross turns in over it. */
+    .store-nav [aria-controls="store-nav"] .icon,
+    .store-menu-close .icon {
+        transition: transform var(--t-slow) var(--e-out), opacity var(--t-base) var(--e-out);
+    }
+
+    .store-nav:has(.store-menu:is(.showing, .show:not(.hiding))) [aria-controls="store-nav"] .icon {
+        opacity: 0;
+        transform: rotate(90deg) scale(.6);
+    }
+
+    .store-menu-close .icon {
+        opacity: 0;
+        transform: rotate(-90deg) scale(.6);
+    }
+
+    .store-menu:is(.showing, .show:not(.hiding)) .store-menu-close .icon {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.offcanvas-backdrop.fade {
+    transition: opacity var(--t-slow) var(--e-out);
+}
+
 .store-footer {
     background: var(--ccg-surface);
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
@@ -200,13 +294,10 @@ h3 {
     height: 44px;
 }
 
-/* The brand stands where the other columns have their heading, at the same
-   height, so the first row of tiles lines up across all three. */
 .store-footer-head {
     display: flex;
     align-items: center;
-    min-height: 44px;
-    margin-bottom: .5rem;
+    margin-bottom: .75rem;
 }
 
 /* Rows sit on the canvas here, the footer being the white card. */
@@ -255,9 +346,30 @@ h3 {
     margin: 2.25rem 0 .75rem;
 }
 
+.store-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+}
+
+/* A phone: the legal links one under another rather than a ragged wrap. */
+@media (max-width: 575.98px) {
+    .store-footer-links {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
 @media (min-width: 992px) {
     .store-footer {
         padding-top: 3.5rem;
+    }
+
+    /* The brand stands where the other columns have their heading, at the same
+       height, so the first row of tiles lines up across all three. */
+    .store-footer-head {
+        min-height: 44px;
+        margin-bottom: .5rem;
     }
 
     .store-footer-legal {
@@ -282,6 +394,7 @@ h3 {
 }
 
 .photo-card-media {
+    position: relative;
     display: block;
     overflow: hidden;
     border-radius: var(--radius-control);
@@ -295,11 +408,11 @@ h3 {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform .3s ease;
+    transition: transform var(--t-slow) var(--e-out);
 }
 
-.photo-card:hover .photo-card-media img {
-    transform: scale(1.03);
+.photo-card:is(:hover, :focus-visible) .photo-card-media img {
+    transform: scale(1.04);
 }
 
 .photo-card-name {
@@ -311,7 +424,7 @@ h3 {
     color: var(--ccg-heading);
 }
 
-.photo-card:hover .photo-card-name {
+.photo-card:is(:hover, :focus-visible) .photo-card-name {
     color: var(--ccg-accent);
 }
 
@@ -373,7 +486,7 @@ h3 {
 .hero-filigree,
 .showcase-ornament,
 .showcase-deck {
-    transition: transform .4s ease-out;
+    transition: transform var(--t-page) var(--e-out);
 }
 
 .hero-actions {
@@ -668,7 +781,7 @@ h3 {
     height: 8px;
     border-radius: 999px;
     background: var(--ccg-line-control);
-    transition: width .3s ease, background-color .3s ease;
+    transition: width var(--t-slow) var(--e-move), background-color var(--t-slow) var(--e-move);
 }
 
 .showcase-dot[aria-current="true"] span {
@@ -776,7 +889,7 @@ h3 {
 }
 
 .piece-row:focus-visible {
-    outline-offset: -2px;
+    outline-offset: -3px;
 }
 
 .piece-row-list {
@@ -803,14 +916,26 @@ h3 {
     text-decoration: none;
 }
 
+/* The frame the photograph grows inside on hover, and the NOVO badge sits on. */
+.piece-card-media {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-control);
+    background: var(--ccg-calm);
+}
+
 .piece-card-photo {
     display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 1;
     object-fit: cover;
-    border-radius: var(--radius-control);
-    background: var(--ccg-calm);
+    transition: transform var(--t-slow) var(--e-out);
+}
+
+.piece-card:is(:hover, :focus-visible) .piece-card-photo {
+    transform: scale(1.04);
 }
 
 .piece-card-body {
@@ -853,7 +978,7 @@ h3 {
     color: var(--ccg-heading);
 }
 
-.piece-card:hover .piece-card-name {
+.piece-card:is(:hover, :focus-visible) .piece-card-name {
     color: var(--ccg-accent);
 }
 
@@ -1257,8 +1382,8 @@ h3 {
 }
 
 .view-toggle .btn-check:focus-visible + .btn {
-    outline: 2px solid var(--ccg-accent);
-    outline-offset: 2px;
+    outline: 3px solid var(--ccg-accent);
+    outline-offset: 3px;
     box-shadow: none;
     z-index: 2;
 }
@@ -1311,8 +1436,8 @@ h3 {
 }
 
 .type-pill:focus-visible {
-    outline: 2px solid var(--ccg-accent);
-    outline-offset: 2px;
+    outline: 3px solid var(--ccg-accent);
+    outline-offset: 3px;
 }
 
 .type-pill-count {
@@ -1397,8 +1522,8 @@ h3 {
 }
 
 .filter-chip:focus-visible {
-    outline: 2px solid var(--ccg-accent);
-    outline-offset: 2px;
+    outline: 3px solid var(--ccg-accent);
+    outline-offset: 3px;
 }
 
 .filter-chip-group {
@@ -1459,7 +1584,7 @@ h3 {
 
 .filter-group-toggle .icon {
     color: var(--ccg-ink-muted);
-    transition: transform .2s ease;
+    transition: transform var(--t-base) var(--e-move);
 }
 
 .filter-group-toggle[aria-expanded="false"] .icon {
@@ -1467,8 +1592,8 @@ h3 {
 }
 
 .filter-group-toggle:focus-visible {
-    outline: 2px solid var(--ccg-accent);
-    outline-offset: 2px;
+    outline: 3px solid var(--ccg-accent);
+    outline-offset: 3px;
     border-radius: 6px;
 }
 
@@ -1521,8 +1646,8 @@ h3 {
 
 /* The box is small; the ring goes round the whole row. */
 .filter-entry:has(:focus-visible) {
-    outline: 2px solid var(--ccg-accent);
-    outline-offset: -2px;
+    outline: 3px solid var(--ccg-accent);
+    outline-offset: -3px;
 }
 
 .filter-entry .form-check-input:focus-visible {
@@ -1839,9 +1964,16 @@ h3 {
     background: var(--ccg-calm);
 }
 
+/* Copied: a green tick for two seconds (product.js). */
+.copy-link.is-copied {
+    background: var(--ccg-success-soft);
+    color: var(--ccg-success);
+    transition: background-color var(--t-fast) var(--e-out), color var(--t-fast) var(--e-out);
+}
+
 .copy-link:focus-visible {
-    outline: 2px solid var(--ccg-accent);
-    outline-offset: 2px;
+    outline: 3px solid var(--ccg-accent);
+    outline-offset: 3px;
 }
 
 .copy-link-label {
@@ -2147,8 +2279,8 @@ a.piece-fact-value:hover {
 
 .variant-option:has(:focus-visible),
 .segment:has(:focus-visible) {
-    outline: 2px solid var(--ccg-accent);
-    outline-offset: 2px;
+    outline: 3px solid var(--ccg-accent);
+    outline-offset: 3px;
 }
 
 /* Sizes as a segmented control: one track, the chosen size a white pill. */
@@ -2205,6 +2337,16 @@ a.piece-fact-value:hover {
 
 .gallery-stage img[hidden] {
     display: none;
+}
+
+/* The photograph leaving on a change of colour (gallery.js crossfade()). */
+.gallery-stage .stage-leaving {
+    pointer-events: none;
+    transition: opacity var(--t-slow) var(--e-move);
+}
+
+.gallery-stage .stage-leaving.is-gone {
+    opacity: 0;
 }
 
 .stage-arrow {
@@ -2548,5 +2690,287 @@ a.piece-fact-value:hover {
 
     .error-card {
         padding: 2.5rem 2rem;
+    }
+}
+
+/* ------------------------------------------------------------------
+   NOVO: a piece taken in during the last 30 days (Product::NEW_DAYS).
+   White on a photograph, calm blue on a white card; it goes by itself.
+   ------------------------------------------------------------------ */
+
+.badge-new {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--ccg-calm);
+    color: var(--ccg-heading);
+    font-size: .6875rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.photo-card-media .badge-new,
+.piece-card-media .badge-new {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: var(--ccg-surface);
+}
+
+.list-row-title .badge-new {
+    margin-left: .5rem;
+    vertical-align: .125rem;
+}
+
+.product-info > .badge-new {
+    align-self: flex-start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .photo-card:is(:hover, :focus-visible) .photo-card-media img,
+    .piece-card:is(:hover, :focus-visible) .piece-card-photo {
+        transform: none;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Comprar com confiança: how an order goes, as a timeline. Down the
+   left on a phone, across from md, with a line through the discs.
+   ------------------------------------------------------------------ */
+
+.how-we-work {
+    padding: 1.5rem 1.25rem;
+}
+
+.how-steps {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+    margin: 0;
+}
+
+/* Down the left: from each disc to the next, so the line stops at the last. */
+.how-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 44px;
+    bottom: -1.25rem;
+    left: 21px;
+    width: 2px;
+    background: var(--ccg-calm);
+}
+
+.how-step {
+    position: relative;
+    display: flex;
+    gap: .875rem;
+}
+
+.how-step-disc {
+    width: 44px;
+    height: 44px;
+    background: var(--ccg-calm);
+    color: var(--ccg-heading);
+}
+
+.how-step-disc.is-first {
+    background: var(--ccg-primary);
+    color: #FFFFFF;
+}
+
+.how-step-text {
+    display: flex;
+    flex-direction: column;
+    gap: .125rem;
+    padding-top: .5rem;
+}
+
+.how-step-title {
+    font-weight: 700;
+    color: var(--ccg-heading);
+}
+
+.how-step-sub {
+    font-size: .9375rem;
+    line-height: 1.45;
+    color: var(--ccg-ink-muted);
+}
+
+.how-we-work-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ccg-line);
+    font-size: .9375rem;
+    color: var(--ccg-ink-muted);
+}
+
+.how-we-work-foot > * {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 44px;
+}
+
+.how-we-work-foot > :not(.how-we-work-terms) .icon {
+    color: var(--ccg-success);
+}
+
+.how-we-work-foot a:not(.how-we-work-terms) {
+    color: inherit;
+}
+
+.how-we-work-terms {
+    font-weight: 700;
+}
+
+@media (min-width: 768px) {
+    .how-we-work {
+        padding: 2.5rem;
+    }
+
+    .how-steps {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    /* Across: one line through the discs, ending at the last. */
+    .how-step:not(:last-child)::after {
+        display: none;
+    }
+
+    .how-steps::before {
+        content: "";
+        position: absolute;
+        top: 21px;
+        left: 22px;
+        right: calc(20% - 22px);
+        height: 2px;
+        background: var(--ccg-calm);
+    }
+
+    .how-step {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .how-step-text {
+        padding-top: 0;
+    }
+
+    .how-we-work-terms {
+        margin-left: auto;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Antes de encomendar: the questions, as native <details>.
+   ------------------------------------------------------------------ */
+
+.faq-layout {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.faq-ask {
+    align-items: flex-start;
+    padding: 1.25rem;
+}
+
+.faq-ask .disc {
+    margin-bottom: .75rem;
+}
+
+.faq-ask-title {
+    font-size: 1.125rem;
+    color: var(--ccg-heading);
+    margin-bottom: .25rem;
+}
+
+.faq-ask p {
+    color: var(--ccg-ink-muted);
+}
+
+.faq-list {
+    display: grid;
+    gap: .5rem;
+}
+
+.faq-item {
+    border-radius: var(--radius-card);
+    background: var(--ccg-surface);
+}
+
+.faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 56px;
+    padding: .75rem 1.125rem;
+    list-style: none;
+    cursor: pointer;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ccg-heading);
+    border-radius: var(--radius-card);
+}
+
+.faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq-item summary:hover,
+.faq-item[open] summary {
+    color: var(--ccg-accent);
+}
+
+.faq-chevron {
+    flex: none;
+    transition: transform var(--t-base) var(--e-out);
+}
+
+.faq-item[open] .faq-chevron {
+    transform: rotate(180deg);
+}
+
+.faq-answer {
+    margin: 0;
+    padding: 0 1.125rem 1.125rem;
+    line-height: 1.55;
+    animation: ccg-arrive var(--t-slow) var(--e-out);
+}
+
+@media (min-width: 992px) {
+    .faq-layout {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 3rem;
+        align-items: start;
+    }
+
+    .faq-ask {
+        padding: 1.5rem;
+    }
+
+    .faq-item summary {
+        min-height: 64px;
+        padding: .875rem 1.375rem;
+        font-size: 1.0625rem;
+    }
+
+    .faq-answer {
+        padding: 0 1.375rem 1.25rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .faq-answer {
+        animation: none;
     }
 }

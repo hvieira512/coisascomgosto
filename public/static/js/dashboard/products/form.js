@@ -2,6 +2,7 @@ import { API, request } from "../../core/api.js";
 import { escapeHtml, icon } from "../../core/html.js";
 import { nameTaken } from "../format.js";
 import { reference } from "./reference.js";
+import { missing } from "../../core/modal.js";
 
 const option = (value, label, selected) =>
     `<option value="${value}"${String(selected) === String(value) ? " selected" : ""}>${escapeHtml(label)}</option>`;
@@ -97,8 +98,8 @@ export async function productForm(product) {
 
 export function validateIdentity(root) {
     const data = new FormData(root.querySelector("#product-form"));
-    if (!data.get("name").trim()) throw new Error("O nome é obrigatório.");
-    if (!data.get("type_id")) throw new Error("O tipo é obrigatório.");
+    if (!data.get("name").trim()) throw missing("name", "Falta o nome da peça.");
+    if (!data.get("type_id")) throw missing("type_id", "Falta escolher o tipo.");
 }
 
 /** Creates the piece from the first step, or saves every field of the editor's. */
@@ -129,7 +130,7 @@ export async function submitProductForm(root = document) {
         saved = await request(id ? API.products.update(id) : API.products.create, {
             method: id ? "PUT" : "POST",
             body: payload,
-            fallback: "Não foi possível guardar.",
+            fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco.",
         });
     } catch (error) {
         throw nameTaken(error, "uma peça");

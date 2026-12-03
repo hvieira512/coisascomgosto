@@ -1,7 +1,7 @@
 import { API, list, request } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
 import { escapeHtml } from "../../core/html.js";
-import { emptyState, nameTaken, onRowClick, plural } from "../format.js";
+import { emptyState, loadFailed, nameTaken, onRowClick, plural } from "../format.js";
 import { colorList, openColorForm, openDeleteColor } from "./palette.js";
 import { openDeleteSet, openSetForm, setRow } from "./sets.js";
 import { submitting } from "../../core/modal.js";
@@ -54,7 +54,7 @@ function renderSets() {
 
 async function loadSets() {
     sets = await list(API.colorSets.list, "color_sets",
-                      { fallback: "Erro ao carregar os conjuntos." });
+                      { fallback: "Não conseguimos abrir os conjuntos." });
     renderSets();
 }
 
@@ -83,7 +83,7 @@ control("set-filter-clear").addEventListener("click", clearFilters);
 
 async function loadColors() {
     colors = await list(API.colors.list, "colors",
-                        { fallback: "Erro ao carregar as cores." });
+                        { fallback: "Não conseguimos abrir as cores." });
 
     document.getElementById("color-rows").innerHTML = colorList(colors, sets);
     document.getElementById("color-count").textContent = String(colors.length);
@@ -103,7 +103,7 @@ document.getElementById("color-form").addEventListener("submit", (event) => {
             await request(API.colors.create, {
                 method: "POST",
                 body: { name, hex: document.getElementById("color-hex").value },
-                fallback: "Não foi possível guardar.",
+                fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco.",
             });
         } catch (error) {
             throw nameTaken(error, "uma cor");
@@ -150,11 +150,11 @@ document.getElementById("new-set").addEventListener("click", () =>
 );
 
 // The sets first: the colour panel flags a colour no set uses.
-loadSets()
-    .then(loadColors)
-    .then(async () => {
-        collections = await list(API.collections.list, "collections", { orEmpty: true });
-        control("set-filter-collection").insertAdjacentHTML("beforeend",
-            collections.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join(""));
-    })
-    .catch((error) => Notify.error(error.message));
+const startLists = () => reloadBoth().catch((error) => loadFailed(control("set-rows"), error, startLists));
+startLists();
+
+list(API.collections.list, "collections", { orEmpty: true }).then((all) => {
+    collections = all;
+    control("set-filter-collection").insertAdjacentHTML("beforeend",
+        collections.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join(""));
+}).catch((error) => Notify.error(error.message));

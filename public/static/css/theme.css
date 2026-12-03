@@ -65,6 +65,16 @@
 
     --measure: 34rem;
 
+    /* Motion: four durations, three curves. What leaves goes faster than what
+       arrives, and nothing springs. Reduced motion sets them all to zero. */
+    --t-fast: 120ms;
+    --t-base: 200ms;
+    --t-slow: 320ms;
+    --t-page: 420ms;
+    --e-out: cubic-bezier(.2, .7, .2, 1);
+    --e-move: cubic-bezier(.4, 0, .2, 1);
+    --e-in: cubic-bezier(.4, 0, 1, 1);
+
     /* ------------------------------------------------------------------
        Bootstrap retint. Everything it derives follows from these.
        ------------------------------------------------------------------ */
@@ -234,6 +244,19 @@ a {
     text-decoration: none;
 }
 
+/* A plain link in running text: a fine underline that thickens under the
+   pointer. Titles and links dressed as something else keep their own look. */
+main :is(p, dd) a:not([class]) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: text-decoration-thickness var(--t-fast) var(--e-out), color var(--t-fast) var(--e-out);
+}
+
+main :is(p, dd) a:not([class]):hover {
+    text-decoration-thickness: 2px;
+}
+
 /* Keyboard focus is one accent ring everywhere, not Bootstrap's 25% glow. The
    controls named here switch the outline off themselves, so they take it back;
    fields mark focus with their border instead (below). */
@@ -244,8 +267,8 @@ a {
 .page-link:focus-visible,
 .form-check-input:focus-visible,
 .dropdown-item:focus-visible {
-    outline: 2px solid var(--bs-focus-ring-color);
-    outline-offset: 2px;
+    outline: 3px solid var(--bs-focus-ring-color);
+    outline-offset: 3px;
     box-shadow: none;
 }
 
@@ -280,6 +303,13 @@ html {
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
+    }
+
+    :root {
+        --t-fast: 0ms;
+        --t-base: 0ms;
+        --t-slow: 0ms;
+        --t-page: 0ms;
     }
 }
 
@@ -324,6 +354,8 @@ html {
     justify-content: center;
     gap: .5rem;
     min-height: 52px;
+    transition: color var(--t-fast) var(--e-out), background-color var(--t-fast) var(--e-out),
+        border-color var(--t-fast) var(--e-out), transform var(--t-fast) var(--e-out);
 }
 
 .btn:active {
@@ -438,27 +470,61 @@ html {
     min-height: 44px;
 }
 
+/* At work: a small spinner beside "A guardar…" (core/modal.js submitting()
+   swaps the words); then "Guardado" with a tick, in green, for a moment. */
 .btn[aria-busy="true"] {
-    position: relative;
-    color: transparent !important;
     pointer-events: none;
 }
 
-.btn[aria-busy="true"] > * {
-    visibility: hidden;
-}
-
-.btn[aria-busy="true"]::after {
+.btn[aria-busy="true"]::before {
     content: "";
-    position: absolute;
-    top: calc(50% - .6875rem);
-    left: calc(50% - .6875rem);
-    width: 1.375rem;
-    height: 1.375rem;
-    border: 2px solid var(--bs-btn-color);
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 2px solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;
     animation: .8s linear infinite spinner-border;
+}
+
+.btn.is-done {
+    --bs-btn-bg: var(--ccg-success);
+    --bs-btn-border-color: var(--ccg-success);
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-hover-bg: var(--ccg-success);
+    --bs-btn-hover-border-color: var(--ccg-success);
+    --bs-btn-hover-color: #FFFFFF;
+    pointer-events: none;
+}
+
+.btn.is-done .icon {
+    animation: ccg-tick var(--t-slow) var(--e-out);
+}
+
+@keyframes ccg-tick {
+    from {
+        opacity: 0;
+        transform: scale(.6);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn[aria-busy="true"]::before,
+    .btn.is-done .icon {
+        animation: none;
+    }
+}
+
+/* A message about one field, under it (core/modal.js fieldError()). */
+.field-error {
+    margin: .375rem 0 0;
+    color: var(--ccg-danger);
+    font-size: .875rem;
+    animation: ccg-arrive var(--t-fast) var(--e-out);
+}
+
+.field-error:empty {
+    display: none;
 }
 
 .btn-close {
@@ -791,18 +857,56 @@ button.list-row:hover {
     background-color: var(--ccg-surface-muted);
 }
 
+/* Loading: a light passing over the blocks, left to right, reads as "on its way". */
 .placeholder-glow .placeholder {
-    animation: ccg-pulse 1.6s ease-in-out infinite;
+    background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .8) 50%, transparent 70%);
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: ccg-shimmer 1.4s var(--e-move) infinite;
 }
 
-@keyframes ccg-pulse {
-    50% {
-        opacity: .5;
+@keyframes ccg-shimmer {
+    from {
+        background-position: 150% 0;
+    }
+
+    to {
+        background-position: -50% 0;
     }
 }
 
+/* What replaces the blocks fades in rather than landing all at once. */
+@keyframes ccg-arrive {
+    from {
+        opacity: 0;
+    }
+}
+
+#product-results > .col:not([aria-hidden="true"]),
+#product-results > .product-row,
+.dash-rows > li,
+.dash-panel-rows,
+#totals > .col:not([aria-hidden="true"]) {
+    animation: ccg-arrive var(--t-slow) var(--e-out);
+}
+
+/* Photographs fade in over the calm blue once they have loaded (core/fade-in.js). */
+img.fade-in {
+    background-color: var(--ccg-calm);
+    transition: opacity var(--t-slow) var(--e-out);
+}
+
+.js-fade img.fade-in:not(.is-loaded) {
+    opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .placeholder-glow .placeholder {
+    .placeholder-glow .placeholder,
+    #product-results > *,
+    .dash-rows > li,
+    .dash-panel-rows,
+    #totals > .col,
+    .field-error {
         animation: none;
     }
 }
@@ -824,6 +928,81 @@ button.list-row:hover {
 
 .offcanvas-backdrop.show {
     opacity: .4;
+}
+
+/* A dialog settles in from 97% and 8px low; it leaves faster than it came. */
+.modal.fade,
+.modal-backdrop.fade {
+    transition: opacity var(--t-base) var(--e-in);
+}
+
+.modal.fade.show,
+.modal-backdrop.fade.show {
+    transition: opacity var(--t-slow) var(--e-out);
+}
+
+.modal.fade .modal-dialog {
+    transform: translateY(8px) scale(.97);
+    transition: transform var(--t-base) var(--e-in);
+}
+
+.modal.show .modal-dialog {
+    transform: none;
+    transition: transform var(--t-slow) var(--e-out);
+}
+
+/* Toasts (core/notify.js): navy news that comes down 8px and goes on its own;
+   an error in the danger red, which stays until closed. */
+.toast-ccg {
+    --bs-toast-bg: var(--ccg-primary);
+    --bs-toast-color: #FFFFFF;
+    --bs-toast-border-width: 0;
+    --bs-toast-border-radius: var(--radius-card);
+    --bs-toast-box-shadow: none;
+    --bs-toast-max-width: 360px;
+    padding: .875rem .5rem .875rem 1rem;
+    font-size: .9375rem;
+}
+
+.toast-ccg.is-error {
+    --bs-toast-bg: var(--ccg-danger);
+}
+
+.toast-ccg .toast-body {
+    flex: 1;
+    padding: .125rem .75rem 0;
+}
+
+.toast-ccg .btn-close {
+    flex: none;
+    margin: -.5rem 0;
+}
+
+.toast-disc {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--ccg-success);
+}
+
+.toast-ccg.is-error .toast-disc {
+    background: rgb(255 255 255 / .2);
+}
+
+.toast.fade {
+    transition: opacity var(--t-base) var(--e-in), transform var(--t-base) var(--e-in);
+}
+
+.toast.fade:not(.show) {
+    transform: translateY(-8px);
+}
+
+.toast.fade.show {
+    transition: opacity var(--t-slow) var(--e-out), transform var(--t-slow) var(--e-out);
 }
 
 .modal {

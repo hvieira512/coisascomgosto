@@ -66,7 +66,8 @@
                         <span class="disc disc-md disc-calm"><x-icon :name="$icon"/></span>
                         <span class="list-row-body">
                             <span class="list-row-sub">{{ $label }}</span>
-                            <span class="list-row-title text-truncate">{{ $value }}</span>
+                            {{-- A long handle wraps after a dot rather than losing its end. --}}
+                            <span class="list-row-title text-break">{!! str_replace('.', '.<wbr>', e($value)) !!}</span>
                         </span>
                     </a>
                     @endforeach
@@ -82,7 +83,7 @@
                 <p class="mb-0">{{ $seller }}</p>
             </div>
 
-            <nav class="d-flex flex-wrap column-gap-4" aria-labelledby="footer-legal">
+            <nav class="store-footer-links" aria-labelledby="footer-legal">
                 @foreach ($legal as [$label, $href, $external])
                 <a href="{{ $href }}"@if ($external) target="_blank" rel="noopener"@endif>
                     {{ $label }}@if ($external)<x-icon name="external-link" class="icon-sm ms-1"/><span class="visually-hidden">(abre noutra janela)</span>@endif

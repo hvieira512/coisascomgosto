@@ -200,5 +200,5 @@ it('marks the field the server refused', function () {
     $page->click('#newTypeModal [data-dialog-submit]');
     waitUntil($page, "document.querySelector('#newTypeModal #tf-name').getAttribute('aria-invalid') === 'true'");
 
-    $page->assertSeeIn('#toasts', 'Não foi possível guardar.');
+    $page->assertSeeIn('#toasts', 'Não ficou guardado.');
 });

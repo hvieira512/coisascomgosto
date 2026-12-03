@@ -1,8 +1,7 @@
 import { API, request } from "../../core/api.js";
 import { ColorSet } from "../../core/color-set.js";
-import { Notify } from "../../core/notify.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { emptyState, plural, rowMenu, thumb } from "../format.js";
+import { emptyState, loadFailed, plural, rowMenu, thumb } from "../format.js";
 import { filterParams, isFiltered, photoFilter } from "./filters.js";
 
 const productList = document.getElementById("product-list");
@@ -149,8 +148,7 @@ export const fetchProducts = async (page = currentPage) => {
         renderCount(pagination.total, missing);
     } catch (error) {
         productList.classList.remove("is-loading");
-        Notify.error("Erro ao buscar peças");
-        console.error("Error fetching products:", error);
+        if (call === latest) loadFailed(productList, { message: "Não conseguimos abrir as peças." }, () => fetchProducts(page));
     }
 };
 

@@ -239,7 +239,7 @@ describe('with something recorded', function () {
     it('says a quiet period is quiet rather than showing a dash', function () {
         homeView(pieceWithVariant());
 
-        expect(homeText(homeOpen(), '#asked-colors'))->toContain('Ninguém perguntou por uma cor');
+        expect(homeText(homeOpen(), '#asked-colors'))->toContain('Ainda ninguém perguntou por uma cor');
     });
 });
 
@@ -263,7 +263,7 @@ describe('the figures say what they count', function () {
         homeView(pieceWithVariant());
         $page = homeOpen();
 
-        expect(homeText($page, '#totals-defs'))->toContain('abrir a loja')->toContain('Pedir informações')
+        expect(homeText($page, '#totals-defs'))->toContain('abrir a loja')->toContain('Perguntar por esta peça')
             ->and($page->script("[...document.querySelectorAll('#totals-defs dt')].map(e => e.textContent)"))
             ->toBe(['Visita', 'Abertura', 'Pedido'])
             ->and($page->script("document.getElementById('totals-none').checkVisibility()"))->toBeFalse();
