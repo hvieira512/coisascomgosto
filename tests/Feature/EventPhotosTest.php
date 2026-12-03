@@ -107,10 +107,13 @@ describe('the sweep', function () {
         touch(eventPhotosPath($made['url']), time() - 400 * 86400);
         $this->deleteJson("/api/events/{$event->id}/photos/{$made['id']}");
 
-        $this->artisan('app:sweep', ['--days' => 30])->expectsOutputToContain('Rows purged: 0.')->assertSuccessful();
+        $this->artisan('model:prune')->assertSuccessful();
+        $this->artisan('app:sweep', ['--days' => 0])->assertSuccessful();
         expect(eventPhotosPath($made['url']))->toBeFile();
 
-        $this->artisan('app:sweep', ['--days' => 0])->expectsOutputToContain('Rows purged: 1.')->assertSuccessful();
+        $this->travel(31)->days();
+        $this->artisan('model:prune')->assertSuccessful();
+        $this->artisan('app:sweep', ['--days' => 0])->assertSuccessful();
         expect(eventPhotosPath($made['url']))->not->toBeFile();
     });
 
