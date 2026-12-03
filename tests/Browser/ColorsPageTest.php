@@ -22,7 +22,10 @@ it('keeps a new set\'s colours in the order they were ticked', function () {
     $page = visit('/dashboard/colors')->resize(1280, 900);
     waitUntil($page, "!document.querySelector('#set-rows .placeholder')");
     $page->click('#new-set');
-    waitUntil($page, "visible('#formModal #sf-colors')");
+    // The chips fill in after the dialog opens, and on a slow runner the click came first.
+    waitUntil($page, "visible('#formModal #sf-colors')"
+        ." && document.querySelectorAll('#sf-colors .choice-chip').length === 2"
+        ." && document.querySelectorAll('#sf-collections .choice-chip').length === 1");
     $page->fill('#sf-name', 'Branco e Dourado');
     $page->click('#sf-colors .choice-chip:has-text("Branco")');
     $page->click('#sf-colors .choice-chip:has-text("Dourado")');
