@@ -227,11 +227,12 @@ return [
         'Presépio Três Corações' => ['Presépio', 'Três corações de Viana em filigrana dourada, de pé sobre uma base redonda branca com as ramagens pintadas à mão.', ['Madeira'], [
             'Branco e Dourado' => [['seed/presepio-tres-coracoes.jpg', 'Três corações de filigrana dourada de pé sobre uma base redonda branca']],
         ]],
-        'Presépio no Bastidor' => ['Presépio', 'O presépio desenhado à mão no tecido de um bastidor com 14 cm de diâmetro, com um laço para o pinheirinho.', ['Madeira', 'Tecido'], [
+        'Presépio no Bastidor' => ['Presépio', 'O presépio desenhado à mão no tecido de um bastidor, grande, com 14 cm de diâmetro, ou pequenino, com 9 cm, que cabe na palma da mão. Com um laço para o pinheirinho.', ['Madeira', 'Tecido'], [
             'Branco e Dourado' => [
                 ['seed/presepio-bastidor-dourado-1.jpg', 'Bastidor branco com o presépio desenhado a dourado e um laço vermelho'],
             ],
             'Vermelho e Branco' => [['seed/presepio-bastidor-vermelho.jpg', 'Bastidor vermelho com o presépio desenhado a branco']],
+            'Azul-marinho e Dourado' => [['seed/presepio-bastidor-azul-dourado.jpg', 'Bastidor azul-marinho com o presépio desenhado a dourado e um laço vermelho']],
             'Azul-marinho e Branco' => [['seed/presepio-bastidor-azul.jpg', 'Mini bastidor azul-marinho com o presépio desenhado a branco e um laço vermelho']],
         ]],
         'Presépio de Pendurar' => ['Presépio', 'O Manel e a Maria dentro de um coração de Viana com a filigrana a dourado, com fio para pendurar.', ['Madeira', 'Pasta de modelar'], [
