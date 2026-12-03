@@ -45,12 +45,7 @@ class CollectionController extends Controller
     /** Its name and description. The cover has endpoints of its own and is left alone. */
     public function update(Request $request, Collection $collection): CollectionResource
     {
-        $data = $this->payload($request, self::RULES);
-
-        $collection->update([
-            'name' => $data['name'],
-            'description' => $data['description'] ?? null,
-        ]);
+        $collection->update($this->replacement($request, self::RULES));
 
         return new CollectionResource($collection);
     }

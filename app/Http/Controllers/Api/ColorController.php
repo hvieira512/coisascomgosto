@@ -33,9 +33,7 @@ class ColorController extends Controller
 
     public function update(Request $request, Color $color): ColorResource
     {
-        $data = $this->payload($request, self::RULES);
-
-        $color->update(['name' => $data['name'], 'hex' => $data['hex'] ?? null]);
+        $color->update($this->replacement($request, self::RULES));
 
         return new ColorResource($color);
     }

@@ -45,13 +45,7 @@ class ProductTypeController extends Controller
 
     public function update(Request $request, ProductType $productType): ProductTypeResource
     {
-        $data = $this->payload($request, self::RULES);
-
-        $productType->update([
-            'name' => $data['name'],
-            'description' => $data['description'] ?? null,
-            'icon' => $data['icon'] ?? null,
-        ]);
+        $productType->update($this->replacement($request, self::RULES));
 
         return new ProductTypeResource($productType);
     }
