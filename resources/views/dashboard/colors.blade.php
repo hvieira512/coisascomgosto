@@ -50,11 +50,9 @@
     </div>
 </div>
 
-@include('dashboard.components.modal', ['id' => 'newSetModal', 'title' => 'Novo conjunto'])
-@include('dashboard.components.modal', ['id' => 'editSetModal', 'title' => 'Editar conjunto'])
-@include('dashboard.components.modal', ['id' => 'deleteSetModal', 'title' => 'Apagar este conjunto?', 'size' => ''])
-@include('dashboard.components.modal', ['id' => 'editColorModal', 'title' => 'Editar cor', 'size' => ''])
-@include('dashboard.components.modal', ['id' => 'deleteColorModal', 'title' => 'Apagar esta cor?', 'size' => ''])
+@include('dashboard.components.modal', ['id' => 'formModal', 'title' => 'Novo conjunto'])
+@include('dashboard.components.modal', ['id' => 'colorModal', 'title' => 'Editar cor', 'size' => ''])
+@include('dashboard.components.modal', ['id' => 'confirmModal', 'title' => '', 'size' => ''])
 @endsection
 
 @section('page_scripts')

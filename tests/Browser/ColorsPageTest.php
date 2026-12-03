@@ -22,13 +22,13 @@ it('keeps a new set\'s colours in the order they were ticked', function () {
     $page = visit('/dashboard/colors')->resize(1280, 900);
     waitUntil($page, "!document.querySelector('#set-rows .placeholder')");
     $page->click('#new-set');
-    waitUntil($page, "visible('#newSetModal #sf-colors')");
+    waitUntil($page, "visible('#formModal #sf-colors')");
     $page->fill('#sf-name', 'Branco e Dourado');
     $page->click('#sf-colors .choice-chip:has-text("Branco")');
     $page->click('#sf-colors .choice-chip:has-text("Dourado")');
     $page->click('#sf-collections .choice-chip:has-text("Filigrana")');
-    $page->click('#newSetModal [data-dialog-submit]');
-    waitUntil($page, "!visible('#newSetModal')");
+    $page->click('#formModal [data-dialog-submit]');
+    waitUntil($page, "!visible('#formModal')");
 
     $set = $this->getJson('/api/color-sets/')->json('color_sets.0');
     expect(array_column($set['colors'], 'id'))->toBe([$white['id'], $gold['id']])

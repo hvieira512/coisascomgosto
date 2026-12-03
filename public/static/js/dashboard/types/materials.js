@@ -46,7 +46,8 @@ export function mountMaterials() {
 
     onRowClick(rows, "material", {
         edit: (id) => formDialog({
-            id: "editMaterialModal",
+            id: "formModal",
+            title: "Mudar o nome do material",
             body: `
               <form id="material-edit-form">
                 <label class="form-label" for="mf-name">Nome</label>
@@ -62,7 +63,7 @@ export function mountMaterials() {
             after: load,
         }),
         delete: (id) => confirmDialog({
-            id: "deleteMaterialModal",
+            id: "confirmModal",
             title: "Apagar este material?",
             body: `<p class="mb-0">Apagar <strong>${escapeHtml(nameOf(id))}</strong>. As peças feitas
                      dele deixam de o ter; as que também sejam feitas de outro material ficam com esse.</p>`,

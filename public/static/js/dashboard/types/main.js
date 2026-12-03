@@ -114,9 +114,10 @@ function payloadFrom(dialog) {
     return { id: form.dataset.typeId, payload };
 }
 
-function openTypeForm({ modalId, type = null }) {
+function openTypeForm(type = null) {
     formDialog({
-        id: modalId,
+        id: "formModal",
+        title: type ? "Editar tipo" : undefined,
         body: typeForm(type),
         submitLabel: type ? "Guardar alterações" : "Criar tipo",
         afterRender: wireIconLabel,
@@ -140,7 +141,7 @@ async function openDeleteType(id) {
         const thumbs = products.map((product) => thumb(product, "")).join("");
 
         blockedDialog({
-            id: "deleteTypeModal",
+            id: "confirmModal",
             title: `${type.name} ainda tem ${plural(pieces, "peça", "peças")}`,
             body: `<p class="text-body-secondary mb-0">Cada peça tem de ter um tipo, por isso este
                      não pode ser apagado. Mude essas peças para outro tipo primeiro.</p>
@@ -152,7 +153,7 @@ async function openDeleteType(id) {
     }
 
     confirmDialog({
-        id: "deleteTypeModal",
+        id: "confirmModal",
         title: "Apagar este tipo?",
         body: `<p class="mb-0">Apagar <strong>${escapeHtml(type.name)}</strong>. Não tem peças, por
                  isso nada mais muda.</p>`,
@@ -164,12 +165,12 @@ async function openDeleteType(id) {
 }
 
 onRowClick(document.getElementById("type-rows"), "type", {
-    edit: (id) => openTypeForm({ modalId: "editTypeModal", type: findType(id) }),
+    edit: (id) => openTypeForm(findType(id)),
     delete: (id) => openDeleteType(id).catch(failed),
 });
 
 document.getElementById("new-type").addEventListener("click", () =>
-    openTypeForm({ modalId: "newTypeModal" })
+    openTypeForm()
 );
 
 keepTrying(document.getElementById("type-rows"), loadTypes);

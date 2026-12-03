@@ -100,8 +100,8 @@ describe('a type that still has pieces', function () {
         $page->click("{$row} [data-bs-toggle=\"dropdown\"]");
         $page->assertSeeIn("{$row} .dropdown-menu", 'tem 1 peça');
         $page->click("{$row} .dropdown-menu [data-type-action=\"delete\"]");
-        $page->assertSeeIn('#deleteTypeModal', 'Caixa ainda tem 1 peça');
-        $page->click('#deleteTypeModal a[href^="/dashboard/products"]');
+        $page->assertSeeIn('#confirmModal', 'Caixa ainda tem 1 peça');
+        $page->click('#confirmModal a[href^="/dashboard/products"]');
 
         $page->assertPathIs('/dashboard/products')
             ->assertPresent('#product-list li[data-product-id]')

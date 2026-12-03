@@ -83,7 +83,7 @@ onRowClick(control("color-rows"), "color", {
 });
 
 onRowClick(control("set-rows"), "set", {
-    edit: (id) => openSetForm({ modalId: "editSetModal", set: findSet(id), colors, collections, after: reloadBoth }),
+    edit: (id) => openSetForm({ set: findSet(id), colors, collections, after: reloadBoth }),
     delete: (id) => {
         const set = findSet(id);
         if (set) openDeleteSet({ set, pieces: set.pieces, after: reloadBoth });
@@ -91,7 +91,7 @@ onRowClick(control("set-rows"), "set", {
 });
 
 document.getElementById("new-set").addEventListener("click", () =>
-    openSetForm({ modalId: "newSetModal", colors, collections, after: reloadBoth })
+    openSetForm({ colors, collections, after: reloadBoth })
 );
 
 // The sets first: the colour panel flags a colour no set uses.
