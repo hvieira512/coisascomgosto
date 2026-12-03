@@ -1,6 +1,6 @@
 import { API, request } from "../core/api.js";
 import { escapeHtml, icon } from "../core/html.js";
-import { StoreFilters } from "./filters.js";
+import * as StoreFilters from "./filters.js";
 import { mountFacets } from "./catalogue/facets.js";
 import { mountPagination } from "./catalogue/pagination.js";
 import { mountTypePills } from "./catalogue/type-pills.js";
