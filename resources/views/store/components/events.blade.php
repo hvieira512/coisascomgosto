@@ -45,7 +45,7 @@
             <p class="events-count"><span class="events-count-number tabular">{{ $featured->count() }}</span> edições, desde {{ $years->min() }}</p>
         </div>
         @php($showing = $featured->first(fn ($edition) => $edition->photos->isNotEmpty()))
-        <ul class="list-unstyled event-years" aria-label="Anos em que estivemos">
+        <ul class="list-unstyled event-years" aria-label="Anos em que estivemos" @if ($showing) role="tablist" @endif>
             @foreach ($featured->reverse() as $edition)
             @include('store.components.event-year', ['label' => $edition->starts_on->year])
             @endforeach

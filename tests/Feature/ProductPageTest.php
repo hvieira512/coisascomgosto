@@ -24,7 +24,7 @@ beforeEach(function () {
 
 it('draws the facts on the server', function () {
     $this->get("/products/{$this->piece['id']}")->assertOk()
-        ->assertSee('<h1 class="store-title" id="product-name">Caixa Redonda</h1>', false)
+        ->assertSee('<h1 class="store-heading" id="product-name">Caixa Redonda</h1>', false)
         ->assertSee('1 tamanho · 2 conjuntos de cores · Preço sob consulta')
         ->assertSee('Com a filigrana na tampa.');
 });
