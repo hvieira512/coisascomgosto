@@ -893,15 +893,20 @@
     }
 }
 
+/* A note set into a white card, or white in a dialog's grey. */
 .dash-info {
     display: flex;
-    gap: .875rem;
-    align-items: flex-start;
+    gap: .75rem;
+    align-items: center;
     padding: 1rem;
-    background: var(--ccg-surface);
+    background: var(--ccg-canvas);
     border-radius: var(--radius-control);
     color: var(--ccg-ink-muted);
     font-size: .875rem;
+}
+
+.modal .dash-info {
+    background: var(--ccg-surface);
 }
 
 /* ----------------------------------------------------------------
@@ -1207,6 +1212,22 @@
     gap: 0;
 }
 
+/* The home's period is a radio (btn-check) drawn as the pill its label is. */
+label.nav-link {
+    cursor: pointer;
+}
+
+.dash-periods .btn-check:checked + .nav-link {
+    background: var(--bs-nav-pills-link-active-bg);
+    color: var(--bs-nav-pills-link-active-color);
+    font-weight: 700;
+}
+
+.dash-periods .btn-check:focus-visible + .nav-link {
+    outline: 3px solid var(--bs-focus-ring-color);
+    outline-offset: 3px;
+}
+
 .dash-figure {
     display: flex;
     flex-direction: column;
@@ -1254,17 +1275,6 @@
 .dash-panel-rows .dash-row-thumb {
     width: 48px;
     height: 48px;
-}
-
-.dash-empty-inset {
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-    padding: .75rem;
-    background: var(--ccg-canvas);
-    border-radius: var(--radius-control);
-    color: var(--ccg-ink-muted);
-    font-size: .875rem;
 }
 
 /* The shop's white event card on the shop's canvas, one column of its grid wide. */

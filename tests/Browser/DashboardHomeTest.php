@@ -345,16 +345,16 @@ describe('what is new in the catalogue', function () {
 
 describe('the window selector', function () {
     it('opens on a week', function () {
-        expect(homeText(homeOpen(), '[data-days][aria-pressed=true]'))->toBe('7 dias');
+        expect(homeText(homeOpen(), '[name=days]:checked + label'))->toBe('7 dias');
     });
 
     it('puts the choice in the url', function () {
         $page = homeOpen();
 
-        $page->click("[data-days='30']");
+        $page->click('label[for=days-30]');
 
         waitUntil($page, "location.href.endsWith('dias=30')");
-        expect(homeText($page, '[data-days][aria-pressed=true]'))->toBe('30 dias');
+        expect(homeText($page, '[name=days]:checked + label'))->toBe('30 dias');
     });
 
     it('keeps it through a reload', function () {
@@ -363,7 +363,7 @@ describe('the window selector', function () {
         $page->refresh();
         $page->page()->waitForSelector('#totals [data-figure] >> nth=0');
 
-        expect(homeText($page, '[data-days][aria-pressed=true]'))->toBe('90 dias');
+        expect(homeText($page, '[name=days]:checked + label'))->toBe('90 dias');
     });
 
     it('says which period under the heading', function () {
@@ -372,11 +372,11 @@ describe('the window selector', function () {
 
     // The toggle sits inside the card whose figures it changes.
     it('lives in the analytics card', function () {
-        expect(homeOpen()->script("!!document.querySelector('#totals').closest('.card').querySelector('[data-days]')"))->toBeTrue();
+        expect(homeOpen()->script("!!document.querySelector('#totals').closest('.card').querySelector('[name=days]')"))->toBeTrue();
     });
 
     it('falls back to a week for an invented window', function () {
-        expect(homeText(homeOpen(999), '[data-days][aria-pressed=true]'))->toBe('7 dias');
+        expect(homeText(homeOpen(999), '[name=days]:checked + label'))->toBe('7 dias');
     });
 });
 

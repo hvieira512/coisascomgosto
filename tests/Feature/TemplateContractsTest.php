@@ -143,7 +143,7 @@ describe('dashboard pages', function () {
         foreach (['catalogue-line', 'totals', 'most-viewed', 'asked-colors', 'top-filters'] as $id) {
             $response->assertSee("id=\"{$id}\"", false);
         }
-        $response->assertSee('js/dashboard/home.js', false)->assertSee('data-days="7"', false);
+        $response->assertSee('js/dashboard/home.js', false)->assertSee('id="days-7"', false);
     });
 
     it('has the hooks of each section, and a tab for it in the sidebar', function (string $path, array $ids, string $script, string $tab) {

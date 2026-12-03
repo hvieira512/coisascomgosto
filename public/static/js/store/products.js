@@ -83,7 +83,7 @@ async function counts() {
 }
 
 function layout() {
-    results.className = view === "list" ? "list-rows product-rows" : "row row-cols-2 row-cols-xl-3 g-2 g-lg-3";
+    results.className = "arrive " + (view === "list" ? "list-rows product-rows" : "row row-cols-2 row-cols-xl-3 g-2 g-lg-3");
     results.dataset.view = view;
 }
 

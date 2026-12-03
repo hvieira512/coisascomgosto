@@ -1,19 +1,3 @@
-@php
-    $groups = [
-        '' => [['Início', 'dashboard.home', 'house']],
-        'Catálogo' => [
-            ['Peças', 'dashboard.products', 'package'],
-            ['Tipos e materiais', 'dashboard.types', 'shapes'],
-            ['Cores e conjuntos', 'dashboard.colors', 'palette'],
-            ['Coleções', 'dashboard.collections', 'layers'],
-        ],
-        'Oficina' => [
-            ['Eventos', 'dashboard.events', 'calendar'],
-            ['Contactos', 'dashboard.contacts', 'contact-round'],
-        ],
-    ];
-@endphp
-
 {{-- From lg. Below it the tab bar and its "Mais" sheet carry the same links. --}}
 <aside class="dash-rail d-none d-lg-flex flex-column" aria-label="Secções do painel">
     <a class="dash-brand d-flex align-items-center gap-3 text-decoration-none"
@@ -26,8 +10,8 @@
     </a>
 
     <nav class="nav nav-pills flex-column dash-rail-nav" aria-label="Painel">
-        @foreach ($groups as $head => $links)
-        @if ($head)<p class="dash-rail-group">{{ $head }}</p>@endif
+        @foreach (collect($nav)->groupBy(3) as $group => $links)
+        @if ($group)<p class="dash-rail-group">{{ $group }}</p>@endif
         @foreach ($links as [$label, $route, $icon])
         <a class="nav-link @if (request()->routeIs($route)) active @endif"
            href="{{ route($route, absolute: false) }}"

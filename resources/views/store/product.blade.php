@@ -91,7 +91,7 @@
 
             <section class="product-info" aria-labelledby="product-name">
                 @if ($product->isNew())<span class="badge-new mb-2">Novo</span>@endif
-                <h1 class="store-title" id="product-name">{{ $product->name }}</h1>
+                <h1 class="store-heading" id="product-name">{{ $product->name }}</h1>
                 <p class="product-summary" id="product-summary">{{ implode(' · ', array_filter([
                     $product->sizes->isNotEmpty() ? $count($product->sizes->count(), 'tamanho', 'tamanhos') : null,
                     $product->variants->isNotEmpty() ? $count($product->variants->count(), 'conjunto de cores', 'conjuntos de cores') : null,
