@@ -20,8 +20,8 @@
             <p class="eyebrow eyebrow-accent">Viana do Castelo · feito à mão</p>
             <h1 class="store-display" id="h-hero">Artesanato com<br> alma minhota</h1>
             <p class="lead-text measure-narrow mb-0">
-                Madeira e tecido trabalhados um a um, com os motivos que
-                atravessam gerações no Alto Minho.
+                Artefactos em madeira decorados com motivos de inspiração na
+                Filigrana, nos Bordados e nos Lenços.
             </p>
         </div>
 
@@ -107,16 +107,25 @@
              alt="Os dois artesãos da Coisas com Gosto na banca da feira" loading="lazy">
         <div class="origin-text">
             <p class="eyebrow eyebrow-accent">Origem</p>
-            <h2 class="store-heading mb-3" id="h-origem">Começou numa bancada pequena</h2>
+            <h2 class="store-heading mb-3" id="h-origem">O que é tão nosso</h2>
             <p class="prose">
-                A Coisas com Gosto nasceu do gosto por trabalhar madeira em
-                casa, ao fim do dia, em Viana do Castelo. Primeiro foram
-                lembranças para a família. Depois pediram-nos uma, e outra,
-                e a bancada deixou de chegar.
+                Tudo começou pelo amor que sempre tivemos por aquilo que é tão
+                nosso, genuíno, autêntico: as nossas raízes Vianenses.
+            </p>
+            <p class="prose">
+                Sustentados por essa paixão fomos buscar à filigrana e aos
+                bordados a inspiração para peças únicas e originais que conjugam
+                o tradicional com um toque de modernidade.
+            </p>
+            <p class="prose">
+                Fomos resgatar os “riscos” das toalhas, das barras das saias, das
+                camisas que estavam religiosamente guardados pela matriarca da
+                família que fez do lavor grande parte da sua vida, e aplicamos a
+                peças que marcam a diferença e que levam o nome de Viana mais longe.
             </p>
             <p class="prose mb-0">
-                Continuamos a fazer tudo aqui, à mão, no mesmo sítio. Nada
-                sai da oficina sem passar por nós.
+                Cada artigo é meticulosamente pensado e trabalhado à mão. E é isso
+                que nos faz continuar, o amor que depositamos em cada artigo…
             </p>
         </div>
     </div>

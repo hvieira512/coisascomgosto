@@ -112,7 +112,7 @@ describe('the landing page', function () {
         // which share the same words; the contacts close the page, in the footer.
         $positions = array_map(fn ($h) => strpos($html, $h), [
             'O que sai da oficina',
-            'Começou numa bancada pequena',
+            'O que é tão nosso',
             'três mãos-cheias de tempo',
             'id="contacts"',
         ]);
