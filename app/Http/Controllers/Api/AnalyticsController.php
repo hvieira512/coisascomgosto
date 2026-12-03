@@ -7,7 +7,7 @@ use App\Models\Collection;
 use App\Models\Color;
 use App\Models\ColorSet;
 use App\Models\Product;
-use App\Models\StorefrontEvent;
+use App\Support\Analytics;
 use Illuminate\Http\Request;
 
 /** What the dashboard's home page reads, in one request. */
@@ -27,7 +27,7 @@ class AnalyticsController extends Controller
         $days = filter_var($request->query->get('days'), FILTER_VALIDATE_INT, ['flags' => FILTER_NULL_ON_FAILURE]) ?? self::DEFAULT_DAYS;
         $days = max(1, min($days, self::MAX_DAYS));
 
-        return StorefrontEvent::overview($days) + [
+        return Analytics::overview($days) + [
             // Rides along so the page costs one request.
             'catalogue' => [
                 'products' => Product::count(),
@@ -36,7 +36,7 @@ class AnalyticsController extends Controller
                 'colors' => Color::count(),
                 // Null when the window starts before pieces were dated at all;
                 // the page then leaves the phrase out.
-                'added' => StorefrontEvent::piecesAdded($days),
+                'added' => Product::piecesAdded($days),
             ],
         ];
     }

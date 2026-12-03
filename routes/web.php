@@ -8,7 +8,7 @@ use App\Models\ColorSet;
 use App\Models\Event;
 use App\Models\Product;
 use App\Models\ProductType;
-use App\Models\StorefrontEvent;
+use App\Support\Analytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -39,7 +39,7 @@ Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(functi
         'unphotographed' => Product::photographed(false)->orderBy('id')->pluck('name'),
         'uncovered' => Collection::whereNull('image_url')->orderBy('id')->pluck('name'),
         'swatches' => Color::orderBy('id')->limit(3)->pluck('hex'),
-        'asked' => StorefrontEvent::weekEnquiries(),
+        'asked' => Analytics::weekEnquiries(),
         'now' => now(),
     ]))->name('home');
     Route::view('/products', 'dashboard.products')->name('products');

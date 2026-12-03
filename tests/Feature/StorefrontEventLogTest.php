@@ -9,6 +9,7 @@
 use App\Models\Product;
 use App\Models\ProductType;
 use App\Models\StorefrontEvent;
+use App\Support\Analytics;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -107,7 +108,7 @@ describe('when the catalogue changes', function () {
 
 describe('when counting started', function () {
     it('is unknown before anything happens', function () {
-        expect(StorefrontEvent::overview(7)['window']['counting_since'])->toBeNull();
+        expect(Analytics::overview(7)['window']['counting_since'])->toBeNull();
     });
 
     it('is the first event', function () {
@@ -115,7 +116,7 @@ describe('when counting started', function () {
         storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
         storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
 
-        expect(StorefrontEvent::overview(7)['window']['counting_since'])->not->toBeNull();
+        expect(Analytics::overview(7)['window']['counting_since'])->not->toBeNull();
     });
 });
 
@@ -129,7 +130,7 @@ describe('pieces added', function () {
         pieceWithVariant();
         DB::table('products')->update(['created_at' => DB::raw('NOW() - INTERVAL 3 DAY')]);
 
-        expect(StorefrontEvent::piecesAdded(7))->toBeNull();
+        expect(Product::piecesAdded(7))->toBeNull();
     });
 
     it('counts once the window starts after the earliest piece', function () {
@@ -137,7 +138,7 @@ describe('pieces added', function () {
         DB::table('products')->where('id', $old['product']['id'])->update(['created_at' => DB::raw('NOW() - INTERVAL 60 DAY')]);
         Product::create(['type_id' => ProductType::first()->id, 'name' => 'Caixa nova', 'description' => '']);
 
-        expect(StorefrontEvent::piecesAdded(7))->toBe(1);
+        expect(Product::piecesAdded(7))->toBe(1);
     });
 
     it('does not call a piece older than the window new', function () {
@@ -146,8 +147,8 @@ describe('pieces added', function () {
         $recent = Product::create(['type_id' => ProductType::first()->id, 'name' => 'Caixa de ontem', 'description' => '']);
         DB::table('products')->where('id', $recent->id)->update(['created_at' => DB::raw('NOW() - INTERVAL 30 DAY')]);
 
-        expect(StorefrontEvent::piecesAdded(7))->toBe(0)
-            ->and(StorefrontEvent::piecesAdded(40))->toBe(1);
+        expect(Product::piecesAdded(7))->toBe(0)
+            ->and(Product::piecesAdded(40))->toBe(1);
     });
 });
 
