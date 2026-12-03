@@ -24,13 +24,13 @@ beforeEach(function () {
 
 function productsPageRows($page): int
 {
-    return $page->script("() => document.querySelectorAll('#product-list li[data-product-id]').length");
+    return $page->script("() => document.querySelectorAll('#product-list tr[data-product-id]').length");
 }
 
 function productsPageOpen()
 {
     $page = visit('/dashboard/products')->resize(1280, 900);
-    $page->assertPresent('#product-list li[data-product-id]');
+    $page->assertPresent('#product-list tr[data-product-id]');
 
     return $page;
 }
@@ -50,11 +50,11 @@ it('moves between pages', function () {
     $page = productsPageOpen();
 
     $page->click('#pager-next');
-    waitUntil($page, "document.querySelectorAll('#product-list li[data-product-id]').length === 5");
+    waitUntil($page, "document.querySelectorAll('#product-list tr[data-product-id]').length === 5");
     $page->assertSeeIn('#pager-label', 'Página 2 de 2')->assertSee('Peça 55');
 
     $page->click('#pager-prev');
-    waitUntil($page, "document.querySelectorAll('#product-list li[data-product-id]').length === 50");
+    waitUntil($page, "document.querySelectorAll('#product-list tr[data-product-id]').length === 50");
     $page->assertSeeIn('#pager-label', 'Página 1 de 2')->assertSee('Peça 01');
 });
 
@@ -69,10 +69,10 @@ it('shows a collection name in the filter as text, not markup', function () {
 it('filters by photograph on the server, back on the first page', function () {
     $page = productsPageOpen();
     $page->click('#pager-next');
-    waitUntil($page, "document.querySelectorAll('#product-list li[data-product-id]').length === 5");
+    waitUntil($page, "document.querySelectorAll('#product-list tr[data-product-id]').length === 5");
 
     $page->select('#filter-photos', 'some');
-    waitUntil($page, "document.querySelectorAll('#product-list li[data-product-id]').length === 1");
+    waitUntil($page, "document.querySelectorAll('#product-list tr[data-product-id]').length === 1");
 
     $page->assertSee('Peça 01')->assertMissing('#product-pager')->assertSeeIn('#product-count', '1 de 55 peças');
 });
@@ -97,7 +97,7 @@ it('says when nothing matches, and clears the filters from there', function () {
 
     $page->assertSeeIn('#product-list', 'Nenhuma peça corresponde aos filtros');
     $page->click('#product-list [data-clear-filters]');
-    waitUntil($page, "document.querySelectorAll('#product-list li[data-product-id]').length === 50");
+    waitUntil($page, "document.querySelectorAll('#product-list tr[data-product-id]').length === 50");
 
     $page->assertValue('#filter-q', '');
 });
@@ -105,9 +105,9 @@ it('says when nothing matches, and clears the filters from there', function () {
 // Apagar is only in the row's "⋯" menu, never beside Editar.
 it('deletes from the row menu after saying what goes', function () {
     $page = productsPageOpen();
-    $row = '#product-list li[data-product-id]:has-text("Peça 02")';
+    $row = '#product-list tr[data-product-id]:has-text("Peça 02")';
 
-    expect($page->script("() => document.querySelectorAll('#product-list li > .dash-row-actions > [data-product-action=delete]').length"))->toBe(0);
+    expect($page->script("() => document.querySelectorAll('#product-list .dash-row-actions > [data-product-action=delete]').length"))->toBe(0);
 
     $page->click("{$row} [data-bs-toggle=\"dropdown\"]");
     $page->click("{$row} .dropdown-menu [data-product-action=\"delete\"]");

@@ -19,12 +19,15 @@
             <button class="btn btn-link" id="set-filter-clear" type="button" data-clear-filters hidden>Limpar filtros</button>
         </form>
 
-        <div class="dash-rows-head" aria-hidden="true" style="--dash-cols: var(--set-cols)">
-            <span>Conjunto</span><span>Coleções</span><span>Peças</span><span></span>
+        <div class="table-responsive dash-table-wrap">
+            <table class="table table-hover align-middle dash-table">
+                <thead><tr>
+                    <th scope="col">Conjunto</th><th scope="col">Coleções</th><th scope="col">Peças</th>
+                    <th scope="col"><span class="visually-hidden">Acções</span></th>
+                </tr></thead>
+                <tbody class="arrive" id="set-rows">@include('dashboard.components.rows-skeleton', ['columns' => 4])</tbody>
+            </table>
         </div>
-        <ul class="dash-rows" id="set-rows" style="--dash-cols: var(--set-cols)">
-            @include('dashboard.components.rows-skeleton')
-        </ul>
     </div>
 
     <div class="col-xl-4">

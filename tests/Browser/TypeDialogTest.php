@@ -42,7 +42,7 @@ function typeDialogCreate(Webpage $page, string $name): Webpage
     $page->click('#formModal [data-dialog-submit]');
     waitUntil($page, "!visible('#formModal')");
 
-    return waitUntil($page, "[...document.querySelectorAll('#type-rows li[data-type-id]')].some(r => r.textContent.includes('{$name}'))");
+    return waitUntil($page, "[...document.querySelectorAll('#type-rows tr[data-type-id]')].some(r => r.textContent.includes('{$name}'))");
 }
 
 function typeDialogIsShown(Webpage $page, string $id): bool
@@ -101,7 +101,7 @@ it('keeps the create and edit dialogs from reading each other\'s fields', functi
     $page = typeDialogVisit();
     typeDialogCreate($page, 'Moldura');
 
-    $page->click('#type-rows li[data-type-id]:has-text("Moldura") >> nth=0 >> .dash-row-name');
+    $page->click('#type-rows tr[data-type-id]:has-text("Moldura") >> nth=0 >> .dash-row-name');
     waitUntil($page, "visible('#formModal')");
     $page->assertValue('#formModal #tf-name', 'Moldura');
 
@@ -133,7 +133,7 @@ it('says so on a failed submit and keeps the dialog open', function () {
 it('runs the action on confirm and not on cancel', function () {
     $page = typeDialogVisit();
     typeDialogCreate($page, 'Bastidor');
-    $row = '#type-rows li[data-type-id]:has-text("Bastidor") >> nth=0';
+    $row = '#type-rows tr[data-type-id]:has-text("Bastidor") >> nth=0';
     $delete = function () use ($page, $row) {
         $page->click("{$row} >> [data-bs-toggle=\"dropdown\"]");
         $page->click("{$row} >> .dropdown-menu [data-type-action=\"delete\"]");

@@ -135,21 +135,26 @@ export function onRowClick(list, kind, actions) {
 
 /** The empty or no-match state that takes a list's place. */
 export const emptyState = ({ icon: name, title, text, action = "" }) => `
-    <li class="card empty-state">
+    <div class="card empty-state">
       <span class="disc disc-lg disc-calm">${icon(name, "icon-lg")}</span>
       <h2>${title}</h2>
       <p>${text}</p>
       ${action}
-    </li>`;
+    </div>`;
+
+/** The same, as the one row of a table's body. */
+export const emptyRow = (state) =>
+    `<tr class="dash-table-empty"><td colspan="99">${emptyState(state)}</td></tr>`;
 
 /** A list that would not load says so where it would be, with a way to ask again. */
 export function loadFailed(target, error, retry) {
-    target.innerHTML = emptyState({
+    const state = {
         icon: "triangle-alert",
         title: escapeHtml(error.message),
         text: "Veja se a internet está ligada e carregue em “Tentar outra vez”.",
         action: `<button class="btn btn-primary" type="button" data-retry>Tentar outra vez</button>`,
-    });
+    };
+    target.innerHTML = target.tagName === "TBODY" ? emptyRow(state) : emptyState(state);
     target.querySelector("[data-retry]").addEventListener("click", retry, { once: true });
 }
 

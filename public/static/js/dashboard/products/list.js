@@ -1,7 +1,7 @@
 import { API, request } from "../../core/api.js";
 import { ColorSet } from "../../core/color-set.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { emptyState, loadFailed, plural, rowMenu, thumb } from "../format.js";
+import { emptyRow, loadFailed, plural, rowMenu, thumb } from "../format.js";
 import { filterParams, isFiltered, photoFilter } from "./filters.js";
 
 const productList = document.getElementById("product-list");
@@ -34,35 +34,35 @@ const row = (product) => {
     const type = escapeHtml(product.type.name);
 
     return `
-      <li class="dash-row" data-product-id="${product.id}">
-        ${thumb(product)}
-        <div class="min-w-0">
+      <tr data-product-id="${product.id}">
+        <td class="dash-row-lead">${thumb(product)}</td>
+        <td>
           <span class="dash-row-name">${escapeHtml(product.name)}</span>
           <span class="dash-row-sub dash-row-wide">${type} · ${sizes(product)}</span>
           <span class="dash-row-sub dash-row-narrow">${type} · ${photos
               ? plural(photos, "fotografia", "fotografias")
               : `<span class="text-warning-emphasis">sem fotografia</span>`}</span>
-        </div>
-        <div class="dash-row-sets">${colourSets(product)}</div>
-        <div class="dash-row-cell dash-row-wide">${
-            product.collections.map((c) => escapeHtml(c.name)).join(" · ") || "—"}</div>
-        <div class="dash-row-cell dash-row-wide">${photos
-            ? plural(photos, "fotografia", "fotografias") : noPhoto}</div>
-        ${rowMenu("product", product.id, product.name, {
+        </td>
+        <td><div class="dash-row-sets">${colourSets(product)}</div></td>
+        <td class="dash-row-cell dash-row-wide">${
+            product.collections.map((c) => escapeHtml(c.name)).join(" · ") || "—"}</td>
+        <td class="dash-row-cell dash-row-wide">${photos
+            ? plural(photos, "fotografia", "fotografias") : noPhoto}</td>
+        <td class="dash-row-end">${rowMenu("product", product.id, product.name, {
             view: `/products/${product.id}`, deleteLabel: "Apagar peça…", go: true,
-        })}
-      </li>`;
+        })}</td>
+      </tr>`;
 };
 
 const renderEmpty = () => {
     productList.innerHTML = isFiltered()
-        ? emptyState({
+        ? emptyRow({
             icon: "filter-x",
             title: "Nenhuma peça corresponde aos filtros",
             text: "Tire um filtro ou procure por outra palavra.",
             action: `<button class="btn btn-secondary" type="button" data-clear-filters>Limpar filtros</button>`,
         })
-        : emptyState({
+        : emptyRow({
             icon: "package",
             title: "Ainda sem peças",
             text: "Crie a primeira com «Nova peça». Só o nome e o tipo são precisos; o resto vem depois.",

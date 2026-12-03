@@ -186,7 +186,7 @@ describe('with something recorded', function () {
 
         // The name is percent-encoded, so assert on what the products page made
         // of it rather than on the query string.
-        $page->page()->waitForSelector('#product-list li[data-product-id] >> nth=0');
+        $page->page()->waitForSelector('#product-list tr[data-product-id] >> nth=0');
         waitUntil($page, "location.pathname === '/dashboard/products' && location.search.startsWith('?q=')");
         expect($page->value('#filter-q'))->toBe('Caixa Redonda');
     });

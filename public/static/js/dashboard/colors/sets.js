@@ -8,12 +8,12 @@ export function setRow(set, pieces) {
     const collections = (set.collections ?? []).map((c) => escapeHtml(c.name)).join(" · ");
 
     return `
-      <li class="dash-row" data-set-id="${set.id}">
-        <div class="min-w-0">${ColorSet.badge(set)}</div>
-        <div class="dash-row-cell">${collections || "Em nenhuma coleção"}</div>
-        <div class="dash-row-cell text-body">${piecesCell(pieces)}</div>
-        ${rowMenu("set", set.id, set.name, { deleteLabel: "Apagar conjunto…" })}
-      </li>`;
+      <tr data-set-id="${set.id}">
+        <td>${ColorSet.badge(set)}</td>
+        <td class="dash-row-cell">${collections || "Em nenhuma coleção"}</td>
+        <td class="dash-row-cell text-body">${piecesCell(pieces)}</td>
+        <td class="dash-row-end">${rowMenu("set", set.id, set.name, { deleteLabel: "Apagar conjunto…" })}</td>
+      </tr>`;
 }
 
 function setForm(set, colors, collections) {

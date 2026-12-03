@@ -7,7 +7,11 @@
     'countId' => 'event-count', 'buttonId' => 'new-event', 'buttonLabel' => 'Novo evento'])
 
 <div id="event-rows">
-    <ul class="dash-rows">@include('dashboard.components.rows-skeleton', ['rows' => 2])</ul>
+    <div class="table-responsive dash-table-wrap">
+        <table class="table align-middle dash-table">
+            <tbody>@include('dashboard.components.rows-skeleton', ['rows' => 2])</tbody>
+        </table>
+    </div>
 </div>
 
 <section class="card mt-4 col-xl-7" id="event-store" aria-labelledby="event-store-title" hidden>

@@ -1,7 +1,7 @@
 import { API, list, request } from "../../core/api.js";
 import { confirmDialog, confirmItem } from "../../core/modal.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { emptyState, keepTrying, onRowClick, piecesCell, plural, rowMenu } from "../format.js";
+import { emptyRow, keepTrying, onRowClick, piecesCell, plural, rowMenu } from "../format.js";
 import { openCollectionForm } from "./form.js";
 
 let collections = [];
@@ -22,17 +22,17 @@ function collectionRow(collection) {
     const sets = colorSets.filter((set) => (set.collections ?? []).some((c) => c.id === collection.id)).length;
 
     return `
-      <li class="dash-row" data-collection-id="${collection.id}">
-        ${cover(collection)}
-        <div class="min-w-0">
+      <tr data-collection-id="${collection.id}">
+        <td class="dash-row-lead">${cover(collection)}</td>
+        <td>
           <span class="dash-row-name">${escapeHtml(collection.name)}</span>
           <span class="dash-row-sub">${escapeHtml(collection.description || "Sem descrição")}</span>
-        </div>
-        <div class="dash-row-cell text-body dash-row-wide">${plural(sets, "conjunto", "conjuntos")}</div>
-        <div class="dash-row-cell text-body">${piecesCell(collection.pieces)}</div>
-        <div>${collection.image_url ? "" : noCover}</div>
-        ${rowMenu("collection", collection.id, collection.name, { deleteLabel: "Apagar coleção…" })}
-      </li>`;
+        </td>
+        <td class="dash-row-cell text-body dash-row-wide">${plural(sets, "conjunto", "conjuntos")}</td>
+        <td class="dash-row-cell text-body">${piecesCell(collection.pieces)}</td>
+        <td>${collection.image_url ? "" : noCover}</td>
+        <td class="dash-row-end">${rowMenu("collection", collection.id, collection.name, { deleteLabel: "Apagar coleção…" })}</td>
+      </tr>`;
 }
 
 async function loadCollections() {
@@ -47,7 +47,7 @@ async function loadCollections() {
 
     document.getElementById("collection-rows").innerHTML = all.length
         ? all.map(collectionRow).join("")
-        : emptyState({
+        : emptyRow({
             icon: "layers",
             title: "Ainda sem coleções",
             text: "Uma coleção reúne conjuntos de cor. Crie a primeira com «Nova coleção».",

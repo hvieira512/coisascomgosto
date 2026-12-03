@@ -19,12 +19,16 @@
     <span class="dash-filters-note d-none d-lg-inline" id="product-shown" aria-live="polite"></span>
 </form>
 
-<div class="dash-rows-head" aria-hidden="true" style="--dash-cols: var(--product-cols)">
-    <span></span><span>Peça</span><span>Conjuntos de cor</span><span>Coleções</span><span>Fotografias</span><span></span>
+<div class="table-responsive dash-table-wrap">
+    <table class="table table-hover align-middle dash-table">
+        <thead><tr>
+            <th scope="col"><span class="visually-hidden">Fotografia</span></th><th scope="col">Peça</th>
+            <th scope="col">Conjuntos de cor</th><th scope="col">Coleções</th><th scope="col">Fotografias</th>
+            <th scope="col"><span class="visually-hidden">Acções</span></th>
+        </tr></thead>
+        <tbody class="arrive" id="product-list">@include('dashboard.components.rows-skeleton', ['columns' => 6])</tbody>
+    </table>
 </div>
-<ul class="dash-rows" id="product-list" style="--dash-cols: var(--product-cols)">
-    @include('dashboard.components.rows-skeleton')
-</ul>
 
 {{-- d-flex on the inner element: on the nav itself it outranks [hidden]. --}}
 <nav id="product-pager" aria-label="Páginas" hidden>

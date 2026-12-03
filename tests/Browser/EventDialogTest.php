@@ -48,7 +48,7 @@ it('edits in one form and saves the event it opened', function () {
     $page->keys(':focus', 'Escape');
     waitUntil($page, '!'.eventDialogVisible('#formModal'));
 
-    $page->click('#event-rows li[data-event-id] .dash-row-name');
+    $page->click('#event-rows tr[data-event-id] .dash-row-name');
     waitUntil($page, eventDialogVisible('#formModal [name="name"]'));
     $page->assertCount('#formModal [data-step-label]', 0);
 
@@ -81,7 +81,7 @@ describe('the preview of the shop', function () {
 
     it('stays away while there is nothing to preview', function () {
         $page = visit('/dashboard/events')->resize(1280, 900);
-        waitUntil($page, "document.querySelector('#event-rows .dash-rows') !== null && !document.querySelector('#event-rows .placeholder')");
+        waitUntil($page, "document.querySelector('#event-rows .empty-state') !== null");
 
         $page->assertMissing('#event-store');
     });
