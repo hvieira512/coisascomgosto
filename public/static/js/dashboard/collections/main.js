@@ -61,7 +61,6 @@ async function loadCollections() {
 
 const editing = (collection) =>
     openCollectionForm({
-        modalId: "editCollectionModal",
         collection,
         colorSets,
         after: loadCollections,
@@ -79,7 +78,7 @@ function openDelete(id) {
         : "Não tem peças, por isso nada mais muda.";
 
     confirmDialog({
-        id: "deleteCollectionModal",
+        id: "confirmModal",
         title: "Apagar esta coleção?",
         body: `${confirmItem(collection.image_url ? `<img src="${escapeHtml(collection.image_url)}" alt="">` : "",
                              escapeHtml(collection.name), escapeHtml(collection.description ?? ""))}
@@ -98,7 +97,6 @@ onRowClick(document.getElementById("collection-rows"), "collection", {
 
 document.getElementById("new-collection").addEventListener("click", () =>
     openCollectionForm({
-        modalId: "newCollectionModal",
         colorSets,
         after: loadCollections,
     })

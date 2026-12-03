@@ -155,18 +155,18 @@ describe('dashboard pages', function () {
     })->with([
         'types' => ['/dashboard/types',
             ['type-rows', 'type-count', 'new-type', 'material-rows', 'material-count', 'material-form', 'material-name',
-                'newTypeModal', 'editTypeModal', 'deleteTypeModal'],
+                'formModal', 'confirmModal'],
             'js/dashboard/types/main.js', 'Tipos e materiais'],
         'events' => ['/dashboard/events',
-            ['event-rows', 'event-count', 'new-event', 'newEventModal', 'editEventModal', 'deleteEventModal'],
+            ['event-rows', 'event-count', 'new-event', 'formModal', 'confirmModal'],
             'js/dashboard/events/main.js', 'Eventos'],
         'colours' => ['/dashboard/colors',
             ['set-rows', 'set-count', 'new-set', 'color-rows', 'color-count', 'color-form', 'color-name', 'color-hex',
                 'set-filter-q', 'set-filter-collection', 'set-filter-pieces', 'set-filter-clear',
-                'newSetModal', 'editSetModal', 'deleteSetModal', 'editColorModal', 'deleteColorModal'],
+                'formModal', 'colorModal', 'confirmModal'],
             'js/dashboard/colors/main.js', 'Cores e conjuntos'],
         'collections' => ['/dashboard/collections',
-            ['collection-rows', 'collection-count', 'new-collection', 'newCollectionModal', 'editCollectionModal', 'deleteCollectionModal'],
+            ['collection-rows', 'collection-count', 'new-collection', 'formModal', 'confirmModal'],
             'js/dashboard/collections/main.js', 'Coleções'],
     ]);
 });

@@ -16,9 +16,8 @@
 <p class="dash-note"><x-icon name="info"/>A capa representa a coleção no catálogo. Toque no
     quadrado tracejado para escolher uma.</p>
 
-@include('dashboard.components.modal', ['id' => 'newCollectionModal', 'title' => 'Nova coleção'])
-@include('dashboard.components.modal', ['id' => 'editCollectionModal', 'title' => 'Editar coleção'])
-@include('dashboard.components.modal', ['id' => 'deleteCollectionModal', 'title' => 'Apagar esta coleção?', 'size' => ''])
+@include('dashboard.components.modal', ['id' => 'formModal', 'title' => 'Nova coleção'])
+@include('dashboard.components.modal', ['id' => 'confirmModal', 'title' => '', 'size' => ''])
 @endsection
 
 @section('page_scripts')

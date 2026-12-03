@@ -181,10 +181,11 @@ async function openEdit(id) {
     const event = await getEvent(id);
 
     formDialog({
-        id: "editEventModal",
+        id: "formModal",
+        title: "Editar evento",
         body: eventForm(event) + photosBlock,
         submitLabel: "Guardar alterações",
-        onSubmit: () => submitEventForm("editEventModal"),
+        onSubmit: () => submitEventForm("formModal"),
         after: loadEvents,
         afterRender: (root) => mountPhotos(root.querySelector("#ef-photos"), event),
     });
@@ -212,7 +213,7 @@ async function openDelete(id) {
     const { days, month } = dateParts(event);
 
     confirmDialog({
-        id: "deleteEventModal",
+        id: "confirmModal",
         title: "Apagar este evento?",
         body: `${confirmItem(`<span class="dash-date"><b>${days}</b><span>${month}</span></span>`,
                              escapeHtml(event.name), escapeHtml(event.location ?? ""))}
@@ -231,6 +232,6 @@ onRowClick(document.getElementById("event-rows"), "event", {
 });
 
 document.getElementById("new-event")
-    ?.addEventListener("click", () => openCreate("newEventModal"));
+    ?.addEventListener("click", () => openCreate("formModal"));
 
 loadEvents();

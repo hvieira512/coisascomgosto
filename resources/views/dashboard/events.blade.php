@@ -20,9 +20,8 @@
     </div>
 </section>
 
-@include('dashboard.components.modal', ['id' => 'newEventModal', 'title' => 'Novo evento', 'size' => ''])
-@include('dashboard.components.modal', ['id' => 'editEventModal', 'title' => 'Editar evento', 'size' => ''])
-@include('dashboard.components.modal', ['id' => 'deleteEventModal', 'title' => 'Apagar este evento?', 'size' => ''])
+@include('dashboard.components.modal', ['id' => 'formModal', 'title' => 'Novo evento', 'size' => ''])
+@include('dashboard.components.modal', ['id' => 'confirmModal', 'title' => '', 'size' => ''])
 @endsection
 
 @section('page_scripts')

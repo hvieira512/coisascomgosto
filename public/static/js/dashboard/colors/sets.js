@@ -1,6 +1,6 @@
 import { API, request } from "../../core/api.js";
 import { ColorSet, NO_HEX } from "../../core/color-set.js";
-import { confirmDialog, formDialog, missing, modal } from "../../core/modal.js";
+import { confirmDialog, formDialog, missing } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
 import { choiceChip, piecesCell, plural, rowMenu, save } from "../format.js";
 
@@ -54,8 +54,8 @@ function setForm(set, colors, collections) {
     </form>`;
 }
 
-function wireSetForm(modalId, set, colors) {
-    const form = modal(modalId).querySelector("#set-form");
+function wireSetForm(dialog, set, colors) {
+    const form = dialog.querySelector("#set-form");
     const chosen = (set?.colors ?? []).map((c) => c.id);
     const findColor = (id) => colors.find((c) => c.id === Number(id)) ?? null;
 
@@ -94,14 +94,15 @@ function wireSetForm(modalId, set, colors) {
     };
 }
 
-export function openSetForm({ modalId, set = null, colors, collections, after }) {
+export function openSetForm({ set = null, colors, collections, after }) {
     let read;
 
     formDialog({
-        id: modalId,
+        id: "formModal",
+        title: set ? "Editar conjunto" : undefined,
         body: setForm(set, colors, collections),
         submitLabel: set ? "Guardar alterações" : "Criar conjunto",
-        afterRender: () => { read = wireSetForm(modalId, set, colors); },
+        afterRender: (dialog) => { read = wireSetForm(dialog, set, colors); },
         onSubmit: () => {
             const { id, payload } = read();
             return save(API.colorSets, id, payload, "um conjunto");
@@ -119,7 +120,7 @@ export function openDeleteSet({ set, pieces, after }) {
         : "Nenhuma peça é oferecida neste conjunto, por isso nada mais muda.";
 
     confirmDialog({
-        id: "deleteSetModal",
+        id: "confirmModal",
         title: "Apagar este conjunto?",
         body: `<div class="dash-confirm-item">${ColorSet.badge(set)}</div>
                <p class="text-body-secondary mb-0">${warning}</p>`,

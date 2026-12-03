@@ -2,7 +2,7 @@ import { API, request } from "../../core/api.js";
 import { Notify } from "../../core/notify.js";
 import { PhotoPicker } from "../../core/photo-picker.js";
 import { escapeHtml } from "../../core/html.js";
-import { formDialog, missing, modal } from "../../core/modal.js";
+import { formDialog, missing } from "../../core/modal.js";
 import { colorSetChoice, filled, save } from "../format.js";
 
 function markup(collection) {
@@ -45,14 +45,14 @@ function markup(collection) {
     </form>`;
 }
 
-function drawColorSets(modalId, collection, colorSets) {
+function drawColorSets(dialog, collection, colorSets) {
     const isMine = (set) =>
         Boolean(collection) &&
         (set.collections ?? []).some((c) => c.id === collection.id);
 
     const rank = (set) => (isMine(set) ? 0 : 1);
 
-    modal(modalId).querySelector("#cof-sets").innerHTML = [...colorSets]
+    dialog.querySelector("#cof-sets").innerHTML = [...colorSets]
         .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "pt"))
         .map((set) => {
             const mine = isMine(set);
@@ -64,8 +64,8 @@ function drawColorSets(modalId, collection, colorSets) {
         .join("");
 }
 
-function wireCover(modalId, collection, after) {
-    return PhotoPicker.mount(modal(modalId).querySelector("#cof-cover"), {
+function wireCover(dialog, collection, after) {
+    return PhotoPicker.mount(dialog.querySelector("#cof-cover"), {
         initial: collection?.image_url
             ? [{ id: collection.id, url: collection.image_url }]
             : [],
@@ -80,16 +80,17 @@ function wireCover(modalId, collection, after) {
     });
 }
 
-export function openCollectionForm({ modalId, collection = null, colorSets, after }) {
+export function openCollectionForm({ collection = null, colorSets, after }) {
     let cover;
 
     formDialog({
-        id: modalId,
+        id: "formModal",
+        title: collection ? "Editar coleção" : undefined,
         body: markup(collection),
         submitLabel: collection ? "Guardar alterações" : "Criar coleção",
-        afterRender: () => {
-            drawColorSets(modalId, collection, colorSets);
-            cover = wireCover(modalId, collection, after);
+        afterRender: (dialog) => {
+            drawColorSets(dialog, collection, colorSets);
+            cover = wireCover(dialog, collection, after);
         },
         onSubmit: async (dialog) => {
             const data = new FormData(dialog.querySelector("#collection-form"));

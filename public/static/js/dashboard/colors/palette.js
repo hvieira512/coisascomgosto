@@ -49,7 +49,7 @@ export function colorList(colors, sets) {
 
 export function openColorForm({ color, after }) {
     formDialog({
-        id: "editColorModal",
+        id: "colorModal",
         body: `
           <form id="color-edit-form">
             <div class="mb-3">
@@ -80,7 +80,7 @@ export function openDeleteColor({ color, using, after }) {
         : "Não está em nenhum conjunto, por isso nada mais muda.";
 
     confirmDialog({
-        id: "deleteColorModal",
+        id: "confirmModal",
         title: "Apagar esta cor?",
         body: `<div class="dash-confirm-item">
                  <span class="dash-swatch" style="background:${escapeHtml(color.hex || NO_HEX)}"></span>
