@@ -52,10 +52,17 @@
         <div id="product-detail" class="product-layout">
 
             <section class="gallery" aria-label="Fotografias">
+                {{-- gallery.js renderSlides() redraws the track on a change of colour; keep the two alike. --}}
                 <figure class="gallery-stage mb-0" id="gallery-stage" tabindex="{{ $images->isEmpty() ? -1 : 0 }}"
                         aria-label="Fotografias da peça: as setas mudam de fotografia, Enter amplia">
-                    <img class="fade-in" id="stage-image" src="{{ $images->first()?->url }}" alt="{{ $images->first()?->alt }}"
-                         width="720" height="720" @if ($images->isEmpty()) hidden @endif>
+                    <ul class="stage-track" id="stage-track" tabindex="-1" @if ($images->isEmpty()) hidden @endif>
+                        @foreach ($images as $image)
+                        <li class="stage-slide">
+                            <img @class(['fade-in' => $loop->first]) src="{{ $image->url }}" alt="{{ $image->alt }}"
+                                 @unless ($loop->first) loading="lazy" @endunless>
+                        </li>
+                        @endforeach
+                    </ul>
 
                     <button class="btn btn-secondary btn-icon stage-arrow stage-arrow-left" data-prev type="button"
                             aria-label="Fotografia anterior" @disabled($images->count() < 2)>
@@ -73,6 +80,12 @@
 
                     <span class="stage-counter tabular" id="stage-counter" @if ($images->count() < 2) hidden @endif>1 / {{ $images->count() }}</span>
                 </figure>
+
+                <div class="stage-dots" id="stage-dots" aria-hidden="true" @if ($images->count() < 2) hidden @endif>
+                    @foreach ($images as $image)
+                    <span @class(['is-active' => $loop->first])></span>
+                    @endforeach
+                </div>
 
                 {{-- gallery.js renderStrip() redraws this strip on a change of colour; keep the two alike. --}}
                 <div class="thumb-strip" id="thumb-strip" @if ($images->count() < 2) hidden @endif>

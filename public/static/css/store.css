@@ -2335,8 +2335,63 @@ a.piece-fact-value:hover {
     object-fit: contain;
 }
 
-.gallery-stage img[hidden] {
+/* A finger moves the photograph itself; the arrows and the strip scroll it too. */
+.stage-track {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    cursor: zoom-in;
+}
+
+.stage-track::-webkit-scrollbar {
     display: none;
+}
+
+.stage-track[hidden] {
+    display: none;
+}
+
+.stage-slide {
+    position: relative;
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+}
+
+.stage-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: .625rem;
+}
+
+.stage-dots[hidden] {
+    display: none;
+}
+
+.stage-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #C3CEDD;
+}
+
+.stage-dots span.is-active {
+    width: 18px;
+    background: var(--ccg-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .stage-dots span {
+        transition: width .2s;
+    }
 }
 
 /* The photograph leaving on a change of colour (gallery.js crossfade()). */
@@ -2413,30 +2468,18 @@ a.piece-fact-value:hover {
     clip: rect(0 0 0 0);
 }
 
+/* A phone has the dots under the stage; the thumbnails come from md. */
 .thumb-strip {
-    margin-top: .625rem;
-}
-
-.thumb-strip[hidden] {
     display: none;
 }
 
 .strip-track {
-    display: flex;
-    gap: .5rem;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: .625rem;
     margin: 0;
     padding: 2px 4px 4px;
     list-style: none;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.strip-track::-webkit-scrollbar {
-    display: none;
-}
-
-.strip-track li {
-    flex: 0 0 64px;
 }
 
 .strip-thumb {
@@ -2660,15 +2703,13 @@ body .pswp__error-msg {
         clip: auto;
     }
 
-    .thumb-strip {
+    .thumb-strip:not([hidden]) {
+        display: block;
         margin-top: .75rem;
     }
 
-    .strip-track {
-        display: grid;
-        grid-template-columns: repeat(6, 1fr);
-        gap: .625rem;
-        overflow: visible;
+    .stage-dots {
+        display: none;
     }
 
     .pswp__thumbs {
