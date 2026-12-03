@@ -107,10 +107,13 @@ describe('the sweep', function () {
         touch(eventPhotosPath($made['url']), time() - 400 * 86400);
         $this->deleteJson("/api/events/{$event->id}/photos/{$made['id']}");
 
-        $this->artisan('app:sweep', ['--days' => 30])->expectsOutputToContain('Rows purged: 0.')->assertSuccessful();
+        $this->artisan('model:prune')->assertSuccessful();
+        $this->artisan('app:sweep', ['--days' => 0])->assertSuccessful();
         expect(eventPhotosPath($made['url']))->toBeFile();
 
-        $this->artisan('app:sweep', ['--days' => 0])->expectsOutputToContain('Rows purged: 1.')->assertSuccessful();
+        $this->travel(31)->days();
+        $this->artisan('model:prune')->assertSuccessful();
+        $this->artisan('app:sweep', ['--days' => 0])->assertSuccessful();
         expect(eventPhotosPath($made['url']))->not->toBeFile();
     });
 
@@ -154,8 +157,8 @@ describe('the home page', function () {
         }
 
         $section = eventPhotosSection();
-        preg_match_all("/<ul class=\"list-unstyled event-photos\" id=\"event-photos-(\d+)\" data-event-photos='([^']+)'\s+aria-label=\"[^\"]+\"\s*(hidden)?/", $section, $rows, PREG_SET_ORDER);
-        $row = fn ($event) => collect($rows)->firstWhere(1, (string) $event->id);
+        preg_match_all("/<div class=\"tab-pane( active)?\" id=\"event-photos-(\d+)\">\s*<ul class=\"list-unstyled event-photos\" data-event-photos='([^']+)'/", $section, $rows, PREG_SET_ORDER);
+        $row = fn ($event) => collect($rows)->firstWhere(2, (string) $event->id);
 
         expect(substr_count($section, 'class="event-photo"'))->toBe(6)
             ->and($section)->toContain('+2')->toContain('e mais 2 fotografias')
@@ -163,13 +166,13 @@ describe('the home page', function () {
             ->and($section)->toContain('loading="lazy"')
             ->and($section)->toContain('width="64" height="64"')
             ->and($section)->toContain('/static/photoswipe/photoswipe.css')
-            ->and($row($newer)[3] ?? null)->toBeNull()
-            ->and($row($older)[3])->toBe('hidden')
-            ->and($section)->toContain("aria-controls=\"event-photos-{$newer->id}\"\n            aria-pressed=\"true\">2026")
-            ->and($section)->toContain("aria-controls=\"event-photos-{$older->id}\"\n            aria-pressed=\"false\">2025");
+            ->and($row($newer)[1])->toBe(' active')
+            ->and($row($older)[1])->toBe('')
+            ->and($section)->toContain("aria-controls=\"event-photos-{$newer->id}\"\n            aria-selected=\"true\">2026")
+            ->and($section)->toContain("aria-controls=\"event-photos-{$older->id}\"\n            aria-selected=\"false\">2025");
 
         // The lightbox gets one year's photographs.
-        $urls = fn ($event) => array_column(json_decode(html_entity_decode($row($event)[2]), true), 'url');
+        $urls = fn ($event) => array_column(json_decode(html_entity_decode($row($event)[3]), true), 'url');
         expect($urls($newer))->toHaveCount(6)->each->toStartWith("/static/img/events/{$newer->id}-")
             ->and($urls($older))->toBe(["/static/img/events/{$older->id}-1.jpg", "/static/img/events/{$older->id}-2.jpg"]);
     });

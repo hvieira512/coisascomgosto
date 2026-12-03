@@ -82,8 +82,10 @@ docker compose exec web php artisan app:sweep             # after 30 days
 docker compose exec web php artisan app:sweep --days=7
 ```
 
-It purges rows marked longer ago than the window, then removes files no row
-points at — counting a marked photograph and every collection cover as in use.
+It removes files no row points at — counting a marked photograph and every
+collection cover as in use. A marked photograph's row is dropped 30 days after
+it was marked by Laravel's `model:prune`, which also prunes storefront events
+(below); run it first so the sweep sees those files as unused.
 The window counts from the first sweep that found the file unused
 (`unreferenced_files`), not from its upload: a cascade leaves no mark on the
 rows it drops, so a photograph of a piece deleted today still has its 30 days.
@@ -99,10 +101,11 @@ docker compose exec web php artisan app:measure-photos
 ```
 
 Storefront events older than 400 days (a year, plus the window the dashboard
-compares against) are pruned by their own command, safe to run from cron:
+compares against) are pruned by the same `model:prune`, safe to run from cron
+(`--pretend` counts without deleting):
 
 ```bash
-docker compose exec web php artisan app:prune-events
+docker compose exec web php artisan model:prune
 ```
 
 Putting a photograph back is `ProductImage::withTrashed()->find($id)->restore()`
@@ -286,7 +289,8 @@ server. Unset, the copy stays on the server and the log, `~/backups.log`, says
 so every night.
 
 After the backup, the same crontab prunes storefront events older than 400
-days (`app:prune-events`, 03:45 nightly, `~/prune.log`) and runs `app:sweep`
+days and photograph rows removed more than 30 days ago (`model:prune`, 03:45
+nightly, `~/prune.log`) and runs `app:sweep`
 (04:15 on Sundays, `~/sweep.log`), which deletes what has been unused for 30
 days. Re-running `deploy/setup-server.sh` adds any of the three lines that is
 missing, and prints the deploy key only on the run that makes it.

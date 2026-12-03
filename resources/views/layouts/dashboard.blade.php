@@ -10,6 +10,18 @@
 @endsection
 
 @section('body')
+@php
+    // Label, route, icon, rail group, and the tab bar's label (null: in its "Mais" sheet).
+    $nav = [
+        ['Início', 'dashboard.home', 'house', '', 'Início'],
+        ['Peças', 'dashboard.products', 'package', 'Catálogo', 'Peças'],
+        ['Tipos e materiais', 'dashboard.types', 'shapes', 'Catálogo', null],
+        ['Cores e conjuntos', 'dashboard.colors', 'palette', 'Catálogo', 'Cores'],
+        ['Coleções', 'dashboard.collections', 'layers', 'Catálogo', 'Coleções'],
+        ['Eventos', 'dashboard.events', 'calendar', 'Oficina', null],
+        ['Contactos', 'dashboard.contacts', 'contact-round', 'Oficina', null],
+    ];
+@endphp
 @include('dashboard.components.sidebar')
 
 <main id="main" class="dash-work">
