@@ -218,6 +218,12 @@ return [
                 ['seed/estrela-nome.jpg', 'Estrela branca com Avô escrito a dourado, na mão'],
             ],
         ]],
+        'Presépio no Coração' => ['Presépio', 'O presépio desenhado a dourado num coração de Viana branco com 14 cm de altura, com fio para pendurar.', ['Madeira'], [
+            'Branco e Dourado' => [['seed/presepio-coracao-pintado.jpg', 'Coração de Viana branco com o presépio desenhado a dourado']],
+        ]],
+        'Presépio Coração de Pé' => ['Presépio', 'Edição limitada: o Manel, a Maria e o Menino em traje, diante de um coração de Viana de pé, branco com a filigrana a dourado.', ['Madeira', 'Pasta de modelar'], [
+            'Branco e Dourado' => [['seed/presepio-coracao-de-pe.jpg', 'Presépio minhoto diante de um coração de Viana de pé, branco e dourado']],
+        ]],
         'Presépio Três Corações' => ['Presépio', 'Três corações de Viana em filigrana dourada, de pé sobre uma base redonda branca com as ramagens pintadas à mão.', ['Madeira'], [
             'Branco e Dourado' => [['seed/presepio-tres-coracoes.jpg', 'Três corações de filigrana dourada de pé sobre uma base redonda branca']],
         ]],
