@@ -13,19 +13,19 @@ function eventRow(event) {
         : "";
 
     return `
-      <li class="dash-row" data-event-id="${event.id}">
-        <span class="dash-date"><b>${days}</b><span>${month}</span></span>
-        <div class="min-w-0">
+      <tr data-event-id="${event.id}">
+        <td class="dash-row-lead"><span class="dash-date"><b>${days}</b><span>${month}</span></span></td>
+        <td>
           <span class="dash-row-name">${escapeHtml(event.name)}</span>
           ${event.location
               ? `<span class="dash-row-sub">${icon("map-pin", "icon-sm")} ${escapeHtml(event.location)}</span>` : ""}
           ${event.description || link
               ? `<span class="dash-row-sub dash-row-wide">${[escapeHtml(event.description ?? ""), link]
                     .filter(Boolean).join(" · ")}</span>` : ""}
-        </div>
-        <div>${stateChip(event)}</div>
-        ${rowMenu("event", event.id, event.name, { deleteLabel: "Apagar evento…" })}
-      </li>`;
+        </td>
+        <td>${stateChip(event)}</td>
+        <td class="dash-row-end">${rowMenu("event", event.id, event.name, { deleteLabel: "Apagar evento…" })}</td>
+      </tr>`;
 }
 
 // Drawn by the shop's own template, so it groups the years and names the town as the home page does.
@@ -51,12 +51,16 @@ async function drawEvents() {
     document.getElementById("event-rows").innerHTML = events.length
         ? [...years].map(([year, those]) => `
             <h2 class="eyebrow mt-3">${year}</h2>
-            <ul class="dash-rows" style="--dash-cols: var(--event-cols)">${those.map(eventRow).join("")}</ul>`).join("")
-        : `<ul class="dash-rows">${emptyState({
+            <div class="table-responsive dash-table-wrap">
+              <table class="table table-hover align-middle dash-table">
+                <tbody class="arrive">${those.map(eventRow).join("")}</tbody>
+              </table>
+            </div>`).join("")
+        : emptyState({
             icon: "calendar",
             title: "Ainda sem eventos.",
             text: "Quando forem a uma feira, juntem-na aqui com «Novo evento»: aparece na página inicial, em “Por onde andamos”.",
-        })}</ul>`;
+        });
 
     renderStore(events);
     document.getElementById("event-count").textContent =

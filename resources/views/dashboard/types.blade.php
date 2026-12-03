@@ -8,12 +8,15 @@
 
 <div class="row g-4">
     <div class="col-xl-8">
-        <div class="dash-rows-head" aria-hidden="true" style="--dash-cols: var(--type-cols)">
-            <span></span><span>Tipo</span><span>Sem fotografia</span><span>Peças</span><span></span>
+        <div class="table-responsive dash-table-wrap">
+            <table class="table table-hover align-middle dash-table">
+                <thead><tr>
+                    <th scope="col"><span class="visually-hidden">Fotografia</span></th><th scope="col">Tipo</th>
+                    <th scope="col">Sem fotografia</th><th scope="col">Peças</th><th scope="col"><span class="visually-hidden">Acções</span></th>
+                </tr></thead>
+                <tbody class="arrive" id="type-rows">@include('dashboard.components.rows-skeleton', ['columns' => 5])</tbody>
+            </table>
         </div>
-        <ul class="dash-rows" id="type-rows" style="--dash-cols: var(--type-cols)">
-            @include('dashboard.components.rows-skeleton')
-        </ul>
         <p class="dash-note"><x-icon name="info"/>A fotografia vem de uma peça do tipo, a mesma que a
             loja mostra. O desenho fica no lugar dela enquanto a peça não tiver fotografia.</p>
     </div>

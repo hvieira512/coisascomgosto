@@ -26,8 +26,8 @@ describe('the dialog', function () {
         $photos = fn () => $this->getJson("/api/events/{$event['id']}")->json('photos.*.url');
 
         $page = visit('/dashboard/events')->resize(390, 844);
-        waitUntil($page, "document.querySelector('#event-rows li[data-event-id]') !== null");
-        $page->click('#event-rows li[data-event-id] .dash-row-name');
+        waitUntil($page, "document.querySelector('#event-rows tr[data-event-id]') !== null");
+        $page->click('#event-rows tr[data-event-id] .dash-row-name');
         waitUntil($page, "document.querySelector('#ef-photos .photo-slot') !== null");
 
         // The in-process server parses multipart bodies with mb_ltrim(), which

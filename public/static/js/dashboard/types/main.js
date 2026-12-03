@@ -1,7 +1,7 @@
 import { API, list, request } from "../../core/api.js";
 import { escapeHtml, icon } from "../../core/html.js";
 import {
-    emptyState, failed, filled, keepTrying, onRowClick, piecesCell, plural, rowMenu, save, thumb,
+    emptyRow, failed, filled, keepTrying, onRowClick, piecesCell, plural, rowMenu, save, thumb,
 } from "../format.js";
 import { blockedDialog, confirmDialog, formDialog, missing } from "../../core/modal.js";
 import { mountMaterials } from "./materials.js";
@@ -23,21 +23,21 @@ function typeRow(type) {
     const drawing = icon(type.drawing);
 
     return `
-      <li class="dash-row" data-type-id="${type.id}">
-        ${type.image
+      <tr data-type-id="${type.id}">
+        <td class="dash-row-lead">${type.image
             ? `<img class="dash-row-thumb" src="${escapeHtml(type.image.url)}" alt="">`
-            : `<span class="dash-row-thumb d-inline-flex align-items-center justify-content-center fs-4">${drawing}</span>`}
-        <div class="min-w-0">
+            : `<span class="dash-row-thumb d-inline-flex align-items-center justify-content-center fs-4">${drawing}</span>`}</td>
+        <td>
           <span class="dash-row-name">${escapeHtml(type.name)}</span>
           ${type.description ? `<span class="dash-row-sub">${escapeHtml(type.description)}</span>` : ""}
-        </div>
-        <div class="dash-row-wide"><span class="dash-type-icon" title="Sem fotografia, as peças mostram este desenho">${drawing}</span></div>
-        <div class="dash-row-cell text-body">${piecesCell(pieces)}</div>
-        ${rowMenu("type", type.id, type.name, {
+        </td>
+        <td class="dash-row-wide"><span class="dash-type-icon" title="Sem fotografia, as peças mostram este desenho">${drawing}</span></td>
+        <td class="dash-row-cell text-body">${piecesCell(pieces)}</td>
+        <td class="dash-row-end">${rowMenu("type", type.id, type.name, {
             deleteLabel: "Apagar tipo…",
             deleteNote: pieces ? `tem ${plural(pieces, "peça", "peças")}` : "",
-        })}
-      </li>`;
+        })}</td>
+      </tr>`;
 }
 
 // The count comes with the type, from the same query the shop's landing page asks.
@@ -47,7 +47,7 @@ async function loadTypes() {
 
     document.getElementById("type-rows").innerHTML = types.length
         ? types.map(typeRow).join("")
-        : emptyState({
+        : emptyRow({
             icon: "shapes",
             title: "Ainda sem tipos",
             text: "Cada peça precisa de um. Crie o primeiro com «Novo tipo».",

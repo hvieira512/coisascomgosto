@@ -8,7 +8,7 @@
 
 beforeEach(fn () => signIn());
 
-function typesPageOpen(string $path = '/dashboard/types', string $ready = '#type-rows li[data-type-id]')
+function typesPageOpen(string $path = '/dashboard/types', string $ready = '#type-rows tr[data-type-id]')
 {
     $page = visit($path)->resize(1440, 1000);
     $page->assertPresent($ready);
@@ -18,7 +18,7 @@ function typesPageOpen(string $path = '/dashboard/types', string $ready = '#type
 
 function typesPageEditProduct(array $product)
 {
-    $row = "#product-list li[data-product-id=\"{$product['id']}\"]";
+    $row = "#product-list tr[data-product-id=\"{$product['id']}\"]";
     $page = typesPageOpen('/dashboard/products', $row);
     $page->click($row);
     $page->assertPresent('#pf-materials');
@@ -34,7 +34,7 @@ describe('the types ledger', function () {
         $this->postJson("/api/products/{$product['id']}/images", ['variant_id' => $variant['id'], 'url' => '/static/img/caixa.jpg'])
             ->assertCreated();
 
-        $row = "#type-rows li[data-type-id=\"{$box['id']}\"]";
+        $row = "#type-rows tr[data-type-id=\"{$box['id']}\"]";
         $page = typesPageOpen(ready: $row);
 
         $page->assertSeeIn("{$row} .dash-row-cell", '1 peça')
@@ -46,7 +46,7 @@ describe('the types ledger', function () {
         $heart = makeProductType('Coracao', icon: 'heart');
         makeProduct('Coração de Viana', typeId: $heart['id']);
 
-        $row = "#type-rows li[data-type-id=\"{$heart['id']}\"]";
+        $row = "#type-rows tr[data-type-id=\"{$heart['id']}\"]";
         typesPageOpen(ready: $row)
             ->assertCount("{$row} img.dash-row-thumb", 0)
             ->assertPresent("{$row} .dash-type-icon use[href$='#heart']");
@@ -58,8 +58,8 @@ describe('the types ledger', function () {
 
         expect($this->getJson('/api/product-types/')->json('product_types.0'))
             ->toMatchArray(['icon' => null, 'drawing' => 'heart']);
-        typesPageOpen(ready: "#type-rows li[data-type-id=\"{$heart['id']}\"]")
-            ->assertPresent("#type-rows > li .dash-type-icon use[href$='#heart']");
+        typesPageOpen(ready: "#type-rows tr[data-type-id=\"{$heart['id']}\"]")
+            ->assertPresent("#type-rows > tr .dash-type-icon use[href$='#heart']");
     });
 
     // It used to print the icon's class name, which means nothing to the owners.
@@ -67,8 +67,8 @@ describe('the types ledger', function () {
         makeProductType('Caixa', icon: 'bottle-wine');
 
         $page = typesPageOpen();
-        expect($page->text('#type-rows > li'))->not->toContain('bottle-wine');
-        $page->assertPresent("#type-rows > li .dash-type-icon use[href$='#bottle-wine']");
+        expect($page->text('#type-rows > tr'))->not->toContain('bottle-wine');
+        $page->assertPresent("#type-rows > tr .dash-type-icon use[href$='#bottle-wine']");
     });
 
     it('counts types and pieces in the head', function () {
@@ -83,7 +83,7 @@ describe('the types ledger', function () {
     it('says so when a type has no pieces', function () {
         makeProductType('Tabuleiro');
 
-        expect(typesPageOpen()->text('#type-rows > li'))->toContain('Sem peças');
+        expect(typesPageOpen()->text('#type-rows > tr'))->toContain('Sem peças');
     });
 });
 
@@ -95,7 +95,7 @@ describe('a type that still has pieces', function () {
         makeProduct('Caixa Redonda', typeId: $box['id']);
         makeProduct('Moldura Oval', typeId: $frame['id']);
 
-        $row = "#type-rows li[data-type-id=\"{$box['id']}\"]";
+        $row = "#type-rows tr[data-type-id=\"{$box['id']}\"]";
         $page = typesPageOpen(ready: $row);
         $page->click("{$row} [data-bs-toggle=\"dropdown\"]");
         $page->assertSeeIn("{$row} .dropdown-menu", 'tem 1 peça');
@@ -104,7 +104,7 @@ describe('a type that still has pieces', function () {
         $page->click('#confirmModal a[href^="/dashboard/products"]');
 
         $page->assertPathIs('/dashboard/products')
-            ->assertPresent('#product-list li[data-product-id]')
+            ->assertPresent('#product-list tr[data-product-id]')
             ->assertValue('#filter-type', (string) $box['id'])
             ->assertSee('Caixa Redonda')
             ->assertDontSee('Moldura Oval')

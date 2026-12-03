@@ -96,8 +96,8 @@ describe('choosing a collection\'s colour sets', function () {
         $this->putJson("/api/collections/{$bordados['id']}/color-sets", ['color_set_ids' => [$theirs['id']]])->assertOk();
 
         $this->page = visit('/dashboard/collections')->resize(1280, 900);
-        waitUntil($this->page, "visible('#collection-rows li[data-collection-id]')");
-        $this->page->click('#collection-rows li[data-collection-id]:has-text("Filigrana") >> nth=0 >> .dash-row-name');
+        waitUntil($this->page, "visible('#collection-rows tr[data-collection-id]')");
+        $this->page->click('#collection-rows tr[data-collection-id]:has-text("Filigrana") >> nth=0 >> .dash-row-name');
         waitUntil($this->page, "visible('#formModal') && document.querySelector('#formModal #cof-sets .variant-choice')");
     });
 

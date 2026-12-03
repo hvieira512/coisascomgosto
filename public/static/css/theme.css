@@ -883,7 +883,6 @@ button.list-row:hover {
 }
 
 .arrive > :not([aria-hidden="true"]),
-.dash-rows > li,
 .dash-panel-rows {
     animation: ccg-arrive var(--t-slow) var(--e-out);
 }
@@ -901,7 +900,6 @@ img.fade-in {
 @media (prefers-reduced-motion: reduce) {
     .placeholder-glow .placeholder,
     .arrive > *,
-    .dash-rows > li,
     .dash-panel-rows,
     .field-error {
         animation: none;

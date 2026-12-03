@@ -1,7 +1,7 @@
 import { API, list } from "../../core/api.js";
 import { escapeHtml } from "../../core/html.js";
 import {
-    emptyState, failed, filterValues, keepTrying, onAddByName, onFilter, onRowClick, plural,
+    emptyRow, failed, filterValues, keepTrying, onAddByName, onFilter, onRowClick, plural,
 } from "../format.js";
 import { colorList, openColorForm, openDeleteColor } from "./palette.js";
 import { openDeleteSet, openSetForm, setRow } from "./sets.js";
@@ -32,13 +32,13 @@ function renderSets() {
     control("set-rows").innerHTML = shown.length
         ? shown.map((set) => setRow(set, set.pieces)).join("")
         : filtered
-            ? emptyState({
+            ? emptyRow({
                 icon: "filter-x",
                 title: "Nenhum conjunto corresponde aos filtros",
                 text: "Tire um filtro ou procure por outra palavra.",
                 action: `<button class="btn btn-secondary" type="button" data-clear-filters>Limpar filtros</button>`,
             })
-            : emptyState({
+            : emptyRow({
                 icon: "palette",
                 title: "Ainda sem conjuntos",
                 text: "Cada peça é oferecida num deles. Junte cores e crie o primeiro com «Novo conjunto».",

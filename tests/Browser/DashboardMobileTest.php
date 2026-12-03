@@ -24,7 +24,7 @@ function mobilePhone(string $path = '/dashboard/products')
     $page = visit($path)->resize(MOBILE_WIDTH, 780);
     $page->page()->waitForSelector('.dash-tabbar');
     if ($path === '/dashboard/products') {
-        $page->page()->waitForSelector('#product-list li[data-product-id] >> nth=0');
+        $page->page()->waitForSelector('#product-list tr[data-product-id] >> nth=0');
     }
 
     return $page;
@@ -32,7 +32,7 @@ function mobilePhone(string $path = '/dashboard/products')
 
 function mobileOpenEditor($page): void
 {
-    $page->script("document.querySelector('#product-list li[data-product-id] .dash-row-name').click()");
+    $page->script("document.querySelector('#product-list tr[data-product-id] .dash-row-name').click()");
     $page->page()->waitForSelector('#editProductModal', ['state' => 'visible']);
 }
 
@@ -107,7 +107,7 @@ describe('the tab bar', function () {
 
         $covered = $page->script(<<<'JS'
             () => {
-                const last = [...document.querySelectorAll('#product-list > li')].at(-1).getBoundingClientRect();
+                const last = [...document.querySelectorAll('#product-list > tr')].at(-1).getBoundingClientRect();
                 return last.bottom > document.querySelector('.dash-tabbar').getBoundingClientRect().top + 1;
             }
             JS);
@@ -118,7 +118,7 @@ describe('the tab bar', function () {
 
 describe('a record is a card', function () {
     it('drops the column header', function () {
-        expect(mobilePhone()->script("getComputedStyle(document.querySelector('.dash-rows-head')).display"))->toBe('none');
+        expect(mobilePhone()->script("getComputedStyle(document.querySelector('.dash-table > thead')).display"))->toBe('none');
     });
 
     // The honest test is trying to move it: documentElement.scrollWidth counts
@@ -134,7 +134,7 @@ describe('a record is a card', function () {
         $page = mobilePhone();
         $state = $page->script(<<<'JS'
             () => {
-                const row = document.querySelector('#product-list li[data-product-id]');
+                const row = document.querySelector('#product-list tr[data-product-id]');
                 return {
                     go: getComputedStyle(row.querySelector('.dash-row-go')).display,
                     menu: getComputedStyle(row.querySelector('.dash-row-actions')).display,
@@ -158,7 +158,7 @@ describe('a record is a card', function () {
 
     it('opens the editor on a tap', function () {
         $page = mobilePhone();
-        $page->click('#product-list li[data-product-id] >> nth=0');
+        $page->click('#product-list tr[data-product-id] >> nth=0');
 
         $page->page()->waitForSelector('#editProductModal.show');
         $page->assertVisible('#editProductModal');
