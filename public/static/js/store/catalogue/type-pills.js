@@ -1,4 +1,4 @@
-import { StoreFilters } from "../filters.js";
+import * as StoreFilters from "../filters.js";
 import { escapeHtml } from "../../core/html.js";
 
 // Below lg the types sit in a row of pills over the pieces: the same type_id
@@ -6,11 +6,11 @@ import { escapeHtml } from "../../core/html.js";
 // they offer the same types, in the same order, with the same counts.
 const pill = (label, value = null, count = null) => `
       <button class="type-pill" type="button" aria-pressed="false"
-              ${value === null ? "" : `data-value="${escapeHtml(value)}" data-label="${escapeHtml(label)}"`}>
+              ${value === null ? "" : `data-value="${escapeHtml(value)}"`}>
         ${escapeHtml(label)}${count === null ? "" : ` <span class="type-pill-count tabular">${escapeHtml(count)}</span>`}
       </button>`;
 
-/** `onPick(value, label)`; value is null for "Todas". */
+/** `onPick(value)`; value is null for "Todas". */
 export function mountTypePills(onPick) {
     const root = document.getElementById("type-pills");
     const pressed = (button) => button.dataset.value === undefined
@@ -19,7 +19,7 @@ export function mountTypePills(onPick) {
 
     root.addEventListener("click", (event) => {
         const button = event.target.closest(".type-pill[aria-pressed]");
-        if (button) onPick(button.dataset.value ?? null, button.dataset.label);
+        if (button) onPick(button.dataset.value ?? null);
     });
 
     function sync() {
