@@ -64,7 +64,7 @@ return [
         'Oratório' => ['house', 'Oratórios inteiramente feitos à mão, com a imagem modelada lá dentro.'],
         'Quadro' => ['palette', 'Quadros pintados à mão sobre madeira.'],
         'Íman' => ['magnet', 'Ímanes em forma de coração de Viana, em várias cores.'],
-        'Bandeja' => ['layers', 'Bandejas de madeira com pegas, pintadas à mão.'],
+        'Tabuleiro' => ['layers', 'Tabuleiros de madeira com pegas, pintados à mão.'],
         'Porta-velas' => ['circle-dot', 'Porta-velas de madeira pintados à mão, para uma vela pequena.'],
         'Fita de Curso' => ['bookmark', 'Fitas de curso pintadas à mão, com o coração de Viana e os bordados.'],
         'Escova' => ['brush', 'Escovas de cabelo com as costas pintadas à mão.'],
@@ -298,7 +298,7 @@ return [
         'Bastidor Viana é Amor' => ['Bastidor', 'Bastidor com "Viana é Amor" escrito à mão ao centro e as volutas da filigrana à volta.', ['Madeira', 'Tecido'], [
             'Branco e Dourado' => [['seed/bastidor-viana-amor.jpg', 'Bastidor branco com Viana é Amor escrito a dourado']],
         ]],
-        'Bastidor com Flores Secas' => ['Bastidor', 'Bastidor personalizado para a oferta do Domingo de Ramos: o coração de Viana a dourado, um nome escrito à mão e um raminho de flores secas.', ['Madeira', 'Tecido'], [
+        'Coração de Viana Personalizado' => ['Bastidor', 'Bastidor personalizado para a oferta do Domingo de Ramos: o coração de Viana a dourado, um nome escrito à mão e um raminho de flores secas.', ['Madeira', 'Tecido'], [
             'Branco e Dourado' => [['seed/bastidor-flores-madrinha.jpg', 'Bastidor branco com Madrinha escrito a dourado, coração de Viana e flores secas cor-de-rosa']],
         ]],
         'Bastidor Minhoto' => ['Bastidor', 'O bastidor minhoto com 14 cm de diâmetro, para pôr no pinheirinho ou numa parede: o coração de Viana ou um "Feliz Natal" pintados à mão.', ['Madeira', 'Tecido'], [
@@ -329,8 +329,8 @@ return [
             'Natural e Dourado' => [['seed/abre-capsulas-natural-dourado.jpg', 'Abre-cápsulas em madeira natural com ramagens douradas']],
             'Preto e Prateado' => [['seed/abre-capsulas-preto-prateado.jpg', 'Abre-cápsulas preto com ramagens prateadas']],
         ]],
-        'Bandeja Filigrana' => ['Bandeja', 'Bandeja com pegas recortadas, com os corações de filigrana a dourado ao centro e as volutas a encher o fundo.', ['Madeira'], [
-            'Preto e Dourado' => [['seed/bandeja-preto-dourado.jpg', 'Bandeja preta com corações de filigrana dourados']],
+        'Tabuleiro Filigrana' => ['Tabuleiro', 'Tabuleiro com pegas recortadas, com os corações de filigrana a dourado ao centro e as volutas a encher o fundo.', ['Madeira'], [
+            'Preto e Dourado' => [['seed/bandeja-preto-dourado.jpg', 'Tabuleiro preto com corações de filigrana dourados']],
         ]],
         'Porta-velas Coração' => ['Porta-velas', 'Porta-velas em forma de coração de Viana, com lugar para uma vela pequena e a filigrana à volta.', ['Madeira'], [
             'Preto e Prateado' => [['seed/porta-velas-coracao-preto.jpg', 'Porta-velas preto em coração com filigrana prateada e uma vela']],
