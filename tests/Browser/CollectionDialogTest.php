@@ -110,8 +110,8 @@ describe('choosing a collection\'s colour sets', function () {
     });
 
     it('has the ones it gathers already chosen', function () {
-        $this->page->assertAttribute(collectionDialogChip('Branco e Dourado'), 'aria-pressed', 'true')
-            ->assertAttribute(collectionDialogChip('Preto e Branco'), 'aria-pressed', 'false');
+        $this->page->assertChecked(collectionDialogChip('Branco e Dourado').' >> input')
+            ->assertNotChecked(collectionDialogChip('Preto e Branco').' >> input');
     });
 
     it('says where else one another collection has is', function () {

@@ -1,4 +1,5 @@
 import { request } from "../core/api.js";
+import { ColorSet } from "../core/color-set.js";
 import { escapeHtml, icon } from "../core/html.js";
 import { submitting } from "../core/modal.js";
 import { Notify } from "../core/notify.js";
@@ -59,6 +60,20 @@ export function onFilter(form, changed, wait) {
         changed();
     });
 }
+
+/** A checkbox drawn as a chip; `before` is markup ahead of the label, a swatch say. */
+export const choiceChip = (name, value, label, checked, before = "") => `
+    <label class="choice-chip">
+      <input class="form-check-input" type="checkbox" name="${name}" value="${value}"${checked ? " checked" : ""}>
+      ${before}${escapeHtml(label)}
+    </label>`;
+
+/** A colour set as a checkbox: the pill, ringed and ticked when chosen. */
+export const colorSetChoice = (set, checked, title = set.name) => `
+    <label class="variant-choice" title="${escapeHtml(title)}">
+      <input class="btn-check" type="checkbox" name="color_set_ids" value="${set.id}"${checked ? " checked" : ""}>
+      ${ColorSet.badge(set)}${icon("check")}
+    </label>`;
 
 /** "N peças", or a quiet pill when there are none. */
 export const piecesCell = (pieces) => pieces

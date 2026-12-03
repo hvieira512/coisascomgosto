@@ -2,8 +2,7 @@ import { API, request } from "../../core/api.js";
 import { ColorSet } from "../../core/color-set.js";
 import { confirmDialog, formDialog, missing, modal } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
-import { picked, pickChip, wirePicks } from "../picks.js";
-import { piecesCell, plural, rowMenu, save } from "../format.js";
+import { choiceChip, piecesCell, plural, rowMenu, save } from "../format.js";
 
 export function setRow(set, pieces) {
     const collections = (set.collections ?? []).map((c) => escapeHtml(c.name)).join(" · ");
@@ -17,14 +16,10 @@ export function setRow(set, pieces) {
       </li>`;
 }
 
-const colorChip = (color) => `
-  <button type="button" class="color-chip" data-color-id="${color.id}" aria-pressed="false">
-    <span class="swatch" style="background:${escapeHtml(color.hex || "#CCCCCC")}"></span>
-    <span>${escapeHtml(color.name)}</span>
-  </button>`;
-
 function setForm(set, colors, collections) {
     const mine = new Set((set?.collections ?? []).map((c) => c.id));
+    const used = new Set((set?.colors ?? []).map((c) => c.id));
+    const swatch = (color) => `<span class="swatch" style="background:${escapeHtml(color.hex || "#CCCCCC")}"></span>`;
 
     return `
     <form id="set-form" data-set-id="${set?.id ?? ""}">
@@ -36,16 +31,17 @@ function setForm(set, colors, collections) {
 
       <fieldset class="mb-3">
         <legend class="form-label">Cores</legend>
-        <div class="d-flex flex-wrap gap-2" id="sf-colors">
-          ${colors.map(colorChip).join("") || `<p class="help">Adicione cores primeiro.</p>`}
+        <div class="choice-chips" id="sf-colors">
+          ${colors.map((c) => choiceChip("color_ids", c.id, c.name, used.has(c.id), swatch(c))).join("")
+            || `<p class="help">Adicione cores primeiro.</p>`}
         </div>
         <p class="help mb-0">Pela ordem em que as escolher — a primeira dá o tom ao conjunto.</p>
       </fieldset>
 
       <fieldset class="mb-3">
         <legend class="form-label">Coleções</legend>
-        <div class="d-flex flex-wrap gap-2" id="sf-collections">
-          ${collections.map((c) => pickChip(c.id, c.name, mine.has(c.id))).join("")
+        <div class="choice-chips" id="sf-collections">
+          ${collections.map((c) => choiceChip("collection_ids", c.id, c.name, mine.has(c.id))).join("")
             || `<p class="help mb-0">Ainda não há coleções.</p>`}
         </div>
         <p class="help mb-0">Onde este conjunto aparece. Pode estar em várias, ou em nenhuma.</p>
@@ -62,38 +58,28 @@ function wireSetForm(modalId, set, colors) {
     const form = modal(modalId).querySelector("#set-form");
     const chosen = (set?.colors ?? []).map((c) => c.id);
     const findColor = (id) => colors.find((c) => c.id === Number(id)) ?? null;
-    const collectionsBox = form.querySelector("#sf-collections");
 
     const draw = () => {
-        for (const chip of form.querySelectorAll("#sf-colors .color-chip")) {
-            const position = chosen.indexOf(Number(chip.dataset.colorId));
-            chip.classList.toggle("is-active", position !== -1);
-            chip.setAttribute("aria-pressed", String(position !== -1));
-        }
-
         form.querySelector("#sf-preview").innerHTML = ColorSet.badge({
             name: form.querySelector("#sf-name").value.trim() || "Sem nome",
             colors: chosen.map(findColor).filter(Boolean),
         });
     };
 
-    form.querySelector("#sf-colors").addEventListener("click", (event) => {
-        const chip = event.target.closest(".color-chip");
-        if (!chip) return;
-
-        const id = Number(chip.dataset.colorId);
-        const position = chosen.indexOf(id);
-        if (position === -1) chosen.push(id);
-        else chosen.splice(position, 1);
+    // The boxes say which colours; the order they were ticked in is kept here.
+    form.querySelector("#sf-colors").addEventListener("change", ({ target }) => {
+        const id = Number(target.value);
+        if (target.checked) chosen.push(id);
+        else chosen.splice(chosen.indexOf(id), 1);
         draw();
     });
 
-    wirePicks(collectionsBox);
     form.querySelector("#sf-name").addEventListener("input", draw);
     draw();
 
     return () => {
-        const name = new FormData(form).get("name").trim();
+        const data = new FormData(form);
+        const name = data.get("name").trim();
         if (!name) throw missing("name", "Falta o nome do conjunto.");
         if (!chosen.length) throw new Error("Escolha pelo menos uma cor.");
 
@@ -102,7 +88,7 @@ function wireSetForm(modalId, set, colors) {
             payload: {
                 name,
                 color_ids: chosen,
-                collection_ids: picked(collectionsBox),
+                collection_ids: data.getAll("collection_ids").map(Number),
             },
         };
     };
