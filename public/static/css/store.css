@@ -282,13 +282,10 @@ h3 {
     height: 44px;
 }
 
-/* The brand stands where the other columns have their heading, at the same
-   height, so the first row of tiles lines up across all three. */
 .store-footer-head {
     display: flex;
     align-items: center;
-    min-height: 44px;
-    margin-bottom: .5rem;
+    margin-bottom: .75rem;
 }
 
 /* Rows sit on the canvas here, the footer being the white card. */
@@ -337,9 +334,30 @@ h3 {
     margin: 2.25rem 0 .75rem;
 }
 
+.store-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+}
+
+/* A phone: the legal links one under another rather than a ragged wrap. */
+@media (max-width: 575.98px) {
+    .store-footer-links {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
 @media (min-width: 992px) {
     .store-footer {
         padding-top: 3.5rem;
+    }
+
+    /* The brand stands where the other columns have their heading, at the same
+       height, so the first row of tiles lines up across all three. */
+    .store-footer-head {
+        min-height: 44px;
+        margin-bottom: .5rem;
     }
 
     .store-footer-legal {

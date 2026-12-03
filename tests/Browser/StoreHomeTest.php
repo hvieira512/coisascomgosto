@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Contact;
+
 /*
  * The landing page: a stack of the newest pieces in the hero that deals itself
  * every few seconds, a row of pieces drifting under it that still scrolls by
@@ -298,10 +300,19 @@ it('lines the first tile of every footer column up on desktop', function () {
         ->and($page->script("document.querySelector('#contacts .list-row').getAttribute('href')"))->toBe('https://maps.app.goo.gl/bAYkhcE3gvaKDw5W9');
 });
 
-it('keeps the footer inside a 320px phone', function () {
-    $page = storeHomeOpen(320);
+it('keeps the footer inside a phone, every handle shown whole', function (int $width) {
+    Contact::shop()->update(['instagram_url' => 'https://www.instagram.com/coisascomgosto.vianadocastelo/']);
+    $page = storeHomeOpen($width);
 
-    expect($page->script('document.documentElement.scrollWidth'))->toBe(320);
+    expect($page->script('document.documentElement.scrollWidth'))->toBe($width)
+        ->and($page->script("[...document.querySelectorAll('#contacts .list-row-title')].filter(t => t.scrollWidth > t.clientWidth).length"))->toBe(0)
+        ->and($page->script("document.querySelector('#contacts .list-row[href*=\"instagram\"] .list-row-title').textContent"))->toBe('coisascomgosto.vianadocastelo');
+})->with([320, 360, 390]);
+
+it('stacks the legal links one under another on a phone', function () {
+    $page = storeHomeOpen(360);
+
+    expect($page->script("new Set([...document.querySelectorAll('[aria-labelledby=\"footer-legal\"] a')].map(a => a.getBoundingClientRect().left)).size"))->toBe(1);
 });
 
 // One canvas down the page; no section paints a band of its own.
