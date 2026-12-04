@@ -89,11 +89,11 @@ describe('the catalogue', function () {
 });
 
 it('keeps one answer open at a time on the home page', function () {
-    $page = waitUntil(visit('/')->resize(1280, 900), "document.querySelectorAll('#perguntas details').length === 8");
+    $page = waitUntil(visit('/')->resize(1280, 900), "document.querySelectorAll('#perguntas details').length === 7");
 
     $page->click('#perguntas details:nth-of-type(1) summary');
     $page->click('#perguntas details:nth-of-type(2) summary');
 
     expect($page->script("[...document.querySelectorAll('#perguntas details')].map(d => d.open)"))
-        ->toBe([false, true, false, false, false, false, false, false]);
+        ->toBe([false, true, false, false, false, false, false]);
 });
