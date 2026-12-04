@@ -83,22 +83,29 @@ onRowClick(control("color-rows"), "color", {
 });
 
 onRowClick(control("set-rows"), "set", {
-    edit: (id) => openSetForm({ set: findSet(id), colors, collections, after: reloadBoth }),
+    edit: async (id) => {
+        await ready;
+        openSetForm({ set: findSet(id), colors, collections, after: reloadBoth });
+    },
     delete: (id) => {
         const set = findSet(id);
         if (set) openDeleteSet({ set, pieces: set.pieces, after: reloadBoth });
     },
 });
 
-document.getElementById("new-set").addEventListener("click", () =>
-    openSetForm({ colors, collections, after: reloadBoth })
-);
+document.getElementById("new-set").addEventListener("click", async () => {
+    await ready;
+    openSetForm({ colors, collections, after: reloadBoth });
+});
 
-// The sets first: the colour panel flags a colour no set uses.
-keepTrying(control("set-rows"), reloadBoth);
-
-list(API.collections.list, "collections", { orEmpty: true }).then((all) => {
-    collections = all;
-    control("set-filter-collection").insertAdjacentHTML("beforeend",
-        collections.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join(""));
-}).catch(failed);
+// The sets come before the colours, so the rows can be clicked while the set
+// form would still open with no colours to tick; the form waits for both lists.
+const ready = Promise.all([
+    // The sets first: the colour panel flags a colour no set uses.
+    keepTrying(control("set-rows"), reloadBoth),
+    list(API.collections.list, "collections", { orEmpty: true }).then((all) => {
+        collections = all;
+        control("set-filter-collection").insertAdjacentHTML("beforeend",
+            collections.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join(""));
+    }).catch(failed),
+]);
