@@ -51,7 +51,7 @@ export function openColorForm({ color, after }) {
     formDialog({
         id: "colorModal",
         body: `
-          <form id="color-edit-form">
+          <form>
             <div class="mb-3">
               <label class="form-label" for="cf-name">Nome</label>
               <input class="form-control" id="cf-name" name="name" required maxlength="180" value="${escapeHtml(color.name)}">

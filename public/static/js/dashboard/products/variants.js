@@ -89,7 +89,7 @@ export async function variantsPanel(product) {
     return `
       <p class="text-body-secondary fs-7">Cada conjunto de cor tem as suas fotografias. A primeira de
         cada um é a que a loja mostra quando esse conjunto é escolhido.</p>
-      <div id="variant-rows">${cards}</div>
+      <div>${cards}</div>
       <div class="variant-add">
         <label class="form-label" for="variant-picker">Juntar outro conjunto de cor</label>
         <div class="d-flex flex-wrap gap-2">
