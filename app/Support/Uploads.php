@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\Collection;
+use App\Models\EventPhoto;
+use App\Models\ProductImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver;
@@ -111,9 +114,8 @@ class Uploads
      * Deletes the files no row points at any more, once they are older than the
      * grace period. The only unlink in the project.
      *
-     * `$referenced` is every URL the database still holds, removed photographs
-     * included: a removed one is restorable, so its file is still in use. The
-     * age is the file's own mtime, because an upload whose request failed after
+     * `$referenced` is what referenced() returns, plus anything still in its
+     * grace period. The age is the file's own mtime, because an upload whose request failed after
      * writing it has no row at all, and must not be raced while it is fresh.
      *
      * @return list<string> the URLs that went, or would go on a dry run
@@ -146,6 +148,20 @@ class Uploads
         }
 
         return $removed;
+    }
+
+    /**
+     * Every URL the database still points at, removed photographs included:
+     * they are restorable, so their files are still in use.
+     *
+     * @return list<string>
+     */
+    public static function referenced(): array
+    {
+        return ProductImage::withTrashed()->pluck('url')
+            ->merge(EventPhoto::withTrashed()->pluck('url'))
+            ->merge(Collection::whereNotNull('image_url')->pluck('image_url'))
+            ->all();
     }
 
     /**

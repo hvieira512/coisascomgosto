@@ -1,11 +1,10 @@
 import { API, list, request } from "../../core/api.js";
-import { Notify } from "../../core/notify.js";
 import { confirmDialog, confirmItem, formDialog, missing, modal } from "../../core/modal.js";
 import { PhotoPicker } from "../../core/photo-picker.js";
 import { stepDialog } from "../../core/steps.js";
 import { escapeHtml, icon } from "../../core/html.js";
 import { dateParts, stateChip } from "./dates.js";
-import { emptyState, loadFailed, onRowClick, plural, rowMenu } from "../format.js";
+import { emptyState, failed, filled, keepTrying, onRowClick, plural, rowMenu, save } from "../format.js";
 
 function eventRow(event) {
     const { days, month } = dateParts(event);
@@ -14,19 +13,19 @@ function eventRow(event) {
         : "";
 
     return `
-      <li class="dash-row" data-event-id="${event.id}">
-        <span class="dash-date"><b>${days}</b><span>${month}</span></span>
-        <div class="min-w-0">
+      <tr data-event-id="${event.id}">
+        <td class="dash-row-lead"><span class="dash-date"><b>${days}</b><span>${month}</span></span></td>
+        <td>
           <span class="dash-row-name">${escapeHtml(event.name)}</span>
           ${event.location
               ? `<span class="dash-row-sub">${icon("map-pin", "icon-sm")} ${escapeHtml(event.location)}</span>` : ""}
           ${event.description || link
               ? `<span class="dash-row-sub dash-row-wide">${[escapeHtml(event.description ?? ""), link]
                     .filter(Boolean).join(" · ")}</span>` : ""}
-        </div>
-        <div>${stateChip(event)}</div>
-        ${rowMenu("event", event.id, event.name, { deleteLabel: "Apagar evento…" })}
-      </li>`;
+        </td>
+        <td>${stateChip(event)}</td>
+        <td class="dash-row-end">${rowMenu("event", event.id, event.name, { deleteLabel: "Apagar evento…" })}</td>
+      </tr>`;
 }
 
 // Drawn by the shop's own template, so it groups the years and names the town as the home page does.
@@ -38,14 +37,10 @@ async function renderStore(events) {
     if (response.ok) document.getElementById("event-store-preview").innerHTML = await response.text();
 }
 
-async function loadEvents() {
-    let events;
-    try {
-        events = await list(API.events.list, "events", { fallback: "Não conseguimos abrir os eventos." });
-    } catch (error) {
-        loadFailed(document.getElementById("event-rows"), error, loadEvents);
-        return;
-    }
+const loadEvents = () => keepTrying(document.getElementById("event-rows"), drawEvents);
+
+async function drawEvents() {
+    const events = await list(API.events.list, "events", { fallback: "Não conseguimos abrir os eventos." });
 
     const years = new Map();
     events.forEach((event) => {
@@ -56,12 +51,16 @@ async function loadEvents() {
     document.getElementById("event-rows").innerHTML = events.length
         ? [...years].map(([year, those]) => `
             <h2 class="eyebrow mt-3">${year}</h2>
-            <ul class="dash-rows" style="--dash-cols: var(--event-cols)">${those.map(eventRow).join("")}</ul>`).join("")
-        : `<ul class="dash-rows">${emptyState({
+            <div class="table-responsive dash-table-wrap">
+              <table class="table table-hover align-middle dash-table">
+                <tbody class="arrive">${those.map(eventRow).join("")}</tbody>
+              </table>
+            </div>`).join("")
+        : emptyState({
             icon: "calendar",
             title: "Ainda sem eventos.",
             text: "Quando forem a uma feira, juntem-na aqui com «Novo evento»: aparece na página inicial, em “Por onde andamos”.",
-        })}</ul>`;
+        });
 
     renderStore(events);
     document.getElementById("event-count").textContent =
@@ -133,15 +132,9 @@ async function submitEventForm(modalId) {
     validateWhen(modal(modalId));
     const form = modal(modalId).querySelector("#event-form");
     const id = form.dataset.eventId;
-    const payload = Object.fromEntries(
-        [...new FormData(form)].map(([field, raw]) => [field, raw.trim()]).filter(([, value]) => value)
-    );
+    const payload = filled(new FormData(form));
 
-    await request(id ? API.events.update(id) : API.events.create, {
-        method: id ? "PUT" : "POST",
-        body: payload,
-        fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco.",
-    });
+    await save(API.events, id, payload, "um evento");
 }
 
 const photosBlock = `
@@ -192,11 +185,11 @@ async function openEdit(id) {
     const event = await getEvent(id);
 
     formDialog({
-        id: "editEventModal",
+        id: "formModal",
+        title: "Editar evento",
         body: eventForm(event) + photosBlock,
         submitLabel: "Guardar alterações",
-        onSubmit: () => submitEventForm("editEventModal"),
-        success: "Pronto, ficou guardado. A loja já mostra a versão nova.",
+        onSubmit: () => submitEventForm("formModal"),
         after: loadEvents,
         afterRender: (root) => mountPhotos(root.querySelector("#ef-photos"), event),
     });
@@ -224,21 +217,18 @@ async function openDelete(id) {
     const { days, month } = dateParts(event);
 
     confirmDialog({
-        id: "deleteEventModal",
+        id: "confirmModal",
         title: "Apagar este evento?",
         body: `${confirmItem(`<span class="dash-date"><b>${days}</b><span>${month}</span></span>`,
                              escapeHtml(event.name), escapeHtml(event.location ?? ""))}
                <p class="text-body-secondary mb-0">Deixa de aparecer na
                  página inicial da loja.</p>`,
         confirmLabel: "Apagar evento",
-        onConfirm: () => request(API.events.delete(id),
-                                { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
+        onConfirm: () => request(API.events.delete(id), { method: "DELETE" }),
         success: "O evento saiu da loja.",
         after: loadEvents,
     });
 }
-
-const failed = (e) => Notify.error(e.message);
 
 onRowClick(document.getElementById("event-rows"), "event", {
     edit: (id) => openEdit(id).catch(failed),
@@ -246,6 +236,6 @@ onRowClick(document.getElementById("event-rows"), "event", {
 });
 
 document.getElementById("new-event")
-    ?.addEventListener("click", () => openCreate("newEventModal"));
+    ?.addEventListener("click", () => openCreate("formModal"));
 
 loadEvents();

@@ -18,7 +18,7 @@ beforeEach(function () {
     foreach (HOME_PIECES as $name) {
         $piece = makeProduct($name);
         $variant = makeVariant($piece);
-        created("/api/products/{$piece['id']}/images", ['url' => '/static/img/products/caixa-redonda-dourado.jpg', 'variant_id' => $variant['id']]);
+        attachPhoto($piece['id'], $variant['id'], '/static/img/products/caixa-redonda-dourado.jpg');
         $this->pieces[] = $piece;
     }
 });

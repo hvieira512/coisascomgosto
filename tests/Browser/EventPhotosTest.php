@@ -26,8 +26,8 @@ describe('the dialog', function () {
         $photos = fn () => $this->getJson("/api/events/{$event['id']}")->json('photos.*.url');
 
         $page = visit('/dashboard/events')->resize(390, 844);
-        waitUntil($page, "document.querySelector('#event-rows li[data-event-id]') !== null");
-        $page->click('#event-rows li[data-event-id] .dash-row-name');
+        waitUntil($page, "document.querySelector('#event-rows tr[data-event-id]') !== null");
+        $page->click('#event-rows tr[data-event-id] .dash-row-name');
         waitUntil($page, "document.querySelector('#ef-photos .photo-slot') !== null");
 
         // The in-process server parses multipart bodies with mb_ltrim(), which
@@ -94,7 +94,7 @@ describe('the home page', function () {
         $urls->each(fn ($url, $position) => $event->photos()->create(['url' => $url, 'position' => $position, 'width' => 1000, 'height' => 1000]));
         $page = visit('/#events')->resize(390, 844);
 
-        $page->click('.events-featured .event-photos:not([hidden]) li:nth-child(2) .event-photo');
+        $page->click('.events-featured .tab-pane.active li:nth-child(2) .event-photo');
         waitUntil($page, "document.querySelector('.pswp__counter')?.textContent.replace(/\\s/g, '') === '2/10'");
         $page->wait(1);
 
@@ -129,13 +129,13 @@ describe('the home page', function () {
         $year = ".events-featured [aria-controls=\"event-photos-{$older->id}\"]";
         $page = visit('/#events')->resize(390, 844);
 
-        $page->assertCount('.events-featured .event-photos:not([hidden]) .event-photo', 4)
-            ->assertAttribute($year, 'aria-pressed', 'false');
+        $page->assertCount('.events-featured .tab-pane.active .event-photo', 4)
+            ->assertAttribute($year, 'aria-selected', 'false');
         $page->click($year);
 
-        $page->assertCount('.events-featured .event-photos:not([hidden]) .event-photo', 1)
-            ->assertAttribute($year, 'aria-pressed', 'true');
-        $page->click('.events-featured .event-photos:not([hidden]) .event-photo');
+        $page->assertCount('.events-featured .tab-pane.active .event-photo', 1)
+            ->assertAttribute($year, 'aria-selected', 'true');
+        $page->click('.events-featured .tab-pane.active .event-photo');
         waitUntil($page, "document.querySelector('.pswp__counter')?.textContent.replace(/\\s/g, '') === '1/1'");
         $page->assertNoJavaScriptErrors();
     });

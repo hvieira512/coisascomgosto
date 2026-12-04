@@ -21,26 +21,25 @@ it('places the timeline after the craft and the questions last before the footer
         ->and($at('perguntas'))->toBeLessThan($at('contacts'));
 });
 
-it('walks an order through five steps, deposit and reply time included', function () {
+it('walks an order through four steps, reply time included', function () {
     $html = homeOrderingPage();
 
-    expect(substr_count($html, 'class="how-step"'))->toBe(5)
+    expect(substr_count($html, 'class="how-step"'))->toBe(4)
         ->and($html)->toContain('Em um ou dois dias, com o preço e o prazo.')
-        ->toContain('Nas peças por encomenda, um sinal antes de começar.')
         ->not->toContain('3 anos');
 });
 
-it('asks eight questions, starting at the price, since the timeline already says how to order', function () {
+it('asks seven questions, starting at the price, since the timeline already says how to order', function () {
     preg_match_all('/<details class="faq-item" name="faq">\s*<summary>\s*<span>([^<]+)<\/span>/', homeOrderingPage(), $questions);
 
-    expect($questions[1])->toHaveCount(8)
+    expect($questions[1])->toHaveCount(7)
         ->and($questions[1][0])->toBe('Porque é que o preço é sob consulta?')
         ->and($questions[1])->not->toContain('Como faço uma encomenda?');
 });
 
 it('points the questions it cannot settle to the terms', function () {
-    expect(homeOrderingPage())->toContain('href="/terms#returns"')->toContain('href="/terms#warranty"');
-    $this->get('/terms')->assertSee('id="returns"', false)->assertSee('id="warranty"', false);
+    expect(homeOrderingPage())->toContain('href="/terms#warranty"')->not->toContain('#returns');
+    $this->get('/terms')->assertSee('id="warranty"', false);
 });
 
 it('offers WhatsApp to a question it does not answer', function () {

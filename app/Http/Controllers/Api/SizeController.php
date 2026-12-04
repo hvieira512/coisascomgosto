@@ -31,27 +31,25 @@ class SizeController extends Controller
         return (new SizeResource($size->refresh()))->response()->setStatusCode(201);
     }
 
-    public function show(int $size): SizeResource
+    public function show(Size $size): SizeResource
     {
-        return new SizeResource($this->findOr404(Size::class, $size, 'Size'));
+        return new SizeResource($size);
     }
 
-    public function update(Request $request, int $size): SizeResource
+    public function update(Request $request, Size $size): SizeResource
     {
         $data = $this->payload($request, self::RULES);
-        $row = $this->findOr404(Size::class, $size, 'Size');
 
-        $row->update(['name' => $data['name'], 'position' => $data['position'] ?? 0]);
+        $size->update(['name' => $data['name'], 'position' => $data['position'] ?? 0]);
 
-        return new SizeResource($row);
+        return new SizeResource($size);
     }
 
     /** Pieces listing it lose it, and a piece using it as its default has none. */
-    public function destroy(int $size): SizeResource
+    public function destroy(Size $size): SizeResource
     {
-        $row = $this->findOr404(Size::class, $size, 'Size');
-        $row->delete();
+        $size->delete();
 
-        return new SizeResource($row);
+        return new SizeResource($size);
     }
 }

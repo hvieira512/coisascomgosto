@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Product;
+
 /*
  * The element ids the front-end JavaScript queries. A template rewrite once
  * dropped id="form-header" and id="auth-container": the HTML was still valid,
@@ -47,7 +49,7 @@ describe('the dashboard chrome', function () {
             ->assertSee('data-bs-target="#moreSheet"', false);
     });
 
-    it('has the product list container fetch.js renders into', function () {
+    it('has the product list container list.js renders into', function () {
         $this->get('/dashboard/products')->assertSee('id="product-list"', false);
     });
 
@@ -76,10 +78,10 @@ describe('the storefront (js/store/*.js)', function () {
         $product = makeProduct('Caixa');
         // The page draws the colour and size choices only for a piece that has them.
         makeVariant($product);
-        $this->putJson("/api/products/{$product['id']}/sizes", ['size_ids' => [array_values(sizes())[0]['id']]])->assertOk();
+        Product::find($product['id'])->sizes()->sync([array_values(sizes())[0]['id']]);
 
         $response = $this->get("/products/{$product['id']}");
-        foreach (['gallery-stage', 'stage-track', 'stage-dots', 'thumb-strip', 'stage-counter', 'stage-zoom', 'variant-options', 'size-options', 'product-summary', 'enquiry-note'] as $id) {
+        foreach (['gallery', 'gallery-stage', 'stage-track', 'stage-slide', 'thumb-strip', 'strip-thumb', 'stage-counter', 'stage-zoom', 'variant-options', 'size-options', 'product-summary', 'enquiry-note'] as $id) {
             $response->assertSee("id=\"{$id}\"", false);
         }
     });
@@ -143,7 +145,7 @@ describe('dashboard pages', function () {
         foreach (['catalogue-line', 'totals', 'most-viewed', 'asked-colors', 'top-filters'] as $id) {
             $response->assertSee("id=\"{$id}\"", false);
         }
-        $response->assertSee('js/dashboard/home.js', false)->assertSee('data-days="7"', false);
+        $response->assertSee('js/dashboard/home.js', false)->assertSee('id="days-7"', false);
     });
 
     it('has the hooks of each section, and a tab for it in the sidebar', function (string $path, array $ids, string $script, string $tab) {
@@ -155,18 +157,18 @@ describe('dashboard pages', function () {
     })->with([
         'types' => ['/dashboard/types',
             ['type-rows', 'type-count', 'new-type', 'material-rows', 'material-count', 'material-form', 'material-name',
-                'newTypeModal', 'editTypeModal', 'deleteTypeModal'],
+                'formModal', 'confirmModal'],
             'js/dashboard/types/main.js', 'Tipos e materiais'],
         'events' => ['/dashboard/events',
-            ['event-rows', 'event-count', 'new-event', 'newEventModal', 'editEventModal', 'deleteEventModal'],
+            ['event-rows', 'event-count', 'new-event', 'formModal', 'confirmModal'],
             'js/dashboard/events/main.js', 'Eventos'],
         'colours' => ['/dashboard/colors',
             ['set-rows', 'set-count', 'new-set', 'color-rows', 'color-count', 'color-form', 'color-name', 'color-hex',
                 'set-filter-q', 'set-filter-collection', 'set-filter-pieces', 'set-filter-clear',
-                'newSetModal', 'editSetModal', 'deleteSetModal', 'editColorModal', 'deleteColorModal'],
+                'formModal', 'colorModal', 'confirmModal'],
             'js/dashboard/colors/main.js', 'Cores e conjuntos'],
         'collections' => ['/dashboard/collections',
-            ['collection-rows', 'collection-count', 'new-collection', 'newCollectionModal', 'editCollectionModal', 'deleteCollectionModal'],
+            ['collection-rows', 'collection-count', 'new-collection', 'formModal', 'confirmModal'],
             'js/dashboard/collections/main.js', 'Coleções'],
     ]);
 });

@@ -43,20 +43,13 @@ h3 {
     margin-bottom: 0;
 }
 
-.store-title {
-    font-size: 1.75rem;
-    line-height: 1.143;
-    margin-bottom: 0;
-}
-
 @media (min-width: 992px) {
     .store-display {
         font-size: 3.5rem;
         line-height: 1.07;
     }
 
-    .store-heading,
-    .store-title {
+    .store-heading {
         font-size: 2.5rem;
         line-height: 1.15;
         letter-spacing: -.015em;
@@ -1429,11 +1422,6 @@ h3 {
     font-weight: 700;
 }
 
-.type-pill:focus-visible {
-    outline: 3px solid var(--ccg-accent);
-    outline-offset: 3px;
-}
-
 .type-pill-count {
     font-size: .8125rem;
     font-weight: 500;
@@ -1515,11 +1503,6 @@ h3 {
     background: var(--ccg-calm-hover);
 }
 
-.filter-chip:focus-visible {
-    outline: 3px solid var(--ccg-accent);
-    outline-offset: 3px;
-}
-
 .filter-chip-group {
     flex: none;
     font-weight: 400;
@@ -1586,8 +1569,6 @@ h3 {
 }
 
 .filter-group-toggle:focus-visible {
-    outline: 3px solid var(--ccg-accent);
-    outline-offset: 3px;
     border-radius: 6px;
 }
 
@@ -1965,11 +1946,6 @@ h3 {
     transition: background-color var(--t-fast) var(--e-out), color var(--t-fast) var(--e-out);
 }
 
-.copy-link:focus-visible {
-    outline: 3px solid var(--ccg-accent);
-    outline-offset: 3px;
-}
-
 .copy-link-label {
     position: absolute;
     width: 1px;
@@ -2335,63 +2311,14 @@ a.piece-fact-value:hover {
     object-fit: contain;
 }
 
-/* A finger moves the photograph itself; the arrows and the strip scroll it too. */
 .stage-track {
     position: absolute;
     inset: 0;
-    display: flex;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
     cursor: zoom-in;
 }
 
-.stage-track::-webkit-scrollbar {
-    display: none;
-}
-
-.stage-track[hidden] {
-    display: none;
-}
-
-.stage-slide {
-    position: relative;
-    flex: 0 0 100%;
-    scroll-snap-align: center;
-    scroll-snap-stop: always;
-}
-
-.stage-dots {
-    display: flex;
-    justify-content: center;
-    gap: 6px;
-    margin-top: .625rem;
-}
-
-.stage-dots[hidden] {
-    display: none;
-}
-
-.stage-dots span {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: #C3CEDD;
-}
-
-.stage-dots span.is-active {
-    width: 18px;
-    background: var(--ccg-accent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .stage-dots span {
-        transition: width .2s;
-    }
+.stage-track .carousel-item {
+    height: 100%;
 }
 
 /* The photograph leaving on a change of colour (gallery.js crossfade()). */
@@ -2467,47 +2394,43 @@ a.piece-fact-value:hover {
     clip: rect(0 0 0 0);
 }
 
-/* A phone has the dots under the stage; the thumbnails come from md. */
-.thumb-strip {
-    display: none;
+/* The carousel's indicators, under the stage rather than on it: dots on a
+   phone, the photographs themselves from md. */
+.gallery .thumb-strip {
+    position: static;
+    gap: 6px;
+    margin: .625rem 0 0;
 }
 
-/* Centred under the stage however few there are, six to a row at most. */
-.strip-track {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: .625rem;
+.gallery .strip-thumb {
+    box-sizing: border-box;
+    width: 6px;
+    height: 6px;
     margin: 0;
-    padding: 2px 4px 4px;
-    list-style: none;
-}
-
-.strip-track > li {
-    flex: 0 0 calc((100% - 5 * .625rem) / 6);
-}
-
-.strip-thumb {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1;
-    padding: 0;
     border: 0;
-    border-radius: var(--radius-control);
+    border-radius: 999px;
     overflow: hidden;
-    background: none;
-    cursor: pointer;
+    text-indent: 0;
+    background: #C3CEDD;
+    opacity: 1;
+}
+
+.gallery .strip-thumb.active {
+    width: 18px;
+    background: var(--ccg-accent);
 }
 
 .strip-thumb img {
-    display: block;
+    display: none;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.strip-thumb.is-active {
-    box-shadow: 0 0 0 2px var(--ccg-canvas), 0 0 0 4px var(--ccg-primary);
+@media (prefers-reduced-motion: no-preference) {
+    .gallery .strip-thumb {
+        transition: width .2s;
+    }
 }
 
 /* The viewer (lightbox.js): the shop's navy at night, so the photograph is
@@ -2728,13 +2651,30 @@ body .pswp__error-msg {
         clip: auto;
     }
 
-    .thumb-strip:not([hidden]) {
-        display: block;
+    /* Centred under the stage however few there are, six to a row at most. */
+    .gallery .thumb-strip {
+        flex-wrap: wrap;
+        gap: .625rem;
         margin-top: .75rem;
+        padding: 2px 4px 4px;
     }
 
-    .stage-dots {
-        display: none;
+    .gallery .strip-thumb,
+    .gallery .strip-thumb.active {
+        flex: 0 0 calc((100% - 5 * .625rem) / 6);
+        width: auto;
+        height: auto;
+        aspect-ratio: 1;
+        border-radius: var(--radius-control);
+        background: none;
+    }
+
+    .gallery .strip-thumb.active {
+        box-shadow: 0 0 0 2px var(--ccg-canvas), 0 0 0 4px var(--ccg-primary);
+    }
+
+    .strip-thumb img {
+        display: block;
     }
 
     .pswp__thumbs {
@@ -2993,7 +2933,7 @@ body .pswp__error-msg {
     }
 
     .how-steps {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     /* Across: one line through the discs, ending at the last. */

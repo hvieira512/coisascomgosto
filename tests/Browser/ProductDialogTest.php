@@ -322,7 +322,7 @@ describe('choosing colours while creating', function () {
         productDialogToColourStep($page);
 
         expect(productDialogCount($page, '#newProductModal .variant-choice'))->toBe(2)
-            ->and(productDialogCount($page, '#newProductModal .variant-choice[aria-pressed="false"]'))->toBe(2)
+            ->and(productDialogCount($page, '#newProductModal .variant-choice input:not(:checked)'))->toBe(2)
             ->and(productDialogNextLabel($page))->toBe('Criar peça');
         $page->assertNoJavaScriptErrors();
     });
@@ -356,9 +356,9 @@ describe('choosing colours while creating', function () {
         productDialogToColourStep($page);
 
         $page->click(productDialogChip('Branco e Dourado'));
-        $page->assertAttribute(productDialogChip('Branco e Dourado'), 'aria-pressed', 'true');
+        $page->assertChecked(productDialogChip('Branco e Dourado').' >> input');
         $page->click(productDialogChip('Branco e Dourado'));
-        $page->assertAttribute(productDialogChip('Branco e Dourado'), 'aria-pressed', 'false');
+        $page->assertNotChecked(productDialogChip('Branco e Dourado').' >> input');
 
         productDialogFinish($page);
         expect($this->getJson('/api/products/')->json('products.0.variants'))->toBe([]);
@@ -587,25 +587,6 @@ describe('colours and photographs are one panel', function () {
 
         $values = productDialogJs($page, "[...document.querySelectorAll('#filter-type option')].map(o => o.value)");
         expect($values)->toBe(array_values(array_unique($values)));
-    });
-
-    it('refuses to upload a photograph with no colour', function () {
-        // Belt as well as braces: the function behind the panel will not do it either.
-        $page = productDialogOpenColours();
-
-        $refusal = $page->script(<<<'JS'
-            async () => {
-                const module = await import('/static/js/dashboard/products/images.js');
-                try {
-                    await module.uploadImage(1, { file: new File(['x'], 'a.jpg') });
-                    return null;
-                } catch (error) {
-                    return error.message;
-                }
-            }
-            JS);
-
-        expect($refusal)->not->toBeNull()->toContain('cor');
     });
 });
 

@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 class ContactController extends Controller
 {
     // Each field and the length of its column.
-    private const FIELDS = ['seller_name' => 120, 'seller_nif' => 9, 'address' => 255, 'email' => 190, 'whatsapp' => 40, 'maps_url' => 500, 'facebook_url' => 500, 'instagram_url' => 500];
+    private const FIELDS = ['seller_name' => 120, 'seller_nif' => 9, 'address' => 255, 'email' => 190, 'second_email' => 190, 'whatsapp' => 40, 'maps_url' => 500, 'facebook_url' => 500, 'instagram_url' => 500];
 
     public function show(): ContactResource
     {
@@ -31,10 +31,9 @@ class ContactController extends Controller
         foreach (['maps_url', 'facebook_url', 'instagram_url'] as $link) {
             $rules[$link][] = 'url:http,https';
         }
-        $data = $this->payload($request, $rules);
 
         // An upsert, so the row exists even if the schema's seed was skipped.
-        Contact::updateOrCreate(['id' => 1], array_merge(array_fill_keys(array_keys(self::FIELDS), null), $data));
+        Contact::updateOrCreate(['id' => 1], $this->replacement($request, $rules));
 
         return new ContactResource(Contact::shop());
     }

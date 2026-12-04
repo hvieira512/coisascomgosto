@@ -184,7 +184,6 @@ describe('no deletion touches a file', function () {
 
         $this->deleteJson("/api/products/{$this->product['id']}/images/{$made['id']}");
 
-        $this->getJson("/api/products/{$this->product['id']}/images")->assertExactJson(['images' => []]);
         $this->getJson("/api/products/{$this->product['id']}")
             ->assertJsonPath('primary_image', null)
             ->assertJsonPath('variants.0.images', []);
@@ -204,7 +203,7 @@ describe('no deletion touches a file', function () {
 
         ProductImage::withTrashed()->findOrFail($made['id'])->restore();
 
-        expect($this->getJson("/api/products/{$this->product['id']}/images")->json('images.*.id'))->toBe([$made['id']]);
+        expect($this->getJson("/api/products/{$this->product['id']}")->json('variants.0.images.*.id'))->toBe([$made['id']]);
     });
 
     it('keeps the photographs when the piece is deleted', function () {
@@ -238,7 +237,7 @@ describe('no deletion touches a file', function () {
 
         $this->deleteJson("/api/products/{$this->product['id']}/variants/{$this->variant['id']}");
 
-        $this->getJson("/api/products/{$this->product['id']}/images")->assertExactJson(['images' => []]);
+        expect(ProductImage::withTrashed()->where('product_id', $this->product['id'])->exists())->toBeFalse();
     });
 });
 
@@ -317,11 +316,15 @@ describe('the sweep is the only thing that deletes', function () {
         uploadsAge($made['url'], 400);
 
         // Marked a moment ago, so nothing to purge yet at thirty days.
-        $this->artisan('app:sweep', ['--days' => 30])->expectsOutputToContain('Rows purged: 0.')->assertSuccessful();
+        $this->artisan('model:prune')->assertSuccessful();
+        $this->artisan('app:sweep', ['--days' => 0])->assertSuccessful();
         expect(uploadsPathOf($made['url']))->toBeFile();
 
-        $this->artisan('app:sweep', ['--days' => 0])->expectsOutputToContain('Rows purged: 1.')->assertSuccessful();
-        expect(uploadsPathOf($made['url']))->not->toBeFile();
+        $this->travel(31)->days();
+        $this->artisan('model:prune')->assertSuccessful();
+        $this->artisan('app:sweep', ['--days' => 0])->assertSuccessful();
+        expect(uploadsPathOf($made['url']))->not->toBeFile()
+            ->and(ProductImage::withTrashed()->count())->toBe(0);
     });
 
     // A cascade leaves no deleted_at behind, and the file's mtime is its upload
@@ -511,7 +514,6 @@ describe('the sizes of photographs from before they were stored', function () {
         $product = uploadsProduct();
         $url = uploadsPost($product, photo('ligada.jpg', width: 30, height: 20))->json('url');
 
-        $this->postJson("/api/products/{$product['id']}/images", ['url' => $url, 'variant_id' => $product['variant_id']])
-            ->assertCreated()->assertJsonPath('width', 30)->assertJsonPath('height', 20);
+        expect(attachPhoto($product['id'], $product['variant_id'], $url))->toMatchArray(['width' => 30, 'height' => 20]);
     });
 });

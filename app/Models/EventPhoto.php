@@ -2,26 +2,23 @@
 
 namespace App\Models;
 
-use App\Support\Uploads;
+use App\Models\Concerns\MeasuredOnSave;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /** A photograph of an event. Removed like a piece's: the row is marked, the file waits for `app:sweep`. */
 class EventPhoto extends Model
 {
-    use SoftDeletes;
+    use MassPrunable, MeasuredOnSave, SoftDeletes;
 
     public $timestamps = false;
 
     protected $fillable = ['event_id', 'url', 'alt', 'position', 'width', 'height'];
 
-    protected static function booted(): void
+    public function prunable(): Builder
     {
-        // Measured once, here, so the viewer can lay it out without downloading it first.
-        static::saving(function (self $photo) {
-            if ($photo->isDirty('url') && ! $photo->isDirty(['width', 'height'])) {
-                [$photo->width, $photo->height] = Uploads::size($photo->url);
-            }
-        });
+        return static::onlyTrashed()->where('deleted_at', '<=', now()->subDays(30));
     }
 }

@@ -19,24 +19,24 @@ function collectionDialogOpenNew(int $width = 1280, int $height = 900): Webpage
     waitUntil($page, "visible('#new-collection')");
     $page->click('#new-collection');
 
-    return waitUntil($page, "visible('#newCollectionModal') && visible('#newCollectionModal #cof-cover .photo-slot')");
+    return waitUntil($page, "visible('#formModal') && visible('#formModal #cof-cover .photo-slot')");
 }
 
 function collectionDialogChip(string $name): string
 {
-    return "#editCollectionModal .variant-choice:has-text(\"{$name}\") >> nth=0";
+    return "#formModal .variant-choice:has-text(\"{$name}\") >> nth=0";
 }
 
 function collectionDialogNames(Webpage $page): array
 {
-    return $page->script("() => [...document.querySelectorAll('#editCollectionModal #cof-sets .variant-choice')].map(c => c.textContent.trim())");
+    return $page->script("() => [...document.querySelectorAll('#formModal #cof-sets .variant-choice')].map(c => c.textContent.trim())");
 }
 
 /** Save, then wait until the set's collections satisfy $check, a JS predicate over their names. */
 function collectionDialogSaveAndExpect(Webpage $page, string $set, string $check): void
 {
-    $page->click('#editCollectionModal [data-dialog-submit]');
-    waitUntil($page, "!visible('#editCollectionModal')");
+    $page->click('#formModal [data-dialog-submit]');
+    waitUntil($page, "!visible('#formModal')");
     waitUntil($page, <<<JS
         (async () => {
             const body = await fetch('/api/color-sets/?limit=100').then(r => r.json());
@@ -50,10 +50,10 @@ describe('the collection form is split', function () {
     it('sits the cover beside the fields', function () {
         $page = collectionDialogOpenNew();
         // The dialog scales in; measure the settled box.
-        waitUntil($page, "document.getElementById('newCollectionModal').getAnimations({ subtree: true }).length === 0");
+        waitUntil($page, "document.getElementById('formModal').getAnimations({ subtree: true }).length === 0");
 
-        $name = box($page, '#newCollectionModal #cof-name');
-        $cover = box($page, '#newCollectionModal #cof-cover .photo-slot');
+        $name = box($page, '#formModal #cof-name');
+        $cover = box($page, '#formModal #cof-cover .photo-slot');
 
         expect($cover['x'])->toBeGreaterThan($name['x'] + $name['width'], 'the cover is not to the right')
             ->and(abs($cover['y'] - $name['y']))->toBeLessThan(40, 'they are not on the same row');
@@ -63,10 +63,10 @@ describe('the collection form is split', function () {
     it('stacks on a phone', function () {
         // col-md stacks below 768px.
         $page = collectionDialogOpenNew(390, 780);
-        waitUntil($page, "document.getElementById('newCollectionModal').getAnimations({ subtree: true }).length === 0");
+        waitUntil($page, "document.getElementById('formModal').getAnimations({ subtree: true }).length === 0");
 
-        $name = box($page, '#newCollectionModal #cof-name');
-        $cover = box($page, '#newCollectionModal #cof-cover .photo-slot');
+        $name = box($page, '#formModal #cof-name');
+        $cover = box($page, '#formModal #cof-cover .photo-slot');
         expect($cover['y'])->toBeGreaterThan($name['y'] + $name['height'], 'still side by side at 390px');
 
         // Tried rather than measured: scrollWidth counts the fixed offcanvas and
@@ -78,7 +78,7 @@ describe('the collection form is split', function () {
     it('does not have to be scrolled to reach the cover', function () {
         $page = collectionDialogOpenNew();
 
-        expect($page->script("() => { const el = document.querySelector('#newCollectionModal .modal-body'); return el.scrollHeight > el.clientHeight + 1; }"))->toBeFalse();
+        expect($page->script("() => { const el = document.querySelector('#formModal .modal-body'); return el.scrollHeight > el.clientHeight + 1; }"))->toBeFalse();
     });
 });
 
@@ -96,9 +96,9 @@ describe('choosing a collection\'s colour sets', function () {
         $this->putJson("/api/collections/{$bordados['id']}/color-sets", ['color_set_ids' => [$theirs['id']]])->assertOk();
 
         $this->page = visit('/dashboard/collections')->resize(1280, 900);
-        waitUntil($this->page, "visible('#collection-rows li[data-collection-id]')");
-        $this->page->click('#collection-rows li[data-collection-id]:has-text("Filigrana") >> nth=0 >> .dash-row-name');
-        waitUntil($this->page, "visible('#editCollectionModal') && document.querySelector('#editCollectionModal #cof-sets .variant-choice')");
+        waitUntil($this->page, "visible('#collection-rows tr[data-collection-id]')");
+        $this->page->click('#collection-rows tr[data-collection-id]:has-text("Filigrana") >> nth=0 >> .dash-row-name');
+        waitUntil($this->page, "visible('#formModal') && document.querySelector('#formModal #cof-sets .variant-choice')");
     });
 
     it('offers every colour set', function () {
@@ -110,8 +110,8 @@ describe('choosing a collection\'s colour sets', function () {
     });
 
     it('has the ones it gathers already chosen', function () {
-        $this->page->assertAttribute(collectionDialogChip('Branco e Dourado'), 'aria-pressed', 'true')
-            ->assertAttribute(collectionDialogChip('Preto e Branco'), 'aria-pressed', 'false');
+        $this->page->assertChecked(collectionDialogChip('Branco e Dourado').' >> input')
+            ->assertNotChecked(collectionDialogChip('Preto e Branco').' >> input');
     });
 
     it('says where else one another collection has is', function () {
@@ -141,7 +141,7 @@ describe('choosing a collection\'s colour sets', function () {
     it('does not let the ring be mistaken for the badge\'s own border', function () {
         // A blue set's 1px badge border looked like the ring pressed against it, so
         // the chip keeps a gap; and a ring as inset shadow would be painted over.
-        $style = $this->page->script("() => { const s = getComputedStyle(document.querySelector('#editCollectionModal .variant-choice')); return { padding: parseFloat(s.paddingTop), shadow: s.boxShadow, width: s.borderTopWidth }; }");
+        $style = $this->page->script("() => { const s = getComputedStyle(document.querySelector('#formModal .variant-choice')); return { padding: parseFloat(s.paddingTop), shadow: s.boxShadow, width: s.borderTopWidth }; }");
 
         expect($style['shadow'])->toBe('none')
             ->and($style['width'])->toBe('2px')
@@ -151,9 +151,9 @@ describe('choosing a collection\'s colour sets', function () {
     // Chosen grows a tick beside the pill, as drawn; the row's height must not jump.
     it('marks a chosen chip with a tick without changing its height', function () {
         // The dialog scales in over .18s; a box measured too early is a transformed one.
-        waitUntil($this->page, "document.getElementById('editCollectionModal').getAnimations().length === 0");
+        waitUntil($this->page, "document.getElementById('formModal').getAnimations().length === 0");
 
-        $measure = "() => { const c = [...document.querySelectorAll('#editCollectionModal .variant-choice')].find(c => c.textContent.includes('Preto e Branco')); return [Math.round(c.getBoundingClientRect().height), getComputedStyle(c.querySelector('.icon')).display]; }";
+        $measure = "() => { const c = [...document.querySelectorAll('#formModal .variant-choice')].find(c => c.textContent.includes('Preto e Branco')); return [Math.round(c.getBoundingClientRect().height), getComputedStyle(c.querySelector('.icon')).display]; }";
         [$height, $tick] = $this->page->script($measure);
         $this->page->click(collectionDialogChip('Preto e Branco'));
 

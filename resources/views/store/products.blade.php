@@ -14,7 +14,7 @@
     <div class="container">
         <header class="catalogue-head">
             <p class="eyebrow eyebrow-accent">Catálogo</p>
-            <h1 class="store-title">Tudo o que fazemos</h1>
+            <h1 class="store-heading">Tudo o que fazemos</h1>
             <p class="lead-text-sm measure-wide mt-2 mb-0">
                 Peças feitas à mão, por encomenda. O preço depende do tamanho e das cores: pergunte-nos e respondemos com gosto.
             </p>
@@ -110,7 +110,7 @@
                 <ul id="active-filters" class="active-filters list-unstyled" aria-label="Filtros escolhidos" hidden></ul>
 
                 {{-- Served full so the page doesn't jump when the pieces arrive; products.js copies a card to draw later skeletons. --}}
-                <div id="product-results" class="row row-cols-2 row-cols-xl-3 g-2 g-lg-3" aria-busy="true">
+                <div id="product-results" class="arrive row row-cols-2 row-cols-xl-3 g-2 g-lg-3" aria-busy="true">
                     @for ($i = 0; $i < 12; $i++)
                         <div class="col" aria-hidden="true">
                             <div class="photo-card product-card product-skeleton placeholder-glow h-100">

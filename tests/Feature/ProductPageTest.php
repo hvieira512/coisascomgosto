@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 
 /*
@@ -18,13 +19,13 @@ beforeEach(function () {
     makeVariant($this->piece, makeColorSet('Azul e Branco', [makeColor('Azul', '#2C5FA8')['id']]));
 
     $size = array_values(sizes())[0];
-    $this->putJson("/api/products/{$this->piece['id']}/sizes", ['size_ids' => [$size['id']]])->assertOk();
+    Product::find($this->piece['id'])->sizes()->sync([$size['id']]);
     $this->size = $size;
 });
 
 it('draws the facts on the server', function () {
     $this->get("/products/{$this->piece['id']}")->assertOk()
-        ->assertSee('<h1 class="store-title" id="product-name">Caixa Redonda</h1>', false)
+        ->assertSee('<h1 class="store-heading" id="product-name">Caixa Redonda</h1>', false)
         ->assertSee('1 tamanho · 2 conjuntos de cores · Preço sob consulta')
         ->assertSee('Com a filigrana na tampa.');
 });

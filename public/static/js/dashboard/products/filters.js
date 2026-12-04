@@ -1,122 +1,75 @@
 import { escapeHtml } from "../../core/html.js";
+import { filterValues, onFilter } from "../format.js";
 import { reference } from "./reference.js";
 
-const state = { q: "", type_id: "", collection_id: "", photos: "" };
-let onChange = () => {};
+const form = document.getElementById("product-filters");
 let mounted = false;
 
-const control = (id) => document.getElementById(id);
+// Each filter and the word the address keeps it under.
+const IN_URL = [["q", "q"], ["type_id", "tipo"], ["collection_id", "colecao"], ["photos", "fotos"]];
 
 // The filters as API parameters. `photos` overrides the photograph filter, so the
 // count of pieces without one can be asked under the same other filters.
-export function filterParams({ photos = state.photos } = {}) {
-    const params = {};
-    if (state.q) params.q = state.q;
-    if (state.type_id) params.type_id = state.type_id;
-    if (state.collection_id) params.collection_id = state.collection_id;
-    if (photos) params.has_photos = photos === "some" ? 1 : 0;
-    return params;
+export function filterParams({ photos = photoFilter() } = {}) {
+    const { q, type_id, collection_id } = filterValues(form);
+    return { q, type_id, collection_id, has_photos: photos && Number(photos === "some") };
 }
 
-export const photoFilter = () => state.photos;
+export const photoFilter = () => form.elements.namedItem("photos").value;
 
-export const isFiltered = () => Object.values(state).some(Boolean);
+export const isFiltered = () => Object.values(filterValues(form)).some(Boolean);
 
 /* Also writes the filters to the address, in the words applyUrlFilters reads,
    so a reload or Back from the shop keeps them. */
 function reflectState() {
-    control("filter-clear").hidden = !isFiltered();
+    document.getElementById("filter-clear").hidden = !isFiltered();
 
+    const values = filterValues(form);
     const url = new URL(window.location.href);
-    [["q", state.q], ["tipo", state.type_id], ["colecao", state.collection_id], ["fotos", state.photos]].forEach(([key, value]) => {
-        if (value) url.searchParams.set(key, value);
+    IN_URL.forEach(([field, key]) => {
+        if (values[field]) url.searchParams.set(key, values[field]);
         else url.searchParams.delete(key);
     });
     history.replaceState(null, "", url);
 }
 
-export async function mountFilters(handler) {
-    onChange = handler;
-
+export async function mountFilters(onChange) {
     // Called again after every save; a second mount appended every option and
     // every listener again, so one change fetched the list several times.
     if (mounted) return;
     mounted = true;
 
     const { types, collections } = await reference();
+    const options = (items) => items.map((item) => `<option value="${item.id}">${escapeHtml(item.name)}</option>`).join("");
+    form.elements.namedItem("type_id").insertAdjacentHTML("beforeend", options(types));
+    form.elements.namedItem("collection_id").insertAdjacentHTML("beforeend", options(collections));
 
-    control("filter-type").insertAdjacentHTML(
-        "beforeend",
-        types.map((t) => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join("")
-    );
-    control("filter-collection").insertAdjacentHTML(
-        "beforeend",
-        collections.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("")
-    );
-
-    let timer;
-    control("filter-q").addEventListener("input", (event) => {
-        clearTimeout(timer);
-        state.q = event.target.value.trim();
-        reflectState();
-        timer = setTimeout(() => onChange(1), 250);
-    });
-
-    [["filter-type", "type_id"], ["filter-collection", "collection_id"],
-     ["filter-photos", "photos"]].forEach(([id, key]) => {
-        control(id).addEventListener("change", (event) => {
-            state[key] = event.target.value;
-            reflectState();
-            onChange(1);
-        });
-    });
-
-    const clear = () => {
-        Object.keys(state).forEach((key) => { state[key] = ""; });
-        control("filter-q").value = "";
-        ["filter-type", "filter-collection", "filter-photos"].forEach((id) => {
-            control(id).value = "";
-        });
+    onFilter(form, () => {
         reflectState();
         onChange(1);
-    };
-    control("filter-clear").addEventListener("click", clear);
+    }, 250);
 
-    // The empty state's "Limpar filtros" and the head's "N sem fotografia".
+    // The head's "N sem fotografia".
     document.addEventListener("click", (event) => {
-        if (event.target.closest("[data-clear-filters]")) clear();
-        if (event.target.closest("[data-show-missing]")) {
-            event.preventDefault();
-            state.photos = "none";
-            control("filter-photos").value = "none";
-            reflectState();
-            onChange(1);
-        }
+        if (!event.target.closest("[data-show-missing]")) return;
+        event.preventDefault();
+        form.elements.namedItem("photos").value = "none";
+        reflectState();
+        onChange(1);
     });
 
     applyUrlFilters();
 }
 
+// A value the address carries that no option offers is left out.
 function applyUrlFilters() {
     const params = new URLSearchParams(window.location.search);
 
-    const photos = params.get("fotos");
-    if (photos === "none" || photos === "some") {
-        state.photos = photos;
-        control("filter-photos").value = photos;
-    }
-
-    const q = params.get("q");
-    if (q) {
-        state.q = q;
-        control("filter-q").value = q;
-    }
-
-    [["tipo", "filter-type", "type_id"], ["colecao", "filter-collection", "collection_id"]].forEach(([key, id, field]) => {
+    IN_URL.forEach(([field, key]) => {
         const value = params.get(key);
-        if (value && control(id).querySelector(`option[value="${CSS.escape(value)}"]`)) {
-            state[field] = value;
-            control(id).value = value;
+        const control = form.elements.namedItem(field);
+        if (value && (control.tagName !== "SELECT" || [...control.options].some((o) => o.value === value))) {
+            control.value = value;
         }
     });
 

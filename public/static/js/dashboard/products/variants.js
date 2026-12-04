@@ -2,8 +2,7 @@ import { API, request } from "../../core/api.js";
 import { ColorSet } from "../../core/color-set.js";
 import { PhotoPicker } from "../../core/photo-picker.js";
 import { escapeHtml, icon } from "../../core/html.js";
-import { plural } from "../format.js";
-import { picked, wirePicks } from "../picks.js";
+import { colorSetChoice, plural } from "../format.js";
 import { reference } from "./reference.js";
 
 /** Nova peça's second step: the colour sets as toggles, all optional. */
@@ -20,11 +19,9 @@ export function variantChoiceStep(colorSets) {
     return `
       <div data-step="variants">
         <p class="text-body-secondary mb-3" data-step-summary></p>
-        <div class="d-flex flex-wrap gap-2" id="variant-choices">
-          ${colorSets.map((set) => `
-            <button type="button" class="variant-choice" data-pick="${set.id}"
-                    aria-pressed="false">${ColorSet.badge(set)}${icon("check")}</button>`).join("")}
-        </div>
+        <form class="d-flex flex-wrap gap-2" id="variant-choices">
+          ${colorSets.map((set) => colorSetChoice(set, false)).join("")}
+        </form>
         <p class="help mt-3 mb-0" id="variant-chosen" aria-live="polite">Opcional — pode juntá-los mais tarde.</p>
       </div>`;
 }
@@ -33,15 +30,15 @@ export function wireVariantChoice(root) {
     const choices = root.querySelector("#variant-choices");
     if (!choices) return () => [];
 
-    wirePicks(choices);
-    choices.addEventListener("click", () => {
-        const n = picked(choices).length;
+    const picked = () => new FormData(choices).getAll("color_set_ids").map(Number);
+    choices.addEventListener("change", () => {
+        const n = picked().length;
         root.querySelector("#variant-chosen").textContent = n
             ? `${plural(n, "escolhido", "escolhidos")}. Opcional — pode juntá-los mais tarde.`
             : "Opcional — pode juntá-los mais tarde.";
     });
 
-    return () => picked(choices);
+    return picked;
 }
 
 export function wireVariantPhotos(product, { onUpload, onRemove }) {

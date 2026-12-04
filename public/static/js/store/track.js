@@ -5,24 +5,21 @@ const SEEN = "ccg-seen";
 const ARRIVED = "ccg-arrived";
 
 function send(body, { keepalive = false } = {}) {
-    try {
-        fetch(ENDPOINT, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-Requested-With": "fetch",
-            },
-            body: JSON.stringify(body),
-            keepalive,
-        })
-            // Chromium aborts a 204 whose body nobody reads, which shows up as a
-            // failed request on every page check.
-            .then((response) => response.text())
-            .catch(() => {});
-    } catch (error) {
+    fetch(ENDPOINT, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+        },
+        body: JSON.stringify(body),
+        keepalive,
+    })
+        // Chromium aborts a 204 whose body nobody reads, which shows up as a
+        // failed request on every page check.
+        .then((response) => response.text())
         // Swallowed: a visitor reading about a wooden box must not get a counter's
         // failure in their console.
-    }
+        .catch(() => {});
 }
 
 function seen() {
@@ -37,8 +34,7 @@ function remember(productId, ids) {
     try {
         sessionStorage.setItem(SEEN, JSON.stringify([...ids, productId]));
     } catch (error) {
-        // Swallowed: a visitor reading about a wooden box must not get a counter's
-        // failure in their console.
+        // Storage blocked: the view may be counted twice, which is harmless.
     }
 }
 
@@ -48,6 +44,7 @@ export const Track = {
             if (sessionStorage.getItem(ARRIVED)) return;
             sessionStorage.setItem(ARRIVED, "1");
         } catch (error) {
+            // Storage blocked: count the visit anyway.
         }
 
         send({ kind: "visit" });

@@ -92,8 +92,7 @@ describe('listing', function () {
     it('keeps insertion order by default', function () {
         makeProduct('Sem fotografia');
         $photographed = makeProduct('Com fotografia');
-        $variant = makeVariant($photographed);
-        $this->postJson("/api/products/{$photographed['id']}/images", ['url' => '/static/img/products/a.jpg', 'variant_id' => $variant['id']])->assertCreated();
+        attachPhoto($photographed['id'], makeVariant($photographed)['id'], '/static/img/products/a.jpg');
 
         expect(productsNames('/api/products/'))->toBe(['Sem fotografia', 'Com fotografia']);
     });
@@ -103,7 +102,7 @@ describe('listing', function () {
         makeProduct('Sem fotografia');
         $photographed = makeProduct('Com fotografia');
         $variant = makeVariant($photographed, makeColorSet('Branco', [makeColor('Branco')['id']]));
-        $this->postJson("/api/products/{$photographed['id']}/images", ['url' => '/static/img/products/a.jpg', 'variant_id' => $variant['id']]);
+        attachPhoto($photographed['id'], $variant['id'], '/static/img/products/a.jpg');
 
         expect(productsNames('/api/products/?photographed_first=1'))->toBe(['Com fotografia', 'Sem fotografia']);
     });
@@ -315,7 +314,7 @@ describe('deleting', function () {
 });
 
 // What the dashboard filter bar sends. Filtering on photographs happens on the
-// fetched page in fetch.js, so it is deliberately absent here.
+// fetched page in list.js, so it is deliberately absent here.
 describe('dashboard filters', function () {
     it('narrows by name', function () {
         makeProduct('Bastidor Bordado');
@@ -700,8 +699,7 @@ describe('has_photos', function () {
     beforeEach(function () {
         $this->bare = makeProduct('Sem fotografia');
         $this->shown = makeProduct('Com fotografia');
-        $variant = makeVariant($this->shown);
-        $this->postJson("/api/products/{$this->shown['id']}/images", ['variant_id' => $variant['id'], 'url' => '/static/img/a.jpg'])->assertCreated();
+        attachPhoto($this->shown['id'], makeVariant($this->shown)['id'], '/static/img/a.jpg');
     });
 
     it('keeps only the pieces with a photograph, or only those without', function () {

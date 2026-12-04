@@ -1,7 +1,8 @@
 import { API, request } from "../../core/api.js";
 import { confirmDialog, formDialog, missing } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
-import { nameTaken, rowMenu } from "../format.js";
+import { NO_HEX } from "../../core/color-set.js";
+import { rowMenu, save } from "../format.js";
 
 // "Azul-marinho" and "Azul marinho" are one colour typed twice.
 const sameName = (name) => name.normalize("NFD").replace(/[^a-z]/gi, "").toLowerCase();
@@ -36,7 +37,7 @@ export function colorList(colors, sets) {
         const flag = flagged.get(color.id);
         return `
           <li${flag ? ' class="is-flagged"' : ""}>
-            <span class="dash-swatch" style="background:${escapeHtml(color.hex || "#CCCCCC")}"></span>
+            <span class="dash-swatch" style="background:${escapeHtml(color.hex || NO_HEX)}"></span>
             <span class="flex-grow-1 fw-medium" data-color-name="${color.id}">${escapeHtml(color.name)}</span>
             ${rowMenu("color", color.id, color.name, { pencil: false, deleteLabel: "Apagar cor…" })}
             ${flag ? `<p class="dash-flag-note">Parece repetir «${escapeHtml(flag.original.name)}»${
@@ -48,7 +49,7 @@ export function colorList(colors, sets) {
 
 export function openColorForm({ color, after }) {
     formDialog({
-        id: "editColorModal",
+        id: "colorModal",
         body: `
           <form id="color-edit-form">
             <div class="mb-3">
@@ -57,25 +58,16 @@ export function openColorForm({ color, after }) {
             </div>
             <div class="d-flex align-items-center gap-3">
               <input class="dash-swatch-input" type="color" id="cf-hex"
-                     value="${escapeHtml(color.hex || "#CCCCCC")}">
+                     value="${escapeHtml(color.hex || NO_HEX)}">
               <label class="form-label mb-0" for="cf-hex">Cor — toque no círculo para a mudar</label>
             </div>
           </form>`,
         submitLabel: "Guardar alterações",
-        onSubmit: async (dialog) => {
+        onSubmit: (dialog) => {
             const name = dialog.querySelector("#cf-name").value.trim();
             if (!name) throw missing("name", "Falta o nome da cor.");
-            try {
-                return await request(API.colors.update(color.id), {
-                    method: "PUT",
-                    body: { name, hex: dialog.querySelector("#cf-hex").value },
-                    fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco.",
-                });
-            } catch (error) {
-                throw nameTaken(error, "uma cor");
-            }
+            return save(API.colors, color.id, { name, hex: dialog.querySelector("#cf-hex").value }, "uma cor");
         },
-        success: "Pronto, ficou guardado. A loja já mostra a versão nova.",
         after,
     });
 }
@@ -88,16 +80,15 @@ export function openDeleteColor({ color, using, after }) {
         : "Não está em nenhum conjunto, por isso nada mais muda.";
 
     confirmDialog({
-        id: "deleteColorModal",
+        id: "confirmModal",
         title: "Apagar esta cor?",
         body: `<div class="dash-confirm-item">
-                 <span class="dash-swatch" style="background:${escapeHtml(color.hex || "#CCCCCC")}"></span>
+                 <span class="dash-swatch" style="background:${escapeHtml(color.hex || NO_HEX)}"></span>
                  <span class="fw-bold">${escapeHtml(color.name)}</span>
                </div>
                <p class="text-body-secondary mb-0">${warning}</p>`,
         confirmLabel: "Apagar cor",
-        onConfirm: () => request(API.colors.delete(color.id),
-                                 { method: "DELETE", fallback: "Não conseguimos apagar. Tente outra vez daqui a pouco." }),
+        onConfirm: () => request(API.colors.delete(color.id), { method: "DELETE" }),
         success: "Cor apagada.",
         after,
     });

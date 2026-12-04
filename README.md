@@ -82,8 +82,10 @@ docker compose exec web php artisan app:sweep             # after 30 days
 docker compose exec web php artisan app:sweep --days=7
 ```
 
-It purges rows marked longer ago than the window, then removes files no row
-points at — counting a marked photograph and every collection cover as in use.
+It removes files no row points at — counting a marked photograph and every
+collection cover as in use. A marked photograph's row is dropped 30 days after
+it was marked by Laravel's `model:prune`, which also prunes storefront events
+(below); run it first so the sweep sees those files as unused.
 The window counts from the first sweep that found the file unused
 (`unreferenced_files`), not from its upload: a cascade leaves no mark on the
 rows it drops, so a photograph of a piece deleted today still has its 30 days.
@@ -99,10 +101,11 @@ docker compose exec web php artisan app:measure-photos
 ```
 
 Storefront events older than 400 days (a year, plus the window the dashboard
-compares against) are pruned by their own command, safe to run from cron:
+compares against) are pruned by the same `model:prune`, safe to run from cron
+(`--pretend` counts without deleting):
 
 ```bash
-docker compose exec web php artisan app:prune-events
+docker compose exec web php artisan model:prune
 ```
 
 Putting a photograph back is `ProductImage::withTrashed()->find($id)->restore()`
@@ -286,7 +289,8 @@ server. Unset, the copy stays on the server and the log, `~/backups.log`, says
 so every night.
 
 After the backup, the same crontab prunes storefront events older than 400
-days (`app:prune-events`, 03:45 nightly, `~/prune.log`) and runs `app:sweep`
+days and photograph rows removed more than 30 days ago (`model:prune`, 03:45
+nightly, `~/prune.log`) and runs `app:sweep`
 (04:15 on Sundays, `~/sweep.log`), which deletes what has been unused for 30
 days. Re-running `deploy/setup-server.sh` adds any of the three lines that is
 missing, and prints the deploy key only on the run that makes it.
@@ -468,7 +472,7 @@ delete one row, and MySQL takes the rest with it.
   once and shared: `Preto e Branco` is the same two colours whether Filigrana or
   Bordados shows it, and both may gather it.
 - A product with **no listed sizes** is sold only in its default size. Sizes are
-  replaced wholesale via `PUT`, never appended.
+  replaced wholesale by the product's `PUT` (`size_ids`), never appended.
 
 ---
 
@@ -561,9 +565,8 @@ so there are no roles. Passwords are stored as bcrypt (the `hashed` cast on
 ```
 
 Non-numeric or non-positive values return `400`. The dashboard's product list
-pages with `page`; the other screens still load whole lists, so `core/api.js`
-compares `pagination.total` against what arrived and throws rather than
-rendering a count that is quietly short; the cap is `Controller::MAX_LIMIT`.
+pages with `page`; the other screens load whole lists through `list()` in
+`core/api.js`, which walks every page at the cap, `Controller::MAX_LIMIT`.
 Counts those screens show (`pieces` on collections and colour sets, products
 without photographs via `has_photos=0`) come from the server, not from the list.
 
@@ -589,8 +592,9 @@ like any other wrong type: omit it instead.
 
 - **`color_ids` is ordered.** The first colour is the primary one — it is what
   the storefront badge tints itself with. Duplicates are collapsed.
-- **Variants, images and sizes are sub-resources**, not fields on the product
-  body: `POST /products/<id>/variants`, `/images`, and `PUT /sizes`.
+- **Variants and images are sub-resources**, not fields on the product body:
+  `POST /products/<id>/variants` and `POST /products/<id>/images/upload`. Sizes
+  are `size_ids` on the product body, left alone when not sent.
 - **Every image belongs to a colour set**, through its required `variant_id`.
   `primary_image` is the first photograph of the first colour that has one.
 - **`POST /products/<id>/images/upload`** takes `multipart/form-data` and stores

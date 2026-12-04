@@ -3,7 +3,7 @@
 @section('page_title', 'Contactos')
 
 @section('content')
-@include('dashboard.components.page-head', ['eyebrow' => 'Oficina', 'title' => 'Contactos',
+@include('dashboard.components.page-head', ['eyebrow' => 'Atelier', 'title' => 'Contactos',
     'subtitle' => 'O que aparece no rodapé de todas as páginas da loja.'])
 
 <div class="row g-4">
@@ -25,10 +25,16 @@
                     <p class="help mb-0">Abre a morada em «Ver no mapa». Prefira a ligação curta do Google Maps.</p>
                 </div>
 
-                <div class="mb-4">
+                <div class="mb-3">
                     <label class="form-label" for="cf-email">E-mail</label>
                     <input class="form-control" id="cf-email" name="email" type="email"
                            placeholder="geral@coisascomgosto.pt">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label" for="cf-second_email">Outro e-mail</label>
+                    <input class="form-control" id="cf-second_email" name="second_email" type="email">
+                    <p class="help mb-0">Aparece no rodapé, por baixo do primeiro.</p>
                 </div>
 
                 <h2 class="h3 border-top pt-4 mb-3">Redes</h2>

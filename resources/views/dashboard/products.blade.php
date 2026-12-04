@@ -6,25 +6,29 @@
 @include('dashboard.components.page-head', ['eyebrow' => 'Catálogo', 'title' => 'Peças',
     'countId' => 'product-count', 'buttonId' => 'new-product', 'buttonLabel' => 'Nova peça'])
 
-<div class="dash-filters" role="search" aria-label="Filtrar peças">
-    @include('dashboard.components.filter', ['id' => 'filter-q', 'label' => 'Pesquisar',
+<form class="dash-filters" id="product-filters" role="search" aria-label="Filtrar peças">
+    @include('dashboard.components.filter', ['id' => 'filter-q', 'name' => 'q', 'label' => 'Pesquisar',
         'placeholder' => 'Nome da peça'])
-    @include('dashboard.components.filter', ['id' => 'filter-type', 'label' => 'Tipo',
+    @include('dashboard.components.filter', ['id' => 'filter-type', 'name' => 'type_id', 'label' => 'Tipo',
         'options' => [['', 'Todos']]])
-    @include('dashboard.components.filter', ['id' => 'filter-collection', 'label' => 'Coleção',
+    @include('dashboard.components.filter', ['id' => 'filter-collection', 'name' => 'collection_id', 'label' => 'Coleção',
         'options' => [['', 'Todas']]])
-    @include('dashboard.components.filter', ['id' => 'filter-photos', 'label' => 'Fotografias',
+    @include('dashboard.components.filter', ['id' => 'filter-photos', 'name' => 'photos', 'label' => 'Fotografias',
         'options' => [['', 'Todas'], ['none', 'Sem fotografia'], ['some', 'Com fotografia']]])
-    <button class="btn btn-link" id="filter-clear" type="button" hidden>Limpar filtros</button>
+    <button class="btn btn-link" id="filter-clear" type="button" data-clear-filters hidden>Limpar filtros</button>
     <span class="dash-filters-note d-none d-lg-inline" id="product-shown" aria-live="polite"></span>
-</div>
+</form>
 
-<div class="dash-rows-head" aria-hidden="true" style="--dash-cols: var(--product-cols)">
-    <span></span><span>Peça</span><span>Conjuntos de cor</span><span>Coleções</span><span>Fotografias</span><span></span>
+<div class="table-responsive dash-table-wrap">
+    <table class="table table-hover align-middle dash-table">
+        <thead><tr>
+            <th scope="col"><span class="visually-hidden">Fotografia</span></th><th scope="col">Peça</th>
+            <th scope="col">Conjuntos de cor</th><th scope="col">Coleções</th><th scope="col">Fotografias</th>
+            <th scope="col"><span class="visually-hidden">Acções</span></th>
+        </tr></thead>
+        <tbody class="arrive" id="product-list">@include('dashboard.components.rows-skeleton', ['columns' => 6])</tbody>
+    </table>
 </div>
-<ul class="dash-rows" id="product-list" style="--dash-cols: var(--product-cols)">
-    @include('dashboard.components.rows-skeleton')
-</ul>
 
 {{-- d-flex on the inner element: on the nav itself it outranks [hidden]. --}}
 <nav id="product-pager" aria-label="Páginas" hidden>

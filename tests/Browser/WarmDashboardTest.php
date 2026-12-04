@@ -15,7 +15,7 @@ function warmDashboardTypes()
     $page = waitUntil(visit('/dashboard/types')->resize(1280, 900), "visible('#new-type')");
     $page->click('#new-type');
 
-    return waitUntil($page, "document.getElementById('newTypeModal').contains(document.activeElement)");
+    return waitUntil($page, "document.getElementById('formModal').contains(document.activeElement)");
 }
 
 it('says the button is at work, then that it is done, before the dialog closes', function () {
@@ -28,18 +28,18 @@ it('says the button is at work, then that it is done, before the dialog closes',
             : real(url, options);
     JS);
     $page->type('#tf-name', 'Caixa');
-    $page->click('#newTypeModal [data-dialog-submit]');
+    $page->click('#formModal [data-dialog-submit]');
 
-    $button = "document.querySelector('#newTypeModal [data-dialog-submit]')";
+    $button = "document.querySelector('#formModal [data-dialog-submit]')";
     waitUntil($page, "{$button}.getAttribute('aria-busy') === 'true' && {$button}.textContent.trim() === 'A criar…'");
     waitUntil($page, "{$button}.classList.contains('is-done') && {$button}.textContent.trim() === 'Criado'");
-    waitUntil($page, "!visible('#newTypeModal')");
+    waitUntil($page, "!visible('#formModal')");
     $page->assertSeeIn('#type-rows', 'Caixa');
 });
 
 it('says a missing name under the field, not in a toast', function () {
     $page = warmDashboardTypes();
-    $page->click('#newTypeModal [data-dialog-submit]');
+    $page->click('#formModal [data-dialog-submit]');
 
     waitUntil($page, "document.getElementById('tf-name-error')?.textContent === 'Falta o nome do tipo.'");
     expect($page->script("document.getElementById('tf-name').getAttribute('aria-invalid')"))->toBe('true')
@@ -70,7 +70,7 @@ it('says in place when the shop\'s figures would not come, and asks again', func
             ? Promise.reject(new TypeError('offline'))
             : window.realFetch(url, options);
     JS);
-    $page->click('[data-days="30"]');
+    $page->click('label[for=days-30]');
 
     waitUntil($page, "visible('#totals [data-retry]')");
     $page->assertSeeIn('#totals', 'Não conseguimos abrir os números da loja.');
@@ -82,7 +82,7 @@ it('says in place when the shop\'s figures would not come, and asks again', func
 
 it('takes the message and its description away once the field is filled', function () {
     $page = warmDashboardTypes();
-    $page->click('#newTypeModal [data-dialog-submit]');
+    $page->click('#formModal [data-dialog-submit]');
     waitUntil($page, "document.getElementById('tf-name-error') !== null");
 
     $page->script(<<<'JS'
@@ -92,9 +92,9 @@ it('takes the message and its description away once the field is filled', functi
             : real(url, options);
     JS);
     $page->type('#tf-name', 'Caixa');
-    $page->click('#newTypeModal [data-dialog-submit]');
+    $page->click('#formModal [data-dialog-submit]');
 
-    waitUntil($page, "document.querySelector('#newTypeModal [data-dialog-submit]').getAttribute('aria-busy') === 'true'");
+    waitUntil($page, "document.querySelector('#formModal [data-dialog-submit]').getAttribute('aria-busy') === 'true'");
     expect($page->script("document.getElementById('tf-name-error')"))->toBeNull()
         ->and($page->script("document.getElementById('tf-name').hasAttribute('aria-describedby')"))->toBeFalse()
         ->and($page->script("document.getElementById('tf-name').hasAttribute('aria-invalid')"))->toBeFalse();

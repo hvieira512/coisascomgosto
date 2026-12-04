@@ -210,4 +210,19 @@ class Product extends Model
                 ->groupBy('material_id')->select('material_id as id', DB::raw('COUNT(*) AS count'))),
         ];
     }
+
+    /**
+     * How many pieces were added in the window, or null when the window reaches
+     * back past the earliest dated piece: every piece that predates dating
+     * carries the date the column arrived, and counting those would report the
+     * whole back catalogue as new.
+     */
+    public static function piecesAdded(int $days): ?int
+    {
+        $earliest = self::min('created_at');
+        $honest = $earliest === null
+            || DB::selectOne('SELECT NOW() - INTERVAL ? DAY > ? AS honest', [$days, $earliest])->honest;
+
+        return $honest ? self::whereRaw('created_at >= NOW() - INTERVAL ? DAY', [$days])->count() : null;
+    }
 }

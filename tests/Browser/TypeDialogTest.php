@@ -32,17 +32,17 @@ function typeDialogOpenNew(Webpage $page): Webpage
 {
     $page->click('#new-type');
 
-    return waitUntil($page, "visible('#newTypeModal')");
+    return waitUntil($page, "visible('#formModal')");
 }
 
 function typeDialogCreate(Webpage $page, string $name): Webpage
 {
     typeDialogOpenNew($page);
-    $page->fill('#newTypeModal #tf-name', $name);
-    $page->click('#newTypeModal [data-dialog-submit]');
-    waitUntil($page, "!visible('#newTypeModal')");
+    $page->fill('#formModal #tf-name', $name);
+    $page->click('#formModal [data-dialog-submit]');
+    waitUntil($page, "!visible('#formModal')");
 
-    return waitUntil($page, "[...document.querySelectorAll('#type-rows li[data-type-id]')].some(r => r.textContent.includes('{$name}'))");
+    return waitUntil($page, "[...document.querySelectorAll('#type-rows tr[data-type-id]')].some(r => r.textContent.includes('{$name}'))");
 }
 
 function typeDialogIsShown(Webpage $page, string $id): bool
@@ -54,7 +54,7 @@ it('starts in the first field, not on the close button', function () {
     // Bootstrap focuses the modal box itself, leaving Enter wired to "close".
     $page = typeDialogVisit();
     typeDialogOpenNew($page);
-    typeDialogShown($page, 'newTypeModal');
+    typeDialogShown($page, 'formModal');
 
     waitUntil($page, "document.activeElement.id === 'tf-name'");
     expect($page->script('() => document.activeElement.id'))->toBe('tf-name');
@@ -64,35 +64,35 @@ it('closes on Escape and the markup stays', function () {
     // The modal staying in the DOM is why every form inside one is looked up through its own modal.
     $page = typeDialogVisit();
     typeDialogOpenNew($page);
-    typeDialogShown($page, 'newTypeModal');
+    typeDialogShown($page, 'formModal');
 
     $page->keys(':focus', 'Escape');
-    waitUntil($page, "!visible('#newTypeModal')");
+    waitUntil($page, "!visible('#formModal')");
 
-    $page->assertCount('#newTypeModal', 1);
-    expect(typeDialogIsShown($page, 'newTypeModal'))->toBeFalse();
+    $page->assertCount('#formModal', 1);
+    expect(typeDialogIsShown($page, 'formModal'))->toBeFalse();
 });
 
 it('still closes on a click on the backdrop', function () {
     // Bootstrap reads the dismissal off the .modal element, the box the card floats in.
     $page = typeDialogVisit();
     typeDialogOpenNew($page);
-    typeDialogShown($page, 'newTypeModal');
+    typeDialogShown($page, 'formModal');
 
-    pageOf($page)->locator('#newTypeModal')->click(['position' => ['x' => 8, 'y' => 8]]);
-    waitUntil($page, "!visible('#newTypeModal')");
+    pageOf($page)->locator('#formModal')->click(['position' => ['x' => 8, 'y' => 8]]);
+    waitUntil($page, "!visible('#formModal')");
 
-    expect(typeDialogIsShown($page, 'newTypeModal'))->toBeFalse();
+    expect(typeDialogIsShown($page, 'formModal'))->toBeFalse();
 });
 
 it('does not close on a click inside the card', function () {
     $page = typeDialogVisit();
     typeDialogOpenNew($page);
 
-    pageOf($page)->locator('#newTypeModal .modal-body')->click(['position' => ['x' => 4, 'y' => 4]]);
+    pageOf($page)->locator('#formModal .modal-body')->click(['position' => ['x' => 4, 'y' => 4]]);
     usleep(200_000);
 
-    $page->assertVisible('#newTypeModal');
+    $page->assertVisible('#formModal');
 });
 
 it('keeps the create and edit dialogs from reading each other\'s fields', function () {
@@ -101,13 +101,13 @@ it('keeps the create and edit dialogs from reading each other\'s fields', functi
     $page = typeDialogVisit();
     typeDialogCreate($page, 'Moldura');
 
-    $page->click('#type-rows li[data-type-id]:has-text("Moldura") >> nth=0 >> .dash-row-name');
-    waitUntil($page, "visible('#editTypeModal')");
-    $page->assertValue('#editTypeModal #tf-name', 'Moldura');
+    $page->click('#type-rows tr[data-type-id]:has-text("Moldura") >> nth=0 >> .dash-row-name');
+    waitUntil($page, "visible('#formModal')");
+    $page->assertValue('#formModal #tf-name', 'Moldura');
 
-    $page->fill('#editTypeModal #tf-name', 'Moldura grande');
-    $page->click('#editTypeModal [data-dialog-submit]');
-    waitUntil($page, "!visible('#editTypeModal')");
+    $page->fill('#formModal #tf-name', 'Moldura grande');
+    $page->click('#formModal [data-dialog-submit]');
+    waitUntil($page, "!visible('#formModal')");
 
     $names = array_column($this->getJson('/api/product-types/')->json('product_types'), 'name');
     expect($names)->toBe(['Moldura grande'], 'an update must not create a second row');
@@ -119,39 +119,39 @@ it('says so on a failed submit and keeps the dialog open', function () {
     $page = typeDialogVisit();
     typeDialogOpenNew($page);
 
-    $page->fill('#newTypeModal #tf-name', 'Caixa');
-    $page->click('#newTypeModal [data-dialog-submit]');
+    $page->fill('#formModal #tf-name', 'Caixa');
+    $page->click('#formModal [data-dialog-submit]');
     waitUntil($page, "visible('#toasts .toast')");
 
-    $page->assertVisible('#newTypeModal')
-        ->assertValue('#newTypeModal #tf-name', 'Caixa')
+    $page->assertVisible('#formModal')
+        ->assertValue('#formModal #tf-name', 'Caixa')
         ->assertSeeIn('#toasts', 'Já existe um tipo com esse nome.');
-    expect($page->script("() => document.querySelector('#newTypeModal [data-dialog-submit]').hasAttribute('aria-busy')"))
+    expect($page->script("() => document.querySelector('#formModal [data-dialog-submit]').hasAttribute('aria-busy')"))
         ->toBeFalse('the spinner has to come off, or the button is dead for good');
 });
 
 it('runs the action on confirm and not on cancel', function () {
     $page = typeDialogVisit();
     typeDialogCreate($page, 'Bastidor');
-    $row = '#type-rows li[data-type-id]:has-text("Bastidor") >> nth=0';
+    $row = '#type-rows tr[data-type-id]:has-text("Bastidor") >> nth=0';
     $delete = function () use ($page, $row) {
         $page->click("{$row} >> [data-bs-toggle=\"dropdown\"]");
         $page->click("{$row} >> .dropdown-menu [data-type-action=\"delete\"]");
     };
 
     $delete();
-    waitUntil($page, "visible('#deleteTypeModal')");
-    typeDialogShown($page, 'deleteTypeModal');
-    $page->click('#deleteTypeModal [data-bs-dismiss="modal"] >> nth=-1');
-    waitUntil($page, "!visible('#deleteTypeModal')");
+    waitUntil($page, "visible('#confirmModal')");
+    typeDialogShown($page, 'confirmModal');
+    $page->click('#confirmModal [data-bs-dismiss="modal"] >> nth=-1');
+    waitUntil($page, "!visible('#confirmModal')");
     expect($this->getJson('/api/product-types/')->json('pagination.total'))->toBe(1, 'cancel must delete nothing');
 
     $delete();
-    waitUntil($page, "visible('#deleteTypeModal')");
-    typeDialogShown($page, 'deleteTypeModal');
-    $page->assertAttributeContains('#deleteTypeModal [data-dialog-confirm]', 'class', 'btn-danger');
-    $page->click('#deleteTypeModal [data-dialog-confirm]');
-    waitUntil($page, "!visible('#deleteTypeModal')");
+    waitUntil($page, "visible('#confirmModal')");
+    typeDialogShown($page, 'confirmModal');
+    $page->assertAttributeContains('#confirmModal [data-dialog-confirm]', 'class', 'btn-danger');
+    $page->click('#confirmModal [data-dialog-confirm]');
+    waitUntil($page, "!visible('#confirmModal')");
 
     expect($this->getJson('/api/product-types/')->json('pagination.total'))->toBe(0);
 });
@@ -160,13 +160,13 @@ it('runs the action on confirm and not on cancel', function () {
 it('picks the drawing from drawn choices and saves it', function () {
     $page = typeDialogVisit();
     typeDialogOpenNew($page);
-    $page->fill('#newTypeModal #tf-name', 'Garrafeira');
+    $page->fill('#formModal #tf-name', 'Garrafeira');
 
-    expect($page->script("() => document.querySelectorAll('#newTypeModal .dash-icon-choices use').length"))->toBeGreaterThan(10);
-    $page->click('#newTypeModal label[title="Garrafa"]');
-    $page->assertSeeIn('#newTypeModal #tf-icon-label', 'Garrafa');
-    $page->click('#newTypeModal [data-dialog-submit]');
-    waitUntil($page, "!visible('#newTypeModal')");
+    expect($page->script("() => document.querySelectorAll('#formModal .dash-icon-choices use').length"))->toBeGreaterThan(10);
+    $page->click('#formModal label[title="Garrafa"]');
+    $page->assertSeeIn('#formModal #tf-icon-label', 'Garrafa');
+    $page->click('#formModal [data-dialog-submit]');
+    waitUntil($page, "!visible('#formModal')");
 
     expect($this->getJson('/api/product-types/')->json('product_types.0.icon'))->toBe('bottle-wine');
 });
@@ -175,16 +175,16 @@ it('keeps what was typed when the session ends mid-edit, and says how to go on',
     // It used to reload into the login page and drop the form.
     $page = typeDialogVisit();
     typeDialogOpenNew($page);
-    $page->fill('#newTypeModal #tf-name', 'Bastidor');
+    $page->fill('#formModal #tf-name', 'Bastidor');
 
     $page->script(<<<'JS'
         () => fetch('/api/auth/logout', { method: 'POST', headers: { 'X-Requested-With': 'fetch' } })
         JS);
-    $page->click('#newTypeModal [data-dialog-submit]');
+    $page->click('#formModal [data-dialog-submit]');
     waitUntil($page, "visible('#toasts .toast a[href=\"/auth\"]')");
 
-    $page->assertVisible('#newTypeModal')
-        ->assertValue('#newTypeModal #tf-name', 'Bastidor')
+    $page->assertVisible('#formModal')
+        ->assertValue('#formModal #tf-name', 'Bastidor')
         ->assertPathIs('/dashboard/types')
         ->assertSeeIn('#toasts', 'A sessão terminou');
 });
@@ -194,11 +194,11 @@ it('marks the field the server refused', function () {
     typeDialogOpenNew($page);
 
     // The input holds the server's limit; past it, as only a script could get, the server's refusal is marked.
-    $page->assertAttribute('#newTypeModal #tf-name', 'maxlength', '180');
-    $page->script("() => document.querySelector('#newTypeModal #tf-name').removeAttribute('maxlength')");
-    $page->fill('#newTypeModal #tf-name', str_repeat('a', 181));
-    $page->click('#newTypeModal [data-dialog-submit]');
-    waitUntil($page, "document.querySelector('#newTypeModal #tf-name').getAttribute('aria-invalid') === 'true'");
+    $page->assertAttribute('#formModal #tf-name', 'maxlength', '180');
+    $page->script("() => document.querySelector('#formModal #tf-name').removeAttribute('maxlength')");
+    $page->fill('#formModal #tf-name', str_repeat('a', 181));
+    $page->click('#formModal [data-dialog-submit]');
+    waitUntil($page, "document.querySelector('#formModal #tf-name').getAttribute('aria-invalid') === 'true'");
 
     $page->assertSeeIn('#toasts', 'Não ficou guardado.');
 });

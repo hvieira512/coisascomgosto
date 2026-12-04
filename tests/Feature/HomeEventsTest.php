@@ -78,6 +78,12 @@ describe('an event', function () {
         'no location' => [null, null],
     ]);
 
+    it('shows its location on the home page as the owners wrote it', function () {
+        homeEvent('Mercado de Natal', '2025-12-05', null, ['location' => 'Viana, Coração de Natal']);
+
+        $this->get('/')->assertSee('<p class="event-place mb-0">Viana, Coração de Natal</p>', false);
+    });
+
     it('is tagged by how far it is from the shop\'s day', function (string $starts, ?string $ends, ?string $tag) {
         expect(homeEvent('Mercado de Natal', $starts, $ends)->tag('2026-12-02'))->toBe($tag);
     })->with([
@@ -184,7 +190,7 @@ describe('the home page events', function () {
         homeEvent('Feiras Novas', '2024-09-06');
         $html = $this->get('/')->getContent();
 
-        expect(strpos($html, 'O que sai da oficina'))->toBeLessThan(strpos($html, 'id="events"'))
+        expect(strpos($html, 'O que sai do atelier'))->toBeLessThan(strpos($html, 'id="events"'))
             ->and(strpos($html, 'id="events"'))->toBeLessThan(strpos($html, 'id="contacts"'));
     });
 });

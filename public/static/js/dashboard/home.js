@@ -70,7 +70,7 @@ function renderTotals({ totals, previous, daily, window: win }, days) {
 }
 
 const quiet = (text, name = "message-circle") => `
-    <p class="dash-empty-inset mb-0"><span class="disc disc-sm disc-calm">${icon(name)}</span>${escapeHtml(text)}</p>`;
+    <p class="dash-info mb-0"><span class="disc disc-sm disc-calm">${icon(name)}</span>${escapeHtml(text)}</p>`;
 
 // "Ainda ninguém … nestes 7 dias.", and where a longer window exists, a nudge to it.
 function nothing(counting_since, days, what, name) {
@@ -151,19 +151,11 @@ function renderCatalogue({ catalogue }) {
     });
 }
 
-function markWindow(days) {
-    document.querySelectorAll("[data-days]").forEach((button) => {
-        const on = Number(button.dataset.days) === days;
-        button.classList.toggle("active", on);
-        button.setAttribute("aria-pressed", String(on));
-    });
-}
-
 // In place of the figures, with a way to ask again; the panels below stop pulsing.
 function failed(days) {
     document.getElementById("totals").innerHTML = `
       <div class="col-12">
-        <p class="dash-empty-inset mb-0"><span class="disc disc-sm disc-calm">${icon("triangle-alert")}</span>
+        <p class="dash-info mb-0"><span class="disc disc-sm disc-calm">${icon("triangle-alert")}</span>
           Não conseguimos abrir os números da loja. Veja se a internet está ligada.</p>
         <button class="btn btn-secondary mt-3" type="button" data-retry>Tentar outra vez</button>
       </div>`;
@@ -178,7 +170,7 @@ let latest = 0;
 async function load(days) {
     // Two period buttons pressed quickly: only the last one pressed may paint.
     const call = ++latest;
-    markWindow(days);
+    document.getElementById(`days-${days}`).checked = true;
 
     let overview;
     try {
@@ -197,11 +189,8 @@ async function load(days) {
     renderMostViewed(overview, days);
 }
 
-document.querySelector("[data-days]")?.parentElement?.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-days]");
-    if (!button) return;
-
-    const days = Number(button.dataset.days);
+document.querySelector(".dash-periods").addEventListener("change", (event) => {
+    const days = Number(event.target.value);
     const url = new URL(window.location.href);
     url.searchParams.set("dias", String(days));
     window.history.replaceState({}, "", url);

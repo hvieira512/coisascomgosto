@@ -18,7 +18,10 @@ const shown = document.prerendering
     ? new Promise((resolve) => document.addEventListener("prerenderingchange", resolve, { once: true }))
     : null;
 
-export async function request(url, { method = "GET", body, params, fallback, partial = false } = {}) {
+const NOT_SAVED = "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco.";
+const FALLBACKS = { POST: NOT_SAVED, PUT: NOT_SAVED, DELETE: "Não conseguimos apagar. Tente outra vez daqui a pouco." };
+
+export async function request(url, { method = "GET", body, params, fallback = FALLBACKS[method] } = {}) {
     await shown;
     // The header is what proves to AuthenticateApi that a write came from our
     // own code and not from a cross-site form using the session cookie.
@@ -61,29 +64,12 @@ export async function request(url, { method = "GET", body, params, fallback, par
 
     if (response.status === 204) return null;
 
-    const payload = await response.json().catch(() => null);
-    if (!partial) assertWholeList(url, payload);
-    return payload;
-}
-
-function assertWholeList(url, payload) {
-    const envelope = payload?.pagination;
-    if (!envelope) return;
-
-    const received = envelope.page * envelope.limit;
-    if (envelope.total <= received) return;
-    if (new URL(url, window.location.origin).searchParams.has("page")) return;
-
-    throw new Error(
-        `${url} answered ${received} of ${envelope.total} records. This screen ` +
-        `works out its counts and filters from the whole list, so it would be ` +
-        `built on part of one. The API caps limit at 100: this now needs a ` +
-        `server-side filter or real pagination.`
-    );
+    return response.json().catch(() => null);
 }
 
 /** The whole list, however many pages the API cuts it into. */
-export async function list(url, key, { fallback, orEmpty = false, limit = 100 } = {}) {
+export async function list(url, key, { fallback, orEmpty = false } = {}) {
+    const limit = 100;
     const page = (n) => request(url, { params: { page: n, limit }, fallback });
 
     try {

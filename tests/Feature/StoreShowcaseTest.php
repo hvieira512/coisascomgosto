@@ -23,7 +23,7 @@ function showcasePiece(string $name, ?array $type = null, int $sets = 1, int $ph
         $set = makeColorSet("{$name} {$n}", [makeColor("{$name} tom {$n}", '#C9A227')['id']]);
         $variant = makeVariant($piece, $set);
         if ($n <= $photographed) {
-            created("/api/products/{$piece['id']}/images", ['url' => SHOWCASE_PHOTO, 'variant_id' => $variant['id']]);
+            attachPhoto($piece['id'], $variant['id'], SHOWCASE_PHOTO);
         }
     }
 
@@ -47,7 +47,7 @@ it('shows only pieces with a photograph', function () {
 
 it('leaves out a piece whose only photograph was removed', function () {
     $piece = showcasePiece('Caixa Redonda');
-    $image = $this->getJson("/api/products/{$piece['id']}/images")->json('images.0.id');
+    $image = $this->getJson("/api/products/{$piece['id']}")->json('primary_image.id');
     $this->deleteJson("/api/products/{$piece['id']}/images/{$image}")->assertSuccessful();
 
     expect(showcaseNames('pieces'))->toBe([]);
@@ -77,7 +77,7 @@ it('shows the photograph of the first colourway that has one', function () {
     $piece = makeProduct('Bastidor Bordado', typeId: productType()['id']);
     makeVariant($piece, makeColorSet('Azul e Branco', [makeColor('Azul', '#2C5FA8')['id']]));
     $pictured = makeVariant($piece, makeColorSet('Rosa e Castanho', [makeColor('Rosa', '#D4788F')['id']]));
-    created("/api/products/{$piece['id']}/images", ['url' => '/static/img/products/bastidor-nome.jpg', 'variant_id' => $pictured['id']]);
+    attachPhoto($piece['id'], $pictured['id'], '/static/img/products/bastidor-nome.jpg');
 
     $html = $this->get('/')->getContent();
 
@@ -100,7 +100,7 @@ it('lists up to four colourways, the pictured one first, and counts them all', f
     showcasePiece('Caixa Redonda', sets: 5, photographed: 0);
     $piece = Product::firstWhere('name', 'Caixa Redonda');
     $third = $piece->variants[2];
-    created("/api/products/{$piece->id}/images", ['url' => SHOWCASE_PHOTO, 'variant_id' => $third->id]);
+    attachPhoto($piece->id, $third->id, SHOWCASE_PHOTO);
 
     $html = $this->get('/')->getContent();
     preg_match('/<span class="piece-card-colors">(.*?)<\/span>\s*<\/span>\s*<\/a>/s', $html, $colours);
@@ -115,7 +115,7 @@ it('ignores a colour whose hex is not a colour', function () {
     $piece = makeProduct('Caixa Redonda', typeId: productType()['id']);
     $set = makeColorSet('Estranho', [makeColor('Estranho', 'red;x:y')['id'], makeColor('Ouro', 'c9a227')['id']]);
     $variant = makeVariant($piece, $set);
-    created("/api/products/{$piece['id']}/images", ['url' => SHOWCASE_PHOTO, 'variant_id' => $variant['id']]);
+    attachPhoto($piece['id'], $variant['id'], SHOWCASE_PHOTO);
 
     $this->get('/')->assertDontSee('red;x:y', false)->assertSee('style="background:#c9a227"', false);
 });

@@ -23,17 +23,17 @@ it('steps through creating and writes only on the last step', function () {
     waitUntil($page, eventDialogVisible('#new-event'));
 
     $page->click('#new-event');
-    waitUntil($page, "document.querySelector('#newEventModal [data-step-label]')?.textContent.includes('Passo 1 de 2')");
-    expect($page->script('() => '.eventDialogVisible('#newEventModal [data-step-back]')))->toBeFalse();
+    waitUntil($page, "document.querySelector('#formModal [data-step-label]')?.textContent.includes('Passo 1 de 2')");
+    expect($page->script('() => '.eventDialogVisible('#formModal [data-step-back]')))->toBeFalse();
 
-    $page->fill('#newEventModal [name="name"]', 'Feira do Livro');
-    $page->fill('#newEventModal [name="starts_on"]', '2027-05-01');
-    $page->click('#newEventModal [data-step-next]');
-    waitUntil($page, "document.querySelector('#newEventModal [data-step-label]').textContent.includes('Passo 2 de 2')");
+    $page->fill('#formModal [name="name"]', 'Feira do Livro');
+    $page->fill('#formModal [name="starts_on"]', '2027-05-01');
+    $page->click('#formModal [data-step-next]');
+    waitUntil($page, "document.querySelector('#formModal [data-step-label]').textContent.includes('Passo 2 de 2')");
     expect(eventDialogTotal())->toBe(0);
 
-    $page->click('#newEventModal [data-step-next]');
-    waitUntil($page, '!'.eventDialogVisible('#newEventModal'));
+    $page->click('#formModal [data-step-next]');
+    waitUntil($page, '!'.eventDialogVisible('#formModal'));
     expect($this->getJson('/api/events/')->json('events.*.name'))->toBe(['Feira do Livro']);
 });
 
@@ -44,18 +44,18 @@ it('edits in one form and saves the event it opened', function () {
     // Open and close the create dialog first, so its form sits in the DOM too.
     waitUntil($page, eventDialogVisible('#new-event'));
     $page->click('#new-event');
-    waitUntil($page, "document.getElementById('newEventModal').contains(document.activeElement)");
+    waitUntil($page, "document.getElementById('formModal').contains(document.activeElement)");
     $page->keys(':focus', 'Escape');
-    waitUntil($page, '!'.eventDialogVisible('#newEventModal'));
+    waitUntil($page, '!'.eventDialogVisible('#formModal'));
 
-    $page->click('#event-rows li[data-event-id] .dash-row-name');
-    waitUntil($page, eventDialogVisible('#editEventModal [name="name"]'));
-    $page->assertCount('#editEventModal [data-step-label]', 0);
+    $page->click('#event-rows tr[data-event-id] .dash-row-name');
+    waitUntil($page, eventDialogVisible('#formModal [name="name"]'));
+    $page->assertCount('#formModal [data-step-label]', 0);
 
-    $page->fill('#editEventModal [name="name"]', 'Mercado de Natal de Braga');
-    $page->fill('#editEventModal [name="location"]', 'Braga');
-    $page->click('#editEventModal [data-dialog-submit]');
-    waitUntil($page, '!'.eventDialogVisible('#editEventModal'));
+    $page->fill('#formModal [name="name"]', 'Mercado de Natal de Braga');
+    $page->fill('#formModal [name="location"]', 'Braga');
+    $page->click('#formModal [data-dialog-submit]');
+    waitUntil($page, '!'.eventDialogVisible('#formModal'));
 
     expect($this->getJson('/api/events/')->json('events.*.name'))->toBe(['Mercado de Natal de Braga']);
 });
@@ -81,7 +81,7 @@ describe('the preview of the shop', function () {
 
     it('stays away while there is nothing to preview', function () {
         $page = visit('/dashboard/events')->resize(1280, 900);
-        waitUntil($page, "document.querySelector('#event-rows .dash-rows') !== null && !document.querySelector('#event-rows .placeholder')");
+        waitUntil($page, "document.querySelector('#event-rows .empty-state') !== null");
 
         $page->assertMissing('#event-store');
     });

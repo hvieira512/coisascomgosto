@@ -17,6 +17,7 @@ class ContactResource extends JsonResource
             'seller_nif' => $this->seller_nif,
             'address' => $this->address,
             'email' => $this->email,
+            'second_email' => $this->second_email,
             'whatsapp' => $this->whatsapp,
             'whatsapp_url' => $this->whatsappUrl(),
             'maps_url' => $this->maps_url,

@@ -13,8 +13,8 @@
                     {{ $latest->seriesName() }}
                     @endif
                 </h3>
-                @if ($latest->town())
-                <p class="event-place mb-0">{{ $latest->town() }}</p>
+                @if ($latest->location)
+                <p class="event-place mb-0">{{ $latest->location }}</p>
                 @endif
             </div>
             @if ($editions->count() > 1)
@@ -22,7 +22,7 @@
             @endif
         </div>
         @php($showing = $editions->first(fn ($edition) => $edition->photos->isNotEmpty()))
-        <ul class="list-unstyled event-years mt-auto">
+        <ul class="list-unstyled event-years mt-auto" @if ($showing) role="tablist" @endif>
             @foreach ($editions->reverse() as $edition)
             @include('store.components.event-year', ['label' => \App\Support\Format::shortMonth($edition->starts_on).' '.$edition->starts_on->year])
             @endforeach

@@ -80,9 +80,7 @@ describe('the catalogue', function () {
     });
 
     it('shows a photograph once it has loaded', function () {
-        $this->postJson("/api/products/{$this->piece['id']}/images", [
-            'url' => '/static/img/hero-lid.jpg', 'variant_id' => $this->getJson("/api/products/{$this->piece['id']}")->json('variants.0.id'),
-        ])->assertCreated();
+        attachPhoto($this->piece['id'], $this->getJson("/api/products/{$this->piece['id']}")->json('variants.0.id'), '/static/img/hero-lid.jpg');
 
         $page = warmStoreCatalogue();
         waitUntil($page, "document.querySelector('#product-results img.fade-in')?.classList.contains('is-loaded')");
@@ -91,11 +89,11 @@ describe('the catalogue', function () {
 });
 
 it('keeps one answer open at a time on the home page', function () {
-    $page = waitUntil(visit('/')->resize(1280, 900), "document.querySelectorAll('#perguntas details').length === 8");
+    $page = waitUntil(visit('/')->resize(1280, 900), "document.querySelectorAll('#perguntas details').length === 7");
 
     $page->click('#perguntas details:nth-of-type(1) summary');
     $page->click('#perguntas details:nth-of-type(2) summary');
 
     expect($page->script("[...document.querySelectorAll('#perguntas details')].map(d => d.open)"))
-        ->toBe([false, true, false, false, false, false, false, false]);
+        ->toBe([false, true, false, false, false, false, false]);
 });

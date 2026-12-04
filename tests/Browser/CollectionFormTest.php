@@ -18,10 +18,10 @@ beforeEach(function () {
 function editFirstCollection(string $name)
 {
     $page = visit('/dashboard/collections')->resize(1280, 950);
-    $page->click('#collection-rows li[data-collection-id] .dash-row-name');
-    $page->fill('#editCollectionModal input#cof-name', $name);
-    $page->click('#editCollectionModal [data-dialog-submit]');
-    $page->assertMissing('#editCollectionModal.show');
+    $page->click('#collection-rows tr[data-collection-id] .dash-row-name');
+    $page->fill('#formModal input#cof-name', $name);
+    $page->click('#formModal [data-dialog-submit]');
+    $page->assertMissing('#formModal.show');
 
     return $page;
 }

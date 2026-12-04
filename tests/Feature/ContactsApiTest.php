@@ -80,6 +80,13 @@ describe('the contacts API', function () {
             ->assertJsonPath('address', null);
     });
 
+    it('keeps a second e-mail and shows both in the footer', function () {
+        $this->putJson('/api/contacts/', ['email' => 'geral@example.com', 'second_email' => 'loja@example.com'])
+            ->assertOk()->assertJsonPath('second_email', 'loja@example.com');
+
+        $this->get('/')->assertSee('mailto:geral@example.com', false)->assertSee('mailto:loja@example.com', false);
+    });
+
     it('stays a singleton', function () {
         $this->putJson('/api/contacts/', ['email' => 'a@example.com']);
         $this->putJson('/api/contacts/', ['email' => 'b@example.com']);
@@ -105,14 +112,14 @@ describe('the landing page', function () {
     it('leads with the pieces, then tells the story', function () {
         $piece = makeProduct('Caixa Redonda');
         $variant = makeVariant($piece);
-        created("/api/products/{$piece['id']}/images", ['url' => '/static/img/products/caixa-redonda-dourado.jpg', 'variant_id' => $variant['id']]);
+        attachPhoto($piece['id'], $variant['id'], '/static/img/products/caixa-redonda-dourado.jpg');
         $html = $this->get('/')->getContent();
 
         // Each section's own heading, not the navbar links or the hero's CTA,
         // which share the same words; the contacts close the page, in the footer.
         $positions = array_map(fn ($h) => strpos($html, $h), [
-            'O que sai da oficina',
-            'Começou numa bancada pequena',
+            'O que sai do atelier',
+            'O que é tão nosso',
             'três mãos-cheias de tempo',
             'id="contacts"',
         ]);
@@ -126,7 +133,7 @@ describe('the landing page', function () {
         makeProductType('Caixa');
         $html = $this->get('/')->getContent();
 
-        expect(strpos($html, 'O que sai da oficina'))->toBeLessThan(strpos($html, 'id="origem"'));
+        expect(strpos($html, 'O que sai do atelier'))->toBeLessThan(strpos($html, 'id="origem"'));
     });
 
     it('keeps the contacts in the footer, not the navbar', function () {
@@ -230,7 +237,7 @@ describe('the landing page', function () {
 
     it('omits the range section on an empty catalogue', function () {
         $this->get('/')->assertOk()
-            ->assertDontSee('O que sai da oficina', false)
+            ->assertDontSee('O que sai do atelier', false)
             ->assertSee('id="origem"', false)
             ->assertSee('id="contacts"', false);
     });

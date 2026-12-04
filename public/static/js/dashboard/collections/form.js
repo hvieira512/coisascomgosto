@@ -1,11 +1,9 @@
 import { API, request } from "../../core/api.js";
-import { ColorSet } from "../../core/color-set.js";
 import { Notify } from "../../core/notify.js";
 import { PhotoPicker } from "../../core/photo-picker.js";
-import { escapeHtml, icon } from "../../core/html.js";
-import { formDialog, missing, modal } from "../../core/modal.js";
-import { nameTaken } from "../format.js";
-import { picked, wirePicks } from "../picks.js";
+import { escapeHtml } from "../../core/html.js";
+import { formDialog, missing } from "../../core/modal.js";
+import { colorSetChoice, filled, save } from "../format.js";
 
 function markup(collection) {
     return `
@@ -47,39 +45,27 @@ function markup(collection) {
     </form>`;
 }
 
-function wireColorSets(modalId, collection, colorSets) {
-    const container = modal(modalId).querySelector("#cof-sets");
-
+function drawColorSets(dialog, collection, colorSets) {
     const isMine = (set) =>
         Boolean(collection) &&
         (set.collections ?? []).some((c) => c.id === collection.id);
 
     const rank = (set) => (isMine(set) ? 0 : 1);
 
-    container.innerHTML = [...colorSets]
+    dialog.querySelector("#cof-sets").innerHTML = [...colorSets]
         .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "pt"))
         .map((set) => {
             const mine = isMine(set);
             const others = (set.collections ?? [])
                 .filter((c) => c.id !== collection?.id)
                 .map((c) => c.name);
-            const title = others.length
-                ? `${set.name} — também em ${others.join(", ")}`
-                : set.name;
-            return `
-              <button type="button" class="variant-choice"
-                      data-pick="${set.id}" aria-pressed="${mine}"
-                      title="${escapeHtml(title)}">${ColorSet.badge(set)}${icon("check")}</button>`;
+            return colorSetChoice(set, mine, others.length ? `${set.name} — também em ${others.join(", ")}` : set.name);
         })
         .join("");
-
-    wirePicks(container);
-
-    return () => picked(container);
 }
 
-function wireCover(modalId, collection, after) {
-    return PhotoPicker.mount(modal(modalId).querySelector("#cof-cover"), {
+function wireCover(dialog, collection, after) {
+    return PhotoPicker.mount(dialog.querySelector("#cof-cover"), {
         initial: collection?.image_url
             ? [{ id: collection.id, url: collection.image_url }]
             : [],
@@ -94,42 +80,32 @@ function wireCover(modalId, collection, after) {
     });
 }
 
-export function openCollectionForm({ modalId, collection = null, colorSets, after }) {
-    let chosenSets;
+export function openCollectionForm({ collection = null, colorSets, after }) {
     let cover;
 
     formDialog({
-        id: modalId,
+        id: "formModal",
+        title: collection ? "Editar coleção" : undefined,
         body: markup(collection),
         submitLabel: collection ? "Guardar alterações" : "Criar coleção",
-        afterRender: () => {
-            chosenSets = wireColorSets(modalId, collection, colorSets);
-            cover = wireCover(modalId, collection, after);
+        afterRender: (dialog) => {
+            drawColorSets(dialog, collection, colorSets);
+            cover = wireCover(dialog, collection, after);
         },
         onSubmit: async (dialog) => {
-            const payload = Object.fromEntries(
-                [...new FormData(dialog.querySelector("#collection-form"))]
-                    .map(([field, raw]) => [field, raw.trim()]).filter(([, value]) => value)
-            );
+            const data = new FormData(dialog.querySelector("#collection-form"));
+            const sets = data.getAll("color_set_ids").map(Number);
+            data.delete("color_set_ids");
+            const payload = filled(data);
 
             if (!payload.name) throw missing("name", "Falta o nome da coleção.");
             if (collection?.image_url) payload.image_url = collection.image_url;
 
-            let saved;
-            try {
-                saved = await request(
-                    collection ? API.collections.update(collection.id)
-                               : API.collections.create,
-                    { method: collection ? "PUT" : "POST", body: payload,
-                      fallback: "Não ficou guardado. O que escreveu continua aqui: tente outra vez daqui a pouco." }
-                );
-            } catch (error) {
-                throw nameTaken(error, "uma coleção");
-            }
+            const saved = await save(API.collections, collection?.id, payload, "uma coleção");
 
             await request(API.collections.colorSets(saved.id), {
                 method: "PUT",
-                body: { color_set_ids: chosenSets() },
+                body: { color_set_ids: sets },
                 fallback: "Os conjuntos de cores não ficaram guardados. Tente outra vez daqui a pouco.",
             });
 
@@ -146,7 +122,7 @@ export function openCollectionForm({ modalId, collection = null, colorSets, afte
 
             return saved;
         },
-        success: collection ? "Pronto, ficou guardado. A loja já mostra a versão nova." : "Coleção criada.",
+        success: collection ? undefined : "Coleção criada.",
         after,
     });
 }

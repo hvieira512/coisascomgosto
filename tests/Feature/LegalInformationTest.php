@@ -74,9 +74,9 @@ describe('the footer', function () {
         expect($footer)->toContain('CoisasComGosto® · Viana do Castelo, Portugal</p>')->not->toContain('NIF');
     });
 
-    it('links the terms, the dispute resolution, the privacy policy and the complaints book', function () {
+    it('links the terms, the privacy policy and the complaints book', function () {
         expect(legalFooter())
-            ->toContain('href="/terms"')->toContain('href="/terms#disputes"')->toContain('href="/privacy"')
+            ->toContain('href="/terms"')->not->toContain('#disputes')->toContain('href="/privacy"')
             ->toContain('href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener"');
     });
 });
@@ -88,15 +88,13 @@ describe('the legal pages', function () {
         $this->get('/terms')->assertOk()
             ->assertSee('<title>Encomendas e condições · Coisas com Gosto</title>', false)
             ->assertSee('Fernando Teste, trabalhador independente (NIF 123456789)', false)
-            ->assertSee(['MB WAY', 'CTT', 'Decreto-Lei n.º 24/2014', '14 dias', 'Decreto-Lei n.º 84/2021', '3 anos'], false)
-            ->assertSee('id="disputes"', false)
-            ->assertSee(['https://www.ciab.pt', 'https://www.consumidor.gov.pt', 'Lei n.º 144/2015'], false)
-            ->assertDontSee('ec.europa.eu/consumers/odr', false);
+            ->assertSee(['MB WAY', 'CTT', 'Garantia e devoluções', 'Decreto-Lei n.º 84/2021', '3 anos'], false)
+            ->assertDontSee(['id="returns"', 'id="disputes"', 'ec.europa.eu/consumers/odr'], false);
     });
 
     it('reads without a seller name or NIF', function () {
         $this->get('/terms')->assertOk()
-            ->assertSee('vendidas por um trabalhador independente, com oficina em Viana do Castelo, Portugal.', false)
+            ->assertSee('vendidas por um trabalhador independente, com atelier em Viana do Castelo, Portugal.', false)
             ->assertDontSee('NIF', false);
     });
 
