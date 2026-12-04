@@ -52,9 +52,7 @@ class Jwt
         $claims = self::decode($token, $type);
         $user = $claims ? User::find((int) $claims->sub) : null;
 
-        // ponytail: `?? 0` lets tokens issued before `ver` existed (2026-11-30) live out
-        // their 14-day refresh; drop it on or after 2026-12-14.
-        return $user && ($claims->ver ?? 0) === $user->token_version ? $user : null;
+        return $user && ($claims->ver ?? null) === $user->token_version ? $user : null;
     }
 
     private static function key(): string
