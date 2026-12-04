@@ -12,9 +12,45 @@ on:
   push:
 
 jobs:
+  # Merging a pull request into main makes a commit whose code is exactly the
+  # dev commit the suite just passed on. Running it again proved nothing and
+  # doubled the wait before every deploy, so main looks for that run first.
+  tested:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      sha: ${{ steps.find.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tree=$(git rev-parse 'HEAD^{tree}')
+          for sha in $(gh run list --workflow checks.yml --branch dev --status success --limit 30 --json headSha -q '.[].headSha'); do
+            if [ "$(git rev-parse "$sha^{tree}" 2>/dev/null)" = "$tree" ]; then
+              echo "Same code passed on dev at $sha"
+              echo "sha=$sha" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "No passing dev run has this code; the suite runs here."
+
+  # Split three ways by the timings in tests/.pest/shards.json; refresh them
+  # with `vendor/bin/pest --update-shards` when files are added or grow.
   test:
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.sha == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      matrix:
+        shard: [1, 2, 3]
 
     services:
       db:
@@ -54,10 +90,12 @@ jobs:
 
       # A known vulnerability in a locked package fails the build, before any
       # test runs.
-      - run: composer audit --no-interaction
+      - if: matrix.shard == 1
+        run: composer audit --no-interaction
 
       # Laravel's own formatter, so a style change never hides inside a diff.
-      - run: vendor/bin/pint --test
+      - if: matrix.shard == 1
+        run: vendor/bin/pint --test
 
       - run: mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE coisascomgosto_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 
@@ -72,14 +110,14 @@ jobs:
       # Laravel's debug page, which reads it, stops warning on every rendered error.
       - run: cp .env.example .env
 
-      - run: vendor/bin/pest
+      - run: vendor/bin/pest --shard=${{ matrix.shard }}/3
 
       # The plugin screenshots the page a browser test fails on; keep them, they
       # are the only view of what a runner's Chromium was looking at.
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: browser-failures
+          name: browser-failures-${{ matrix.shard }}
           path: tests/Browser/Screenshots
           if-no-files-found: ignore
 
@@ -88,8 +126,10 @@ jobs:
   # the SSH key. Skipped until the DEPLOY_HOST variable exists, which
   # deploy/setup-server.sh tells you to add when the server is ready.
   deploy:
-    needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_HOST != ''
+    needs: [tested, test]
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_HOST != ''
+      && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.tested.outputs.sha != ''))
     runs-on: ubuntu-latest
     concurrency: deploy
 
