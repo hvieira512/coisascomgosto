@@ -96,7 +96,7 @@ return new class extends Migration
             $table->dateTime('created_at')->useCurrent();
             $table->index('type_id', 'idx_products_type');
             $table->index('default_size_id', 'idx_products_default_size');
-            $table->index('name', 'idx_products_name');
+            $table->unique('name', 'uq_products_name');
             $table->index('created_at', 'idx_products_created');
             // RESTRICT: type_id is NOT NULL, so there is no unfiled state to
             // fall back on.
@@ -128,6 +128,9 @@ return new class extends Migration
             $table->integer('product_id');
             $table->integer('variant_id');
             $table->string('url', 500);
+            // Stored so the viewer can lay a photograph out before downloading it.
+            $table->unsignedSmallInteger('width')->nullable();
+            $table->unsignedSmallInteger('height')->nullable();
             $table->string('alt', 255)->nullable();
             $table->integer('position')->default(0);
             $table->dateTime('deleted_at')->nullable();
@@ -171,15 +174,21 @@ return new class extends Migration
             $table->string('username', 80)->unique('username');
             $table->string('email', 190)->unique('email');
             $table->string('password', 255);
+            // Signing out bumps it, which revokes every token issued before.
+            $table->unsignedInteger('token_version')->default(0);
             $table->dateTime('created_at')->nullable()->useCurrent();
         });
 
         // A singleton: one row, always id 1. The WhatsApp number is the phone
-        // number, so there is no separate phone column.
+        // number, so there is no separate phone column. The seller is a sole
+        // trader, so the law (DL 7/2004, art. 10) wants their name and NIF.
         Schema::create('contacts', function (Blueprint $table) {
             $table->integer('id')->primary();
+            $table->string('seller_name', 120)->nullable();
+            $table->char('seller_nif', 9)->nullable();
             $table->string('address', 255)->nullable();
             $table->string('email', 190)->nullable();
+            $table->string('second_email', 190)->nullable();
             $table->string('whatsapp', 40)->nullable();
             $table->string('maps_url', 500)->nullable();
             $table->string('facebook_url', 500)->nullable();
@@ -198,27 +207,58 @@ return new class extends Migration
             $table->index('starts_on', 'idx_events_starts_on');
         });
 
+        // Some fair photographs are other people's and must credit them, so a
+        // photo may carry its own alt text; without one it reads as the event and year.
+        Schema::create('event_photos', function (Blueprint $table) {
+            $table->integer('id', true);
+            $table->integer('event_id');
+            $table->string('url', 500);
+            $table->unsignedSmallInteger('width')->nullable();
+            $table->unsignedSmallInteger('height')->nullable();
+            $table->string('alt', 255)->nullable();
+            $table->integer('position')->default(0);
+            $table->dateTime('deleted_at')->nullable();
+            $table->dateTime('created_at')->useCurrent();
+            $table->index('event_id', 'idx_event_photos_event');
+            $table->index('deleted_at', 'idx_event_photos_deleted');
+            $table->foreign('event_id', 'fk_event_photos_event')
+                ->references('id')->on('events')->cascadeOnDelete();
+        });
+
         // What visitors do on the storefront. No identifiers, by design: no IP,
         // no user agent, no cookie, and no column that could hold one.
+        // product_name outlives the piece, so a deleted one's history can still
+        // be named. A filter is kept by its query key and the item's id.
         Schema::create('storefront_events', function (Blueprint $table) {
             $table->bigInteger('id', true);
             $table->string('kind', 16);
             $table->integer('product_id')->nullable();
+            $table->string('product_name', 180)->nullable();
             $table->integer('variant_id')->nullable();
             $table->integer('size_id')->nullable();
             $table->string('facet', 20)->nullable();
-            $table->string('facet_label', 120)->nullable();
+            $table->integer('facet_id')->nullable();
             $table->string('term', 120)->nullable();
             $table->integer('results')->nullable();
             $table->dateTime('created_at')->useCurrent();
             $table->index(['kind', 'created_at'], 'idx_storefront_events_kind_time');
             $table->index(['product_id', 'created_at'], 'idx_storefront_events_product');
+            // Every event since a date, whatever its kind: the dashboard's totals.
+            $table->index('created_at', 'idx_storefront_events_time');
             $table->foreign('product_id', 'fk_storefront_events_product')
-                ->references('id')->on('products')->cascadeOnDelete();
+                ->references('id')->on('products')->nullOnDelete();
             $table->foreign('variant_id', 'fk_storefront_events_variant')
                 ->references('id')->on('product_variants')->nullOnDelete();
             $table->foreign('size_id', 'fk_storefront_events_size')
                 ->references('id')->on('sizes')->nullOnDelete();
+        });
+
+        // When app:sweep first found each upload with no row pointing at it: a
+        // cascade removes photograph rows without a trace, and a file's mtime is
+        // its upload date, so this is the only record of when it stopped being used.
+        Schema::create('unreferenced_files', function (Blueprint $table) {
+            $table->string('url')->primary();
+            $table->dateTime('since');
         });
 
         (new LookupSeeder)->run();
