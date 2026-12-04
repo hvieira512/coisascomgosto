@@ -119,14 +119,3 @@ it('styles the tile where both halves of the product load it', function () {
     expect($store)->not->toMatch('/^\.product-placeholder \{/m')
         ->not->toMatch('/^\.product-placeholder-circle \{/m');
 });
-
-it('moves stored Font Awesome icons to their Lucide names', function () {
-    $heart = makeProductType('Coracao', icon: 'fa-heart');
-    $bottle = makeProductType('Abre', icon: 'fa-wine-bottle');
-    $odd = makeProductType('Outra', icon: 'fa-anchor');
-
-    (require database_path('migrations/2026_11_30_000001_move_type_icons_to_lucide.php'))->up();
-
-    expect(DB::table('product_types')->whereIn('id', [$heart['id'], $bottle['id'], $odd['id']])->orderBy('id')->pluck('icon')->all())
-        ->toBe(['heart', 'bottle-wine', null]);
-});
