@@ -26,6 +26,7 @@ class Analytics
      */
     public static function overview(int $days, int $top = 8): array
     {
+        self::$now = DB::scalar('SELECT NOW()');
         $started = DB::table('storefront_events')->min('created_at');
 
         return [
@@ -75,6 +76,7 @@ class Analytics
      */
     public static function weekEnquiries(): array
     {
+        self::$now = DB::scalar('SELECT NOW()');
         $enquiries = fn () => self::window(7)->where('e.kind', 'enquiry')
             ->leftJoin('products as p', 'p.id', '=', 'e.product_id')
             ->whereRaw('COALESCE(p.name, e.product_name) IS NOT NULL');
@@ -131,17 +133,25 @@ class Analytics
     }
 
     /**
+     * The one instant every window of a request is measured from. Each query
+     * reading NOW() for itself let a second tick between the current window and
+     * the one before it, and an event on the boundary was counted in both.
+     */
+    private static string $now;
+
+    /**
      * The events of one window, as `e`. $offsetDays shifts it back a whole
      * window. The current one has no upper bound on purpose: DATETIME keeps
-     * whole seconds, and `< NOW()` would miss an event from this very second.
+     * whole seconds, and `< now` would miss an event from this very second.
      */
     private static function window(int $days, int $offsetDays = 0): Builder
     {
         $query = DB::table('storefront_events as e');
 
         return $offsetDays === 0
-            ? $query->whereRaw('e.created_at >= NOW() - INTERVAL ? DAY', [$days])
-            : $query->whereRaw('e.created_at >= NOW() - INTERVAL ? DAY AND e.created_at < NOW() - INTERVAL ? DAY', [$days + $offsetDays, $offsetDays]);
+            ? $query->whereRaw('e.created_at >= ? - INTERVAL ? DAY', [self::$now, $days])
+            : $query->whereRaw('e.created_at >= ? - INTERVAL ? DAY AND e.created_at < ? - INTERVAL ? DAY',
+                [self::$now, $days + $offsetDays, self::$now, $offsetDays]);
     }
 
     private static function totals(int $days, int $offsetDays): array
@@ -163,7 +173,7 @@ class Analytics
             ->selectRaw('DATE(e.created_at) AS day, '.self::FIGURES)
             ->groupBy('day')->get()->keyBy('day');
 
-        $span = DB::selectOne('SELECT DATE(NOW() - INTERVAL ? DAY) AS first, DATE(NOW()) AS last', [$days - 1]);
+        $span = DB::selectOne('SELECT DATE(? - INTERVAL ? DAY) AS first, DATE(?) AS last', [self::$now, $days - 1, self::$now]);
 
         $series = array_fill_keys(self::TOTALS, []);
         for ($day = Carbon::parse($span->first); $day->lte($span->last); $day->addDay()) {
