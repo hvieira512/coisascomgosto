@@ -9,7 +9,7 @@
         ['É preciso pagar alguma coisa antes?',
             'Nas peças feitas por encomenda, sim: pedimos um sinal antes de começar. Perguntar e combinar não custa nada.'],
         ['Como posso pagar?',
-            'Por MB WAY, transferência bancária, referência Multibanco, cartão ou em numerário. Passamos fatura-recibo de cada venda.'],
+            'Por MB WAY, transferência bancária, numerário ou cartão Multibanco.'],
         ['Quanto tempo demora uma peça?',
             'Depende da peça. Dizemos-lhe o prazo antes de confirmar, e é esse que fica combinado.'],
         ['Como recebo a peça?',
