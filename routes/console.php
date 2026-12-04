@@ -44,31 +44,6 @@ Artisan::command('app:sweep {--days=30 : How long a file must have been unrefere
 })->purpose('Delete uploaded files no row has pointed at for --days');
 
 /*
- * Photographs saved since the sizes were stored measure themselves; this fills
- * in the ones from before. Safe to run again: it only reads rows still without
- * a size, and leaves a row whose file is missing as it is.
- */
-Artisan::command('app:measure-photos', function () {
-    $measured = 0;
-    $missing = 0;
-    foreach (['product_images', 'event_photos'] as $table) {
-        foreach (DB::table($table)->whereNull('width')->get(['id', 'url']) as $row) {
-            [$width, $height] = Uploads::size($row->url);
-            if ($width === null) {
-                $this->warn("missing {$row->url}");
-                $missing++;
-
-                continue;
-            }
-            DB::table($table)->where('id', $row->id)->update(['width' => $width, 'height' => $height]);
-            $measured++;
-        }
-    }
-
-    $this->info("Measured: {$measured}. Missing files: {$missing}.");
-})->purpose('Store the size of photographs saved before sizes were');
-
-/*
  * The only way an account is made: every account can rewrite the whole
  * catalogue, so none comes from the open web. The password is prompted for, so
  * it stays out of the shell history.

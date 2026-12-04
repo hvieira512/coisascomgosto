@@ -496,20 +496,7 @@ describe('the decompression limit', function () {
     });
 });
 
-describe('the sizes of photographs from before they were stored', function () {
-    it('measures each file once, and leaves a missing one alone', function () {
-        $product = uploadsProduct();
-        $url = uploadsPost($product, photo('antiga.jpg', width: 30, height: 20))->json('url');
-        DB::table('product_images')->update(['width' => null, 'height' => null]);
-        $missing = ProductImage::create(['product_id' => $product['id'], 'variant_id' => $product['variant_id'], 'url' => '/static/img/products/perdida.jpg']);
-
-        $this->artisan('app:measure-photos')->expectsOutput('Measured: 1. Missing files: 1.')->assertSuccessful();
-        $this->artisan('app:measure-photos')->expectsOutput('Measured: 0. Missing files: 1.')->assertSuccessful();
-
-        expect(ProductImage::where('url', $url)->first(['width', 'height'])->toArray())->toBe(['width' => 30, 'height' => 20])
-            ->and($missing->fresh()->width)->toBeNull();
-    });
-
+describe('the sizes of photographs', function () {
     it('measures a photograph attached by its address', function () {
         $product = uploadsProduct();
         $url = uploadsPost($product, photo('ligada.jpg', width: 30, height: 20))->json('url');
