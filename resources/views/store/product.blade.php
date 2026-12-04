@@ -121,7 +121,7 @@
                         <div class="segmented" id="size-options">
                             @foreach ($product->sizes as $size)
                             <label class="segment">
-                                <input class="visually-hidden" type="radio" name="size" value="{{ $loop->index }}" data-size="{{ $size->name }}">
+                                <input class="visually-hidden" type="radio" name="size" value="{{ $loop->index }}">
                                 {{ $size->name }}
                             </label>
                             @endforeach
