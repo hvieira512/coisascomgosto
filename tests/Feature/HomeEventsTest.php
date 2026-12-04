@@ -83,17 +83,6 @@ describe('an event', function () {
 
         $this->get('/')->assertSee('<p class="event-place mb-0">Viana, Coração de Natal</p>', false);
     });
-
-    it('is tagged by how far it is from the shop\'s day', function (string $starts, ?string $ends, ?string $tag) {
-        expect(homeEvent('Mercado de Natal', $starts, $ends)->tag('2026-12-02'))->toBe($tag);
-    })->with([
-        'in five days' => ['2026-12-07', '2026-12-24', 'daqui a 5 dias'],
-        'tomorrow' => ['2026-12-03', null, 'amanhã'],
-        'running' => ['2026-11-28', '2026-12-24', 'a decorrer · até 24 dez'],
-        'only today' => ['2026-12-02', null, 'hoje'],
-        'its last day' => ['2026-11-28', '2026-12-02', 'a decorrer · último dia'],
-        'over' => ['2026-11-01', '2026-12-01', null],
-    ]);
 });
 
 describe('the home page events', function () {
@@ -128,7 +117,7 @@ describe('the home page events', function () {
             ->toContain('Em agosto, desde 2016')
             ->toContain('edições, desde 2016')
             ->not->toContain('falhámos')->not->toContain('>2020<')
-            ->and(substr_count($featured, 'class="event-year'))->toBe(10)
+            ->and(preg_match_all('/class="event-year[ "]/', $featured))->toBe(10)
             ->and($html)->toContain('Onde levámos as peças: 12 eventos desde 2016.')
             ->and(strpos($html, 'events-featured'))->toBeLessThan(strpos($html, '2 vezes'));
     });
@@ -140,21 +129,25 @@ describe('the home page events', function () {
         expect($this->get('/')->getContent())->not->toContain('events-featured');
     });
 
-    it('puts the newest first, an upcoming one with its countdown', function () {
+    it('puts the newest first', function () {
         homeRomaria();
         homeEvent('Mostra de Arcos', '2023-05-20', null, ['location' => 'Praça Municipal, Arcos de Valdevez']);
         homeEvent('Mercado de Natal', '2026-12-07', '2026-12-24');
         homeEvent('Feiras Novas', '2024-09-06');
-        $html = $this->get('/')->assertSee('daqui a 5 dias')->assertSee('Arcos de Valdevez')->getContent();
+        $html = $this->get('/')->assertSee('Arcos de Valdevez')->getContent();
 
         $order = array_map(fn ($text) => strpos($html, $text), ['Romaria', 'Mercado de Natal', 'Feiras Novas', 'Mostra de Arcos']);
         expect($order)->not->toContain(false)->and($order)->toBe(collect($order)->sort()->values()->all());
     });
 
-    it('marks a running event as running', function () {
+    it('lists an event\'s years newest first, with no word on whether one is on', function () {
+        homeEvent('Mercado de Natal', '2025-12-05', '2025-12-24');
         homeEvent('Mercado de Natal', '2026-11-28', '2026-12-24');
+        $this->travelTo(Carbon::parse('2026-12-02'));
+        $html = $this->get('/')->getContent();
 
-        $this->get('/')->assertSee('a decorrer · até 24 dez')->assertSee('event-tag-running', false);
+        expect(strpos($html, '>2026<'))->toBeLessThan(strpos($html, '>2025<'))
+            ->and($html)->not->toContain('a decorrer')->not->toContain('event-tag');
     });
 
     it('shows six cards and keeps the rest behind «Ver mais»', function (int $count, ?string $more) {

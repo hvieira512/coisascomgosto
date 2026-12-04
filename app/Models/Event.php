@@ -2,10 +2,8 @@
 
 namespace App\Models;
 
-use App\Support\Format;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -55,36 +53,5 @@ class Event extends Model
     public function town(): ?string
     {
         return $this->location === null ? null : trim(Str::afterLast($this->location, ','));
-    }
-
-    /** Whether it has opened by $today (Y-m-d, the shop's day) and not yet closed. */
-    public function isRunning(string $today): bool
-    {
-        return $this->starts_on->toDateString() <= $today && ! $this->isOver($today);
-    }
-
-    /** "daqui a 5 dias" until it opens, "a decorrer · até 24 dez" while it runs, nothing once over. */
-    public function tag(string $today): ?string
-    {
-        if ($this->isOver($today)) {
-            return null;
-        }
-        if (! $this->isRunning($today)) {
-            $days = (int) Carbon::parse($today)->diffInDays($this->starts_on);
-
-            return $days === 1 ? 'amanhã' : "daqui a {$days} dias";
-        }
-
-        $end = $this->ends_on ?? $this->starts_on;
-        if ($end->toDateString() === $today) {
-            return $this->starts_on->toDateString() === $today ? 'hoje' : 'a decorrer · último dia';
-        }
-
-        return "a decorrer · até {$end->day} ".Format::shortMonth($end);
-    }
-
-    private function isOver(string $today): bool
-    {
-        return ($this->ends_on ?? $this->starts_on)->toDateString() < $today;
     }
 }

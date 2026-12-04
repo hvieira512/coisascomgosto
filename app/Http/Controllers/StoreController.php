@@ -33,8 +33,6 @@ class StoreController extends Controller
             'pieces' => $pieces,
             'featured' => $featured,
             'series' => $series->reject(fn ($editions) => $editions === $featured)->values(),
-            // The shop's day: an event is current through its last day in Viana.
-            'today' => now('Europe/Lisbon')->toDateString(),
         ]);
     }
 
