@@ -59,7 +59,7 @@ function mount(container, {
 
         if (multiple || items.length === 0) {
             slots.push(`
-              <label class="photo-slot" data-photo-empty>
+              <label class="photo-slot">
                 <input type="file" accept="${ACCEPT}" capture="environment"
                        ${multiple ? "multiple" : ""} aria-label="Escolher fotografia">
                 <span class="photo-slot-prompt">

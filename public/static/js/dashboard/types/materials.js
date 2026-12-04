@@ -49,7 +49,7 @@ export function mountMaterials() {
             id: "formModal",
             title: "Mudar o nome do material",
             body: `
-              <form id="material-edit-form">
+              <form>
                 <label class="form-label" for="mf-name">Nome</label>
                 <input class="form-control" id="mf-name" name="name" required maxlength="180"
                        value="${escapeHtml(nameOf(id))}">

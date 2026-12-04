@@ -42,8 +42,6 @@
     --ccg-primary: #1F3864;
     --ccg-primary-hover: #182C4F;
     --ccg-accent: #3A64B0;
-    /* The logo's blue: borderline for small text, so only for large brand moments. */
-    --ccg-brand: #4472C4;
     --ccg-calm: #E6ECF6;
     --ccg-calm-hover: #D6E0F0;
 
@@ -57,7 +55,6 @@
     --ccg-danger: #A3412B;
     --ccg-danger-hover: #8A3523;
     --ccg-danger-soft: #F6E1DC;
-    --ccg-scrim: rgb(29 42 58 / .4);
 
     --radius-control: 12px;
     --radius-card: 16px;

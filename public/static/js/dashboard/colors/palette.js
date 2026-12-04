@@ -38,7 +38,7 @@ export function colorList(colors, sets) {
         return `
           <li${flag ? ' class="is-flagged"' : ""}>
             <span class="dash-swatch" style="background:${escapeHtml(color.hex || NO_HEX)}"></span>
-            <span class="flex-grow-1 fw-medium" data-color-name="${color.id}">${escapeHtml(color.name)}</span>
+            <span class="flex-grow-1 fw-medium">${escapeHtml(color.name)}</span>
             ${rowMenu("color", color.id, color.name, { pencil: false, deleteLabel: "Apagar cor…" })}
             ${flag ? `<p class="dash-flag-note">Parece repetir «${escapeHtml(flag.original.name)}»${
                 flag.unused ? " e não está em nenhum conjunto. Apague-a ou mude-lhe o nome."
@@ -51,7 +51,7 @@ export function openColorForm({ color, after }) {
     formDialog({
         id: "colorModal",
         body: `
-          <form id="color-edit-form">
+          <form>
             <div class="mb-3">
               <label class="form-label" for="cf-name">Nome</label>
               <input class="form-control" id="cf-name" name="name" required maxlength="180" value="${escapeHtml(color.name)}">

@@ -116,12 +116,12 @@
                     @endif
 
                     @if ($product->sizes->isNotEmpty())
-                    <fieldset id="sizes-block">
+                    <fieldset>
                         <legend class="form-label">Tamanho</legend>
                         <div class="segmented" id="size-options">
                             @foreach ($product->sizes as $size)
                             <label class="segment">
-                                <input class="visually-hidden" type="radio" name="size" value="{{ $loop->index }}" data-size="{{ $size->name }}">
+                                <input class="visually-hidden" type="radio" name="size" value="{{ $loop->index }}">
                                 {{ $size->name }}
                             </label>
                             @endforeach
@@ -131,7 +131,7 @@
                 </div>
 
                 @if ($contact->whatsappUrl())
-                <div class="product-enquiry" id="enquiry-block">
+                <div class="product-enquiry">
                     <a class="btn btn-primary btn-lg w-100" id="enquiry-link"
                        href="{{ $contact->whatsappUrl() }}" target="_blank" rel="noopener">
                         <x-icon name="message-circle"/>
@@ -141,8 +141,8 @@
                     <p class="product-enquiry-note" id="enquiry-note"><span class="d-none d-md-inline">Abre o WhatsApp com {{ $chosen ? 'a peça e a cor já escritas' : 'a peça já escrita' }}. Sem compromisso: perguntar não é encomendar.</span>&nbsp;</p>
                 </div>
                 @elseif ($contact->email)
-                <div class="product-enquiry" id="enquiry-block">
-                    <a class="btn btn-primary btn-lg w-100" id="enquiry-mail"
+                <div class="product-enquiry">
+                    <a class="btn btn-primary btn-lg w-100"
                        href="mailto:{{ $contact->email }}?subject={{ rawurlencode($product->name) }}">
                         <x-icon name="mail"/>
                         <span>Escrever-nos por e-mail</span>

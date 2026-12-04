@@ -135,11 +135,6 @@ function productDialogPutPhoto(Webpage $page, string $scope, string $name): Webp
     return $page;
 }
 
-function productDialogFilled(Webpage $page, string $scope): int
-{
-    return productDialogCount($page, "{$scope} >> .photo-slot.is-filled");
-}
-
 function productDialogTotal(): int
 {
     return test()->getJson('/api/products/')->json('pagination.total');
