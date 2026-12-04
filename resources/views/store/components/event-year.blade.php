@@ -5,5 +5,5 @@
             data-bs-target="#event-photos-{{ $edition->id }}" aria-controls="event-photos-{{ $edition->id }}"
             aria-selected="{{ $edition->is($showing) ? 'true' : 'false' }}">{{ $label }}</button></li>
 @else
-<li @class(['event-year', 'event-year-latest' => ! $showing && $loop->last])>{{ $label }}</li>
+<li @class(['event-year', 'event-year-latest' => ! $showing && $loop->first])>{{ $label }}</li>
 @endif

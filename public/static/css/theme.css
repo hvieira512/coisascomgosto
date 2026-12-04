@@ -1295,12 +1295,46 @@ img.fade-in {
     font-weight: 600;
 }
 
+/* The years sit on one line and scroll sideways; an edge fades out only
+   while there is more past it (event-photos.js sets data-more). */
+.event-years-scroll {
+    --fade: 40px;
+    min-width: 0;
+    margin: -6px;
+}
+
 .event-years {
+    --fade-start: 0px;
+    --fade-end: 0px;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: .5rem;
     margin: 0;
+    padding: 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 6px;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+}
+
+.event-years::-webkit-scrollbar {
+    display: none;
+}
+
+.event-years > li {
+    flex: none;
+    scroll-snap-align: start;
+}
+
+.event-years-scroll[data-more~="start"] .event-years {
+    --fade-start: var(--fade);
+}
+
+.event-years-scroll[data-more~="end"] .event-years {
+    --fade-end: var(--fade);
 }
 
 .event-year {
@@ -1314,6 +1348,7 @@ img.fade-in {
     color: var(--ccg-heading);
     font-size: .875rem;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 button.event-year {
@@ -1333,60 +1368,161 @@ button.event-year:hover {
     color: #FFFFFF;
 }
 
-.event-tag {
-    font-size: .75rem;
-    line-height: 1.5;
-    font-weight: 600;
-    color: var(--ccg-accent);
+/* A year's photographs in the frame of the hero's showcase cards, tilted and
+   overlapping in a row; the one under the pointer straightens and comes forward. */
+.event-card {
+    container-type: inline-size;
 }
 
-.event-tag-running {
-    color: var(--ccg-success-ink);
-}
-
+/* Five cards overlapping by a third take 3.6 card widths, so a narrow event card shrinks them to fit. */
 .event-photos {
+    --w: min(112px, 26cqi);
+    --overlap: .35;
     display: flex;
-    gap: .5rem;
+    align-items: flex-end;
     margin: 0;
+    padding: .75rem 0 .25rem .25rem;
 }
 
 .events-featured .event-photos {
-    margin-top: 1rem;
+    --w: 152px;
+    --overlap: .22;
+}
+
+.event-photos > li {
+    position: relative;
+    flex: none;
+    width: var(--w);
+    margin-left: calc(var(--w) * var(--overlap) * -1);
+}
+
+.event-photos > li:first-child {
+    margin-left: 0;
+}
+
+.event-photos > li:nth-child(1) { --r: -4deg; --i: 0; z-index: 5; }
+.event-photos > li:nth-child(2) { --r: 3deg; --i: 1; z-index: 4; }
+.event-photos > li:nth-child(3) { --r: -2deg; --i: 2; z-index: 3; }
+.event-photos > li:nth-child(4) { --r: 4deg; --i: 3; z-index: 2; }
+.event-photos > li:nth-child(5) { --r: -3deg; --i: 4; z-index: 1; }
+
+.event-photos > li:hover,
+.event-photos > li:focus-within {
+    z-index: 6;
 }
 
 .event-photo {
     position: relative;
     display: block;
-    width: 64px;
-    height: 64px;
-    overflow: hidden;
-    border-radius: var(--radius-control);
-    background: var(--ccg-calm);
+    aspect-ratio: 4 / 5;
+    padding: 6px;
+    border-radius: 16px;
+    background: var(--ccg-surface);
+    box-shadow: 0 1px 2px rgb(29 42 58 / .08), 0 10px 26px -12px rgb(29 42 58 / .35);
+    transform: rotate(var(--r));
+    transition: transform .45s cubic-bezier(.65, 0, .35, 1);
+}
+
+.events-featured .event-photo {
+    padding: 8px;
+    border-radius: 18px;
 }
 
 .event-photo img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: scale .2s ease;
+    border-radius: 11px;
 }
 
+.events-featured .event-photo img {
+    border-radius: 12px;
+}
+
+.event-photo:hover,
+.event-photo:focus-visible {
+    transform: translateY(-10px) scale(1.06);
+}
+
+/* Each year's cards are dealt in when its tab shows them. */
 @media (prefers-reduced-motion: no-preference) {
-    .event-photo:hover img {
-        scale: 1.05;
+    .event-photo {
+        animation: event-photo-deal .35s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 45ms) backwards;
+    }
+}
+
+@keyframes event-photo-deal {
+    from {
+        opacity: 0;
+        translate: calc(var(--i) * -40%) 0;
     }
 }
 
 .event-photo-more {
     position: absolute;
-    inset: 0;
+    inset: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgb(31 56 100 / .65);
+    border-radius: 11px;
+    background: rgb(31 56 100 / .62);
     color: #FFFFFF;
-    font-size: .9375rem;
-    font-weight: 600;
+    font-size: 1.375rem;
+    font-weight: 700;
+}
+
+.events-featured .event-photo-more {
+    inset: 8px;
+    border-radius: 12px;
+    font-size: 1.75rem;
+}
+
+/* On a phone the row becomes a hand of cards fanned round a point below it:
+   the first photograph upright in the middle and on top, the next ones
+   alternating behind it, the +N on the far right. */
+@media (max-width: 575.98px) {
+    .event-photos,
+    .events-featured .event-photos {
+        --w: min(30vw, 132px);
+        justify-content: center;
+        padding: 1.25rem 0 .5rem;
+    }
+
+    .event-photos > li,
+    .event-photos > li:first-child {
+        margin-inline: calc(var(--w) * -.38);
+    }
+
+    .event-photos > li:nth-child(1) { --r: 0deg; order: 3; }
+    .event-photos > li:nth-child(2) { --r: -6deg; order: 2; }
+    .event-photos > li:nth-child(3) { --r: 6deg; order: 4; }
+    .event-photos > li:nth-child(4) { --r: -11deg; order: 1; }
+    .event-photos > li:nth-child(5) { --r: 11deg; order: 5; }
+    .event-photos > li:nth-child(2):last-child { --r: 6deg; order: 4; }
+
+    .event-photo,
+    .events-featured .event-photo {
+        padding: 6px;
+        border-radius: 16px;
+        transform-origin: 50% 130%;
+    }
+
+    .event-photo:hover,
+    .event-photo:focus-visible {
+        transform: rotate(var(--r)) translateY(-14px);
+    }
+
+    .events-featured .event-photo-more {
+        inset: 6px;
+        border-radius: 11px;
+    }
+
+    .event-photos > li:nth-child(5) .event-photo-more {
+        justify-content: flex-end;
+        padding-right: 6%;
+        font-size: 1.125rem;
+    }
 }
 
 @media (min-width: 992px) {

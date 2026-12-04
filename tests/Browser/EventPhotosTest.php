@@ -72,17 +72,18 @@ describe('the home page', function () {
         $this->urls = $urls->all();
     });
 
-    it('opens the lightbox on the thumbnail tapped, with every photograph', function () {
+    it('opens the lightbox on the photograph tapped, with every photograph', function () {
         $page = visit('/#events')->resize(390, 844);
 
-        $page->assertCount('.events-featured .event-photo', 4)
-            ->assertSeeIn('.events-featured .event-photo-more', '+2')
+        $page->assertCount('.events-featured .event-photo', 5)
+            ->assertSeeIn('.events-featured .event-photo-more', '+1')
             ->assertCount('.event-card .event-photo', 0);
 
-        $page->click('.events-featured .event-photos li:nth-child(2) .event-photo');
+        // On a phone the first photograph is the card on top, in the middle of the hand.
+        $page->click('.events-featured .event-photos li:nth-child(1) .event-photo');
         waitUntil($page, "document.querySelector('.pswp--open') !== null");
-        waitUntil($page, "document.querySelector('.pswp__counter')?.textContent.replace(/\\s/g, '') === '2/6'");
-        waitUntil($page, "document.querySelector('.pswp__item:not([aria-hidden=\"true\"]) img.pswp__img')?.getAttribute('src') === '{$this->urls[1]}'");
+        waitUntil($page, "document.querySelector('.pswp__counter')?.textContent.replace(/\\s/g, '') === '1/6'");
+        waitUntil($page, "document.querySelector('.pswp__item:not([aria-hidden=\"true\"]) img.pswp__img')?.getAttribute('src') === '{$this->urls[0]}'");
         $page->assertNoJavaScriptErrors();
     });
 
@@ -94,13 +95,13 @@ describe('the home page', function () {
         $urls->each(fn ($url, $position) => $event->photos()->create(['url' => $url, 'position' => $position, 'width' => 1000, 'height' => 1000]));
         $page = visit('/#events')->resize(390, 844);
 
-        $page->click('.events-featured .tab-pane.active li:nth-child(2) .event-photo');
-        waitUntil($page, "document.querySelector('.pswp__counter')?.textContent.replace(/\\s/g, '') === '2/10'");
+        $page->click('.events-featured .tab-pane.active li:nth-child(1) .event-photo');
+        waitUntil($page, "document.querySelector('.pswp__counter')?.textContent.replace(/\\s/g, '') === '1/10'");
         $page->wait(1);
 
-        // On the page: the four thumbnails. Then the one before (the first) and the next two, already among them.
+        // On the page: the five in the hand. Then the next two, already among them, and the one before: the last, as the viewer loops.
         $loaded = $page->script("performance.getEntriesByType('resource').map((entry) => new URL(entry.name).pathname)");
-        expect(array_values(array_intersect($urls->all(), $loaded)))->toBe($urls->take(4)->all());
+        expect(array_values(array_intersect($urls->all(), $loaded)))->toBe([...$urls->take(5), $urls->last()]);
         $page->assertNoJavaScriptErrors();
     });
 
@@ -117,6 +118,21 @@ describe('the home page', function () {
         expect($page->script('location.pathname'))->toBe('/');
     });
 
+    it('keeps the years on one line on a phone, fading only the edge with more past it', function () {
+        foreach (range(2016, 2024) as $year) {
+            Event::create(['name' => 'Romaria', 'starts_on' => "{$year}-08-07"]);
+        }
+        $page = visit('/#events')->resize(390, 844);
+        $row = '.events-featured .event-years';
+
+        expect($page->script("document.querySelector('{$row}').scrollWidth > document.querySelector('{$row}').clientWidth"))->toBeTrue();
+        waitUntil($page, "document.querySelector('.events-featured .event-years-scroll').dataset.more === 'end'");
+
+        $page->script("document.querySelector('{$row}').scrollLeft = 1e4");
+        waitUntil($page, "document.querySelector('.events-featured .event-years-scroll').dataset.more === 'start'");
+        $page->assertNoJavaScriptErrors();
+    });
+
     it('fits a phone', function (int $width) {
         $page = visit('/#events')->resize($width, 844);
 
@@ -129,7 +145,7 @@ describe('the home page', function () {
         $year = ".events-featured [aria-controls=\"event-photos-{$older->id}\"]";
         $page = visit('/#events')->resize(390, 844);
 
-        $page->assertCount('.events-featured .tab-pane.active .event-photo', 4)
+        $page->assertCount('.events-featured .tab-pane.active .event-photo', 5)
             ->assertAttribute($year, 'aria-selected', 'false');
         $page->click($year);
 

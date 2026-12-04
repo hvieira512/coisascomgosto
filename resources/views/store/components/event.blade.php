@@ -1,7 +1,4 @@
-@php
-    $latest = $editions->first();
-    $tag = $latest->tag($today);
-@endphp
+@php($latest = $editions->first())
 <li class="col">
     <article class="card h-100 event-card">
         <div class="event-card-head">
@@ -22,14 +19,13 @@
             @endif
         </div>
         @php($showing = $editions->first(fn ($edition) => $edition->photos->isNotEmpty()))
-        <ul class="list-unstyled event-years mt-auto" @if ($showing) role="tablist" @endif>
-            @foreach ($editions->reverse() as $edition)
-            @include('store.components.event-year', ['label' => \App\Support\Format::shortMonth($edition->starts_on).' '.$edition->starts_on->year])
-            @endforeach
-            @if ($tag)
-            <li class="event-tag @if ($latest->isRunning($today)) event-tag-running @endif">{{ $tag }}</li>
-            @endif
-        </ul>
+        <div class="event-years-scroll mt-auto">
+            <ul class="list-unstyled event-years" @if ($showing) role="tablist" @endif>
+                @foreach ($editions as $edition)
+                @include('store.components.event-year', ['label' => \App\Support\Format::shortMonth($edition->starts_on).' '.$edition->starts_on->year])
+                @endforeach
+            </ul>
+        </div>
         @include('store.components.event-photos')
     </article>
 </li>

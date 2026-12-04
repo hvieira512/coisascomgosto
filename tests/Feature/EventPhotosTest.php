@@ -144,13 +144,13 @@ describe('the home page', function () {
     it('draws an event without photographs exactly as before', function () {
         eventPhotosEvent();
 
-        expect(eventPhotosSection())->not->toContain('event-photos')->not->toContain('photoswipe');
+        expect(eventPhotosSection())->not->toContain('data-event-photos')->not->toContain('photoswipe');
     });
 
-    it('shows the newest year\'s photographs, four and the rest as a count, alt from the name and year', function () {
+    it('shows the newest year\'s photographs, five and the rest as a count, alt from the name and year', function () {
         $older = eventPhotosEvent('XXIII Feira de Artesanato', '2025-08-08');
         $newer = eventPhotosEvent('XXIV Feira de Artesanato', '2026-08-07');
-        foreach ([[$newer, 6], [$older, 2]] as [$event, $count]) {
+        foreach ([[$newer, 7], [$older, 2]] as [$event, $count]) {
             foreach (range(1, $count) as $position) {
                 $event->photos()->create(['url' => "/static/img/events/{$event->id}-{$position}.jpg", 'position' => $position]);
             }
@@ -160,11 +160,11 @@ describe('the home page', function () {
         preg_match_all("/<div class=\"tab-pane( active)?\" id=\"event-photos-(\d+)\">\s*<ul class=\"list-unstyled event-photos\" data-event-photos='([^']+)'/", $section, $rows, PREG_SET_ORDER);
         $row = fn ($event) => collect($rows)->firstWhere(2, (string) $event->id);
 
-        expect(substr_count($section, 'class="event-photo"'))->toBe(6)
+        expect(substr_count($section, 'class="event-photo"'))->toBe(7)
             ->and($section)->toContain('+2')->toContain('e mais 2 fotografias')
             ->and($section)->toContain('alt="Feira de Artesanato, 2026"')
             ->and($section)->toContain('loading="lazy"')
-            ->and($section)->toContain('width="64" height="64"')
+            ->and($section)->toContain('width="320" height="400"')
             ->and($section)->toContain('/static/photoswipe/photoswipe.css')
             ->and($row($newer)[1])->toBe(' active')
             ->and($row($older)[1])->toBe('')
@@ -173,7 +173,7 @@ describe('the home page', function () {
 
         // The lightbox gets one year's photographs.
         $urls = fn ($event) => array_column(json_decode(html_entity_decode($row($event)[3]), true), 'url');
-        expect($urls($newer))->toHaveCount(6)->each->toStartWith("/static/img/events/{$newer->id}-")
+        expect($urls($newer))->toHaveCount(7)->each->toStartWith("/static/img/events/{$newer->id}-")
             ->and($urls($older))->toBe(["/static/img/events/{$older->id}-1.jpg", "/static/img/events/{$older->id}-2.jpg"]);
     });
 
@@ -191,6 +191,6 @@ describe('the home page', function () {
         $event = eventPhotosEvent();
         $event->photos()->create(['url' => '/static/img/events/gone.jpg'])->delete();
 
-        expect(eventPhotosSection())->not->toContain('event-photos');
+        expect(eventPhotosSection())->not->toContain('data-event-photos');
     });
 });

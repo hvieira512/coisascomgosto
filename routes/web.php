@@ -47,7 +47,6 @@ Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(functi
     // The newest event as the home page's "Por onde andamos" draws it, for the Eventos page to preview.
     Route::get('/events/preview', fn () => view('dashboard.event-preview', [
         'editions' => Event::series()->first(),
-        'today' => now('Europe/Lisbon')->toDateString(),
     ]))->name('events.preview');
     Route::get('/types', fn () => view('dashboard.types', ['rows' => ProductType::count()]))->name('types');
     Route::get('/colors', fn () => view('dashboard.colors', ['rows' => ColorSet::count()]))->name('colors');
