@@ -143,6 +143,10 @@ h3 {
 
 .store-nav {
     --bs-navbar-padding-y: .625rem;
+    --bs-navbar-color: var(--ccg-ink);
+    --bs-navbar-hover-color: var(--ccg-primary);
+    --bs-navbar-active-color: #FFFFFF;
+    --bs-navbar-nav-link-padding-x: 1.125rem;
 }
 
 .store-nav .navbar-brand {
@@ -158,13 +162,6 @@ h3 {
     font-size: 1.0625rem;
     font-weight: 700;
     letter-spacing: -.01em;
-}
-
-.store-nav {
-    --bs-navbar-color: var(--ccg-ink);
-    --bs-navbar-hover-color: var(--ccg-primary);
-    --bs-navbar-active-color: #FFFFFF;
-    --bs-navbar-nav-link-padding-x: 1.125rem;
 }
 
 .store-nav .nav-link {
