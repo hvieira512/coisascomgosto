@@ -181,16 +181,12 @@ describe('signing out', function () {
         $this->postJson('/api/auth/refresh', [], jwtBearer($bob['refresh_token']))->assertOk();
     });
 
-    // Tokens issued before the version claim existed carry none.
-    it('accepts a token without a version until the first sign-out', function () {
-        $pair = jwtTokens();
-        $claims = (array) Jwt::decode($pair['refresh_token'], 'refresh');
+    it('refuses a token that carries no version', function () {
+        $claims = (array) Jwt::decode(jwtTokens()['refresh_token'], 'refresh');
         unset($claims['ver']);
-        $legacy = FirebaseJwt::encode($claims, config('jwt.secret'), 'HS256');
+        $unversioned = FirebaseJwt::encode($claims, config('jwt.secret'), 'HS256');
 
-        $this->postJson('/api/auth/refresh', [], jwtBearer($legacy))->assertOk();
-        $this->postJson('/api/auth/logout', [], jwtBearer($pair['access_token']))->assertOk();
-        $this->postJson('/api/auth/refresh', [], jwtBearer($legacy))->assertUnauthorized();
+        $this->postJson('/api/auth/refresh', [], jwtBearer($unversioned))->assertUnauthorized();
     });
 });
 
