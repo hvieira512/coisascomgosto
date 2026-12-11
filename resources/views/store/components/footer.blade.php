@@ -19,7 +19,7 @@
         ['Encomendas e condições', route('store.terms', absolute: false), false],
         ['Privacidade', route('store.privacy', absolute: false), false],
         ['Livro de Reclamações', 'https://www.livroreclamacoes.pt/', true],
-        ['Livro de Elogios', 'https://www.livroreclamacoes.pt/', true],
+        ['Livro de Elogios', 'https://www.livroreclamacoes.pt/Pedido/ElogioSugestao', true],
     ];
     $site = [
         ['Início', route('store.home', absolute: false)],

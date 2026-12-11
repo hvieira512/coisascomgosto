@@ -24,8 +24,7 @@
 
         <div class="how-we-work-foot">
             <a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener"><x-icon name="book-open"/>Livro de Reclamações eletrónico<span class="visually-hidden"> (abre noutra janela)</span></a>
-            {{-- The same official platform takes praise too, under "Elogio / Sugestão". --}}
-            <a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener"><x-icon name="heart"/>Livro de Elogios eletrónico<span class="visually-hidden"> (abre noutra janela)</span></a>
+            <a href="https://www.livroreclamacoes.pt/Pedido/ElogioSugestao" target="_blank" rel="noopener"><x-icon name="heart"/>Livro de Elogios eletrónico<span class="visually-hidden"> (abre noutra janela)</span></a>
             <a class="how-we-work-terms" href="{{ route('store.terms', absolute: false) }}">Encomendas e condições <x-icon name="arrow-right"/></a>
         </div>
     </div>

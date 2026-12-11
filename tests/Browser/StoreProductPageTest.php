@@ -45,10 +45,10 @@ function productPageNote($page): string
     return $page->script("[...document.querySelectorAll('#enquiry-note span')].find(s => s.offsetParent !== null)?.textContent.trim() ?? ''");
 }
 
-it('sums the piece up in one line', function () {
+it('says what the piece is and that its price is asked for, under the name', function () {
     productPageOpen($this->piece)
-        ->assertSeeIn('#product-summary', '2 tamanhos · 2 conjuntos de cores · Preço sob consulta')
-        ->assertSeeIn('.piece-facts', 'Caixa')
+        ->assertSeeIn('.product-summary', 'Preço sob consulta')
+        ->assertSeeIn('.product-meta', 'Caixa')
         ->assertNoJavaScriptErrors();
 });
 
@@ -257,37 +257,23 @@ it('fits more from the same collection on a tablet, long names and all', functio
     expect($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
 });
 
-// Stacked, the three facts ran the card far below the photograph.
-it('puts the type and the material side by side, the collections under them', function (int $width) {
-    $piece = makeProduct('Moldura', typeId: makeProductType('Moldura')['id'], materialIds: [makeMaterial('Pinho')['id']]);
-    makeVariant($piece, makeColorSet('Preto e Dourado', [makeColor('Preto', '#000000')['id']], [makeCollection('Filigrana')['id']]));
+it('switches the pieces shown below to the collection whose pill is tapped', function (int $width) {
+    $filigree = makeCollection('Filigrana');
+    $embroidery = makeCollection('Bordados');
+    $mine = makeProduct('Caixa Pequena');
+    makeVariant($mine, makeColorSet('Branco Liso', [makeColor('Liso', '#FFFFFF')['id']], [$filigree['id'], $embroidery['id']]));
+    foreach (['Moldura Filigrana' => $filigree, 'Bastidor Bordado' => $embroidery] as $name => $collection) {
+        $other = makeProduct($name);
+        $variant = makeVariant($other, makeColorSet("{$name} cores", [makeColor("{$name} cor", '#C9A227')['id']], [$collection['id']]));
+        $this->post("/api/products/{$other['id']}/images/upload", ['variant_id' => $variant['id'], 'file' => photo()], ['Accept' => 'application/json'])->assertCreated();
+    }
 
-    $page = visit("/products/{$piece['id']}")->resize($width, 900);
-    waitUntil($page, "document.querySelector('.variant-option') !== null");
+    $page = visit("/products/{$mine['id']}")->resize($width, 900);
+    $page->assertSeeIn('.alongside .tab-pane.active', 'Bastidor Bordado');
 
-    [$type, $material, $collections] = $page->script("[...document.querySelectorAll('.piece-fact')].map((el) => { const b = el.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.left), Math.round(b.width)]; })");
-    $row = $page->script("Math.round(document.querySelector('.piece-facts ul').getBoundingClientRect().width)");
-
-    expect($material[0])->toBe($type[0], 'the material is not on the type\'s row')
-        ->and($material[1])->toBeGreaterThan($type[1] + $type[2] - 1)
-        ->and($collections[0])->toBeGreaterThan($type[0])
-        ->and($collections[2])->toBe($row, 'the collections do not take the whole width')
-        ->and($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
+    $page->click('.alongside-pills .nav-link:not(.active)');
+    $page->assertSeeIn('.alongside .tab-pane.active', 'Moldura Filigrana')
+        ->assertSeeIn('.alongside .tab-pane.active', 'Ver a coleção Filigrana')
+        ->assertNoJavaScriptErrors();
+    expect($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
 })->with([1280, 390]);
-
-// The pills are 32px to sit quietly in the group; a thumb still gets 44.
-it('gives each fact pill a 44px target on a phone', function () {
-    $page = productPageOpen($this->piece, 390, 844);
-    $page->script("document.querySelector('.piece-fact-value').scrollIntoView({block: 'center', behavior: 'instant'})");
-
-    $hits = $page->script(<<<'JS'
-        (() => {
-            const pill = document.querySelector('a.piece-fact-value');
-            const box = pill.getBoundingClientRect();
-            const x = box.left + box.width / 2;
-            return [box.top - 5, box.bottom + 5].map((y) => document.elementFromPoint(x, y)?.closest('a') === pill);
-        })()
-        JS);
-
-    expect($hits)->toBe([true, true]);
-});

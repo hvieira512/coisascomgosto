@@ -1998,124 +1998,16 @@ h3 {
     margin-top: .75rem;
 }
 
-/* Sobre a peça: a soft blue inset, a white tile per fact, the values as pills. */
-.piece-facts {
-    padding: .875rem 1rem .25rem;
-    border-radius: var(--radius-card);
-    background: linear-gradient(180deg, #EEF3FA, #F5F8FC);
-}
-
-#product-description + .piece-facts {
-    margin-top: 1.25rem;
-}
-
-.piece-facts-title {
-    margin: 0 0 .25rem;
-    font-size: .9375rem;
-    line-height: 1.33;
-    font-weight: 700;
-    color: var(--ccg-heading);
-}
-
-/* The type and the materials share a row; anything else takes the whole width. */
-.piece-facts ul {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 1rem;
-}
-
-.piece-fact {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: flex-start;
-    gap: .75rem;
-    padding: .625rem 0;
-}
-
-.piece-fact--half:has(+ .piece-fact--half),
-.piece-fact--half + .piece-fact--half {
-    grid-column: auto;
-}
-
-.piece-fact + .piece-fact {
-    border-top: 1px solid #DCE4F1;
-}
-
-.piece-fact--half + .piece-fact--half {
-    border-top: 0;
-}
-
-/* Under 360 two columns leave a pill no room. */
-@media (max-width: 359.98px) {
-    .piece-facts ul {
-        grid-template-columns: 1fr;
-    }
-
-    .piece-fact--half + .piece-fact--half {
-        border-top: 1px solid #DCE4F1;
-    }
-}
-
-.piece-fact-icon {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: var(--radius-control);
-    background: var(--ccg-surface);
-    box-shadow: 0 1px 0 var(--ccg-calm-hover);
-    color: var(--ccg-accent);
-}
-
-.piece-fact-body {
-    display: flex;
-    flex-direction: column;
-    gap: .25rem;
-    min-width: 0;
-}
-
-.piece-fact-label {
-    font-size: .75rem;
-    line-height: 1rem;
-    font-weight: 600;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--ccg-ink-muted);
-}
-
-.piece-fact-values {
+/* Under the name: the type and the materials. */
+.product-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: .375rem;
-}
-
-.piece-fact-value {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    min-height: 32px;
-    padding: 0 .75rem;
-    border-radius: 999px;
-    background: var(--ccg-surface);
-    box-shadow: inset 0 0 0 1px var(--ccg-calm-hover);
-    color: var(--ccg-heading);
-    font-size: .875rem;
-    font-weight: 500;
-    text-decoration: none;
-}
-
-/* Hit area 44px, the pill itself 32. */
-a.piece-fact-value::after {
-    content: "";
-    position: absolute;
-    inset: -6px 0;
-}
-
-a.piece-fact-value:hover {
-    background: var(--ccg-calm);
-    color: var(--ccg-heading);
+    align-items: baseline;
+    gap: .125rem .5rem;
+    margin: .375rem 0 0;
+    font-size: .9375rem;
+    line-height: 1.6;
+    color: var(--ccg-ink-muted);
 }
 
 .product-handmade {
@@ -2133,6 +2025,36 @@ a.piece-fact-value:hover {
 .alongside .piece-row {
     --row-inset: calc(var(--bs-gutter-x) * .5);
     margin-inline: calc(var(--bs-gutter-x) * -.5);
+}
+
+/* The collection pills, drawn like the events' year pills. */
+.alongside-pills {
+    --bs-nav-link-padding-x: .875rem;
+    --bs-nav-link-padding-y: 0;
+    --bs-nav-pills-border-radius: 999px;
+    --bs-nav-pills-link-active-bg: var(--ccg-primary);
+    gap: .5rem;
+}
+
+.alongside-pills .nav-link {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    border: 1.5px solid var(--ccg-calm-hover);
+    background: var(--ccg-surface);
+    color: var(--ccg-heading);
+    font-size: .9375rem;
+    font-weight: 600;
+}
+
+.alongside-pills .nav-link:hover {
+    border-color: var(--ccg-primary);
+    color: var(--ccg-heading);
+}
+
+.alongside-pills .nav-link.active {
+    border-color: var(--ccg-primary);
+    color: #FFFFFF;
 }
 
 @media (min-width: 768px) {
@@ -2598,10 +2520,6 @@ body .pswp__error-msg {
 
     .product-details #product-description {
         font-size: 1.0625rem;
-    }
-
-    .piece-facts {
-        padding: 1rem 1.25rem .375rem;
     }
 
     .product-handmade {

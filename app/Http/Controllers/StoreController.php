@@ -56,13 +56,14 @@ class StoreController extends Controller
 
         $data = (new ProductResource($piece))->resolve($request);
 
-        // The first of its collections, by name, with other pieces to show; asked one at a time.
-        $alongside = collect($data['collections'])->lazy()
+        // Each of its collections, by name, that has other pieces to show.
+        $alongside = collect($data['collections'])
             ->map(fn (array $collection) => [
                 'collection' => $collection,
                 'pieces' => Product::alongside($collection['id'], $piece->id, self::ALONGSIDE_LIMIT),
             ])
-            ->first(fn (array $row) => $row['pieces']->isNotEmpty());
+            ->filter(fn (array $row) => $row['pieces']->isNotEmpty())
+            ->values();
 
         return response()->view('store.product', [
             'product' => $piece,

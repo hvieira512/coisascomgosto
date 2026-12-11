@@ -26,7 +26,8 @@ beforeEach(function () {
 it('draws the facts on the server', function () {
     $this->get("/products/{$this->piece['id']}")->assertOk()
         ->assertSee('<h1 class="store-heading" id="product-name">Caixa Redonda</h1>', false)
-        ->assertSee('1 tamanho · 2 conjuntos de cores · Preço sob consulta')
+        ->assertSee('<p class="product-summary">Preço sob consulta</p>', false)
+        ->assertDontSee('conjuntos de cores')
         ->assertSee('Com a filigrana na tampa.');
 });
 
@@ -39,26 +40,31 @@ it('reads the shop\'s details once', function () {
     expect(collect(DB::getQueryLog())->filter(fn ($query) => str_contains($query['query'], '`contacts`')))->toHaveCount(1);
 });
 
-// Sobre a peça: each value a pill into the catalogue filtered by it, after the description.
-describe('about the piece', function () {
-    it('names the type, the materials and the collections as links to the catalogue', function () {
-        $this->get("/products/{$this->piece['id']}")
-            ->assertSeeInOrder(['Com a filigrana na tampa.', 'Sobre a peça', 'Tipo', 'Materiais', 'Coleção'])
-            ->assertSee("<a class=\"piece-fact-value\" href=\"/products?type_id={$this->type['id']}\">Caixa</a>", false)
-            ->assertSee("<a class=\"piece-fact-value\" href=\"/products?material_id={$this->wood['id']}\">Madeira</a>", false)
-            ->assertSee("<a class=\"piece-fact-value\" href=\"/products?collection_id={$this->filigree['id']}\">Filigrana</a>", false);
+// Under the name: what the piece is and is made of, as plain words.
+describe('what the piece is', function () {
+    it('names the type and the materials under the name', function () {
+        $html = $this->get("/products/{$this->piece['id']}")
+            ->assertSeeInOrder(['id="product-name"', 'class="product-meta"', 'Com a filigrana na tampa.'], false)
+            ->assertSee('<span>Caixa</span>', false)
+            ->assertSee('<span>Madeira e tecido</span>', false)
+            ->getContent();
+
+        expect($html)->not->toContain('type_id=')->not->toContain('material_id=')
+            ->not->toContain('piece-facts')->not->toContain('Sobre a peça');
     });
 
-    it('draws the type\'s own icon', function () {
-        expect($this->get("/products/{$this->piece['id']}")->getContent())
-            ->toMatch('#class="piece-fact-icon"><svg[^>]*><use href="/static/icons/lucide\.svg\#box">#');
+    it('adds the base size when the piece has one', function () {
+        Product::find($this->piece['id'])->update(['default_size_id' => $this->size['id']]);
+
+        $this->get("/products/{$this->piece['id']}")->assertSee("Tamanho base {$this->size['name']}");
     });
 
     it('leaves out what the piece does not have', function () {
         $bare = makeProduct('Peça Simples', '', $this->type['id'], []);
 
-        $this->get("/products/{$bare['id']}")->assertSee('Tipo')
-            ->assertDontSee('Materia')->assertDontSee('Coleç')->assertDontSee('Tamanho base');
+        $html = $this->get("/products/{$bare['id']}")->assertDontSee('Tamanho base')->assertDontSee('id="product-details"', false)->getContent();
+
+        expect($html)->toMatch('#<p class="product-meta">\s*<span>Caixa</span>\s*</p>#');
     });
 });
 
@@ -136,5 +142,29 @@ describe('more from the same collection', function () {
 
     it('is left out when the collection has nothing else', function () {
         $this->get("/products/{$this->piece['id']}")->assertDontSee('Mais da mesma coleção');
+    });
+
+    it('draws no pills for one collection', function () {
+        photographedIn('Moldura Filigrana', $this->filigree);
+
+        $this->get("/products/{$this->piece['id']}")->assertSee('Coleção Filigrana')->assertDontSee('alongside-pills', false);
+    });
+
+    // It used to show the first collection only.
+    it('gives each of the piece\'s collections a pill, the first one shown', function () {
+        $embroidery = makeCollection('Bordados');
+        makeVariant($this->piece, makeColorSet('Vermelho', [makeColor('Vermelho', '#B22222')['id']], [$embroidery['id']]));
+        $frame = photographedIn('Moldura Filigrana', $this->filigree);
+        $hoop = photographedIn('Bastidor Bordado', $embroidery);
+
+        $html = $this->get("/products/{$this->piece['id']}")
+            ->assertSee('Coleções da peça')
+            ->assertSeeInOrder(['>Bordados</button>', '>Filigrana</button>'], false)
+            ->assertSee("href=\"/products/{$frame['id']}\"", false)
+            ->assertSee("href=\"/products/{$hoop['id']}\"", false)
+            ->getContent();
+
+        expect($html)->toContain("<div class=\"tab-pane active\" id=\"alongside-{$embroidery['id']}\"")
+            ->toContain("<div class=\"tab-pane\" id=\"alongside-{$this->filigree['id']}\"");
     });
 });
