@@ -76,12 +76,11 @@
             <section class="product-info" aria-labelledby="product-name">
                 @if ($product->isNew())<span class="badge-new mb-2">Novo</span>@endif
                 <h1 class="store-heading" id="product-name">{{ $product->name }}</h1>
-                {{-- What the piece is and is made of, each a way into the catalogue filtered by it. --}}
                 <p class="product-meta">
-                    <a href="/products?type_id={{ $product->type->id }}">{{ $product->type->name }}</a>
+                    <span>{{ $product->type->name }}</span>
                     @if ($product->materials->isNotEmpty())
                     <span aria-hidden="true">·</span>
-                    <span>@foreach ($product->materials as $material)<a href="/products?material_id={{ $material->id }}">{{ $loop->first ? $material->name : mb_strtolower($material->name) }}</a>{{ $loop->remaining > 1 ? ', ' : ($loop->remaining === 1 ? ' e ' : '') }}@endforeach</span>
+                    <span>@foreach ($product->materials as $material){{ $loop->first ? $material->name : mb_strtolower($material->name) }}{{ $loop->remaining > 1 ? ', ' : ($loop->remaining === 1 ? ' e ' : '') }}@endforeach</span>
                     @endif
                     @if ($product->defaultSize)
                     <span aria-hidden="true">·</span>

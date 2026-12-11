@@ -39,16 +39,16 @@ it('reads the shop\'s details once', function () {
     expect(collect(DB::getQueryLog())->filter(fn ($query) => str_contains($query['query'], '`contacts`')))->toHaveCount(1);
 });
 
-// Under the name: what the piece is and is made of, each a link into the catalogue filtered by it.
+// Under the name: what the piece is and is made of, as plain words.
 describe('what the piece is', function () {
-    it('names the type and the materials under the name, as links to the catalogue', function () {
+    it('names the type and the materials under the name', function () {
         $html = $this->get("/products/{$this->piece['id']}")
             ->assertSeeInOrder(['id="product-name"', 'class="product-meta"', 'Com a filigrana na tampa.'], false)
-            ->assertSee("<a href=\"/products?type_id={$this->type['id']}\">Caixa</a>", false)
-            ->assertSee("<a href=\"/products?material_id={$this->wood['id']}\">Madeira</a> e <a", false)
+            ->assertSee('<span>Caixa</span>', false)
+            ->assertSee('<span>Madeira e tecido</span>', false)
             ->getContent();
 
-        expect($html)->toMatch('#/products\?material_id=\d+">tecido</a>#')
+        expect($html)->not->toContain('type_id=')->not->toContain('material_id=')
             ->not->toContain('piece-facts')->not->toContain('Sobre a peça');
     });
 
@@ -61,8 +61,9 @@ describe('what the piece is', function () {
     it('leaves out what the piece does not have', function () {
         $bare = makeProduct('Peça Simples', '', $this->type['id'], []);
 
-        $this->get("/products/{$bare['id']}")->assertSee("/products?type_id={$this->type['id']}", false)
-            ->assertDontSee('material_id')->assertDontSee('Tamanho base')->assertDontSee('id="product-details"', false);
+        $html = $this->get("/products/{$bare['id']}")->assertDontSee('Tamanho base')->assertDontSee('id="product-details"', false)->getContent();
+
+        expect($html)->toMatch('#<p class="product-meta">\s*<span>Caixa</span>\s*</p>#');
     });
 });
 

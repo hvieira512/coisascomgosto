@@ -1998,7 +1998,7 @@ h3 {
     margin-top: .75rem;
 }
 
-/* Under the name: the type and the materials, quiet links into the catalogue. */
+/* Under the name: the type and the materials. */
 .product-meta {
     display: flex;
     flex-wrap: wrap;
@@ -2008,19 +2008,6 @@ h3 {
     font-size: .9375rem;
     line-height: 1.6;
     color: var(--ccg-ink-muted);
-}
-
-/* Outranks theme.css's underline for links in running text: quiet until pointed at. */
-.product-info .product-meta a {
-    color: var(--ccg-heading);
-    font-weight: 500;
-    text-decoration: underline transparent;
-    text-underline-offset: 3px;
-    transition: text-decoration-color var(--t-fast) var(--e-out);
-}
-
-.product-info .product-meta a:hover {
-    text-decoration-color: currentColor;
 }
 
 .product-handmade {
