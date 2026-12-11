@@ -1,6 +1,7 @@
 @extends('layouts.store')
 
-@section('page_title', 'Início')
+{{-- The brand first: what someone searching for the shop by name sees. --}}
+@section('title', 'Coisas com Gosto · Artesanato minhoto em madeira')
 
 @section('content')
 <section class="hero" aria-labelledby="h-hero" data-hero>

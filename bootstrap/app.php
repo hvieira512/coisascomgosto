@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AuthenticateApi;
 use App\Http\Middleware\EndRevokedSession;
+use App\Http\Middleware\RedirectToCanonicalDomain;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Database\Eloquent\Model;
@@ -28,6 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Stored as sent: an empty description stays "", and a password with a
         // space at either end keeps it.
         $middleware->remove([ConvertEmptyStringsToNull::class, TrimStrings::class]);
+
+        $middleware->prepend(RedirectToCanonicalDomain::class);
 
         $middleware->redirectUsersTo('/dashboard/home');
 
