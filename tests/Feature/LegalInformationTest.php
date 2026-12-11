@@ -74,10 +74,11 @@ describe('the footer', function () {
         expect($footer)->toContain('CoisasComGosto® · Viana do Castelo, Portugal</p>')->not->toContain('NIF');
     });
 
-    it('links the terms, the privacy policy and the complaints book', function () {
+    it('links the terms, the privacy policy, the complaints book and the praise form', function () {
         expect(legalFooter())
             ->toContain('href="/terms"')->not->toContain('#disputes')->toContain('href="/privacy"')
-            ->toContain('href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener"');
+            ->toContain('href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener"')
+            ->toContain('href="https://www.livroreclamacoes.pt/Pedido/ElogioSugestao" target="_blank" rel="noopener"');
     });
 });
 
