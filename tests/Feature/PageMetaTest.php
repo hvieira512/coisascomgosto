@@ -8,7 +8,8 @@
 it('describes the home page with the shop line and the lid', function () {
     $this->get('/')->assertOk()
         ->assertSee('<meta name="description" content="Artesanato com alma minhota: artefactos em madeira decorados com motivos', false)
-        ->assertSee('<meta property="og:title" content="Início · Coisas com Gosto">', false)
+        ->assertSee('<title>Coisas com Gosto · Artesanato minhoto em madeira</title>', false)
+        ->assertSee('<meta property="og:title" content="Coisas com Gosto · Artesanato minhoto em madeira">', false)
         ->assertSee('<meta property="og:description" content="Artesanato com alma minhota: artefactos em madeira decorados com motivos', false)
         ->assertSee('<meta property="og:image" content="http://localhost/static/img/hero-lid.jpg">', false)
         ->assertSee('<meta property="og:type" content="website">', false)
