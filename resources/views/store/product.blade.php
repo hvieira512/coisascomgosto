@@ -32,22 +32,6 @@
         @if ($product)
         @php
             $images = $chosen?->images ?? collect();
-            $collections = $data['collections'];
-            // [icon, label, [[catalogue link or null, name], ...]]
-            $facts = array_filter([
-                [$data['type']['icon'], 'Tipo', [["/products?type_id={$product->type->id}", $product->type->name]]],
-                $product->materials->isNotEmpty() ? [
-                    'layers',
-                    $product->materials->count() === 1 ? 'Material' : 'Materiais',
-                    $product->materials->map(fn ($material) => ["/products?material_id={$material->id}", $material->name])->all(),
-                ] : null,
-                $collections ? [
-                    'bookmark',
-                    count($collections) === 1 ? 'Coleção' : 'Coleções',
-                    array_map(fn ($collection) => ["/products?collection_id={$collection['id']}", $collection['name']], $collections),
-                ] : null,
-                $product->defaultSize ? ['ruler', 'Tamanho base', [[null, $product->defaultSize->name]]] : null,
-            ]);
         @endphp
         <div id="product-detail" class="product-layout">
 
@@ -92,6 +76,18 @@
             <section class="product-info" aria-labelledby="product-name">
                 @if ($product->isNew())<span class="badge-new mb-2">Novo</span>@endif
                 <h1 class="store-heading" id="product-name">{{ $product->name }}</h1>
+                {{-- What the piece is and is made of, each a way into the catalogue filtered by it. --}}
+                <p class="product-meta">
+                    <a href="/products?type_id={{ $product->type->id }}">{{ $product->type->name }}</a>
+                    @if ($product->materials->isNotEmpty())
+                    <span aria-hidden="true">·</span>
+                    <span>@foreach ($product->materials as $material)<a href="/products?material_id={{ $material->id }}">{{ $loop->first ? $material->name : mb_strtolower($material->name) }}</a>{{ $loop->remaining > 1 ? ', ' : ($loop->remaining === 1 ? ' e ' : '') }}@endforeach</span>
+                    @endif
+                    @if ($product->defaultSize)
+                    <span aria-hidden="true">·</span>
+                    <span>Tamanho base {{ $product->defaultSize->name }}</span>
+                    @endif
+                </p>
                 <p class="product-summary" id="product-summary">{{ implode(' · ', array_filter([
                     $product->sizes->isNotEmpty() ? $count($product->sizes->count(), 'tamanho', 'tamanhos') : null,
                     $product->variants->isNotEmpty() ? $count($product->variants->count(), 'conjunto de cores', 'conjuntos de cores') : null,
@@ -151,36 +147,11 @@
                 </div>
                 @endif
 
+                @if ($product->description)
                 <div class="product-details" id="product-details">
-                    @if ($product->description)
                     <p class="prose mb-0" id="product-description">{{ $product->description }}</p>
-                    @endif
-
-                    {{-- Each value a way into the catalogue, filtered by it. --}}
-                    <section class="piece-facts" aria-labelledby="h-facts">
-                        <h2 class="piece-facts-title" id="h-facts">Sobre a peça</h2>
-                        <ul class="list-unstyled mb-0">
-                            {{-- Keys survive array_filter: 0 and 1 are the type and the materials, which share a row. --}}
-                            @foreach ($facts as $key => [$icon, $label, $values])
-                            <li @class(['piece-fact', 'piece-fact--half' => $key < 2])>
-                                <span class="piece-fact-icon"><x-icon :name="$icon"/></span>
-                                <span class="piece-fact-body">
-                                    <span class="piece-fact-label">{{ $label }}</span>
-                                    <span class="piece-fact-values">
-                                        @foreach ($values as [$href, $name])
-                                        @if ($href)
-                                        <a class="piece-fact-value" href="{{ $href }}">{{ $name }}</a>
-                                        @else
-                                        <span class="piece-fact-value">{{ $name }}</span>
-                                        @endif
-                                        @endforeach
-                                    </span>
-                                </span>
-                            </li>
-                            @endforeach
-                        </ul>
-                    </section>
                 </div>
+                @endif
 
                 <div class="product-handmade">
                     <x-icon name="brush" class="d-none d-md-block"/>
@@ -193,27 +164,40 @@
             </section>
         </div>
 
-        @if ($alongside)
+        @if ($alongside->isNotEmpty())
+        {{-- One pill per collection when the piece is in several; each shows that collection's other pieces. --}}
         <section class="alongside" aria-labelledby="h-alongside">
-            <div class="d-flex align-items-end justify-content-between gap-3 mb-3">
-                <header>
-                    <p class="eyebrow eyebrow-accent">Coleção {{ $alongside['collection']['name'] }}</p>
-                    <h2 class="store-heading" id="h-alongside">Mais da mesma coleção</h2>
-                </header>
-                <a class="btn btn-link px-0 d-none d-md-inline-flex text-nowrap" href="/products?collection_id={{ $alongside['collection']['id'] }}">
-                    Ver a coleção <x-icon name="arrow-right"/>
-                </a>
+            <header class="mb-3">
+                <p class="eyebrow eyebrow-accent">{{ $alongside->count() === 1 ? 'Coleção '.$alongside[0]['collection']['name'] : 'Coleções da peça' }}</p>
+                <h2 class="store-heading" id="h-alongside">Mais da mesma coleção</h2>
+            </header>
+            @if ($alongside->count() > 1)
+            <ul class="nav nav-pills alongside-pills mb-3" role="tablist" aria-label="Coleções">
+                @foreach ($alongside as $row)
+                <li class="nav-item" role="presentation">
+                    <button type="button" @class(['nav-link', 'active' => $loop->first]) data-bs-toggle="pill" role="tab"
+                            data-bs-target="#alongside-{{ $row['collection']['id'] }}" aria-controls="alongside-{{ $row['collection']['id'] }}"
+                            aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $row['collection']['name'] }}</button>
+                </li>
+                @endforeach
+            </ul>
+            @endif
+            <div class="tab-content">
+                @foreach ($alongside as $row)
+                <div @class(['tab-pane', 'active' => $loop->first]) id="alongside-{{ $row['collection']['id'] }}" @if ($alongside->count() > 1) role="tabpanel" @endif>
+                    <div class="piece-row" role="region" aria-label="Mais da coleção {{ $row['collection']['name'] }}" tabindex="0">
+                        <ul class="piece-row-list list-unstyled">
+                            @foreach ($row['pieces'] as $piece)
+                            @include('store.components.piece-card', ['piece' => $piece])
+                            @endforeach
+                        </ul>
+                    </div>
+                    <a class="btn btn-link px-0 mt-2" href="/products?collection_id={{ $row['collection']['id'] }}">
+                        Ver a coleção {{ $row['collection']['name'] }} <x-icon name="arrow-right"/>
+                    </a>
+                </div>
+                @endforeach
             </div>
-            <div class="piece-row" role="region" aria-label="Mais da mesma coleção" tabindex="0">
-                <ul class="piece-row-list list-unstyled">
-                    @foreach ($alongside['pieces'] as $piece)
-                    @include('store.components.piece-card', ['piece' => $piece])
-                    @endforeach
-                </ul>
-            </div>
-            <a class="btn btn-link px-0 d-md-none" href="/products?collection_id={{ $alongside['collection']['id'] }}">
-                Ver a coleção <x-icon name="arrow-right"/>
-            </a>
         </section>
         @endif
         @else
