@@ -8,10 +8,6 @@
 @section('image', url($photo->url))
 @endisset
 
-@php
-    $count = fn (int $n, string $one, string $many) => $n.' '.($n === 1 ? $one : $many);
-@endphp
-
 @section('content')
 <section class="section product-page">
     <div class="container">
@@ -87,11 +83,7 @@
                     <span>Tamanho base {{ $product->defaultSize->name }}</span>
                     @endif
                 </p>
-                <p class="product-summary" id="product-summary">{{ implode(' · ', array_filter([
-                    $product->sizes->isNotEmpty() ? $count($product->sizes->count(), 'tamanho', 'tamanhos') : null,
-                    $product->variants->isNotEmpty() ? $count($product->variants->count(), 'conjunto de cores', 'conjuntos de cores') : null,
-                    'Preço sob consulta',
-                ])) }}</p>
+                <p class="product-summary">Preço sob consulta</p>
 
                 <div class="product-choices">
                     @if ($chosen)

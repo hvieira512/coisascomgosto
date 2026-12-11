@@ -81,7 +81,7 @@ describe('the storefront (js/store/*.js)', function () {
         Product::find($product['id'])->sizes()->sync([array_values(sizes())[0]['id']]);
 
         $response = $this->get("/products/{$product['id']}");
-        foreach (['gallery', 'gallery-stage', 'stage-track', 'stage-slide', 'thumb-strip', 'strip-thumb', 'stage-counter', 'stage-zoom', 'variant-options', 'size-options', 'product-summary', 'enquiry-note'] as $id) {
+        foreach (['gallery', 'gallery-stage', 'stage-track', 'stage-slide', 'thumb-strip', 'strip-thumb', 'stage-counter', 'stage-zoom', 'variant-options', 'size-options', 'enquiry-note'] as $id) {
             $response->assertSee("id=\"{$id}\"", false);
         }
     });

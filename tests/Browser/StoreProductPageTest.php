@@ -45,9 +45,9 @@ function productPageNote($page): string
     return $page->script("[...document.querySelectorAll('#enquiry-note span')].find(s => s.offsetParent !== null)?.textContent.trim() ?? ''");
 }
 
-it('sums the piece up in one line', function () {
+it('says what the piece is and that its price is asked for, under the name', function () {
     productPageOpen($this->piece)
-        ->assertSeeIn('#product-summary', '2 tamanhos · 2 conjuntos de cores · Preço sob consulta')
+        ->assertSeeIn('.product-summary', 'Preço sob consulta')
         ->assertSeeIn('.product-meta', 'Caixa')
         ->assertNoJavaScriptErrors();
 });
