@@ -54,6 +54,17 @@ describe('issuing tokens', function () {
             ->and($body['user'])->not->toHaveKey('password');
     });
 
+    it("gives the dashboard's own login the session alone", function () {
+        makeUser('alice');
+
+        $body = $this->withHeader('X-Requested-With', 'fetch')
+            ->postJson('/api/auth/login', ['username' => 'alice', 'password' => 'Passw0rd!'])->assertOk()->json();
+
+        expect($body)->not->toHaveKey('access_token')->not->toHaveKey('refresh_token')
+            ->and($body['user']['username'])->toBe('alice');
+        $this->getJson('/api/auth/me')->assertOk();
+    });
+
     it('issues no token for a bad password', function () {
         makeUser('alice');
 

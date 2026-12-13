@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\AuthenticateApi;
 use App\Http\Middleware\EndRevokedSession;
 use App\Http\Resources\UserResource;
 use App\Models\User;
@@ -17,7 +18,8 @@ use Illuminate\Support\Facades\RateLimiter;
  * through the API: every account can rewrite the whole catalogue.
  *
  * Login answers with a token pair for API clients and also signs the browser in,
- * because the rendered dashboard pages cannot carry a token from localStorage.
+ * because the rendered dashboard pages cannot carry a token from localStorage;
+ * the dashboard's own call gets the session alone.
  */
 class AuthController extends Controller
 {
@@ -91,11 +93,14 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $request->session()->put(EndRevokedSession::KEY, $user->token_version);
 
-        return response()->json([
-            'access_token' => Jwt::issue($user, 'access'),
-            'refresh_token' => Jwt::issue($user, 'refresh'),
-            'user' => (new UserResource($user))->resolve(),
-        ]);
+        $body = ['user' => (new UserResource($user))->resolve()];
+        // The dashboard's own fetch() runs on the session, so a token handed to
+        // the browser would only be one more thing for an extension to read.
+        if (! $request->hasHeader(AuthenticateApi::REQUIRED_HEADER)) {
+            $body = ['access_token' => Jwt::issue($user, 'access'), 'refresh_token' => Jwt::issue($user, 'refresh'), ...$body];
+        }
+
+        return response()->json($body);
     }
 
     /**
