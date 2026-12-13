@@ -8,6 +8,26 @@
 @section('image', url($photo->url))
 @endisset
 
+{{-- No offer: the price is asked for, and a made-up one would be worse than none. --}}
+@if ($product)
+@section('head')
+@php
+    $schema = array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $product->name,
+        'description' => $product->description ?: null,
+        'url' => url()->current(),
+        'image' => $product->variants->flatMap->images->take(5)->map(fn ($image) => url($image->url))->values()->all() ?: null,
+        'brand' => ['@type' => 'Brand', 'name' => 'Coisas com Gosto'],
+        'category' => $product->type->name,
+        'material' => $product->materials->pluck('name')->implode(', ') ?: null,
+    ]);
+@endphp
+<script type="application/ld+json">@json($schema)</script>
+@endsection
+@endif
+
 @section('content')
 <section class="section product-page">
     <div class="container">
