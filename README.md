@@ -204,10 +204,10 @@ What the production stack does differently, for whoever changes it:
 - `APP_ENV=production` and `APP_DEBUG=false`. The entrypoint then runs
   `php artisan optimize`, so config, routes and views are compiled once.
 - **Migrations run in the deploy, not on start.** `deploy/deploy.sh` builds the
-  image, dumps the database to `~/backups/predeploy-SHA/`, migrates with the
+  image, dumps the database to `~/backups/predeploy-SHA-TIME/`, migrates with the
   new image, and only then swaps the container, so a migration that fails
   leaves the old container serving, and one that rewrites data wrongly is
-  undone with `deploy/restore.sh ~/backups/predeploy-SHA`. `up --wait` then
+  undone with `deploy/restore.sh ~/backups/predeploy-SHA-TIME`. `up --wait` then
   holds for the healthcheck — the landing page, fetched over the container's
   own plain-HTTP port. If it never answers, the script starts the last release
   that did (the image tagged `coisascomgosto-web:previous`) and fails the job.
@@ -293,7 +293,7 @@ missing, and prints the deploy key only on the run that makes it.
 
 The copy off the server is encrypted: the dumps hold the accounts' password
 hashes and the contacts. `b2crypt` is an rclone `crypt` remote wrapping the
-`b2` remote (`b2:coisascomgosto-backups/crypt`), both made with `rclone config`
+`b2` remote (`b2:coisascomgosto-backups/encrypted`), both made with `rclone config`
 as `deploy` on the server. Its password is chosen by hand when the remote is
 made and kept in the password manager as well: rclone's config on the server
 holds it only obscured, and with the server gone that copy is the only way to
@@ -318,15 +318,19 @@ cd /srv/coisascomgosto && deploy/restore.sh ~/backups/2026-11-27
 A night that is only on the remote comes back first, decrypted on the way, with
 `rclone copy b2crypt:2026-11-27 ~/backups/2026-11-27`. On a new server, make
 the two remotes again first (`rclone config`: the `b2` remote with a B2 key,
-then `b2crypt` of type `crypt` over `b2:coisascomgosto-backups/crypt`, standard
+then `b2crypt` of type `crypt` over `b2:coisascomgosto-backups/encrypted`, standard
 filename encryption, the password from the password manager, no salt password
-unless one was set). The database is
+unless one was set). The site shows the maintenance page while it runs, and
+the database as it was is dumped first to `~/backups/prerestore-TIME`, so a
+wrong restore is undone by restoring that folder. The database is
 dropped, recreated from the dump and migrated up to the running code, so a
 table a later migration made does not linger to block the next deploy; the
-photographs are extracted over the ones there, so a photograph uploaded since
-the backup stays. A dump that is empty or cut off is refused before anything is
-touched. The same script puts back a `predeploy-SHA` folder, which holds only
-the database.
+photographs are extracted over the ones there. A photograph uploaded since the
+backup stays on disk, but no piece uses it any more: the script lists them, and
+`app:sweep` deletes them about 30 days later unless they are uploaded to a piece
+again. A dump that is empty or cut off is refused before anything is touched.
+The same script puts back a `predeploy-SHA-TIME` folder, which holds only the
+database.
 
 ### Running outside Docker
 
