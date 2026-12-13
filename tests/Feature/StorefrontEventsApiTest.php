@@ -226,6 +226,8 @@ describe('the flood', function () {
 });
 
 describe('the swagger document', function () {
+    beforeEach(fn () => signIn());
+
     // No padlock: a shopper has no token.
     it('documents the endpoint as public, and its 429', function () {
         $post = $this->getJson('/api/swagger.json')->json('paths./storefront-events.post');

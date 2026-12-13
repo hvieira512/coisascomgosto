@@ -7,6 +7,7 @@ use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -67,6 +68,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->dontReport(UniqueConstraintViolationException::class);
         $exceptions->render(fn (UniqueConstraintViolationException $e, Request $request) => $request->is('api/*')
             ? response()->json(['message' => 'That is already taken.'], 409)
+            : null);
+
+        // A RESTRICT foreign key refusing a delete: the controllers check first,
+        // so this is only the row put into use between that check and the delete.
+        $exceptions->render(fn (QueryException $e, Request $request) => $request->is('api/*') && ($e->errorInfo[1] ?? null) === 1451
+            ? response()->json(['message' => 'Something still uses this. Remove it from there first.'], 409)
             : null);
 
         // "Product #9 not found", or, for a route model binding scoped to the

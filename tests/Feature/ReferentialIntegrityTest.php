@@ -9,6 +9,7 @@
 
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 
 // Kept as data so a new relationship without a rule shows up as a missing row.
 const REFERENTIAL_EXPECTED_RULES = [
@@ -18,9 +19,9 @@ const REFERENTIAL_EXPECTED_RULES = [
     'collection_color_sets.collection_id' => 'CASCADE',
     'collection_color_sets.color_set_id' => 'CASCADE',
     'color_set_colors.color_set_id' => 'CASCADE',
-    'color_set_colors.color_id' => 'CASCADE',
+    'color_set_colors.color_id' => 'RESTRICT',
     'product_variants.product_id' => 'CASCADE',
-    'product_variants.color_set_id' => 'CASCADE',
+    'product_variants.color_set_id' => 'RESTRICT',
     'product_images.product_id' => 'CASCADE',
     'product_images.variant_id' => 'CASCADE',
     'product_sizes.product_id' => 'CASCADE',
@@ -76,19 +77,18 @@ it('refuses an orphan', function (string $sql) {
     'INSERT INTO color_set_colors (color_set_id, color_id) VALUES (9999, 1)',
 ]);
 
+it("refuses a photograph of another piece's colour", function () {
+    [, , $variant] = referentialPiece();
+    $other = makeProduct('Outra caixa');
+
+    DB::table('product_images')->insert(['product_id' => $other['id'], 'variant_id' => $variant['id'], 'url' => '/x.jpg']);
+})->throws(QueryException::class);
+
 describe('deleting cascades the way the models would', function () {
     it('takes the variants with a product', function () {
         [$product, , $variant] = referentialPiece();
 
         DB::table('products')->where('id', $product['id'])->delete();
-
-        expect(DB::table('product_variants')->where('id', $variant['id'])->exists())->toBeFalse();
-    });
-
-    it('takes the variants using a colour set', function () {
-        [, $colorSet, $variant] = referentialPiece();
-
-        DB::table('color_sets')->where('id', $colorSet['id'])->delete();
 
         expect(DB::table('product_variants')->where('id', $variant['id'])->exists())->toBeFalse();
     });
@@ -125,6 +125,25 @@ describe('deleting cascades the way the models would', function () {
 
         expect(DB::table('products')->where('id', $product['id'])->exists())->toBeTrue()
             ->and(DB::table('product_materials')->where('product_id', $product['id'])->exists())->toBeFalse();
+    });
+});
+
+// Shared by several pieces: a cascade from either would reach past what the
+// owner meant to delete.
+describe('a colour set or colour in use', function () {
+    it('cannot be deleted by the database', function (string $table) {
+        [, $colorSet] = referentialPiece();
+        $id = $table === 'color_sets' ? $colorSet['id'] : $colorSet['colors'][0]['id'];
+
+        DB::table($table)->where('id', $id)->delete();
+    })->throws(QueryException::class)->with(['color_sets', 'colors']);
+
+    // The row put into use after the controller counted: still a 409, not a 500.
+    it('answers 409 when the foreign key is what refuses', function () {
+        [, $colorSet] = referentialPiece();
+        Route::delete('/api/_raw-color-set/{id}', fn (string $id) => DB::table('color_sets')->where('id', $id)->delete());
+
+        $this->deleteJson("/api/_raw-color-set/{$colorSet['id']}")->assertStatus(409);
     });
 });
 

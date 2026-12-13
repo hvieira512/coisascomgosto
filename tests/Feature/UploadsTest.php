@@ -222,14 +222,6 @@ describe('no deletion touches a file', function () {
         expect(uploadsPathOf($made['url']))->toBeFile();
     });
 
-    it('keeps the photographs when a colour set is deleted', function () {
-        $made = uploadsPost($this->product, form: ['variant_id' => (string) $this->variant['id']])->json();
-
-        $this->deleteJson("/api/color-sets/{$this->colorSet['id']}");
-
-        expect(uploadsPathOf($made['url']))->toBeFile();
-    });
-
     // A removed photograph of a colour that no longer exists is a state nothing
     // could present, so those rows go outright. Only the file survives.
     it('still removes the rows when the colour goes', function () {

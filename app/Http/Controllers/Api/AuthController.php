@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\AuthenticateApi;
 use App\Http\Middleware\EndRevokedSession;
 use App\Http\Resources\UserResource;
 use App\Models\User;
@@ -11,13 +12,15 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 /**
  * Signing in. Accounts are made with `php artisan app:create-user`, never
  * through the API: every account can rewrite the whole catalogue.
  *
  * Login answers with a token pair for API clients and also signs the browser in,
- * because the rendered dashboard pages cannot carry a token from localStorage.
+ * because the rendered dashboard pages cannot carry a token from localStorage;
+ * the dashboard's own call gets the session alone.
  */
 class AuthController extends Controller
 {
@@ -26,6 +29,14 @@ class AuthController extends Controller
     public const FAILURES_ALLOWED = 5;
 
     public const WINDOW_SECONDS = 15 * 60;
+
+    // Past this many wrong passwords for one username in an hour, from any
+    // addresses, that username gets one try a minute: a guesser spread over
+    // many addresses slows to a crawl. While one keeps knocking, a new sign-in
+    // may wait too; sessions already open are untouched.
+    public const ACCOUNT_FAILURES_BEFORE_SLOWDOWN = 20;
+
+    public const SLOWDOWN_SECONDS = 60;
 
     /**
      * Exchange a username and password for a token pair.
@@ -44,16 +55,27 @@ class AuthController extends Controller
         ]);
         $username = $data['username'];
         $password = $data['password'] ?? '';
-        $key = "login:{$username}|{$request->ip()}";
+        // users.username compares as utf8mb4_unicode_ci, so "Alice", "álice" and
+        // "alice " are one account: they must be one counter too.
+        $counted = mb_strtolower(Str::ascii(rtrim($username, ' ')));
+        $key = "login:{$counted}|{$request->ip()}";
 
         if (RateLimiter::tooManyAttempts($key, self::FAILURES_ALLOWED)) {
             $this->fail(429, 'Too many failed attempts for this username. Wait a few minutes and try again.');
+        }
+
+        $accountKey = "login-account:{$counted}";
+        if ($password !== ''
+            && RateLimiter::attempts($accountKey) >= self::ACCOUNT_FAILURES_BEFORE_SLOWDOWN
+            && ! RateLimiter::attempt("login-slow:{$counted}", 1, fn () => true, self::SLOWDOWN_SECONDS)) {
+            $this->fail(429, 'Too many failed attempts for this username. Wait a minute and try again.');
         }
 
         $user = User::where('username', $username)->first();
         if (! $user) {
             if ($password !== '') {
                 RateLimiter::hit($key, self::WINDOW_SECONDS);
+                RateLimiter::hit($accountKey, 60 * 60);
             }
             $this->fail(404, 'User invalid.');
         }
@@ -66,19 +88,25 @@ class AuthController extends Controller
         // somebody kept knocking.
         if (! $user->checkPassword($password)) {
             RateLimiter::hit($key, self::WINDOW_SECONDS);
+            RateLimiter::hit($accountKey, 60 * 60);
             $this->fail(401, 'Invalid login.');
         }
 
         RateLimiter::clear($key);
+        RateLimiter::clear($accountKey);
         Auth::login($user);
         $request->session()->regenerate();
         $request->session()->put(EndRevokedSession::KEY, $user->token_version);
 
-        return response()->json([
-            'access_token' => Jwt::issue($user, 'access'),
-            'refresh_token' => Jwt::issue($user, 'refresh'),
-            'user' => (new UserResource($user))->resolve(),
-        ]);
+        $body = ['user' => (new UserResource($user))->resolve()];
+        // The dashboard's own fetch() runs on the session, so a token handed to
+        // the browser would only be one more thing for an extension to read.
+        // core/api.js sends "fetch"; axios and jQuery send XMLHttpRequest and want tokens.
+        if ($request->header(AuthenticateApi::REQUIRED_HEADER) !== 'fetch') {
+            $body = ['access_token' => Jwt::issue($user, 'access'), 'refresh_token' => Jwt::issue($user, 'refresh'), ...$body];
+        }
+
+        return response()->json($body);
     }
 
     /**

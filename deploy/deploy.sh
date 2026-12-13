@@ -19,8 +19,9 @@ $COMPOSE pull -q db
 $COMPOSE up -d --wait db
 
 # There is no `down`, so a migration that rewrites data wrongly is undone by
-# putting this back: deploy/restore.sh ~/backups/predeploy-SHA
-DUMP=${BACKUP_DIR:-$HOME/backups}/predeploy-$(git rev-parse --short HEAD)
+# putting this back: deploy/restore.sh ~/backups/predeploy-SHA-TIME. The time
+# keeps a retried deploy of the same commit from dumping over the clean copy.
+DUMP=${BACKUP_DIR:-$HOME/backups}/predeploy-$(git rev-parse --short HEAD)-$(date +%Y%m%d-%H%M%S)
 mkdir -p "$DUMP"
 $COMPOSE exec -T db sh -c \
     'MYSQL_PWD=$MYSQL_ROOT_PASSWORD exec mysqldump --single-transaction -uroot "$MYSQL_DATABASE"' > "$DUMP/db.sql"

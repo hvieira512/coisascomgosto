@@ -47,46 +47,28 @@ it('leaves out of the shop what has not been filled in', function () {
         ->not->toHaveKeys(['address', 'telephone', 'email', 'hasMap', 'sameAs']);
 });
 
-it('describes a piece on its page, with no price, since it is asked for', function () {
-    $piece = makeProduct('Caixa Redonda', 'Com a filigrana na tampa.', makeProductType('Caixa')['id'], [makeMaterial('Madeira')['id'], makeMaterial('Tecido')['id']]);
-    $variant = makeVariant($piece);
-    attachPhoto($piece['id'], $variant['id'], '/static/img/caixa.jpg');
-
-    ['Product' => $schema] = structuredData("/products/{$piece['id']}");
-
-    expect($schema)->toMatchArray([
-        '@type' => 'Product',
-        'name' => 'Caixa Redonda',
-        'description' => 'Com a filigrana na tampa.',
-        'url' => "http://localhost/products/{$piece['id']}",
-        'image' => ['http://localhost/static/img/caixa.jpg'],
-        'brand' => ['@type' => 'Brand', 'name' => 'Coisas com Gosto'],
-        'category' => 'Caixa',
-        'material' => 'Madeira, Tecido',
-    ])->not->toHaveKey('offers');
-});
-
-// Shown in the result instead of /products/{id}.
-it('gives a piece the trail from the home page through the catalogue', function () {
+// Shown in the result instead of /products/{id}. No Product: Google flags one without a price, and the price is asked for.
+it('gives a piece only the trail from the home page through the catalogue', function () {
     $piece = makeProduct('Caixa Redonda');
 
-    ['BreadcrumbList' => $trail] = structuredData("/products/{$piece['id']}");
+    $blocks = structuredData("/products/{$piece['id']}");
 
-    expect($trail['itemListElement'])->toBe([
-        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Início', 'item' => 'http://localhost'],
-        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Peças', 'item' => 'http://localhost/products'],
-        ['@type' => 'ListItem', 'position' => 3, 'name' => 'Caixa Redonda', 'item' => "http://localhost/products/{$piece['id']}"],
-    ]);
+    expect(array_keys($blocks))->toBe(['BreadcrumbList'])
+        ->and($blocks['BreadcrumbList']['itemListElement'])->toBe([
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Início', 'item' => 'http://localhost'],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Peças', 'item' => 'http://localhost/products'],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => 'Caixa Redonda', 'item' => "http://localhost/products/{$piece['id']}"],
+        ]);
 });
 
 it('describes nothing on a piece that is gone', function () {
     expect(test()->get('/products/999999')->assertNotFound()->getContent())->not->toContain('application/ld+json');
 });
 
-it('keeps a closing script tag in a description from ending the block', function () {
-    $piece = makeProduct('Caixa', 'Antes </script><b>depois</b>');
+it('keeps a closing script tag in a piece\'s name from ending the block', function () {
+    $piece = makeProduct('Antes </script><b>depois</b>');
 
-    ['Product' => $schema] = structuredData("/products/{$piece['id']}");
+    ['BreadcrumbList' => $trail] = structuredData("/products/{$piece['id']}");
 
-    expect($schema['description'])->toBe('Antes </script><b>depois</b>');
+    expect($trail['itemListElement'][2]['name'])->toBe('Antes </script><b>depois</b>');
 });

@@ -54,6 +54,26 @@ describe('issuing tokens', function () {
             ->and($body['user'])->not->toHaveKey('password');
     });
 
+    it("gives the dashboard's own login the session alone", function () {
+        makeUser('alice');
+
+        $body = $this->withHeader('X-Requested-With', 'fetch')
+            ->postJson('/api/auth/login', ['username' => 'alice', 'password' => 'Passw0rd!'])->assertOk()->json();
+
+        expect($body)->not->toHaveKey('access_token')->not->toHaveKey('refresh_token')
+            ->and($body['user']['username'])->toBe('alice');
+        $this->getJson('/api/auth/me')->assertOk();
+    });
+
+    it('still gives tokens to a client that sends XMLHttpRequest', function () {
+        makeUser('alice');
+
+        $body = $this->withHeader('X-Requested-With', 'XMLHttpRequest')
+            ->postJson('/api/auth/login', ['username' => 'alice', 'password' => 'Passw0rd!'])->assertOk()->json();
+
+        expect($body)->toHaveKey('access_token')->toHaveKey('refresh_token');
+    });
+
     it('issues no token for a bad password', function () {
         makeUser('alice');
 
@@ -205,6 +225,8 @@ describe('me', function () {
 });
 
 describe('the swagger document', function () {
+    beforeEach(fn () => signIn());
+
     // This is what renders the Authorize button in /api/docs.
     it('publishes the bearer security scheme', function () {
         $spec = jwtSpec();

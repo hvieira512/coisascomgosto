@@ -1,6 +1,6 @@
 import { API, request } from "../../core/api.js";
 import { ColorSet, NO_HEX } from "../../core/color-set.js";
-import { confirmDialog, formDialog, missing } from "../../core/modal.js";
+import { blockedDialog, confirmDialog, formDialog, missing } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
 import { choiceChip, piecesCell, plural, rowMenu, save } from "../format.js";
 
@@ -113,17 +113,22 @@ export function openSetForm({ set = null, colors, collections, after }) {
 }
 
 export function openDeleteSet({ set, pieces, after }) {
-    const warning = pieces
-        ? `${plural(pieces, "peça é oferecida", "peças são oferecidas")} neste conjunto.
-           ${pieces === 1 ? "Essa oferta" : "Essas ofertas"} e as respectivas fotografias também
-           desaparecem. Não pode ser anulado.`
-        : "Nenhuma peça é oferecida neste conjunto, por isso nada mais muda.";
+    if (pieces) {
+        blockedDialog({
+            id: "confirmModal",
+            title: `${plural(pieces, "peça é oferecida", "peças são oferecidas")} neste conjunto`,
+            body: `<div class="dash-confirm-item">${ColorSet.badge(set)}</div>
+                   <p class="text-body-secondary mb-0">As fotografias dessas peças estão neste conjunto,
+                     por isso não pode ser apagado. Retire-o dessas peças primeiro.</p>`,
+        });
+        return;
+    }
 
     confirmDialog({
         id: "confirmModal",
         title: "Apagar este conjunto?",
         body: `<div class="dash-confirm-item">${ColorSet.badge(set)}</div>
-               <p class="text-body-secondary mb-0">${warning}</p>`,
+               <p class="text-body-secondary mb-0">Nenhuma peça é oferecida neste conjunto, por isso nada mais muda.</p>`,
         confirmLabel: "Apagar conjunto",
         onConfirm: () => request(API.colorSets.delete(set.id), { method: "DELETE" }),
         success: "Conjunto apagado.",

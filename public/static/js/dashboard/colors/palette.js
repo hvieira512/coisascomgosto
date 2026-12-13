@@ -1,5 +1,5 @@
 import { API, request } from "../../core/api.js";
-import { confirmDialog, formDialog, missing } from "../../core/modal.js";
+import { blockedDialog, confirmDialog, formDialog, missing } from "../../core/modal.js";
 import { escapeHtml } from "../../core/html.js";
 import { NO_HEX } from "../../core/color-set.js";
 import { rowMenu, save } from "../format.js";
@@ -73,20 +73,28 @@ export function openColorForm({ color, after }) {
 }
 
 export function openDeleteColor({ color, using, after }) {
-    const warning = using.length
-        ? `Sai ${using.length === 1 ? "do conjunto" : "dos conjuntos"}
-           ${using.map((set) => `<strong>${escapeHtml(set.name)}</strong>`).join(", ")},
-           que ${using.length === 1 ? "fica" : "ficam"} com menos uma cor.`
-        : "Não está em nenhum conjunto, por isso nada mais muda.";
+    const swatch = `<div class="dash-confirm-item">
+                      <span class="dash-swatch" style="background:${escapeHtml(color.hex || NO_HEX)}"></span>
+                      <span class="fw-bold">${escapeHtml(color.name)}</span>
+                    </div>`;
+
+    if (using.length) {
+        blockedDialog({
+            id: "confirmModal",
+            title: `Esta cor está em ${using.length === 1 ? "um conjunto" : `${using.length} conjuntos`}`,
+            body: `${swatch}
+                   <p class="text-body-secondary mb-0">Está em
+                     ${using.map((set) => `<strong>${escapeHtml(set.name)}</strong>`).join(", ")},
+                     por isso não pode ser apagada. Retire-a ${using.length === 1 ? "desse conjunto" : "desses conjuntos"} primeiro.</p>`,
+        });
+        return;
+    }
 
     confirmDialog({
         id: "confirmModal",
         title: "Apagar esta cor?",
-        body: `<div class="dash-confirm-item">
-                 <span class="dash-swatch" style="background:${escapeHtml(color.hex || NO_HEX)}"></span>
-                 <span class="fw-bold">${escapeHtml(color.name)}</span>
-               </div>
-               <p class="text-body-secondary mb-0">${warning}</p>`,
+        body: `${swatch}
+               <p class="text-body-secondary mb-0">Não está em nenhum conjunto, por isso nada mais muda.</p>`,
         confirmLabel: "Apagar cor",
         onConfirm: () => request(API.colors.delete(color.id), { method: "DELETE" }),
         success: "Cor apagada.",

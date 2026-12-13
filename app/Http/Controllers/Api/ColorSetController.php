@@ -70,9 +70,17 @@ class ColorSetController extends Controller
         return new ColorSetResource($colorSet->load(['colors', 'collections']));
     }
 
-    /** Every variant offered in it goes with it, and their photographs' rows. */
+    /**
+     * Shared by several pieces, so one still offered has its pieces' photographs
+     * hanging off it: take it off those pieces first.
+     */
     public function destroy(ColorSet $colorSet): ColorSetResource
     {
+        $pieces = $colorSet->variants()->count();
+        if ($pieces) {
+            $this->fail(409, $pieces.($pieces === 1 ? ' product is' : ' products are').' still offered in this colour set. Remove it from them first.');
+        }
+
         $colorSet->delete();
 
         return new ColorSetResource($colorSet);

@@ -17,9 +17,9 @@ use Symfony\Component\HttpFoundation\Response;
  * page as a payload.
  *
  * Accepting the cookie is what makes CSRF possible, so a session write must also
- * carry X-Requested-With. A cross-site form cannot set a header at all, and a
- * cross-site fetch() that sets one turns into a preflight this API does not
- * answer, so only our own code can produce it.
+ * carry X-Requested-With. A cross-site form cannot set a header at all, and
+ * config/cors.php refuses that header to a cross-site fetch() at its preflight,
+ * so only our own code can produce it.
  */
 class AuthenticateApi
 {
