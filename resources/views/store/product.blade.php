@@ -8,31 +8,18 @@
 @section('image', url($photo->url))
 @endisset
 
-{{-- No offer: the price is asked for, and a made-up one would be worse than none. --}}
+{{-- Only the trail, shown in the result instead of /products/{id}. No Product: Google
+     wants a price, reviews or a rating on it and flags every piece without one, and the
+     price here is asked for. --}}
 @if ($product)
 @section('head')
 @php
-    $schema = array_filter([
-        '@context' => 'https://schema.org',
-        '@type' => 'Product',
-        'name' => $product->name,
-        'description' => $product->description ?: null,
-        'url' => url()->current(),
-        'image' => $product->variants->flatMap->images->take(5)->map(fn ($image) => url($image->url))->values()->all() ?: null,
-        'brand' => ['@type' => 'Brand', 'name' => 'Coisas com Gosto'],
-        'category' => $product->type->name,
-        'material' => $product->materials->pluck('name')->implode(', ') ?: null,
-    ]);
-@endphp
-@php
-    // Shown in the result instead of /products/{id}.
     $trail = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
         ['@type' => 'ListItem', 'position' => 1, 'name' => 'Início', 'item' => url('/')],
         ['@type' => 'ListItem', 'position' => 2, 'name' => 'Peças', 'item' => route('store.products')],
         ['@type' => 'ListItem', 'position' => 3, 'name' => $product->name, 'item' => url()->current()],
     ]];
 @endphp
-<script type="application/ld+json">@json($schema)</script>
 <script type="application/ld+json">@json($trail)</script>
 @endsection
 @endif
