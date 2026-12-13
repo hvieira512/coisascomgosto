@@ -70,18 +70,14 @@ describe('a series of editions', function () {
 });
 
 describe('an event', function () {
-    it('lives in the town after the last comma of its location', function (?string $location, ?string $town) {
-        expect((new Event(['location' => $location]))->town())->toBe($town);
-    })->with([
-        'a place in a town' => ['Jardim Público, Viana do Castelo', 'Viana do Castelo'],
-        'a town alone' => ['Melgaço', 'Melgaço'],
-        'no location' => [null, null],
-    ]);
-
-    it('shows its location on the home page as the owners wrote it', function () {
+    // It used to count towns from the text after a location's last comma, so "Viana, Coração de Natal" made a second one.
+    it('shows its location on the home page as the owners wrote it, and counts no towns from it', function () {
         homeEvent('Mercado de Natal', '2025-12-05', null, ['location' => 'Viana, Coração de Natal']);
+        homeEvent('Feira de Artesanato', '2024-08-07', null, ['location' => 'Jardim Público, Viana do Castelo']);
 
-        $this->get('/')->assertSee('<p class="event-place mb-0">Viana, Coração de Natal</p>', false);
+        $this->get('/')->assertSee('<p class="event-place mb-0">Viana, Coração de Natal</p>', false)
+            ->assertSee('Onde levámos as peças: 2 eventos desde 2024.')
+            ->assertDontSee('terras');
     });
 });
 

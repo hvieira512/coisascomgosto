@@ -1,7 +1,6 @@
 @php
     $events = ($featured ?? collect())->concat($series->flatten(1));
     $since = $events->min(fn ($event) => $event->starts_on->year);
-    $towns = $events->map->town()->filter()->unique()->count();
     [$shown, $more] = $series->partition(fn ($editions, $index) => $index < 6);
 @endphp
 
@@ -13,7 +12,7 @@
             @if ($events->count() === 1)
             Onde levámos as peças em {{ $since }}.
             @else
-            Onde levámos as peças: {{ $events->count() }} eventos desde {{ $since }}{{ $towns > 1 ? ", em {$towns} terras" : '' }}.
+            Onde levámos as peças: {{ $events->count() }} eventos desde {{ $since }}.
             @endif
         </p>
     </header>
