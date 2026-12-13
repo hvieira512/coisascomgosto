@@ -65,6 +65,15 @@ describe('issuing tokens', function () {
         $this->getJson('/api/auth/me')->assertOk();
     });
 
+    it('still gives tokens to a client that sends XMLHttpRequest', function () {
+        makeUser('alice');
+
+        $body = $this->withHeader('X-Requested-With', 'XMLHttpRequest')
+            ->postJson('/api/auth/login', ['username' => 'alice', 'password' => 'Passw0rd!'])->assertOk()->json();
+
+        expect($body)->toHaveKey('access_token')->toHaveKey('refresh_token');
+    });
+
     it('issues no token for a bad password', function () {
         makeUser('alice');
 

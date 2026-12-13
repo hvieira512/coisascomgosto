@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 /**
  * Signing in. Accounts are made with `php artisan app:create-user`, never
@@ -31,7 +32,8 @@ class AuthController extends Controller
 
     // Past this many wrong passwords for one username in an hour, from any
     // addresses, that username gets one try a minute: a guesser spread over
-    // many addresses slows to a crawl, and the owners are only made to wait.
+    // many addresses slows to a crawl. While one keeps knocking, a new sign-in
+    // may wait too; sessions already open are untouched.
     public const ACCOUNT_FAILURES_BEFORE_SLOWDOWN = 20;
 
     public const SLOWDOWN_SECONDS = 60;
@@ -53,16 +55,19 @@ class AuthController extends Controller
         ]);
         $username = $data['username'];
         $password = $data['password'] ?? '';
-        $key = "login:{$username}|{$request->ip()}";
+        // users.username compares as utf8mb4_unicode_ci, so "Alice", "álice" and
+        // "alice " are one account: they must be one counter too.
+        $counted = mb_strtolower(Str::ascii(rtrim($username, ' ')));
+        $key = "login:{$counted}|{$request->ip()}";
 
         if (RateLimiter::tooManyAttempts($key, self::FAILURES_ALLOWED)) {
             $this->fail(429, 'Too many failed attempts for this username. Wait a few minutes and try again.');
         }
 
-        $accountKey = "login-account:{$username}";
+        $accountKey = "login-account:{$counted}";
         if ($password !== ''
             && RateLimiter::attempts($accountKey) >= self::ACCOUNT_FAILURES_BEFORE_SLOWDOWN
-            && ! RateLimiter::attempt("login-slow:{$username}", 1, fn () => true, self::SLOWDOWN_SECONDS)) {
+            && ! RateLimiter::attempt("login-slow:{$counted}", 1, fn () => true, self::SLOWDOWN_SECONDS)) {
             $this->fail(429, 'Too many failed attempts for this username. Wait a minute and try again.');
         }
 
@@ -96,7 +101,8 @@ class AuthController extends Controller
         $body = ['user' => (new UserResource($user))->resolve()];
         // The dashboard's own fetch() runs on the session, so a token handed to
         // the browser would only be one more thing for an extension to read.
-        if (! $request->hasHeader(AuthenticateApi::REQUIRED_HEADER)) {
+        // core/api.js sends "fetch"; axios and jQuery send XMLHttpRequest and want tokens.
+        if ($request->header(AuthenticateApi::REQUIRED_HEADER) !== 'fetch') {
             $body = ['access_token' => Jwt::issue($user, 'access'), 'refresh_token' => Jwt::issue($user, 'refresh'), ...$body];
         }
 

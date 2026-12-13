@@ -238,6 +238,13 @@ describe('guessing from many addresses', function () {
         authLogin()->assertOk();
     });
 
+    it('counts every spelling the database reads as the same username', function () {
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.2']);
+        authLogin('Álice ', 'wrong')->assertUnauthorized();
+
+        authLogin('ALICE')->assertStatus(429);
+    });
+
     it('never locks the owner out for good', function () {
         $this->travel(AuthController::SLOWDOWN_SECONDS + 1)->seconds();
 
