@@ -205,6 +205,8 @@ describe('me', function () {
 });
 
 describe('the swagger document', function () {
+    beforeEach(fn () => signIn());
+
     // This is what renders the Authorize button in /api/docs.
     it('publishes the bearer security scheme', function () {
         $spec = jwtSpec();

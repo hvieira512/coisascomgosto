@@ -22,9 +22,9 @@ return [
         'title' => 'CoisasComGosto API',
     ],
 
-    // Public, as they always were: the API they describe is the one the
-    // storefront already calls in the open.
-    'middleware' => ['web'],
+    // For the owners only: the page runs a CDN script outside the site's CSP,
+    // and a stranger has no use for the map of the write API.
+    'middleware' => ['web', 'auth'],
 
     // The padlocks are set in AppServiceProvider: a scheme object here would
     // make the configuration impossible to cache.

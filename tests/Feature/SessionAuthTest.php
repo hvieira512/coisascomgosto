@@ -233,7 +233,22 @@ describe('me', function () {
     });
 });
 
+describe('the API docs', function () {
+    it('are for the owners only', function () {
+        $this->get('/api/docs')->assertUnauthorized();
+        $this->getJson('/api/swagger.json')->assertUnauthorized();
+    });
+
+    it("pin the viewer's files by hash", function () {
+        signIn();
+
+        expect(substr_count($this->get('/api/docs')->assertOk()->getContent(), 'integrity="sha384-'))->toBe(2);
+    });
+});
+
 describe('documented status codes', function () {
+    beforeEach(fn () => signIn());
+
     it('documents the 401 of a guarded endpoint', function () {
         $responses = $this->getJson('/api/swagger.json')->json('paths./users.get.responses');
 

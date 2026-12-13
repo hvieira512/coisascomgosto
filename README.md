@@ -5,6 +5,7 @@ server-rendered storefront, and the owners' dashboard.
 
 - Interactive API docs: **http://127.0.0.1:5000/api/docs**
 - Raw OpenAPI schema: **http://127.0.0.1:5000/api/swagger.json**
+- Both need a signed-in session: sign in at `/auth` first.
 
 ---
 
