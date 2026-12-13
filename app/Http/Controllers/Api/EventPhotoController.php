@@ -9,6 +9,7 @@ use App\Models\EventPhoto;
 use App\Support\Uploads;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /** Photographs of an event, shown with it on the home page. */
@@ -38,9 +39,11 @@ class EventPhotoController extends Controller
         if (count($ids) !== $photos->count() || $photos->keys()->diff($ids)->isNotEmpty()) {
             throw ValidationException::withMessages(['ids' => "ids must list every photograph of event #{$event->id}"]);
         }
-        foreach ($ids as $position => $id) {
-            $photos[$id]->update(['position' => $position]);
-        }
+        DB::transaction(function () use ($ids, $photos) {
+            foreach ($ids as $position => $id) {
+                $photos[$id]->update(['position' => $position]);
+            }
+        });
 
         return ['photos' => EventPhotoResource::collection($photos->sortBy('position')->values())->resolve()];
     }

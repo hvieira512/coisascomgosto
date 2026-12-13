@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Event;
+use App\Models\EventPhoto;
 use App\Support\Uploads;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -58,6 +59,18 @@ describe('the API', function () {
         $this->putJson("/api/events/{$event->id}/photos/order", ['ids' => $ids->reverse()->values()])->assertOk();
 
         $this->getJson("/api/events/{$event->id}")->assertJsonPath('photos.*.id', $ids->reverse()->values()->all());
+    });
+
+    it('keeps the old order whole when saving the new one fails partway', function () {
+        $event = eventPhotosEvent();
+        $ids = collect(range(1, 3))->map(fn () => eventPhotosUpload($event)['id']);
+        EventPhoto::updating(fn (EventPhoto $photo) => $photo->position === 2 ? throw new RuntimeException('disk full') : null);
+
+        $this->withoutExceptionHandling();
+        expect(fn () => $this->putJson("/api/events/{$event->id}/photos/order", ['ids' => $ids->reverse()->values()]))
+            ->toThrow(RuntimeException::class);
+
+        expect(EventPhoto::where('event_id', $event->id)->orderBy('position')->orderBy('id')->pluck('id')->all())->toBe($ids->all());
     });
 
     it('refuses an order that leaves one out or names another event\'s', function () {
