@@ -3,9 +3,10 @@
 {{-- The brand first: what someone searching for the shop by name sees. --}}
 @section('title', 'Coisas com Gosto · Artesanato minhoto em madeira')
 
-{{-- The shop as search engines read it: name, place and ways in. --}}
+{{-- The shop as search engines read it: the site's name for the results, then the shop's place and ways in. --}}
 @section('head')
 @php
+    $site = ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'Coisas com Gosto', 'url' => url('/')];
     $shop = array_filter([
         '@context' => 'https://schema.org',
         '@type' => 'Store',
@@ -22,6 +23,7 @@
         'sameAs' => array_values(array_filter([$contact->instagram_url, $contact->facebook_url])) ?: null,
     ]);
 @endphp
+<script type="application/ld+json">@json($site)</script>
 <script type="application/ld+json">@json($shop)</script>
 @endsection
 

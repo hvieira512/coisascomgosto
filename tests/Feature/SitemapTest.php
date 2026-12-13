@@ -10,9 +10,10 @@ it('lists the public pages and every piece', function () {
     $frame = makeProduct('Moldura');
 
     $xml = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml');
-    $locs = (array) simplexml_load_string($xml->getContent())->xpath('//*[local-name()="loc"]');
+    $sitemap = simplexml_load_string($xml->getContent());
+    $sitemap->registerXPathNamespace('s', 'http://www.sitemaps.org/schemas/sitemap/0.9');
 
-    expect(array_map('strval', $locs))->toBe([
+    expect(array_map('strval', $sitemap->xpath('//s:url/s:loc')))->toBe([
         'http://localhost',
         'http://localhost/products',
         'http://localhost/terms',
@@ -20,6 +21,25 @@ it('lists the public pages and every piece', function () {
         "http://localhost/products/{$box['id']}",
         "http://localhost/products/{$frame['id']}",
     ]);
+});
+
+// So the photographs reach image search, each under the piece it shows.
+it('lists each piece\'s photographs under it, once each', function () {
+    signIn();
+    $box = makeProduct('Caixa Redonda');
+    foreach (['Branco', 'Preto'] as $name) {
+        $variant = makeVariant($box, makeColorSet($name));
+        attachPhoto($box['id'], $variant['id'], "/static/img/caixa-{$name}.jpg");
+    }
+    $bare = makeProduct('Moldura');
+
+    $sitemap = simplexml_load_string($this->get('/sitemap.xml')->getContent());
+    $sitemap->registerXPathNamespace('s', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+    $sitemap->registerXPathNamespace('image', 'http://www.google.com/schemas/sitemap-image/1.1');
+    $photos = fn (array $piece) => array_map('strval', $sitemap->xpath("//s:url[s:loc='http://localhost/products/{$piece['id']}']/image:image/image:loc"));
+
+    expect($photos($box))->toBe(['http://localhost/static/img/caixa-Branco.jpg', 'http://localhost/static/img/caixa-Preto.jpg'])
+        ->and($photos($bare))->toBe([]);
 });
 
 it('keeps crawlers out of the dashboard and points them at the sitemap', function () {

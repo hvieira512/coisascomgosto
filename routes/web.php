@@ -17,8 +17,8 @@ Route::view('/products', 'store.products')->name('store.products');
 Route::get('/products/{product}', [StoreController::class, 'product'])->where('product', '[0-9]{1,18}')->name('store.product');
 Route::view('/terms', 'store.terms')->name('store.terms');
 Route::view('/privacy', 'store.privacy')->name('store.privacy');
-// The catalogue is drawn by JS, so a crawler finds the pieces only through here.
-Route::get('/sitemap.xml', fn () => response()->view('store.sitemap', ['productIds' => Product::orderBy('id')->pluck('id')])
+// The catalogue is drawn by JS, so a crawler finds the pieces, and their photographs, only through here.
+Route::get('/sitemap.xml', fn () => response()->view('store.sitemap', ['products' => Product::with('variants.images')->orderBy('id')->get()])
     ->header('Content-Type', 'application/xml'));
 
 Route::view('/auth', 'auth.index')->middleware('guest')->name('login');

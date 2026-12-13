@@ -24,7 +24,16 @@
         'material' => $product->materials->pluck('name')->implode(', ') ?: null,
     ]);
 @endphp
+@php
+    // Shown in the result instead of /products/{id}.
+    $trail = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Início', 'item' => url('/')],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Peças', 'item' => route('store.products')],
+        ['@type' => 'ListItem', 'position' => 3, 'name' => $product->name, 'item' => url()->current()],
+    ]];
+@endphp
 <script type="application/ld+json">@json($schema)</script>
+<script type="application/ld+json">@json($trail)</script>
 @endsection
 @endif
 
