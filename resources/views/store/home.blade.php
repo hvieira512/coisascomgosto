@@ -3,6 +3,30 @@
 {{-- The brand first: what someone searching for the shop by name sees. --}}
 @section('title', 'Coisas com Gosto · Artesanato minhoto em madeira')
 
+{{-- The shop as search engines read it: the site's name for the results, then the shop's place and ways in. --}}
+@section('head')
+@php
+    $site = ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'Coisas com Gosto', 'url' => url('/')];
+    $shop = array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'Store',
+        'name' => 'Coisas com Gosto',
+        'description' => 'Artesanato com alma minhota: artefactos em madeira decorados com motivos de inspiração na Filigrana, nos Bordados e nos Lenços.',
+        'url' => url('/'),
+        'logo' => url('/static/img/logo.png'),
+        'image' => url('/static/img/hero-lid.jpg'),
+        'priceRange' => 'Sob consulta',
+        'address' => $contact->address ? ['@type' => 'PostalAddress', 'streetAddress' => $contact->address, 'addressCountry' => 'PT'] : null,
+        'telephone' => $contact->whatsapp,
+        'email' => $contact->email,
+        'hasMap' => $contact->maps_url,
+        'sameAs' => array_values(array_filter([$contact->instagram_url, $contact->facebook_url])) ?: null,
+    ]);
+@endphp
+<script type="application/ld+json">@json($site)</script>
+<script type="application/ld+json">@json($shop)</script>
+@endsection
+
 @section('content')
 <section class="hero" aria-labelledby="h-hero" data-hero>
     {{-- Gold filigree on the canvas: around the stack and the edges, never on a photograph or behind the words. --}}
