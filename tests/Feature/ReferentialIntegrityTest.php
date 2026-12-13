@@ -76,6 +76,13 @@ it('refuses an orphan', function (string $sql) {
     'INSERT INTO color_set_colors (color_set_id, color_id) VALUES (9999, 1)',
 ]);
 
+it("refuses a photograph of another piece's colour", function () {
+    [, , $variant] = referentialPiece();
+    $other = makeProduct('Outra caixa');
+
+    DB::table('product_images')->insert(['product_id' => $other['id'], 'variant_id' => $variant['id'], 'url' => '/x.jpg']);
+})->throws(QueryException::class);
+
 describe('deleting cascades the way the models would', function () {
     it('takes the variants with a product', function () {
         [$product, , $variant] = referentialPiece();
