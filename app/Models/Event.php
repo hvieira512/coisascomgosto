@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 
 /** A fair, market or show the workshop took part in. */
 class Event extends Model
@@ -47,11 +46,5 @@ class Event extends Model
     public function seriesName(): string
     {
         return preg_replace('/^[IVXLCDM]+\s+/', '', trim($this->name));
-    }
-
-    /** "Jardim Público, Viana do Castelo" is in Viana do Castelo. */
-    public function town(): ?string
-    {
-        return $this->location === null ? null : trim(Str::afterLast($this->location, ','));
     }
 }
