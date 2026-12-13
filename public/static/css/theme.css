@@ -1300,9 +1300,11 @@ img.fade-in {
     margin: -6px;
 }
 
+/* Positioned, so a year's offsetLeft is measured from the row it scrolls in (event-photos.js centres by it), not from the card. */
 .event-years {
     --fade-start: 0px;
     --fade-end: 0px;
+    position: relative;
     display: flex;
     align-items: center;
     gap: .5rem;
