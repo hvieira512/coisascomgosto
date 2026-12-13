@@ -67,12 +67,13 @@ describe('variants', function () {
         $this->deleteJson("/api/products/{$other['id']}/variants/{$variant['id']}")->assertNotFound();
     });
 
-    it('goes when its colour set is deleted', function () {
+    // A set is shared: deleting it would take every piece's offer and photographs in it.
+    it('keeps its colour set from being deleted', function () {
         $box = makeRoundBox();
 
-        $this->deleteJson("/api/color-sets/{$box['color_sets'][0]['id']}");
-
-        $this->getJson("/api/products/{$box['product']['id']}")->assertJsonCount(3, 'variants');
+        expect($this->deleteJson("/api/color-sets/{$box['color_sets'][0]['id']}")->assertStatus(409)->json('message'))
+            ->toContain('1 product is');
+        $this->getJson("/api/products/{$box['product']['id']}")->assertJsonCount(4, 'variants');
     });
 
     it('goes with the product', function () {

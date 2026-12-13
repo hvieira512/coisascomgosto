@@ -78,7 +78,7 @@ describe('on an empty database', function () {
             ->and($rules['fk_products_type'])->toBe('RESTRICT')
             ->and($rules['fk_products_default_size'])->toBe('SET NULL')
             ->and($rules['fk_product_images_variant'])->toBe('CASCADE')
-            ->and($rules['fk_product_variants_color_set'])->toBe('CASCADE');
+            ->and($rules['fk_product_variants_color_set'])->toBe('RESTRICT');
     });
 
     it('does not apply twice', function () {

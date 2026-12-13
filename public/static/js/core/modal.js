@@ -135,7 +135,7 @@ export function blockedDialog({ id, title, body, actionLabel, actionHref }) {
     bodyOf(id).innerHTML = body;
     footOf(id).innerHTML = `
         <button class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
-        <a class="btn btn-primary" href="${actionHref}">${actionLabel}${icon("arrow-right")}</a>`;
+        ${actionHref ? `<a class="btn btn-primary" href="${actionHref}">${actionLabel}${icon("arrow-right")}</a>` : ""}`;
     open(id, { focus: ".modal-footer [data-bs-dismiss]" });
 }
 

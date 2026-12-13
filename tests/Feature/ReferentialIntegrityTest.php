@@ -18,9 +18,9 @@ const REFERENTIAL_EXPECTED_RULES = [
     'collection_color_sets.collection_id' => 'CASCADE',
     'collection_color_sets.color_set_id' => 'CASCADE',
     'color_set_colors.color_set_id' => 'CASCADE',
-    'color_set_colors.color_id' => 'CASCADE',
+    'color_set_colors.color_id' => 'RESTRICT',
     'product_variants.product_id' => 'CASCADE',
-    'product_variants.color_set_id' => 'CASCADE',
+    'product_variants.color_set_id' => 'RESTRICT',
     'product_images.product_id' => 'CASCADE',
     'product_images.variant_id' => 'CASCADE',
     'product_sizes.product_id' => 'CASCADE',
@@ -85,14 +85,6 @@ describe('deleting cascades the way the models would', function () {
         expect(DB::table('product_variants')->where('id', $variant['id'])->exists())->toBeFalse();
     });
 
-    it('takes the variants using a colour set', function () {
-        [, $colorSet, $variant] = referentialPiece();
-
-        DB::table('color_sets')->where('id', $colorSet['id'])->delete();
-
-        expect(DB::table('product_variants')->where('id', $variant['id'])->exists())->toBeFalse();
-    });
-
     it('takes the photographs with a variant', function () {
         [$product, , $variant] = referentialPiece();
         DB::table('product_images')->insert(['product_id' => $product['id'], 'variant_id' => $variant['id'], 'url' => '/static/img/products/x.jpg']);
@@ -126,6 +118,17 @@ describe('deleting cascades the way the models would', function () {
         expect(DB::table('products')->where('id', $product['id'])->exists())->toBeTrue()
             ->and(DB::table('product_materials')->where('product_id', $product['id'])->exists())->toBeFalse();
     });
+});
+
+// Shared by several pieces: a cascade from either would reach past what the
+// owner meant to delete.
+describe('a colour set or colour in use', function () {
+    it('cannot be deleted by the database', function (string $table) {
+        [, $colorSet] = referentialPiece();
+        $id = $table === 'color_sets' ? $colorSet['id'] : $colorSet['colors'][0]['id'];
+
+        DB::table($table)->where('id', $id)->delete();
+    })->throws(QueryException::class)->with(['color_sets', 'colors']);
 });
 
 describe('a type in use', function () {
