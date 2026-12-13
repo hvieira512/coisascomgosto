@@ -9,6 +9,7 @@
 
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 
 // Kept as data so a new relationship without a rule shows up as a missing row.
 const REFERENTIAL_EXPECTED_RULES = [
@@ -136,6 +137,14 @@ describe('a colour set or colour in use', function () {
 
         DB::table($table)->where('id', $id)->delete();
     })->throws(QueryException::class)->with(['color_sets', 'colors']);
+
+    // The row put into use after the controller counted: still a 409, not a 500.
+    it('answers 409 when the foreign key is what refuses', function () {
+        [, $colorSet] = referentialPiece();
+        Route::delete('/api/_raw-color-set/{id}', fn (string $id) => DB::table('color_sets')->where('id', $id)->delete());
+
+        $this->deleteJson("/api/_raw-color-set/{$colorSet['id']}")->assertStatus(409);
+    });
 });
 
 describe('a type in use', function () {
