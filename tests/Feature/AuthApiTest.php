@@ -218,6 +218,33 @@ describe('guessing is counted', function () {
     });
 });
 
+// The per-address lockout alone let a guesser with many addresses go on forever.
+describe('guessing from many addresses', function () {
+    beforeEach(function () {
+        makeUser('alice');
+        foreach (range(1, AuthController::ACCOUNT_FAILURES_BEFORE_SLOWDOWN) as $i) {
+            $this->withServerVariables(['REMOTE_ADDR' => "203.0.113.{$i}"]);
+            authLogin(password: 'wrong')->assertUnauthorized();
+        }
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.1']);
+    });
+
+    it('slows the username to one try a minute', function () {
+        authLogin(password: 'wrong')->assertUnauthorized();
+
+        authLogin()->assertStatus(429);
+
+        $this->travel(AuthController::SLOWDOWN_SECONDS + 1)->seconds();
+        authLogin()->assertOk();
+    });
+
+    it('never locks the owner out for good', function () {
+        $this->travel(AuthController::SLOWDOWN_SECONDS + 1)->seconds();
+
+        authLogin()->assertOk();
+    });
+});
+
 // The lockout counts wrong passwords, so asking which usernames exist was free.
 describe('asking too often', function () {
     it('refuses the thirty-first question from one address in a minute', function () {

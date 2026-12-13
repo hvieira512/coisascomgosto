@@ -27,6 +27,13 @@ class AuthController extends Controller
 
     public const WINDOW_SECONDS = 15 * 60;
 
+    // Past this many wrong passwords for one username in an hour, from any
+    // addresses, that username gets one try a minute: a guesser spread over
+    // many addresses slows to a crawl, and the owners are only made to wait.
+    public const ACCOUNT_FAILURES_BEFORE_SLOWDOWN = 20;
+
+    public const SLOWDOWN_SECONDS = 60;
+
     /**
      * Exchange a username and password for a token pair.
      *
@@ -50,10 +57,18 @@ class AuthController extends Controller
             $this->fail(429, 'Too many failed attempts for this username. Wait a few minutes and try again.');
         }
 
+        $accountKey = "login-account:{$username}";
+        if ($password !== ''
+            && RateLimiter::attempts($accountKey) >= self::ACCOUNT_FAILURES_BEFORE_SLOWDOWN
+            && ! RateLimiter::attempt("login-slow:{$username}", 1, fn () => true, self::SLOWDOWN_SECONDS)) {
+            $this->fail(429, 'Too many failed attempts for this username. Wait a minute and try again.');
+        }
+
         $user = User::where('username', $username)->first();
         if (! $user) {
             if ($password !== '') {
                 RateLimiter::hit($key, self::WINDOW_SECONDS);
+                RateLimiter::hit($accountKey, 60 * 60);
             }
             $this->fail(404, 'User invalid.');
         }
@@ -66,10 +81,12 @@ class AuthController extends Controller
         // somebody kept knocking.
         if (! $user->checkPassword($password)) {
             RateLimiter::hit($key, self::WINDOW_SECONDS);
+            RateLimiter::hit($accountKey, 60 * 60);
             $this->fail(401, 'Invalid login.');
         }
 
         RateLimiter::clear($key);
+        RateLimiter::clear($accountKey);
         Auth::login($user);
         $request->session()->regenerate();
         $request->session()->put(EndRevokedSession::KEY, $user->token_version);
