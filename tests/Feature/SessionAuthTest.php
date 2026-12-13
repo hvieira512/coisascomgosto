@@ -133,6 +133,18 @@ describe('cross-site writes cannot use the cookie', function () {
         $this->json($method, '/api/materials/1', ['name' => 'x'])->assertForbidden();
     })->with(['PUT', 'DELETE']);
 
+    // What makes the header proof: another site's fetch() may not send it.
+    it('refuses the header to a cross-site preflight', function () {
+        $response = $this->call('OPTIONS', '/api/materials/', server: [
+            'HTTP_ORIGIN' => 'https://evil.example',
+            'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
+            'HTTP_ACCESS_CONTROL_REQUEST_HEADERS' => 'x-requested-with, content-type',
+        ]);
+
+        expect(strtolower((string) $response->headers->get('Access-Control-Allow-Headers')))->not->toContain('x-requested-with')
+            ->and($response->headers->get('Access-Control-Allow-Credentials'))->toBeNull();
+    });
+
     // A cross-site GET cannot be read back, so refusing it would protect nothing.
     it('still lets reads through', function () {
         sessionForged();
