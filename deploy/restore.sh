@@ -22,6 +22,7 @@ tail -1 "$FROM/db.sql" | grep -q 'Dump completed' \
     || { echo "$FROM/db.sql is empty or incomplete: nothing restored" >&2; exit 1; }
 
 $COMPOSE exec -T web php artisan down
+trap 'echo "restore failed: the site is still on its maintenance page; fix what failed, rerun, or bring it back with: $COMPOSE exec web php artisan up" >&2' EXIT
 SAFETY=${BACKUP_DIR:-$HOME/backups}/prerestore-$(date +%Y%m%d-%H%M%S)
 mkdir -p "$SAFETY"
 $COMPOSE exec -T db sh -c \
@@ -41,11 +42,13 @@ if [ -f "$FROM/photos.tar.gz" ]; then
     $COMPOSE exec -T web tar -C /app/public/static/img -xz < "$FROM/photos.tar.gz"
 fi
 $COMPOSE exec -T web php artisan up
+trap - EXIT
 echo "restored $FROM; the database as it was is in $SAFETY"
 
 # The restored rows do not know these files, so app:sweep deletes them 30 days
 # after its next run unless a piece takes them back.
-NEWER=$($COMPOSE exec -T web find /app/public/static/img -type f -newermt "@$(stat -c %Y "$FROM/db.sql")")
+NEWER=$($COMPOSE exec -T web find /app/public/static/img/products /app/public/static/img/collections \
+        /app/public/static/img/events -type f -newermt "@$(stat -c %Y "$FROM/db.sql")")
 if [ -n "$NEWER" ]; then
     echo "Photographs uploaded after this backup, which no piece uses now (app:sweep removes them in about 30 days):"
     echo "$NEWER"
