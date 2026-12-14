@@ -120,7 +120,7 @@ describe('the landing page', function () {
         $positions = array_map(fn ($h) => strpos($html, $h), [
             'O que sai do atelier',
             'O que é tão nosso',
-            'três mãos-cheias de tempo',
+            'Do risco à peça',
             'id="contacts"',
         ]);
         expect($positions)->not->toContain(false);

@@ -129,7 +129,7 @@
 <section class="container store-band" id="origem" aria-labelledby="h-origem">
     <div class="origin-card">
         <img class="origin-photo fade-in" src="/static/img/hero.webp" width="1200" height="900"
-             alt="Os dois artesãos da Coisas com Gosto na banca da feira" loading="lazy">
+             alt="A banca da Coisas com Gosto numa feira" loading="lazy">
         <div class="origin-text">
             <p class="eyebrow eyebrow-accent">Origem</p>
             <h2 class="store-heading mb-3" id="h-origem">O que é tão nosso</h2>
@@ -158,19 +158,18 @@
 
 <section class="container store-band" id="oficio" aria-labelledby="h-oficio">
     <p class="eyebrow eyebrow-accent">O ofício</p>
-    <h2 class="store-heading measure-wide mb-4" id="h-oficio">Cada peça passa por três mãos-cheias de tempo</h2>
+    <h2 class="store-heading measure-wide mb-4" id="h-oficio">Do risco à peça</h2>
 
     <ol class="row row-cols-1 row-cols-md-3 g-2 g-lg-3 list-unstyled mb-0">
         @foreach ([
-            ['pencil-ruler', 'Desenhar', 'Começa tudo no desenho. Pensamos a peça a partir do que ela vai servir, e é o uso que decide a forma que vai ter.'],
-            ['brush', 'Pintar', 'As cores são dadas à mão, camada sobre camada, seguindo os padrões que herdámos dos trajes da região.'],
-            ['hammer', 'Acabar', 'Lixar, selar e montar. É aqui que se decide se leva fio para pendurar ou se fica de pé, à espera de companhia.'],
+            ['pencil-ruler', 'Desenho', 'Cada peça começa no papel, a partir dos riscos que guardamos.'],
+            ['brush', 'Pintura', 'Pintada à mão, com motivos inspirados na filigrana, nos bordados e nos lenços.'],
+            ['hammer', 'Acabamento', 'Lixar, selar e montar, até a peça estar pronta para entregar.'],
         ] as [$icon, $title, $text])
         <li class="col">
             <div class="card craft-step h-100">
                 <span class="disc disc-calm craft-step-disc"><x-icon :name="$icon"/></span>
                 <div>
-                    <p class="eyebrow mb-1">Passo {{ $loop->iteration }}</p>
                     <h3 class="mb-2">{{ $title }}</h3>
                     <p class="mb-0">{{ $text }}</p>
                 </div>

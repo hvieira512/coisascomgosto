@@ -40,7 +40,7 @@
 
             <h2 class="h3">Entrega</h2>
             <ul>
-                <li>Levantamento no atelier, em Viana do Castelo.</li>
+                <li>Levantamento em Viana do Castelo, combinado connosco.</li>
                 <li>Entrega em mão na zona de Viana do Castelo.</li>
                 <li>Entrega em mão num evento onde estejamos.</li>
                 <li>Envio por CTT ou transportadora para qualquer morada, com os portes orçamentados em cada encomenda.</li>
