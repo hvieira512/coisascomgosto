@@ -13,7 +13,7 @@
         ['Quanto tempo demora uma peça?',
             'Depende da peça. Dizemos-lhe o prazo antes de confirmar, e é esse que fica combinado.'],
         ['Como recebo a peça?',
-            'Pode levantá-la no atelier, em Viana do Castelo, recebê-la em mão na zona de Viana ou numa feira onde estejamos, ou enviamos por CTT ou transportadora para qualquer morada, com os portes orçamentados em cada encomenda.'],
+            'Pode levantá-la em Viana do Castelo, combinando connosco, recebê-la em mão na zona de Viana ou numa feira onde estejamos, ou enviamos por CTT ou transportadora para qualquer morada, com os portes orçamentados em cada encomenda.'],
         ['Posso pedir outra cor, um nome ou outro tamanho?',
             'Muitas vezes é possível. Diga-nos o que imagina e respondemos com o que conseguimos fazer.'],
         ['E se a peça tiver um defeito?',
@@ -36,7 +36,7 @@
             <div class="card faq-ask">
                 <span class="disc disc-md disc-calm"><x-icon name="message-circle"/></span>
                 <h3 class="faq-ask-title">Não encontra a sua pergunta?</h3>
-                <p class="mb-3">Escreva-nos. Respondemos em um ou dois dias.</p>
+                <p class="mb-3">Escreva-nos. Respondemos assim que pudermos.</p>
                 <a class="btn btn-primary align-self-stretch align-self-md-start" href="{{ $ask }}"
                    @if ($contact->whatsappUrl()) target="_blank" rel="noopener" @endif>
                     <x-icon name="message-circle"/><span>Falar connosco</span>

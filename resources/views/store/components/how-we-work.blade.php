@@ -8,8 +8,8 @@
         <ol class="list-unstyled how-steps">
             @foreach ([
                 ['message-circle', 'Pergunta', 'Por WhatsApp, e-mail ou numa feira. Sem compromisso.'],
-                ['clock', 'Respondemos', 'Em um ou dois dias, com o preço e o prazo.'],
-                ['brush', 'Fazemos à mão', 'No atelier, em Viana do Castelo, no prazo a combinar.'],
+                ['clock', 'Respondemos', 'Com o preço e o prazo, assim que pudermos.'],
+                ['brush', 'Fazemos à mão', 'Em Viana do Castelo, no prazo combinado.'],
                 ['package-check', 'Entregamos', 'Em mão ou por CTT, com fatura-recibo.'],
             ] as [$icon, $title, $text])
             <li class="how-step">

@@ -25,7 +25,7 @@ it('walks an order through four steps, reply time included', function () {
     $html = homeOrderingPage();
 
     expect(substr_count($html, 'class="how-step"'))->toBe(4)
-        ->and($html)->toContain('Em um ou dois dias, com o preço e o prazo.')
+        ->and($html)->toContain('Com o preço e o prazo, assim que pudermos.')
         ->not->toContain('3 anos');
 });
 
