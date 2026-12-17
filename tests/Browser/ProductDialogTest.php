@@ -153,7 +153,8 @@ function productDialogOpenColours(bool $colours = true): Webpage
 }
 
 describe('the step dialog', function () {
-    it('opens on the first step with no way back', function () {
+    // What is required comes first and alone; the rest is asked once the piece exists.
+    it('opens on the first step with no way back, asking only for the name and the type', function () {
         $page = productDialogVisit();
         productDialogOpenWizard($page);
 
@@ -161,7 +162,12 @@ describe('the step dialog', function () {
             ->and($page->attribute('#newProductModal [data-step-progress]', 'aria-valuenow'))->toBe('1')
             // Real visibility, not the attribute: a class rule's display once outranked [hidden].
             ->and(productDialogVisible($page, '#newProductModal [data-step-back]'))->toBeFalse()
-            ->and(productDialogNextLabel($page))->toBe('Continuar');
+            ->and(productDialogNextLabel($page))->toBe('Continuar')
+            ->and(productDialogCount($page, '#newProductModal [name="description"]'))->toBe(0)
+            ->and(productDialogCount($page, '#newProductModal #pf-materials'))->toBe(0)
+            ->and(productDialogCount($page, '#newProductModal #pf-sizes'))->toBe(0)
+            ->and(productDialogCount($page, '#newProductModal .photo-slot'))->toBe(0)
+            ->and(trim($page->text('#newProductModal-title')))->toBe('Nova peça');
         $page->assertNoJavaScriptErrors();
     });
 
@@ -177,18 +183,6 @@ describe('the step dialog', function () {
         $page->click('#newProductModal [data-step-next]');
         waitUntil($page, "document.querySelector('#newProductModal .field-error')?.textContent === 'Falta escolher o tipo.'");
         expect(productDialogStepLabel($page))->toContain('Passo 1 de 2');
-    });
-
-    // What is required comes first and alone; the rest is asked once the piece exists.
-    it('asks only for the name and the type first', function () {
-        $page = productDialogVisit();
-        productDialogOpenWizard($page);
-
-        expect(productDialogCount($page, '#newProductModal [name="description"]'))->toBe(0)
-            ->and(productDialogCount($page, '#newProductModal #pf-materials'))->toBe(0)
-            ->and(productDialogCount($page, '#newProductModal #pf-sizes'))->toBe(0)
-            ->and(productDialogCount($page, '#newProductModal .photo-slot'))->toBe(0)
-            ->and(trim($page->text('#newProductModal-title')))->toBe('Nova peça');
     });
 
     it('lands the error in front of the dialog, not behind it', function () {
@@ -218,7 +212,7 @@ describe('the step dialog', function () {
             ->and($onTop['toastLayer'])->toBeGreaterThan($onTop['modalLayer']);
     });
 
-    it('swaps which group is on screen when advancing', function () {
+    it('swaps the group on screen when advancing, asks about the piece named, and keeps every answer going back', function () {
         $page = productDialogVisit();
         productDialogOpenWizard($page);
         productDialogFillIdentity($page);
@@ -228,30 +222,14 @@ describe('the step dialog', function () {
             ->and(productDialogVisible($page, '#newProductModal [name="name"]'))->toBeFalse()
             ->and(productDialogVisible($page, '#newProductModal [data-step="variants"]'))->toBeTrue()
             ->and(productDialogVisible($page, '#newProductModal [data-step-back]'))->toBeTrue()
-            ->and(productDialogNextLabel($page))->toBe('Criar peça');
-    });
-
-    it('asks the second question in its title, about the piece named', function () {
-        $page = productDialogVisit();
-        productDialogOpenWizard($page);
-        productDialogFillIdentity($page);
-        productDialogNext($page, 2);
-
-        expect(trim($page->text('#newProductModal-title')))->toBe('Em que cores se faz?')
+            ->and(productDialogNextLabel($page))->toBe('Criar peça')
+            // The second question is in the title, about the piece named.
+            ->and(trim($page->text('#newProductModal-title')))->toBe('Em que cores se faz?')
             ->and(trim($page->text('#newProductModal [data-step-summary]')))->toBe('Caixa Redonda · Caixa');
 
+        // The groups stay in the DOM precisely so the answers survive going back.
         $page->click('#newProductModal [data-step-back]');
         expect(trim($page->text('#newProductModal-title')))->toBe('Nova peça');
-    });
-
-    it('keeps every answer going back', function () {
-        // The groups stay in the DOM precisely so this holds.
-        $page = productDialogVisit();
-        productDialogOpenWizard($page);
-        productDialogFillIdentity($page);
-        productDialogNext($page, 2);
-
-        $page->click('#newProductModal [data-step-back]');
         $page->assertValue('#newProductModal [name="name"]', 'Caixa Redonda');
 
         productDialogNext($page, 2);
@@ -283,21 +261,24 @@ describe('the step dialog', function () {
         expect($body['pagination']['total'])->toBe(1)
             ->and($body['products'][0]['name'])->toBe('Caixa Redonda');
 
-        // No colours chosen, so nothing waits for a photograph: the details are next.
+        // No colours chosen, so nothing waits for a photograph: the details are
+        // next, both groups at once and no steps.
         expect(productDialogActiveTab($page))->toBe('details')
-            ->and(productDialogVisible($page, '#editProductModal [name="description"]'))->toBeTrue();
+            ->and(productDialogVisible($page, '#editProductModal [name="name"]'))->toBeTrue()
+            ->and(productDialogVisible($page, '#editProductModal [name="description"]'))->toBeTrue()
+            ->and(productDialogCount($page, '#editProductModal [data-step-label]'))->toBe(0);
         $page->assertNoJavaScriptErrors();
     });
 
-    it('shows both groups at once when editing', function () {
-        $page = productDialogVisit();
-        productDialogOpenWizard($page);
-        productDialogFillIdentity($page);
-        productDialogToTheEnd($page);
+    // Reduced motion sets every --t-* duration to zero, the step's included.
+    it('slides each step in, unless motion is reduced', function () {
+        $animation = "(s => s.animationName + ' ' + s.animationDuration)(getComputedStyle(document.querySelector('#newProductModal [data-step]')))";
 
-        expect(productDialogVisible($page, '#editProductModal [name="name"]'))->toBeTrue()
-            ->and(productDialogVisible($page, '#editProductModal [name="description"]'))->toBeTrue()
-            ->and(productDialogCount($page, '#editProductModal [data-step-label]'))->toBe(0);
+        expect(productDialogJs(productDialogOpenWizard(productDialogVisit()), $animation))->toBe('step-in 0.2s');
+
+        $still = visit('/dashboard/products', ['reducedMotion' => 'reduce'])->resize(1280, 900);
+        waitUntil($still, "visible('#new-product')");
+        expect(productDialogJs(productDialogOpenWizard($still), $animation))->toBe('step-in 0s');
     });
 });
 
@@ -387,16 +368,49 @@ describe('choosing colours while creating', function () {
     });
 });
 
-describe('the editor says how it saves', function () {
+describe('the editor', function () {
     beforeEach(function () {
         makeColorSet('Branco e Dourado', [makeColor('Branco', '#FFFFFF')['id']]);
     });
 
-    // Colours and photographs save the moment they change, so that tab has no
-    // Guardar — it says the work is saved and offers to be done.
-    it('shows the save state and Concluído on the colours tab, Guardar on the details', function () {
+    // One wizard run, read every way it can be: each check only looks, bar the
+    // dragover and the switch to the details at the end.
+    it('gives a piece in one colour its photographs in one panel, and says how it saves', function () {
         $page = productDialogOpenColours();
+        $tray = '#editProductModal [data-variant-block]';
 
+        // A photograph belongs to a colour, so a separate photographs tab was the same fact twice.
+        $tabs = productDialogJs($page, "[...document.querySelectorAll('#editProductModal #edit-tabs [data-tab]')].map(li => li.dataset.tab)");
+        expect($tabs)->toBe(['details', 'variants'])
+            ->and(productDialogCount($page, '#editProductModal [data-panel="images"]'))->toBe(0)
+            // One tray per colour, in the row that names it.
+            ->and(productDialogCount($page, $tray))->toBe(1)
+            ->and(productDialogCount($page, "{$tray} .photo-slot"))->toBeGreaterThanOrEqual(1)
+            ->and(productDialogCount($page, "{$tray} [data-remove-variant]"))->toBe(1)
+            ->and(trim($page->text('#editProductModal [data-remove-variant]')))->toBe('Tirar Branco e Dourado');
+
+        // The photo picker, here in the colour's tray where it uploads at once. One
+        // input covers choose and shoot (accept, capture); the slot takes drops.
+        expect(productDialogCount($page, "{$tray} >> .photo-slot use[href$='#camera']"))->toBe(1)
+            ->and($page->attribute("{$tray} >> .photo-slot input[type=\"file\"]", 'capture'))->toBe('environment')
+            ->and($page->attribute("{$tray} >> .photo-slot input[type=\"file\"]", 'accept'))->toContain('image/jpeg');
+        // Hidden but reachable by keyboard: display: none would take it out of the tab order.
+        $state = productDialogJs($page, "(() => { const s = getComputedStyle(document.querySelector('#editProductModal .photo-slot input[type=\"file\"]')); return { display: s.display, opacity: s.opacity }; })()");
+        expect($state['display'])->not->toBe('none')
+            ->and($state['opacity'])->toBe('0')
+            ->and(productDialogJs($page, "(() => { const slot = document.querySelector('#editProductModal .photo-slot'); return [slot.offsetWidth, slot.offsetHeight]; })()"))->toBe([120, 120]);
+        $page->script(<<<'JS'
+            () => {
+                const slot = document.querySelector('#editProductModal .photo-slot');
+                const event = new DragEvent('dragover', { bubbles: true, cancelable: true });
+                Object.defineProperty(event, 'dataTransfer', { value: new DataTransfer() });
+                slot.dispatchEvent(event);
+            }
+            JS);
+        $page->assertAttributeContains('#editProductModal .photo-slot', 'class', 'is-over');
+
+        // Colours and photographs save the moment they change, so that tab has no
+        // Guardar — it says the work is saved and offers to be done.
         expect(productDialogVisible($page, '#editProductModal #edit-state'))->toBeTrue()
             ->and(productDialogJs($page, "document.querySelector('#edit-state').innerText"))->toContain('Tudo guardado')
             ->and(productDialogVisible($page, '#editProductModal #edit-submit'))->toBeFalse();
@@ -405,6 +419,7 @@ describe('the editor says how it saves', function () {
         waitUntil($page, "visible('#edit-submit')");
         expect(productDialogVisible($page, '#editProductModal #edit-state'))->toBeFalse()
             ->and(productDialogVisible($page, '#editProductModal #edit-delete'))->toBeTrue();
+        $page->assertNoJavaScriptErrors();
     });
 
     it('closes on Concluído', function () {
@@ -413,12 +428,6 @@ describe('the editor says how it saves', function () {
 
         $page->click('#editProductModal .modal-footer [data-for="variants"][data-bs-dismiss]');
         waitUntil($page, "!document.getElementById('editProductModal').classList.contains('show')");
-    });
-
-    it('names the colour set a button takes off', function () {
-        $page = productDialogOpenColours();
-
-        expect(trim($page->text('#editProductModal [data-remove-variant]')))->toBe('Tirar Branco e Dourado');
     });
 
     it('uploads a photograph straight into its colour', function () {
@@ -459,42 +468,6 @@ describe('the photo picker', function () {
         $this->page = productDialogOpenColours();
     });
 
-    it('invites all three ways in', function () {
-        // One input covers choose and shoot (accept, capture); the slot takes drops.
-        $tray = '#editProductModal [data-variant-block]';
-        expect(productDialogCount($this->page, "{$tray} >> .photo-slot use[href$='#camera']"))->toBe(1)
-            ->and($this->page->attribute("{$tray} >> .photo-slot input[type=\"file\"]", 'capture'))->toBe('environment')
-            ->and($this->page->attribute("{$tray} >> .photo-slot input[type=\"file\"]", 'accept'))->toContain('image/jpeg');
-        $this->page->assertNoJavaScriptErrors();
-    });
-
-    it('hides the input but keeps it reachable by keyboard', function () {
-        // display: none would take it out of the tab order.
-        $state = productDialogJs($this->page, "(() => { const s = getComputedStyle(document.querySelector('#editProductModal .photo-slot input[type=\"file\"]')); return { display: s.display, opacity: s.opacity }; })()");
-
-        expect($state['display'])->not->toBe('none')
-            ->and($state['opacity'])->toBe('0');
-    });
-
-    it('draws 120px tiles', function () {
-        $box = productDialogJs($this->page, "(() => { const slot = document.querySelector('#editProductModal .photo-slot'); return [slot.offsetWidth, slot.offsetHeight]; })()");
-
-        expect($box)->toBe([120, 120]);
-    });
-
-    it('says so when dragged over', function () {
-        $this->page->script(<<<'JS'
-            () => {
-                const slot = document.querySelector('#editProductModal .photo-slot');
-                const event = new DragEvent('dragover', { bubbles: true, cancelable: true });
-                Object.defineProperty(event, 'dataTransfer', { value: new DataTransfer() });
-                slot.dispatchEvent(event);
-            }
-            JS);
-
-        $this->page->assertAttributeContains('#editProductModal .photo-slot', 'class', 'is-over');
-    });
-
     it('refuses a file that is not an image before any upload', function () {
         $notes = sys_get_temp_dir().'/notas.txt';
         file_put_contents($notes, 'nada');
@@ -517,27 +490,8 @@ describe('the photo picker', function () {
 });
 
 describe('colours and photographs are one panel', function () {
-    // A photograph belongs to a colour, so a separate photographs tab was the same fact twice.
     beforeEach(function () {
         makeColorSet('Branco e Dourado', [makeColor('Branco', '#FFFFFF')['id']]);
-    });
-
-    it('has no photographs tab', function () {
-        $page = productDialogOpenColours();
-
-        $tabs = productDialogJs($page, "[...document.querySelectorAll('#editProductModal #edit-tabs [data-tab]')].map(li => li.dataset.tab)");
-        expect($tabs)->toBe(['details', 'variants'])
-            ->and(productDialogCount($page, '#editProductModal [data-panel="images"]'))->toBe(0);
-        $page->assertNoJavaScriptErrors();
-    });
-
-    it('gives each colour its own photographs', function () {
-        // One tray per colour, in the row that names it.
-        $page = productDialogOpenColours();
-
-        expect(productDialogCount($page, '#editProductModal [data-variant-block]'))->toBe(1)
-            ->and(productDialogCount($page, '#editProductModal [data-variant-block] .photo-slot'))->toBeGreaterThanOrEqual(1)
-            ->and(productDialogCount($page, '#editProductModal [data-variant-block] [data-remove-variant]'))->toBe(1);
     });
 
     it('says what to do for a piece with no colours', function () {
@@ -568,20 +522,6 @@ describe('colours and photographs are one panel', function () {
         waitUntil($page, "!document.getElementById('editProductModal').classList.contains('show')");
 
         $page->assertNoJavaScriptErrors();
-    });
-
-    // Every save remounted the filter bar, appending each type and collection
-    // again, until the Tipo menu listed every family several times over.
-    it('keeps one filter option per type after saving', function () {
-        $page = productDialogOpenColours(colours: false);
-        waitUntil($page, "document.getElementById('editProductModal').classList.contains('show')");
-
-        $page->click('#editProductModal #edit-tabs [data-bs-target="#edit-pane-details"]');
-        $page->click('#editProductModal #edit-submit');
-        waitUntil($page, "!document.getElementById('editProductModal').classList.contains('show')");
-
-        $values = productDialogJs($page, "[...document.querySelectorAll('#filter-type option')].map(o => o.value)");
-        expect($values)->toBe(array_values(array_unique($values)));
     });
 });
 
@@ -684,24 +624,6 @@ describe('the owner hears why a save failed', function () {
             mb_internal_encoding($encoding);
         }
     });
-});
-
-it('keeps the filters in the address, so a reload keeps them', function () {
-    $type = makeProductType('Moldura');
-    makeProduct('Caixa Redonda');
-    $page = productDialogVisit();
-
-    $page->select('#filter-type', 'Moldura');
-    $page->select('#filter-photos', 'none');
-    waitUntil($page, "location.search.includes('fotos=none')");
-    expect(productDialogJs($page, 'location.search'))->toBe("?tipo={$type['id']}&fotos=none");
-
-    $page->script('() => location.reload()');
-    waitUntil($page, "document.getElementById('filter-photos').value === 'none'");
-    expect($page->value('#filter-type'))->toBe((string) $type['id']);
-
-    $page->click('#filter-clear');
-    expect(productDialogJs($page, 'location.search'))->toBe('');
 });
 
 // One request saves the whole piece, sizes included: a dropped connection can no

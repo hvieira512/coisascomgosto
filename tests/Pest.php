@@ -3,6 +3,7 @@
 use App\Http\Middleware\EndRevokedSession;
 use App\Models\Color;
 use App\Models\ColorSet;
+use App\Models\Event;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductType;
@@ -64,6 +65,17 @@ function box($page, string $selector): ?array
     return $page->script("(() => { const el = document.querySelector('{$selector}'); if (!el.getClientRects().length) return null; const b = el.getBoundingClientRect(); return {x: b.x, y: b.y, width: b.width, height: b.height}; })()");
 }
 
+/** What the storefront sends: no account, but the header core/api.js puts on every request. */
+function storefrontEventsSend(array $body)
+{
+    return test()->postJson('/api/storefront-events', $body, ['X-Requested-With' => 'fetch']);
+}
+
+function storefrontEventsRows(): array
+{
+    return DB::table('storefront_events')->orderBy('id')->get()->map(fn ($row) => (array) $row)->all();
+}
+
 /** A storefront event, as if it had happened $daysAgo. */
 function recordEvent(string $kind, int $daysAgo = 0, array $fields = []): void
 {
@@ -82,7 +94,24 @@ function pieceWithVariant(string $name = 'Caixa Redonda', string $setName = 'Pre
     $set->colors()->attach(Color::firstOrCreate(['name' => 'Preto'])->id);
     $variant = ProductVariant::create(['product_id' => $product->id, 'color_set_id' => $set->id]);
 
-    return ['product' => $product->only('id', 'name'), 'variant' => $variant->only('id')];
+    return ['product' => $product->only('id', 'name'), 'variant' => $variant->only('id', 'color_set_id')];
+}
+
+/** An event, written straight to the table: the home page's tests need no account. */
+function makeEvent(string $name = 'Mercado de Natal', string $startsOn = '2025-12-06', ?string $endsOn = null, array $fields = []): Event
+{
+    return Event::create(['name' => $name, 'starts_on' => $startsOn, 'ends_on' => $endsOn, ...$fields]);
+}
+
+/** The Romaria every August from 2016 to 2026, bar 2020. */
+function romaria(): void
+{
+    $numerals = [2016 => 'XIV', 2017 => 'XV', 2018 => 'XVI', 2019 => 'XVII', 2021 => 'XIX', 2022 => 'XX',
+        2023 => 'XXI', 2024 => 'XXII', 2025 => 'XXIII', 2026 => 'XXIV'];
+    foreach ($numerals as $year => $numeral) {
+        makeEvent("{$numeral} Exposição/Feira de Artesanato da Romaria d'Agonia", "{$year}-08-07", "{$year}-08-23",
+            ['location' => 'Jardim Público, Viana do Castelo']);
+    }
 }
 
 /**
@@ -131,6 +160,22 @@ function tokens(string $username = 'apiclient'): array
     return test()->postJson('/api/auth/login', ['username' => $username, 'password' => 'Passw0rd!'])
         ->assertOk()->json();
 }
+
+/**
+ * The token pair alone. Login also signs the test client in by session, which
+ * would pass every guard on its own, so the session is dropped again.
+ */
+function bearerTokens(string $username = 'apiclient'): array
+{
+    $pair = tokens($username);
+    auth()->logout();
+    test()->getJson('/api/auth/me')->assertUnauthorized();
+
+    return $pair;
+}
+
+/** Reads that need an account, unlike the catalogue's. `{id}` is an account that exists. */
+const GUARDED_READS = ['/api/users/', '/api/users/{id}', '/api/contacts/', '/api/auth/me'];
 
 function created(string $uri, array $payload): array
 {

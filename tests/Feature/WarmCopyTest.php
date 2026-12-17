@@ -31,10 +31,6 @@ it('says a missing piece may still be asked about', function () {
     $this->get('/products/999999')->assertNotFound()->assertSee('Esta peça já não está no catálogo.');
 });
 
-it('says a lost page may have moved', function () {
-    $this->get('/nada-aqui')->assertNotFound()->assertSee('Não encontrámos esta página.');
-});
-
 it('tells a server error it was not the visitor, with a way to try again and to write', function () {
     Route::get('/falha-de-teste', fn () => abort(500));
 

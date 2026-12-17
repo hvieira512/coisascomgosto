@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Models\User;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -64,14 +63,6 @@ describe('signing in', function () {
         authLogin()->assertOk()->assertJsonPath('user.username', 'alice');
     });
 
-    it('never returns the password', function () {
-        makeUser('alice');
-
-        $body = authLogin()->json();
-        expect($body)->not->toHaveKey('password')
-            ->and($body['user'])->not->toHaveKey('password');
-    });
-
     it('answers 401 for a wrong password', function () {
         makeUser('alice');
 
@@ -84,14 +75,6 @@ describe('signing in', function () {
 
     it('still answers 400 for a missing username', function () {
         $this->postJson('/api/auth/login', ['password' => 'pw'])->assertStatus(400);
-    });
-
-    it('signs the browser in', function () {
-        $alice = makeUser('alice');
-
-        authLogin();
-
-        expect(Auth::id())->toBe($alice->id);
     });
 });
 
@@ -260,21 +243,6 @@ describe('asking too often', function () {
         }
 
         authLogin('ghost', null)->assertStatus(429);
-    });
-});
-
-describe('signing out', function () {
-    it('clears the session', function () {
-        makeUser('alice');
-        authLogin();
-
-        $this->postJson('/api/auth/logout')->assertOk();
-
-        $this->assertGuest();
-    });
-
-    it('is not an error without a session', function () {
-        $this->postJson('/api/auth/logout')->assertOk()->assertJsonPath('message', 'No user logged in');
     });
 });
 

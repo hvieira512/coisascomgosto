@@ -113,6 +113,16 @@ describe('the WhatsApp request', function () {
         expect(urldecode($page->attribute('#enquiry-link', 'href')))
             ->toContain('em Azul e Branco')->toContain("tamanho {$this->sizes[1]['name']}");
     });
+
+    it('sends the piece\'s own address, in the chosen colour, with the WhatsApp message', function () {
+        $page = waitUntil(productPageOpen($this->piece), "document.getElementById('enquiry-link').href.includes('text=')");
+        $page->click('.variant-option[title="Azul e Branco"]');
+        $blue = $page->script("JSON.parse(document.getElementById('product-data').textContent).variants[1].id");
+
+        expect(urldecode($page->attribute('#enquiry-link', 'href')))
+            ->toContain('Olá! Vi no site a peça "Caixa Redonda", em Azul e Branco, e gostava de saber mais.')
+            ->toEndWith("/products/{$this->piece['id']}?cor={$blue}");
+    });
 });
 
 describe('on a phone', function () {
@@ -204,6 +214,19 @@ describe('the colour in the address', function () {
         waitUntil($page, 'window.copied !== undefined');
         expect($page->script('window.copied'))->toBe($page->url());
         $page->assertSeeIn('#copy-link-status', 'Ligação copiada');
+    });
+
+    it('turns the copy button into a green tick for two seconds', function () {
+        $page = waitUntil(productPageOpen($this->piece), "document.getElementById('enquiry-link').href.includes('text=')");
+        $page->script('navigator.clipboard.writeText = async () => {}');
+        $page->click('#copy-link');
+
+        waitUntil($page, "document.getElementById('copy-link').classList.contains('is-copied')");
+        expect($page->script("document.querySelector('#copy-link use').getAttribute('href')"))->toEndWith('#check');
+        $page->assertSeeIn('#copy-link-status', 'Já a pode enviar a quem quiser.');
+
+        waitUntil($page, "!document.getElementById('copy-link').classList.contains('is-copied')");
+        expect($page->script("document.querySelector('#copy-link use').getAttribute('href')"))->toEndWith('#link-2');
     });
 });
 

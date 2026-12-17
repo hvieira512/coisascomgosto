@@ -13,6 +13,9 @@ it('names the record that does not exist', function (string $path, string $messa
     ['/api/colors/9999', 'Colour #9999 not found'],
     ['/api/collections/9999/color-sets', 'Collection #9999 not found'],
     ['/api/users/9999', 'User #9999 not found'],
+    ['/api/materials/9999', 'Material #9999 not found'],
+    ['/api/sizes/9999', 'Size #9999 not found'],
+    ['/api/events/9999', 'Event #9999 not found'],
     ['/api/nowhere', 'Resource not found'],
     // The router's own 404, which no fallback catches, names the path; this does not.
     ['/api', 'Resource not found'],
