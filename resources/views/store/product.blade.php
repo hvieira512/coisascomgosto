@@ -172,17 +172,17 @@
         </div>
 
         @if ($alongside->isNotEmpty())
-        {{-- One pill per collection when the piece is in several; each shows that collection's other pieces. --}}
+        {{-- One pill per collection when the piece is in several, drawn as the events' year pills; each shows that collection's other pieces. --}}
         <section class="alongside" aria-labelledby="h-alongside">
             <header class="mb-3">
                 <p class="eyebrow eyebrow-accent">{{ $alongside->count() === 1 ? 'Coleção '.$alongside[0]['collection']['name'] : 'Coleções da peça' }}</p>
                 <h2 class="store-heading" id="h-alongside">Mais da mesma coleção</h2>
             </header>
             @if ($alongside->count() > 1)
-            <ul class="nav nav-pills alongside-pills mb-3" role="tablist" aria-label="Coleções">
+            <ul class="list-unstyled d-flex flex-wrap gap-2 mb-3" role="tablist" aria-label="Coleções">
                 @foreach ($alongside as $row)
-                <li class="nav-item" role="presentation">
-                    <button type="button" @class(['nav-link', 'active' => $loop->first]) data-bs-toggle="pill" role="tab"
+                <li role="presentation">
+                    <button type="button" @class(['event-year', 'active' => $loop->first]) data-bs-toggle="pill" role="tab"
                             data-bs-target="#alongside-{{ $row['collection']['id'] }}" aria-controls="alongside-{{ $row['collection']['id'] }}"
                             aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $row['collection']['name'] }}</button>
                 </li>

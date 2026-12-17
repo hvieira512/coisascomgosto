@@ -37,22 +37,10 @@ h3 {
     margin-bottom: 0;
 }
 
-.store-heading {
-    font-size: 1.75rem;
-    line-height: 1.143;
-    margin-bottom: 0;
-}
-
 @media (min-width: 992px) {
     .store-display {
         font-size: 3.5rem;
         line-height: 1.07;
-    }
-
-    .store-heading {
-        font-size: 2.5rem;
-        line-height: 1.15;
-        letter-spacing: -.015em;
     }
 }
 
@@ -129,12 +117,6 @@ h3 {
 .reveal-in [data-reveal] {
     transition: opacity var(--t-page) var(--e-out), transform var(--t-page) var(--e-out);
     transition-delay: calc(var(--reveal-step, 0) * var(--t-fast) / 2);
-}
-
-.store-logo {
-    border-radius: 50%;
-    background: var(--ccg-surface);
-    object-fit: contain;
 }
 
 /* ------------------------------------------------------------------
@@ -798,14 +780,12 @@ h3 {
 
 .showcase-pause,
 .piece-row-pause {
-    border-radius: 50%;
-    background: var(--ccg-surface);
-    color: var(--ccg-heading);
-}
-
-.showcase-pause:hover,
-.piece-row-pause:hover {
-    background: var(--ccg-calm);
+    --bs-btn-color: var(--ccg-heading);
+    --bs-btn-bg: var(--ccg-surface);
+    --bs-btn-hover-color: var(--ccg-heading);
+    --bs-btn-hover-bg: var(--ccg-calm);
+    --bs-btn-active-color: var(--ccg-heading);
+    --bs-btn-active-bg: var(--ccg-calm);
 }
 
 @media (min-width: 992px) {
@@ -1168,8 +1148,6 @@ h3 {
 
 .events-featured-name {
     margin-bottom: .375rem;
-    font-size: 1.25rem;
-    line-height: 1.3;
 }
 
 .events-count {
@@ -1200,16 +1178,6 @@ h3 {
     opacity: .4;
     rotate: 14deg;
     pointer-events: none;
-}
-
-.events-featured-name a {
-    color: var(--ccg-heading);
-    text-decoration-color: #B9C6DE;
-    text-underline-offset: 4px;
-}
-
-.events-featured-name a:hover {
-    text-decoration-color: currentColor;
 }
 
 .events-more {
@@ -1337,41 +1305,51 @@ h3 {
     outline: 0;
 }
 
+/* Bootstrap draws a choice's hover from --bs-btn-color, so hover sets that. */
 .view-toggle .btn {
-    display: inline-flex;
-    align-items: center;
+    --bs-btn-padding-x: .75rem;
+    --bs-btn-padding-y: 0;
+    --bs-btn-font-size: .875rem;
+    --bs-btn-font-weight: 500;
+    --bs-btn-color: var(--ccg-ink-muted);
+    --bs-btn-bg: var(--ccg-surface);
+    --bs-btn-border-color: var(--ccg-line);
+    --bs-btn-active-color: var(--ccg-primary);
+    --bs-btn-active-bg: var(--ccg-calm);
+    --bs-btn-active-border-color: var(--ccg-calm);
     gap: .375rem;
     min-height: 44px;
-    padding: 0 .75rem;
-    border: 1px solid var(--ccg-line);
-    background: var(--ccg-surface);
-    color: var(--ccg-ink-muted);
-    font-size: .875rem;
-    font-weight: 500;
 }
 
 .view-toggle .btn:hover {
-    color: var(--ccg-primary);
-}
-
-.view-toggle .btn-check:checked + .btn {
-    border-color: var(--ccg-calm);
-    background: var(--ccg-calm);
-    color: var(--ccg-primary);
+    --bs-btn-color: var(--ccg-primary);
 }
 
 .view-toggle .btn-check:focus-visible + .btn {
     z-index: 2;
 }
 
-/* The icons say it on a phone; the words stay for the screen reader. */
-@media (max-width: 991.98px) {
+/* Words the icon says on a small screen, kept for the screen reader:
+   Bootstrap's .visually-hidden, which has no breakpoints. The copy link and
+   the stage's Ampliar show theirs from md, the view toggle from lg. */
+.view-toggle .btn span,
+.copy-link-label,
+.stage-zoom-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+@media (min-width: 992px) {
     .view-toggle .btn span {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip: auto;
     }
 }
 
@@ -1481,8 +1459,10 @@ h3 {
     font-weight: 500;
 }
 
-/* Hit area 44px, the chip itself 36. */
-.filter-chip::after {
+/* Hit area 44px for a 36px pill: these, the back pill, the copy link from md. */
+.filter-chip::after,
+.back-pill::after,
+.copy-link::after {
     content: "";
     position: absolute;
     inset: -4px 0;
@@ -1508,12 +1488,6 @@ h3 {
     justify-content: space-between;
     min-height: 44px;
     margin-bottom: .75rem;
-}
-
-.filters-title {
-    margin: 0;
-    font-size: 1.25rem;
-    line-height: 1.3;
 }
 
 .filters-clear {
@@ -1860,13 +1834,6 @@ h3 {
     font-weight: 500;
 }
 
-/* Hit area 44px, the pill itself 36. */
-.back-pill::after {
-    content: "";
-    position: absolute;
-    inset: -4px 0;
-}
-
 .product-page {
     padding: .25rem 0 0;
 }
@@ -1883,6 +1850,7 @@ h3 {
 
 /* A round icon on a phone, a labelled pill from lg, like the stage's Ampliar. */
 .copy-link {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1911,14 +1879,6 @@ h3 {
     background: var(--ccg-success-soft);
     color: var(--ccg-success);
     transition: background-color var(--t-fast) var(--e-out), color var(--t-fast) var(--e-out);
-}
-
-.copy-link-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
 }
 
 .product-layout {
@@ -1992,36 +1952,20 @@ h3 {
     margin-top: 2.5rem;
 }
 
+/* A collection's name can run to 120 characters: on a phone it wraps inside
+   its pill rather than pushing the page sideways. One line still sits at 32px. */
+.alongside .event-year {
+    max-width: 100%;
+    height: auto;
+    min-height: 32px;
+    padding-block: .25rem;
+    white-space: normal;
+    text-align: start;
+}
+
 .alongside .piece-row {
     --row-inset: calc(var(--bs-gutter-x) * .5);
     margin-inline: calc(var(--bs-gutter-x) * -.5);
-}
-
-/* The collection pills, drawn like the events' year pills. */
-.alongside-pills {
-    --bs-nav-link-padding-x: .875rem;
-    --bs-nav-link-padding-y: 0;
-    gap: .5rem;
-}
-
-.alongside-pills .nav-link {
-    display: inline-flex;
-    align-items: center;
-    border: 1.5px solid var(--ccg-calm-hover);
-    background: var(--ccg-surface);
-    color: var(--ccg-heading);
-    font-size: .9375rem;
-    font-weight: 600;
-}
-
-.alongside-pills .nav-link:hover {
-    border-color: var(--ccg-primary);
-    color: var(--ccg-heading);
-}
-
-.alongside-pills .nav-link.active {
-    border-color: var(--ccg-primary);
-    color: #FFFFFF;
 }
 
 @media (min-width: 768px) {
@@ -2266,14 +2210,6 @@ h3 {
     pointer-events: none;
 }
 
-.stage-zoom-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-}
-
 /* The carousel's indicators, under the stage rather than on it: dots on a
    phone, the photographs themselves from md. */
 .gallery .thumb-strip {
@@ -2389,19 +2325,13 @@ body .pswp__error-msg {
     }
 
     .copy-link {
-        position: relative;
         width: auto;
         height: 36px;
         padding: 0 .875rem 0 .75rem;
     }
 
-    .copy-link::after {
-        content: "";
-        position: absolute;
-        inset: -4px 0;
-    }
-
-    .copy-link-label {
+    .copy-link-label,
+    .stage-zoom-label {
         position: static;
         width: auto;
         height: auto;
@@ -2511,14 +2441,6 @@ body .pswp__error-msg {
         font-weight: 700;
     }
 
-    .stage-zoom-label {
-        position: static;
-        width: auto;
-        height: auto;
-        overflow: visible;
-        clip: auto;
-    }
-
     /* Centred under the stage however few there are, six to a row at most. */
     .gallery .thumb-strip {
         flex-wrap: wrap;
@@ -2622,12 +2544,6 @@ body .pswp__error-msg {
     background: var(--ccg-calm);
 }
 
-.error-mark img {
-    border-radius: 50%;
-    background: var(--ccg-surface);
-    object-fit: contain;
-}
-
 .error-actions {
     display: flex;
     flex-wrap: wrap;
@@ -2728,14 +2644,7 @@ body .pswp__error-msg {
     gap: .875rem;
 }
 
-.how-step-disc {
-    width: 44px;
-    height: 44px;
-    background: var(--ccg-calm);
-    color: var(--ccg-heading);
-}
-
-.how-step-disc.is-first {
+.how-step .disc.is-first {
     background: var(--ccg-primary);
     color: #FFFFFF;
 }

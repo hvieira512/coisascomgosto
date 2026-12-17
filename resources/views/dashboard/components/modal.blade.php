@@ -7,7 +7,7 @@
                 <div class="dash-modal-lead" data-modal-lead hidden></div>
                 <div class="min-w-0">
                     <p class="eyebrow mb-1" data-modal-eyebrow hidden></p>
-                    <h2 class="modal-title" id="{{ $id }}-title" data-modal-title>{{ $title }}</h2>
+                    <h2 class="modal-title h2" id="{{ $id }}-title" data-modal-title>{{ $title }}</h2>
                 </div>
                 <button class="btn-close" type="button" data-bs-dismiss="modal"
                         aria-label="Fechar"></button>

@@ -33,7 +33,7 @@
     <div class="col-xl-4">
         <section class="card dash-panel" aria-labelledby="colors-title">
             <header class="d-flex justify-content-between align-items-baseline gap-2">
-                <h2 class="dash-panel-title" id="colors-title">Cores</h2>
+                <h2 class="h3 mb-0" id="colors-title">Cores</h2>
                 <span class="fs-7 text-body-secondary" id="color-count"></span>
             </header>
 

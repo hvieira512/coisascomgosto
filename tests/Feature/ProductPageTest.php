@@ -147,7 +147,7 @@ describe('more from the same collection', function () {
     it('draws no pills for one collection', function () {
         photographedIn('Moldura Filigrana', $this->filigree);
 
-        $this->get("/products/{$this->piece['id']}")->assertSee('Coleção Filigrana')->assertDontSee('alongside-pills', false);
+        $this->get("/products/{$this->piece['id']}")->assertSee('Coleção Filigrana')->assertDontSee('aria-label="Coleções"', false);
     });
 
     // It used to show the first collection only.

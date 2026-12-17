@@ -38,6 +38,8 @@
     --ccg-ink-muted: #556575;
     --ccg-line: #E3E8EF;
     --ccg-line-control: #7D8796;
+    /* A white dot on a pale wash is only its outline, so swatches keep a ring. */
+    --ccg-swatch-ring: rgb(29 42 58 / .25);
 
     --ccg-primary: #1F3864;
     --ccg-primary-hover: #182C4F;
@@ -139,6 +141,21 @@ h1, .h1 { font-size: 2.5rem; line-height: 1.15; letter-spacing: -.015em; }
 h2, .h2 { font-size: 1.75rem; line-height: 1.143; }
 h3, .h3 { font-size: 1.25rem; line-height: 1.3; }
 
+/* A page's heading, the shop's and the dashboard's: head on a phone, display from lg. */
+.store-heading {
+    font-size: 1.75rem;
+    line-height: 1.143;
+    margin-bottom: 0;
+}
+
+@media (min-width: 992px) {
+    .store-heading {
+        font-size: 2.5rem;
+        line-height: 1.15;
+        letter-spacing: -.015em;
+    }
+}
+
 /* Vertical rhythm for a full-width band. */
 .section {
     padding: 3rem 1.25rem;
@@ -156,6 +173,13 @@ h3, .h3 { font-size: 1.25rem; line-height: 1.3; }
 
 .measure {
     max-width: var(--measure);
+}
+
+/* The round logo, wherever it stands: shop, dashboard, login, error pages. */
+.store-logo {
+    border-radius: 50%;
+    background: var(--ccg-surface);
+    object-fit: contain;
 }
 
 /* Counts, dates and ids line up in columns. */
@@ -534,13 +558,6 @@ html {
     opacity: .7;
 }
 
-.help {
-    color: var(--ccg-ink-muted);
-    font-size: .75rem;
-    line-height: 1.33;
-    margin-top: .375rem;
-}
-
 .form-check-input {
     border-color: var(--ccg-line-control);
 }
@@ -572,36 +589,6 @@ html {
 
 .field-icon > .form-control {
     padding-left: 2.875rem;
-}
-
-/* A checkbox drawn as a 44px chip: <label class="choice-chip"><input
-   class="form-check-input" type="checkbox"> Caixa</label> */
-.choice-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: .5rem;
-    min-height: 44px;
-    padding: 0 1rem 0 .75rem;
-    border: 1px solid var(--ccg-line);
-    border-radius: var(--bs-border-radius-pill);
-    background: var(--ccg-surface);
-    color: var(--ccg-ink);
-    font-size: .875rem;
-    font-weight: 500;
-    cursor: pointer;
-}
-
-.choice-chip .form-check-input {
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    flex: none;
-}
-
-.choice-chip:has(:checked) {
-    background: var(--ccg-calm);
-    border-color: var(--ccg-calm);
-    color: var(--ccg-primary);
 }
 
 /* ------------------------------------------------------------------
@@ -742,7 +729,7 @@ button.list-row:hover {
 
 /* ------------------------------------------------------------------
    Empty state: <div class="card empty-state"> with a .disc.disc-lg.disc-calm,
-   an h2/h3 title, a muted line and one action.
+   an h2.h3 title, a muted line and one action.
    ------------------------------------------------------------------ */
 
 .empty-state {
@@ -755,8 +742,6 @@ button.list-row:hover {
 }
 
 .empty-state h2 {
-    font-size: 1.25rem;
-    line-height: 1.3;
     margin-bottom: .375rem;
 }
 
@@ -803,8 +788,7 @@ button.list-row:hover {
     }
 }
 
-.arrive > :not([aria-hidden="true"]),
-.dash-panel-rows {
+.arrive > :not([aria-hidden="true"]) {
     animation: ccg-arrive var(--t-slow) var(--e-out);
 }
 
@@ -825,13 +809,9 @@ img.fade-in {
 }
 
 /* ------------------------------------------------------------------
-   Overlays: sheets and dialogs over the scrim, on the canvas.
+   Overlays: sheets and toasts over the scrim, on the canvas. The dialogs
+   are the dashboard's alone (dashboard.css).
    ------------------------------------------------------------------ */
-
-.modal-backdrop {
-    --bs-backdrop-bg: var(--ccg-ink);
-    --bs-backdrop-opacity: .4;
-}
 
 /* Bootstrap paints this one #000 outright, with no variable to retint. */
 .offcanvas-backdrop {
@@ -840,27 +820,6 @@ img.fade-in {
 
 .offcanvas-backdrop.show {
     opacity: .4;
-}
-
-/* A dialog settles in from 97% and 8px low; it leaves faster than it came. */
-.modal.fade,
-.modal-backdrop.fade {
-    transition: opacity var(--t-base) var(--e-in);
-}
-
-.modal.fade.show,
-.modal-backdrop.fade.show {
-    transition: opacity var(--t-slow) var(--e-out);
-}
-
-.modal.fade .modal-dialog {
-    transform: translateY(8px) scale(.97);
-    transition: transform var(--t-base) var(--e-in);
-}
-
-.modal.show .modal-dialog {
-    transform: none;
-    transition: transform var(--t-slow) var(--e-out);
 }
 
 /* Toasts (core/notify.js): navy news that comes down 8px and goes on its own;
@@ -891,13 +850,8 @@ img.fade-in {
 }
 
 .toast-disc {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     width: 28px;
     height: 28px;
-    border-radius: 50%;
     background: var(--ccg-success);
 }
 
@@ -917,15 +871,6 @@ img.fade-in {
     transition: opacity var(--t-slow) var(--e-out), transform var(--t-slow) var(--e-out);
 }
 
-.modal {
-    --bs-modal-bg: var(--ccg-canvas);
-    --bs-modal-border-width: 0;
-    --bs-modal-border-radius: var(--bs-border-radius-xl);
-    --bs-modal-inner-border-radius: var(--bs-border-radius-xl);
-    --bs-modal-header-border-width: 0;
-    --bs-modal-footer-border-width: 0;
-}
-
 .offcanvas,
 .offcanvas-lg {
     --bs-offcanvas-bg: var(--ccg-canvas);
@@ -935,7 +880,9 @@ img.fade-in {
 }
 
 /* The bottom sheet: auto height, 28px top corners and a grab handle. Bootstrap
-   gives a responsive one (offcanvas-lg) max-height: 100%, hence the second selector. */
+   gives a responsive one (offcanvas-lg) max-height: 100%, hence the second selector.
+   The handle also tops a dashboard dialog drawn as a sheet, which turns it on
+   with content (dashboard.css). */
 .offcanvas-bottom,
 .offcanvas-lg.offcanvas-bottom {
     --bs-offcanvas-height: auto;
@@ -946,36 +893,16 @@ img.fade-in {
 
 .offcanvas-bottom::before {
     content: "";
+}
+
+.offcanvas-bottom::before,
+.dash-modal .modal-content::before {
     display: block;
     width: 40px;
     height: 5px;
     margin: 0 auto .25rem;
     border-radius: 3px;
-    background: #C9C5B9;
-}
-
-.dropdown-menu {
-    --bs-dropdown-bg: var(--ccg-surface);
-    --bs-dropdown-border-color: var(--ccg-line);
-    --bs-dropdown-border-radius: var(--radius-card);
-    --bs-dropdown-padding-x: .375rem;
-    --bs-dropdown-padding-y: .375rem;
-    --bs-dropdown-item-padding-x: .875rem;
-    --bs-dropdown-item-padding-y: .625rem;
-    --bs-dropdown-item-border-radius: var(--radius-control);
-    --bs-dropdown-link-color: var(--ccg-ink);
-    --bs-dropdown-link-hover-color: var(--ccg-primary);
-    --bs-dropdown-link-hover-bg: var(--ccg-calm);
-    --bs-dropdown-link-active-color: #FFFFFF;
-    --bs-dropdown-link-active-bg: var(--ccg-primary);
-    --bs-dropdown-divider-bg: var(--ccg-line);
-}
-
-.dropdown-item {
-    display: flex;
-    align-items: center;
-    gap: .625rem;
-    min-height: 44px;
+    background: var(--ccg-calm-hover);
 }
 
 /* ------------------------------------------------------------------
@@ -1107,15 +1034,24 @@ img.fade-in {
 
 .swatch {
     display: block;
+    flex: none;
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    /* A white dot on a pale wash is only its outline, so the ring stays. */
-    border: 1px solid rgb(29 42 58 / .25);
+    border: 1px solid var(--ccg-swatch-ring);
 }
 
 .swatch + .swatch {
     margin-left: -5px;
+}
+
+.swatch-lg {
+    width: 24px;
+    height: 24px;
+}
+
+.swatch-lg + .swatch-lg {
+    margin-left: -8px;
 }
 
 /* The count of colourways a card has no room to name. */
@@ -1130,13 +1066,6 @@ img.fade-in {
     background: var(--ccg-surface);
     color: var(--ccg-ink-muted);
     border: 1px solid var(--ccg-line);
-}
-
-/* A row-shaped block, as <x-skeleton> draws it. */
-.placeholder-row {
-    display: block;
-    width: 100%;
-    height: 2.75rem;
 }
 
 /* An event as the home page's "Por onde andamos" draws it, and the dashboard's
@@ -1165,13 +1094,15 @@ img.fade-in {
     line-height: 1.375;
 }
 
-.event-name a {
+.event-name a,
+.events-featured-name a {
     color: var(--ccg-heading);
     text-decoration-color: #B9C6DE;
     text-underline-offset: 4px;
 }
 
-.event-name a:hover {
+.event-name a:hover,
+.events-featured-name a:hover {
     text-decoration-color: currentColor;
 }
 
@@ -1258,6 +1189,7 @@ img.fade-in {
 }
 
 button.event-year {
+    position: relative;
     font-family: inherit;
     cursor: pointer;
     transition: background-color var(--t-fast) var(--e-out), border-color var(--t-fast) var(--e-out);
@@ -1265,6 +1197,14 @@ button.event-year {
 
 button.event-year:hover {
     border-color: var(--ccg-primary);
+}
+
+/* 32px to look at, 44px to tap: 6px past the border either way, which the
+   year rows' padding holds. */
+button.event-year::after {
+    content: "";
+    position: absolute;
+    inset: -7.5px 0;
 }
 
 .event-year-latest,

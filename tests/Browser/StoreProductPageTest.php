@@ -282,7 +282,7 @@ it('fits more from the same collection on a tablet, long names and all', functio
 
 it('switches the pieces shown below to the collection whose pill is tapped', function (int $width) {
     $filigree = makeCollection('Filigrana');
-    $embroidery = makeCollection('Bordados');
+    $embroidery = makeCollection('Bordados de Viana feitos à mão, em linho e algodão, com pontos de cruz');
     $mine = makeProduct('Caixa Pequena');
     makeVariant($mine, makeColorSet('Branco Liso', [makeColor('Liso', '#FFFFFF')['id']], [$filigree['id'], $embroidery['id']]));
     foreach (['Moldura Filigrana' => $filigree, 'Bastidor Bordado' => $embroidery] as $name => $collection) {
@@ -294,7 +294,10 @@ it('switches the pieces shown below to the collection whose pill is tapped', fun
     $page = visit("/products/{$mine['id']}")->resize($width, 900);
     $page->assertSeeIn('.alongside .tab-pane.active', 'Bastidor Bordado');
 
-    $page->click('.alongside-pills .nav-link:not(.active)');
+    // The pill is 32px tall; a tap 5px above it still lands on it.
+    expect($page->script("(() => { const pill = document.querySelector('.alongside [role=tablist] .event-year'); pill.scrollIntoView({ block: 'center', behavior: 'instant' }); const box = pill.getBoundingClientRect(); const hit = document.elementFromPoint(box.left + box.width / 2, box.top - 5); return hit === pill; })()"))->toBeTrue();
+
+    $page->click('.alongside [role=tablist] .event-year:not(.active)');
     $page->assertSeeIn('.alongside .tab-pane.active', 'Moldura Filigrana')
         ->assertSeeIn('.alongside .tab-pane.active', 'Ver a coleção Filigrana')
         ->assertNoJavaScriptErrors();

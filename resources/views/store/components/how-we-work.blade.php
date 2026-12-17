@@ -13,7 +13,7 @@
                 ['package-check', 'Entregamos', 'Em mão ou por CTT, com fatura-recibo.'],
             ] as [$icon, $title, $text])
             <li class="how-step">
-                <span @class(['disc', 'how-step-disc', 'is-first' => $loop->first])><x-icon :name="$icon"/></span>
+                <span @class(['disc disc-md disc-calm', 'is-first' => $loop->first])><x-icon :name="$icon"/></span>
                 <span class="how-step-text">
                     <span class="how-step-title">{{ $title }}</span>
                     <span class="how-step-sub">{{ $text }}</span>

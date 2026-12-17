@@ -24,7 +24,7 @@
     <div class="col-xl-4">
         <section class="card dash-panel" aria-labelledby="materials-title">
             <header class="d-flex justify-content-between align-items-baseline gap-2">
-                <h2 class="dash-panel-title" id="materials-title">Materiais</h2>
+                <h2 class="h3 mb-0" id="materials-title">Materiais</h2>
                 <span class="fs-7 text-body-secondary" id="material-count"></span>
             </header>
 

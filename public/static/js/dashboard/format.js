@@ -137,7 +137,7 @@ export function onRowClick(list, kind, actions) {
 export const emptyState = ({ icon: name, title, text, action = "" }) => `
     <div class="card empty-state">
       <span class="disc disc-lg disc-calm">${icon(name, "icon-lg")}</span>
-      <h2>${title}</h2>
+      <h2 class="h3">${title}</h2>
       <p>${text}</p>
       ${action}
     </div>`;
