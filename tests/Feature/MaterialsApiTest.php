@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
+
 beforeEach(fn () => signIn());
 
 describe('listing', function () {
@@ -129,11 +131,12 @@ describe('deleting', function () {
         $material = makeMaterial('Madeira');
         $product = makeProduct('Vinho', materialIds: [$material['id']]);
 
-        $this->deleteJson("/api/materials/{$material['id']}");
+        $this->deleteJson("/api/materials/{$material['id']}")->assertOk();
 
         $this->getJson("/api/products/{$product['id']}")
             ->assertJsonPath('name', 'Vinho')
             ->assertJsonPath('materials', []);
+        expect(DB::table('product_materials')->where('product_id', $product['id'])->exists())->toBeFalse();
     });
 
     it('leaves a piece its other materials', function () {

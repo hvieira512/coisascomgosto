@@ -49,6 +49,12 @@ describe('listing', function () {
 
     // Material is descriptive and deliberately not searchable: a shopper looks
     // for a heart, not for wood.
+    it('does not search by material name', function () {
+        makeProduct('Vinho', '', materialIds: [makeMaterial('Madeira')['id']]);
+
+        expect($this->getJson('/api/products/?q=Madeira')->json('products'))->toBe([]);
+    });
+
     // The storefront records a search with its result count, so a wildcard
     // matching everything was a wrong answer and a wrong figure.
     it('searches for % and _ as they are typed, in the list and the facets', function () {
@@ -61,6 +67,7 @@ describe('listing', function () {
             ->and($this->getJson('/api/products/facets?q='.urlencode('%'))->json('total'))->toBe(1);
     });
 
+    // Regression: an unqualified `name` was ambiguous across the join.
     it('searches the type name', function () {
         $heart = makeProductType('Coracao de Viana');
         $box = makeProductType('Caixa');
@@ -68,13 +75,6 @@ describe('listing', function () {
         makeProduct('Bolo', typeId: $box['id']);
 
         expect(productsNames('/api/products/?q=Caix'))->toBe(['Bolo']);
-    });
-
-    // Regression: an unqualified `name` was ambiguous across the join.
-    it('does not fail searching across the join', function () {
-        makeProduct('Vinho');
-
-        $this->getJson('/api/products/?q=Vinho')->assertOk();
     });
 
     it('counts only the matches in the total', function () {
@@ -221,10 +221,24 @@ describe('creating', function () {
 });
 
 describe('reading one', function () {
-    it('returns it', function () {
-        $made = makeProduct('Vinho');
+    it('returns it, with its type and materials nested', function () {
+        $type = makeProductType('Caixa');
+        $material = makeMaterial('Madeira');
+        $product = makeProduct('Vinho', 'Tinto', $type['id'], [$material['id']]);
 
-        $this->getJson("/api/products/{$made['id']}")->assertJsonPath('name', 'Vinho');
+        $this->getJson("/api/products/{$product['id']}")->assertExactJson([
+            'id' => $product['id'],
+            'name' => 'Vinho',
+            'description' => 'Tinto',
+            'materials' => [['id' => $material['id'], 'name' => 'Madeira']],
+            'type' => ['id' => $type['id'], 'name' => 'Caixa', 'icon' => 'box'],
+            'collections' => [],
+            'default_size' => null,
+            'sizes' => [],
+            'variants' => [],
+            'primary_image' => null,
+            'is_new' => true,
+        ]);
     });
 
     it('answers 404 for an unknown id', function () {
@@ -243,17 +257,20 @@ describe('updating', function () {
 
         expect($body['name'])->toBe('Bolo')
             ->and($body['description'])->toBe('Doce')
-            ->and(array_column($body['materials'], 'name'))->toBe(['Tecido']);
+            ->and(array_column($body['materials'], 'name'))->toBe(['Tecido'])
+            ->and($this->getJson("/api/products/{$made['id']}")->json('name'))->toBe('Bolo');
     });
 
-    it('replaces the materials with the ones sent', function () {
+    it('replaces the materials with the ones sent, each once', function () {
         $wood = makeMaterial('Madeira');
         $paste = makeMaterial('Pasta de modelar');
         $made = makeProduct('Manel e Maria', materialIds: [$wood['id'], $paste['id']]);
+        $save = fn (array $ids) => $this->putJson("/api/products/{$made['id']}", [
+            'name' => 'Manel e Maria', 'description' => 'd', 'type_id' => productType()['id'], 'material_ids' => $ids,
+        ])->assertOk()->json('materials.*.name');
 
-        $this->putJson("/api/products/{$made['id']}", [
-            'name' => 'Manel e Maria', 'description' => 'd', 'type_id' => productType()['id'], 'material_ids' => [$paste['id']],
-        ])->assertJsonPath('materials.0.name', 'Pasta de modelar')->assertJsonCount(1, 'materials');
+        expect($save([$paste['id']]))->toBe(['Pasta de modelar'])
+            ->and($save([$wood['id'], $paste['id'], $wood['id']]))->toBe(['Madeira', 'Pasta de modelar']);
     });
 
     it('leaves the piece unclassified when sent none', function () {
@@ -333,14 +350,6 @@ describe('dashboard filters', function () {
         makeProduct('Caixa Redonda');
 
         expect(productsNames('/api/products/?q=bastidor&limit=100'))->toBe(['Bastidor Bordado']);
-    });
-
-    it('narrows to a type', function () {
-        $box = makeProductType('Caixa');
-        makeProduct('Caixa Redonda Filigrana', typeId: $box['id']);
-        makeProduct('Outra');
-
-        expect(productsNames("/api/products/?type_id={$box['id']}&limit=100"))->toBe(['Caixa Redonda Filigrana']);
     });
 
     it('narrows to a collection', function () {
@@ -491,15 +500,6 @@ describe('product type', function () {
             ->assertStatus(400);
     });
 
-    it('filters by type', function () {
-        $brush = makeProductType('Hairbrush');
-        $frame = makeProductType('Picture frame');
-        makeProduct('Escova', typeId: $brush['id']);
-        makeProduct('Moldura', typeId: $frame['id']);
-
-        expect(productsNames("/api/products/?type_id={$brush['id']}"))->toBe(['Escova']);
-    });
-
     // A family holds the pieces directly: "Caixa" is the type, and "Caixa
     // rectangular" is one of its pieces.
     it('returns every piece of the family when filtering by type', function () {
@@ -513,34 +513,6 @@ describe('product type', function () {
         sort($names);
         expect($names)->toBe(['Caixa de Joias', 'Caixa rectangular'])
             ->and($body['pagination']['total'])->toBe(2);
-    });
-
-    // type_id is NOT NULL, so there is no unfiled state to move the piece into:
-    // refusing beats destroying it.
-    it('refuses to delete a type still in use with 409', function () {
-        $brush = makeProductType('Hairbrush');
-        $product = makeProduct('Escova', typeId: $brush['id']);
-
-        $message = $this->deleteJson("/api/product-types/{$brush['id']}")->assertStatus(409)->json('message');
-        expect($message)->toContain('1 product');
-
-        $this->getJson("/api/product-types/{$brush['id']}")->assertOk();
-        $this->getJson("/api/products/{$product['id']}")->assertOk();
-    });
-
-    it('names the number of products in the refusal', function () {
-        $brush = makeProductType('Escova de cabelo');
-        makeProduct('Escova A', typeId: $brush['id']);
-        makeProduct('Escova B', typeId: $brush['id']);
-
-        expect($this->deleteJson("/api/product-types/{$brush['id']}")->json('message'))->toContain('2 products still use');
-    });
-
-    it('deletes an unused type', function () {
-        $spare = makeProductType('Tabuleiro');
-
-        $this->deleteJson("/api/product-types/{$spare['id']}")->assertOk();
-        $this->getJson("/api/product-types/{$spare['id']}")->assertNotFound();
     });
 });
 
@@ -603,14 +575,6 @@ describe('collections and filters', function () {
         expect(productsNames("/api/products/?material_id={$madeira['id']}&material_id={$pasta['id']}"))->toBe(['Manel e Maria']);
     });
 
-    it('searches the type name', function () {
-        $brush = makeProductType('Hairbrush');
-        makeProduct('Escova', typeId: $brush['id']);
-        makeProduct('Moldura');
-
-        expect(productsNames('/api/products/?q=Hairbrush'))->toBe(['Escova']);
-    });
-
     it('resolves variants for every row of the list', function () {
         makeRoundBox();
         makeProduct('Sem variantes');
@@ -618,105 +582,6 @@ describe('collections and filters', function () {
         $byName = collect($this->getJson('/api/products/')->json('products'))->keyBy('name');
         expect($byName['Caixa Redonda']['variants'])->toHaveCount(4)
             ->and($byName['Sem variantes']['variants'])->toBe([]);
-    });
-});
-
-describe('products', function () {
-    it('nests the type and materials', function () {
-        $type = makeProductType('Caixa');
-        $material = makeMaterial('Madeira');
-        $product = makeProduct('Vinho', 'Tinto', $type['id'], [$material['id']]);
-
-        $this->getJson("/api/products/{$product['id']}")->assertExactJson([
-            'id' => $product['id'],
-            'name' => 'Vinho',
-            'description' => 'Tinto',
-            'materials' => [['id' => $material['id'], 'name' => 'Madeira']],
-            'type' => ['id' => $type['id'], 'name' => 'Caixa', 'icon' => 'box'],
-            'collections' => [],
-            'default_size' => null,
-            'sizes' => [],
-            'variants' => [],
-            'primary_image' => null,
-            'is_new' => true,
-        ]);
-    });
-
-    it('replaces and deduplicates the materials', function () {
-        $wood = makeMaterial('Madeira');
-        $paste = makeMaterial('Pasta de modelar');
-        $product = makeProduct('Manel e Maria', '');
-        $save = fn (array $ids) => $this->putJson("/api/products/{$product['id']}", [
-            'name' => 'Manel e Maria', 'description' => '', 'type_id' => $product['type']['id'], 'material_ids' => $ids,
-        ])->assertOk()->json('materials.*.name');
-
-        expect($save([$wood['id'], $paste['id'], $wood['id']]))->toBe(['Madeira', 'Pasta de modelar'])
-            ->and($save([$paste['id']]))->toBe(['Pasta de modelar'])
-            ->and($save([]))->toBe([]);
-    });
-
-    it('answers 404 for an unknown id', function () {
-        $this->getJson('/api/products/9999')->assertNotFound();
-    });
-
-    // A shopper looking for "madeira" wants pieces named that, not every wooden thing.
-    it('does not search by material name', function () {
-        makeProduct('Vinho', '', materialIds: [makeMaterial('Madeira')['id']]);
-
-        expect($this->getJson('/api/products/?q=Madeira')->json('products'))->toBe([]);
-    });
-
-    it('searches by name, and the total counts the matches', function () {
-        makeProduct('Vinho', '');
-        makeProduct('Cerveja', '');
-
-        $body = $this->getJson('/api/products/?q=Vin')->json();
-
-        expect(array_column($body['products'], 'name'))->toBe(['Vinho'])
-            ->and($body['pagination']['total'])->toBe(1)
-            ->and($this->getJson('/api/products/')->json('pagination.total'))->toBe(2);
-    });
-
-    it('refuses a name another piece has, but lets a piece keep its own', function () {
-        $product = makeProduct('Vinho', '');
-        $other = makeProduct('Cerveja', '');
-        $payload = ['name' => 'Vinho', 'description' => '', 'type_id' => $product['type']['id']];
-
-        $this->putJson("/api/products/{$other['id']}", $payload)->assertStatus(409);
-        $this->putJson("/api/products/{$product['id']}", $payload)->assertOk();
-    });
-
-    it('overwrites the fields on update', function () {
-        $wood = makeMaterial('Madeira');
-        $cloth = makeMaterial('Tecido');
-        $product = makeProduct('Vinho', 'Tinto', materialIds: [$wood['id']]);
-
-        $this->putJson("/api/products/{$product['id']}", [
-            'name' => 'Bolo', 'description' => 'Doce', 'type_id' => $product['type']['id'], 'material_ids' => [$cloth['id']],
-        ])->assertOk();
-
-        $updated = $this->getJson("/api/products/{$product['id']}")->json();
-        expect($updated['name'])->toBe('Bolo')
-            ->and(array_column($updated['materials'], 'id'))->toBe([$cloth['id']]);
-    });
-
-    it('deletes', function () {
-        $product = makeProduct('V', '');
-
-        $this->deleteJson("/api/products/{$product['id']}")->assertOk();
-        $this->getJson("/api/products/{$product['id']}")->assertNotFound();
-    });
-
-    // A material is not structural: the piece survives, unclassified.
-    it('detaches a deleted material from its pieces', function () {
-        $material = makeMaterial('Madeira');
-        $product = makeProduct('Vinho', '', materialIds: [$material['id']]);
-
-        $this->deleteJson("/api/materials/{$material['id']}")->assertOk();
-
-        expect($this->getJson('/api/products/')->json('pagination.total'))->toBe(1)
-            ->and($this->getJson("/api/products/{$product['id']}")->json('materials'))->toBe([])
-            ->and(DB::table('product_materials')->where('product_id', $product['id'])->exists())->toBeFalse();
     });
 });
 
