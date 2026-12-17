@@ -37,7 +37,7 @@ export function colorList(colors, sets) {
         const flag = flagged.get(color.id);
         return `
           <li${flag ? ' class="is-flagged"' : ""}>
-            <span class="dash-swatch" style="background:${escapeHtml(color.hex || NO_HEX)}"></span>
+            <span class="swatch swatch-lg" style="background:${escapeHtml(color.hex || NO_HEX)}"></span>
             <span class="flex-grow-1 fw-medium">${escapeHtml(color.name)}</span>
             ${rowMenu("color", color.id, color.name, { pencil: false, deleteLabel: "Apagar cor…" })}
             ${flag ? `<p class="dash-flag-note">Parece repetir «${escapeHtml(flag.original.name)}»${
@@ -74,7 +74,7 @@ export function openColorForm({ color, after }) {
 
 export function openDeleteColor({ color, using, after }) {
     const swatch = `<div class="dash-confirm-item">
-                      <span class="dash-swatch" style="background:${escapeHtml(color.hex || NO_HEX)}"></span>
+                      <span class="swatch swatch-lg" style="background:${escapeHtml(color.hex || NO_HEX)}"></span>
                       <span class="fw-bold">${escapeHtml(color.name)}</span>
                     </div>`;
 

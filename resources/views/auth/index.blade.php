@@ -11,7 +11,7 @@
 
     <section class="auth-panel">
         <a class="auth-brand" href="{{ route('store.home', absolute: false) }}">
-            <img src="/static/img/logo.png" alt="" width="40" height="40">
+            <img src="/static/img/logo.png" alt="" width="40" height="40" class="store-logo">
             <span>Coisas com Gosto</span>
         </a>
 

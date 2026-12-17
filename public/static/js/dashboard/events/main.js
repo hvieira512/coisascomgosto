@@ -18,9 +18,9 @@ function eventRow(event) {
         <td>
           <span class="dash-row-name">${escapeHtml(event.name)}</span>
           ${event.location
-              ? `<span class="dash-row-sub">${icon("map-pin", "icon-sm")} ${escapeHtml(event.location)}</span>` : ""}
+              ? `<span class="list-row-sub">${icon("map-pin", "icon-sm")} ${escapeHtml(event.location)}</span>` : ""}
           ${event.description || link
-              ? `<span class="dash-row-sub dash-row-wide">${[escapeHtml(event.description ?? ""), link]
+              ? `<span class="list-row-sub dash-row-wide">${[escapeHtml(event.description ?? ""), link]
                     .filter(Boolean).join(" · ")}</span>` : ""}
         </td>
         <td>${stateChip(event)}</td>

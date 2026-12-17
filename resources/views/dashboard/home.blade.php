@@ -18,7 +18,7 @@
 <section class="dash-todo is-calm mb-3" id="asked-week" aria-labelledby="asked-week-title">
     <span class="disc disc-lg"><x-icon name="message-circle" class="icon-lg"/></span>
     <div class="flex-grow-1 min-w-0">
-        <h2 id="asked-week-title">{{ $asked['count'] === 1 ? '1 pedido de informação' : $asked['count'].' pedidos de informação' }} esta semana</h2>
+        <h2 class="h3" id="asked-week-title">{{ $asked['count'] === 1 ? '1 pedido de informação' : $asked['count'].' pedidos de informação' }} esta semana</h2>
         @if ($asked['piece'])
         <p class="mb-0">A peça por que mais perguntam: {{ $asked['piece'] }}@if ($asked['colour']), em {{ $asked['colour'] }}@endif.</p>
         @endif
@@ -38,11 +38,11 @@
     <div class="flex-grow-1 min-w-0" style="flex-basis: 20rem">
         <p class="fs-7 mb-1">Por fazer</p>
         @if ($pieces)
-        <h2 id="todo-title">{{ $pieces === 1 ? $firstUnphotographed.' ainda não tem fotografia' : $pieces.' peças ainda não têm fotografia' }}</h2>
+        <h2 class="h3" id="todo-title">{{ $pieces === 1 ? $firstUnphotographed.' ainda não tem fotografia' : $pieces.' peças ainda não têm fotografia' }}</h2>
         <p class="mb-0">Na loja {{ $pieces === 1 ? 'aparece' : 'aparecem' }} com o desenho do tipo.@if ($covers)
             {{ $uncovered->join(', ', ' e ') }} também {{ $covers === 1 ? 'está' : 'estão' }} sem capa.@endif</p>
         @else
-        <h2 id="todo-title">{{ $covers === 1 ? $uncovered->first().' ainda não tem capa' : $covers.' coleções ainda não têm capa' }}</h2>
+        <h2 class="h3" id="todo-title">{{ $covers === 1 ? $uncovered->first().' ainda não tem capa' : $covers.' coleções ainda não têm capa' }}</h2>
         <p class="mb-0">No catálogo {{ $covers === 1 ? 'aparece' : 'aparecem' }} sem fotografia.</p>
         @endif
     </div>
@@ -56,7 +56,7 @@
     <span class="disc disc-lg"><x-icon name="check" class="icon-lg"/></span>
     <div class="flex-grow-1 min-w-0">
         <p class="fs-7 mb-1">Tudo em dia</p>
-        <h2 id="all-done-title">Todas as peças têm fotografia e todas as coleções têm capa</h2>
+        <h2 class="h3" id="all-done-title">Todas as peças têm fotografia e todas as coleções têm capa</h2>
         <p class="mb-0">Quando houver algo por fazer, aparece aqui.</p>
     </div>
 </section>
@@ -78,7 +78,7 @@
             @if ($icon)
             <span class="disc disc-md disc-calm"><x-icon :name="$icon"/></span>
             @else
-            <span class="dash-stat-dots" aria-hidden="true">@foreach ($swatches as $hex)<span class="dash-swatch" style="background:{{ $hex }}"></span>@endforeach</span>
+            <span class="swatch-set" aria-hidden="true">@foreach ($swatches as $hex)<span class="swatch swatch-lg" style="background:{{ $hex }}"></span>@endforeach</span>
             @endif
             <span class="min-w-0"><b class="placeholder-glow"><span class="placeholder col-6"></span></b><span data-stat-label>{{ $label }}</span></span>
         </a>

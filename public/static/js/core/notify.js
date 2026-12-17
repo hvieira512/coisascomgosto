@@ -24,7 +24,7 @@ function toast(kind, message, link) {
     element.setAttribute("role", failed ? "alert" : "status");
     element.innerHTML = `
         <div class="d-flex align-items-start">
-          <span class="toast-disc" aria-hidden="true">${icon(failed ? "circle-alert" : "check", "icon-sm")}</span>
+          <span class="disc toast-disc" aria-hidden="true">${icon(failed ? "circle-alert" : "check", "icon-sm")}</span>
           <div class="toast-body"></div>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Fechar"></button>
         </div>`;

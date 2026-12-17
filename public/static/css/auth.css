@@ -26,12 +26,6 @@
     font-weight: 700;
 }
 
-.auth-brand img {
-    border-radius: 50%;
-    background: var(--ccg-surface);
-    object-fit: contain;
-}
-
 .auth-body {
     flex: 1;
     display: flex;
