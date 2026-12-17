@@ -23,11 +23,12 @@ class StorefrontEvent extends Model
     protected $fillable = ['kind', 'product_id', 'product_name', 'variant_id', 'size_id', 'facet', 'facet_id', 'term', 'results'];
 
     // A filter is recorded by the catalogue's query key and the item's id; the
-    // owners' words for them are read when the dashboard asks.
+    // item's name is read when the dashboard asks. Each key's model, and the
+    // owners' word for the group. A new facet is one line here.
     public const FACETS = [
-        'collection_id' => ['collections', 'Coleção'],
-        'type_id' => ['product_types', 'Tipo'],
-        'material_id' => ['materials', 'Material'],
+        'collection_id' => [Collection::class, 'Coleção'],
+        'type_id' => [ProductType::class, 'Tipo'],
+        'material_id' => [Material::class, 'Material'],
     ];
 
     public static function tidy(string $text): string

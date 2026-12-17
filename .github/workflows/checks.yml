@@ -97,6 +97,12 @@ jobs:
       - if: matrix.shard == 1
         run: vendor/bin/pint --test
 
+      # The scripts that build, back up and restore the live shop run as root
+      # on the server, where a quoting slip is found the expensive way. The
+      # runner image ships shellcheck.
+      - if: matrix.shard == 1
+        run: shellcheck deploy/*.sh docker/entrypoint.sh
+
       - run: mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE coisascomgosto_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 
       # Without the browser the browser tests cannot run at all, which is the

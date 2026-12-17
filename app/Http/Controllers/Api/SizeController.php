@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\Paginates;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SizeRequest;
 use App\Http\Resources\SizeResource;
 use App\Models\Size;
 use Illuminate\Http\JsonResponse;
@@ -14,7 +16,7 @@ use Illuminate\Http\Request;
  */
 class SizeController extends Controller
 {
-    private const RULES = ['name' => ['required', 'string', 'max:40'], 'position' => ['sometimes', 'filled', 'integer:strict', 'max:2147483647']];
+    use Paginates;
 
     /** List sizes in display order, searched by name with ?q=. */
     public function index(Request $request): array
@@ -22,9 +24,9 @@ class SizeController extends Controller
         return $this->pageOf($request, Size::query()->orderBy('position')->orderBy('id'), 'sizes', SizeResource::class);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(SizeRequest $request): JsonResponse
     {
-        $data = $this->payload($request, self::RULES);
+        $data = $request->validated();
 
         $size = Size::create(['name' => $data['name'], 'position' => $data['position'] ?? 0]);
 
@@ -36,9 +38,9 @@ class SizeController extends Controller
         return new SizeResource($size);
     }
 
-    public function update(Request $request, Size $size): SizeResource
+    public function update(SizeRequest $request, Size $size): SizeResource
     {
-        $data = $this->payload($request, self::RULES);
+        $data = $request->validated();
 
         $size->update(['name' => $data['name'], 'position' => $data['position'] ?? 0]);
 

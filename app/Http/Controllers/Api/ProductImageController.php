@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ProductImageRequest;
 use App\Http\Resources\ImageResource;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Support\Uploads;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 /**
  * Photographs of a piece. Every one belongs to a colour: a piece looks
@@ -18,13 +17,9 @@ use Illuminate\Validation\Rule;
 class ProductImageController extends Controller
 {
     /** Upload a photograph and attach it to one of the piece's colours. */
-    public function upload(Request $request, Product $product): JsonResponse
+    public function upload(ProductImageRequest $request, Product $product): JsonResponse
     {
-        $data = $request->validate([
-            'variant_id' => ['required', 'integer', Rule::exists('product_variants', 'id')->where('product_id', $product->id)],
-            'file' => ['required', 'file'],
-            'alt' => ['sometimes', 'string', 'max:255'],
-        ]);
+        $data = $request->validated();
         $url = Uploads::save($data['file']);
 
         $image = ProductImage::create([

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\Paginates;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use Dedoc\Scramble\Attributes\QueryParameter;
@@ -18,16 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ProductController extends Controller
 {
-    private const RULES = [
-        'name' => ['required', 'string', 'max:180'],
-        'description' => ['present', 'string', 'max:5000'],
-        'type_id' => ['required', 'integer:strict', 'exists:product_types,id'],
-        'material_ids' => ['sometimes', 'list'],
-        'material_ids.*' => ['integer:strict', 'exists:materials,id'],
-        'size_ids' => ['sometimes', 'list'],
-        'size_ids.*' => ['integer:strict', 'exists:sizes,id'],
-        'default_size_id' => ['sometimes', 'filled', 'integer:strict', 'exists:sizes,id'],
-    ];
+    use Paginates;
 
     /**
      * List products. `type_id`, `collection_id` and `material_id` may repeat
@@ -64,13 +57,13 @@ class ProductController extends Controller
 
         return [
             'products' => ProductResource::collection($products)->resolve($request),
-            'pagination' => $this->envelope($total, $page, $limit),
+            'pagination' => $this->pagination($total, $page, $limit),
         ];
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(ProductRequest $request): JsonResponse
     {
-        $data = $this->payload($request, self::RULES);
+        $data = $request->validated();
 
         $product = DB::transaction(function () use ($data) {
             $product = Product::create($data);
@@ -107,9 +100,9 @@ class ProductController extends Controller
         return new ProductResource($product->loadDetail());
     }
 
-    public function update(Request $request, Product $product): ProductResource
+    public function update(ProductRequest $request, Product $product): ProductResource
     {
-        $data = $this->payload($request, self::RULES);
+        $data = $request->validated();
 
         DB::transaction(function () use ($product, $data) {
             $product->update([

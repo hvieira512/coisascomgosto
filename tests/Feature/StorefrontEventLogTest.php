@@ -108,7 +108,7 @@ describe('when the catalogue changes', function () {
 
 describe('when counting started', function () {
     it('is unknown before anything happens', function () {
-        expect(Analytics::overview(7)['window']['counting_since'])->toBeNull();
+        expect((new Analytics)->overview(7)['window']['counting_since'])->toBeNull();
     });
 
     it('is the first event', function () {
@@ -116,7 +116,7 @@ describe('when counting started', function () {
         storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
         storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
 
-        expect(Analytics::overview(7)['window']['counting_since'])->not->toBeNull();
+        expect((new Analytics)->overview(7)['window']['counting_since'])->not->toBeNull();
     });
 });
 

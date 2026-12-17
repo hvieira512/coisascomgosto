@@ -2,116 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
-
-abstract class Controller
-{
-    public const DEFAULT_LIMIT = 10;
-
-    // public/static/js/core/api.js pages whole lists at exactly this many.
-    public const MAX_LIMIT = 100;
-
-    /**
-     * The JSON body, checked against $rules. A field that is absent is fine
-     * unless the rule says `present`; a field that is present must be the right
-     * type, null included.
-     */
-    protected function payload(Request $request, array $rules, array $messages = []): array
-    {
-        $data = $request->json()->all();
-
-        // Laravel runs only `present`-like rules on a blank string, so a list
-        // sent as "" would get past `list`. As null it does not.
-        foreach ($rules as $key => $keyRules) {
-            if (in_array('list', $keyRules, true) && is_string($data[$key] ?? null) && trim($data[$key]) === '') {
-                $data[$key] = null;
-            }
-        }
-
-        return Validator::make($data, $rules, $messages)->validate();
-    }
-
-    /** The payload for a PUT that replaces the record: a field left out comes back null, so it is cleared. */
-    protected function replacement(Request $request, array $rules): array
-    {
-        return array_merge(array_fill_keys(array_keys($rules), null), $this->payload($request, $rules));
-    }
-
-    /** [page, limit, offset] from the query string, 400 on nonsense. */
-    protected function paging(Request $request): array
-    {
-        $page = $this->positiveInt($request, 'page', 1);
-        $limit = min($this->positiveInt($request, 'limit', self::DEFAULT_LIMIT), self::MAX_LIMIT);
-
-        return [$page, $limit, ($page - 1) * $limit];
-    }
-
-    protected function envelope(int $total, int $page, int $limit): array
-    {
-        return ['total' => $total, 'page' => $page, 'pages' => intdiv($total + $limit - 1, $limit), 'limit' => $limit];
-    }
-
-    /**
-     * A page of $query under $key, searched by name when ?q= is given.
-     * $prepare sees the page's models before they are serialised.
-     */
-    protected function pageOf(Request $request, $query, string $key, string $resource, array $searchColumns = ['name'], ?callable $prepare = null): array
-    {
-        [$page, $limit, $offset] = $this->paging($request);
-
-        $term = trim((string) $request->query->get('q'));
-        if ($term !== '') {
-            // Searched for as typed: % and _ are LIKE's wildcards.
-            $term = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
-            $query->where(function ($q) use ($term, $searchColumns) {
-                foreach ($searchColumns as $column) {
-                    $q->orWhere($column, 'like', "%{$term}%");
-                }
-            });
-        }
-
-        $total = (clone $query)->toBase()->getCountForPagination();
-        $rows = $query->offset($offset)->limit($limit)->get();
-        if ($prepare) {
-            $prepare($rows);
-        }
-
-        return [
-            $key => $resource::collection($rows)->resolve($request),
-            'pagination' => $this->envelope($total, $page, $limit),
-        ];
-    }
-
-    protected function fail(int $status, string $message): never
-    {
-        throw new HttpResponseException(response()->json(['message' => $message], $status));
-    }
-
-    /** Ids from a query parameter that may repeat: ?type_id=1&type_id=5. */
-    protected function idList(Request $request, string $key): array
-    {
-        preg_match_all('/(?:^|&)'.preg_quote($key, '/').'(?:%5B%5D|\[\])?=([^&]*)/', (string) $request->server('QUERY_STRING'), $m);
-
-        return array_values(array_filter(array_map(
-            fn ($v) => filter_var(urldecode($v), FILTER_VALIDATE_INT, ['flags' => FILTER_NULL_ON_FAILURE]),
-            $m[1],
-        ), fn ($v) => $v !== null));
-    }
-
-    private function positiveInt(Request $request, string $key, int $default): int
-    {
-        $raw = $request->query->get($key, $default);
-        $value = filter_var($raw, FILTER_VALIDATE_INT, ['flags' => FILTER_NULL_ON_FAILURE]);
-
-        if ($value === null) {
-            $this->fail(400, "'{$key}' must be an integer, got '{$raw}'");
-        }
-        if ($value < 1) {
-            $this->fail(400, "'{$key}' must be 1 or greater, got {$value}");
-        }
-
-        return $value;
-    }
-}
+/**
+ * Empty on purpose. How the API controllers do things:
+ *
+ * - A JSON body is validated by a form request in App\Http\Requests, extending
+ *   JsonRequest; an upload, which is multipart, by a plain FormRequest. Both
+ *   fail as a 400 with `errors` (App\Exceptions\ApiExceptions).
+ * - A refusal that is not about the input's shape (a conflict, a lockout, a
+ *   missing record the binding cannot see) is abort($status, $message).
+ * - A list reads its page, limit, search and repeated ids through
+ *   Concerns\Paginates.
+ */
+abstract class Controller {}

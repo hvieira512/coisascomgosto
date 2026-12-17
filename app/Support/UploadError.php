@@ -8,7 +8,10 @@ use RuntimeException;
 /** The file was missing, the wrong type, or too large. The message is shown to the owners. */
 class UploadError extends RuntimeException
 {
-    /** The caller's mistake, not the server's: nothing for the log. */
+    /**
+     * The caller's mistake, not the server's: nothing for the log. Laravel
+     * calls this instead of logging, and logs only when it returns false.
+     */
     public function report(): bool
     {
         return true;

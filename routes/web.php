@@ -39,7 +39,7 @@ Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(functi
         'unphotographed' => Product::photographed(false)->orderBy('id')->pluck('name'),
         'uncovered' => Collection::whereNull('image_url')->orderBy('id')->pluck('name'),
         'swatches' => Color::orderBy('id')->limit(3)->pluck('hex'),
-        'asked' => Analytics::weekEnquiries(),
+        'asked' => (new Analytics)->weekEnquiries(),
         'now' => now(),
     ]))->name('home');
     Route::view('/products', 'dashboard.products')->name('products');
