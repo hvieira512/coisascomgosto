@@ -26,11 +26,17 @@ use Illuminate\Support\Facades\DB;
  */
 class DatabaseSeeder extends Seeder
 {
-    private const CATALOGUE_TABLES = [
+    // Emptied and refilled. A new table goes here or in KEPT_TABLES; a test
+    // fails until it is in one of them.
+    public const CATALOGUE_TABLES = [
         'product_images', 'product_sizes', 'product_materials', 'product_variants', 'products',
         'collection_color_sets', 'color_set_colors', 'color_sets', 'colors',
         'product_types', 'collections', 'materials', 'event_photos', 'events',
     ];
+
+    // Not truncated: the accounts, the rows the schema ships (the contact row is
+    // updated in place below), the visitors' history and the sweep's marks.
+    public const KEPT_TABLES = ['users', 'sizes', 'contacts', 'storefront_events', 'unreferenced_files', 'migrations'];
 
     private const CONTACT = [
         'address' => 'Rua de Cardielos, n. 222, Viana do Castelo',

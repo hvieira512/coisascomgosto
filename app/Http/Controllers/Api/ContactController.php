@@ -3,10 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ContactRequest;
 use App\Http\Resources\ContactResource;
 use App\Models\Contact;
-use App\Rules\PortugueseNif;
-use Illuminate\Http\Request;
 
 /**
  * The shop's own details. One record, so no id in the URL. The public pages
@@ -14,26 +13,16 @@ use Illuminate\Http\Request;
  */
 class ContactController extends Controller
 {
-    // Each field and the length of its column.
-    private const FIELDS = ['seller_name' => 120, 'seller_nif' => 9, 'address' => 255, 'email' => 190, 'second_email' => 190, 'whatsapp' => 40, 'maps_url' => 500, 'facebook_url' => 500, 'instagram_url' => 500];
-
     public function show(): ContactResource
     {
-        return new ContactResource(Contact::shop() ?? $this->fail(404, 'Contact details have not been set up.'));
+        return new ContactResource(Contact::shop() ?? abort(404, 'Contact details have not been set up.'));
     }
 
     /** Replace them. Every field is optional, and omitting one clears it. */
-    public function update(Request $request): ContactResource
+    public function update(ContactRequest $request): ContactResource
     {
-        $rules = array_map(fn ($length) => ['sometimes', 'string', "max:{$length}"], self::FIELDS);
-        $rules['seller_nif'][] = new PortugueseNif;
-        // Drawn as links on every page, so nothing but a web address.
-        foreach (['maps_url', 'facebook_url', 'instagram_url'] as $link) {
-            $rules[$link][] = 'url:http,https';
-        }
-
         // An upsert, so the row exists even if the schema's seed was skipped.
-        Contact::updateOrCreate(['id' => 1], $this->replacement($request, $rules));
+        Contact::updateOrCreate(['id' => 1], $request->replacement());
 
         return new ContactResource(Contact::shop());
     }

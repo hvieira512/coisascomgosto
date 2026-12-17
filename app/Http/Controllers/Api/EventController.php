@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\Paginates;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\EventRequest;
 use App\Http\Resources\EventResource;
 use App\Models\Event;
 use Illuminate\Http\JsonResponse;
@@ -11,14 +13,7 @@ use Illuminate\Http\Request;
 /** The fairs, markets and shows the workshop took part in. */
 class EventController extends Controller
 {
-    private const RULES = [
-        'name' => ['required', 'string', 'max:180'],
-        'location' => ['sometimes', 'string', 'max:180'],
-        'description' => ['sometimes', 'string', 'max:5000'],
-        'starts_on' => ['required', 'string', 'date_format:Y-m-d'],
-        'ends_on' => ['sometimes', 'filled', 'string', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
-        'url' => ['sometimes', 'string', 'max:500', 'url:http,https'],
-    ];
+    use Paginates;
 
     /** List events, most recent first, searched by name or location with ?q=. */
     public function index(Request $request): array
@@ -27,9 +22,9 @@ class EventController extends Controller
             'events', EventResource::class, ['name', 'location']);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(EventRequest $request): JsonResponse
     {
-        $event = Event::create($this->payload($request, self::RULES));
+        $event = Event::create($request->validated());
 
         return (new EventResource($event->refresh()))->response()->setStatusCode(201);
     }
@@ -39,9 +34,9 @@ class EventController extends Controller
         return new EventResource($event->load('photos'));
     }
 
-    public function update(Request $request, Event $event): EventResource
+    public function update(EventRequest $request, Event $event): EventResource
     {
-        $event->update($this->replacement($request, self::RULES));
+        $event->update($request->replacement());
 
         return new EventResource($event->refresh());
     }

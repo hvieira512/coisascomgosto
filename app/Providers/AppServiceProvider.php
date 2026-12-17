@@ -3,7 +3,10 @@
 namespace App\Providers;
 
 use App\Http\Controllers\Api\StorefrontEventController;
+use App\Models\Collection;
+use App\Models\ColorSet;
 use App\Models\Contact;
+use App\Models\ProductType;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\Operation;
@@ -16,11 +19,13 @@ use Illuminate\Database\Console\Seeds\SeedCommand;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Routing\Route;
+use Illuminate\Routing\Route as ApiRoute;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
@@ -40,15 +45,61 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        JsonResource::withoutWrapping();
+
+        $this->routeApi();
+        $this->documentApi();
+        $this->limitRates();
+        $this->composeViews();
+        $this->guardDestructiveCommands();
+        $this->refuseKnownSecrets();
+    }
+
+    /**
+     * Here rather than in routes/api.php, which `php artisan optimize` caches:
+     * a cached route file is never run, so bindings declared in it vanish in
+     * production while every route still answers.
+     */
+    private function routeApi(): void
+    {
+        // A catalogue lookup: public index and show, guarded store, update and
+        // destroy. Not Route::apiResource, which would also route PATCH, and
+        // these PUTs replace the whole record.
+        Route::macro('publicReadResource', function (string $path, string $controller) {
+            $item = "{$path}/{".str_replace('-', '_', Str::singular($path)).'}';
+            Route::get($path, [$controller, 'index']);
+            Route::get($item, [$controller, 'show']);
+
+            Route::middleware('auth.api')->group(function () use ($path, $item, $controller) {
+                Route::post($path, [$controller, 'store']);
+                Route::put($item, [$controller, 'update']);
+                Route::delete($item, [$controller, 'destroy']);
+            });
+        });
+
+        // These read with counts, and the type's cover, that only their own query can add.
+        Route::bind('collection', fn (string $id) => Collection::withDetail()->findOrFail($id));
+        Route::bind('color_set', fn (string $id) => ColorSet::withDetail()->findOrFail($id));
+        Route::bind('product_type', function (string $id) {
+            $type = ProductType::withPieces()->findOrFail($id);
+            ProductType::attachCovers([$type]);
+
+            return $type;
+        });
+    }
+
+    /** The OpenAPI document at /api/swagger.json and its UI at /api/docs. */
+    private function documentApi(): void
+    {
         Scramble::registerUiRoute('api/docs');
         Scramble::registerJsonSpecificationRoute('api/swagger.json');
 
         // A padlock on every operation behind AuthenticateApi, and on
         // /auth/refresh, which takes the refresh token in the same header.
-        // The errors follow bootstrap/app.php: a failed validation is 400, not
+        // The errors follow App\Exceptions\ApiExceptions: a failed validation is 400, not
         // Laravel's 422.
         Scramble::configure()
-            ->routes(fn (Route $route) => str_starts_with($route->uri(), 'api/') && ! $route->isFallback
+            ->routes(fn (ApiRoute $route) => str_starts_with($route->uri(), 'api/') && ! $route->isFallback
                 && ! in_array($route->uri(), ['api/docs', 'api/swagger.json'], true))
             ->withDocumentTransformers(fn (OpenApi $openApi) => $openApi->secure(SecurityScheme::http('bearer', 'JWT')->as('Bearer')))
             ->withOperationTransformers(function (Operation $operation, RouteInfo $route) {
@@ -71,16 +122,20 @@ class AppServiceProvider extends ServiceProvider
                     $operation->security = [];
                 }
             });
+    }
 
-        JsonResource::withoutWrapping();
-
+    private function limitRates(): void
+    {
         // Per address, which is used here and never stored. The throttle keys a
         // counter on the limiter's name and by() alone, so the day needs its own by().
         RateLimiter::for('storefront-events', fn (Request $request) => [
             Limit::perMinute(StorefrontEventController::PER_MINUTE)->by($request->ip()),
             Limit::perDay(StorefrontEventController::PER_DAY)->by("day:{$request->ip()}"),
         ]);
+    }
 
+    private function composeViews(): void
+    {
         // The shop's own details, for the footer, the enquiry buttons and the
         // legal pages.
         // The one failure swallowed is the table not existing yet, between a clone
@@ -101,14 +156,20 @@ class AppServiceProvider extends ServiceProvider
                 }
             }));
         });
+    }
 
+    private function guardDestructiveCommands(): void
+    {
         // migrate:fresh, migrate:reset, migrate:refresh and db:wipe drop the
         // accounts with everything else, and once that logged the owners out of
         // their own dashboard. The test suite rebuilds its own schema.
         DB::prohibitDestructiveCommands(! $this->app->runningUnitTests());
         // The seeder truncates the catalogue: on the live shop that is every piece gone.
         SeedCommand::prohibit($this->app->isProduction());
+    }
 
+    private function refuseKnownSecrets(): void
+    {
         // Loud rather than convenient: a deployment that serves normally with a
         // known key looks exactly like one that is safe. Not in the console, so
         // the image can be built and migrations run without the secret.

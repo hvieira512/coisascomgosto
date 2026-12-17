@@ -27,7 +27,7 @@ class AnalyticsController extends Controller
         $days = filter_var($request->query->get('days'), FILTER_VALIDATE_INT, ['flags' => FILTER_NULL_ON_FAILURE]) ?? self::DEFAULT_DAYS;
         $days = max(1, min($days, self::MAX_DAYS));
 
-        return Analytics::overview($days) + [
+        return (new Analytics)->overview($days) + [
             // Rides along so the page costs one request.
             'catalogue' => [
                 'products' => Product::count(),

@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Api\ProductController;
 
 /*
  * static/js/core/api.js, imported from the running app and driven with
@@ -91,5 +91,5 @@ describe('what must keep working', function () {
 it('asks for a page the size of the API cap', function () {
     $source = file_get_contents(base_path('public/static/js/core/api.js'));
 
-    expect($source)->toContain('limit = '.Controller::MAX_LIMIT);
+    expect($source)->toContain('limit = '.ProductController::MAX_LIMIT);
 });

@@ -59,23 +59,12 @@ describe('recording each kind', function () {
     })->with(StorefrontEvent::KINDS);
 });
 
-// Two spellings of one search would split its count.
-describe('the search term', function () {
-    it('collapses case and whitespace', function (string $raw, string $expected) {
-        storefrontEventLogRecord(['kind' => 'search', 'term' => $raw, 'results' => 1]);
+// Counted, not kept: the words could be a name or a phone number.
+it('keeps none of the words of a search', function () {
+    storefrontEventLogRecord(['kind' => 'search', 'term' => 'Maria 912 345 678', 'results' => 1]);
 
-        expect(storefrontEventLogRows()[0]['term'])->toBe($expected);
-    })->with([
-        ['Caixa', 'caixa'],
-        ['  caixa   redonda  ', 'caixa redonda'],
-        ["CAIXA\tDE\nJOIAS", 'caixa de joias'],
-    ]);
-
-    it('cannot overflow the column', function () {
-        storefrontEventLogRecord(['kind' => 'search', 'term' => str_repeat('a', 400), 'results' => 1]);
-
-        expect(storefrontEventLogRows()[0]['term'])->toHaveLength(120);
-    });
+    $row = storefrontEventLogRows()[0];
+    expect([$row['kind'], $row['term'], $row['results']])->toBe(['search', null, null]);
 });
 
 describe('when the catalogue changes', function () {
@@ -108,7 +97,7 @@ describe('when the catalogue changes', function () {
 
 describe('when counting started', function () {
     it('is unknown before anything happens', function () {
-        expect(Analytics::overview(7)['window']['counting_since'])->toBeNull();
+        expect((new Analytics)->overview(7)['window']['counting_since'])->toBeNull();
     });
 
     it('is the first event', function () {
@@ -116,7 +105,7 @@ describe('when counting started', function () {
         storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
         storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
 
-        expect(Analytics::overview(7)['window']['counting_since'])->not->toBeNull();
+        expect((new Analytics)->overview(7)['window']['counting_since'])->not->toBeNull();
     });
 });
 

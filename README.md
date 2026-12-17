@@ -61,6 +61,13 @@ php artisan migrate:status
 There is no `down` in practice: a migration that turns out wrong is corrected by
 another one, which is the only undo that survives having already run somewhere.
 
+The first migration also inserts the rows the schema cannot work without (the
+size run and the shop's contact row, `database/seeders/LookupSeeder.php`), so a
+fresh install and a deployed one get them the same way, once. Later data fixes
+are migrations too. A new table also needs a place in `DatabaseSeeder`, in
+`CATALOGUE_TABLES` if reseeding empties it or `KEPT_TABLES` if not; a test
+fails until it has one.
+
 ### Photographs are never deleted by the application
 
 Removing a photograph in the dashboard marks its row
@@ -377,6 +384,10 @@ application account rights over `*_test` schemas so the suite needs no root
 credentials; it runs automatically when the MySQL volume is first created.
 
 Set `MYSQL_DATABASE=something_test` in the shell to run two suites side by side.
+The guard is also why `--parallel` does not work: Laravel names the extra
+databases `…_test_1`, `…_test_2`. If another project already holds port 3306,
+start MySQL with `MYSQL_PORT=3307 docker compose up -d db` and run the suite with
+the same `MYSQL_PORT`.
 
 #### The front end
 
@@ -390,9 +401,12 @@ no Node build: Bootstrap, PhotoSwipe and SweetAlert2 are vendored under
 
 #### CI
 
-`.github/workflows/checks.yml` runs the whole suite on every push to `main` or
-`dev` and on every pull request, against a real MySQL service, with Chromium
-installed so the browser tests run rather than skip.
+`.github/workflows/checks.yml` runs on every push, to any branch, against a
+real MySQL service, with Chromium installed so the browser tests run rather
+than skip; a pull request shows the run of its head commit. A push to `main`
+whose code already passed on `dev` reuses that run instead of repeating it. The
+first shard also runs `composer audit`, `pint --test` and `shellcheck` over
+`deploy/` and the container's entrypoint.
 
 ---
 
@@ -566,7 +580,7 @@ so there are no roles. Passwords are stored as bcrypt (the `hashed` cast on
 
 Non-numeric or non-positive values return `400`. The dashboard's product list
 pages with `page`; the other screens load whole lists through `list()` in
-`core/api.js`, which walks every page at the cap, `Controller::MAX_LIMIT`.
+`core/api.js`, which walks every page at the cap, `Paginates::MAX_LIMIT`.
 Counts those screens show (`pieces` on collections and colour sets, products
 without photographs via `has_photos=0`) come from the server, not from the list.
 
@@ -616,7 +630,8 @@ like any other wrong type: omit it instead.
   opens them all in the lightbox. Their alt text is the event's name and year.
 - **`/storefront-events`** is the one public write outside `/auth`. It answers
   `204` and nothing else, drops ids that do not exist rather than refusing them,
-  and stores no identifier of the visitor.
+  and stores no identifier of the visitor. A search is counted, not kept: the
+  words typed, the number of pieces found and an enquiry's size are ignored.
 
 ---
 
@@ -649,16 +664,18 @@ under `/api` gets a JSON body instead.
 
 ```
 app/
-  Http/Controllers/Api/ The REST API: validation, status codes, one per resource
-  Http/Controllers/     The storefront's home and product pages; the base
-                        Controller has the paging, 404 and 409 helpers the API
-                        shares
+  Console/Commands/     app:sweep and app:create-user
+  Exceptions/           ApiExceptions — how every API error is answered
+  Http/Controllers/Api/ The REST API: status codes, one per resource
+  Http/Controllers/     The storefront's home and product pages;
+                        Concerns/Paginates is the paging the API lists share
+  Http/Requests/        The validation of every API write, one per body
   Http/Middleware/      AuthenticateApi — bearer token or session, on every write
   Http/Resources/       The JSON shape of each resource
   Models/               Eloquent models: relations and filters
   Rules/                PortugueseNif
   Support/              Jwt, Uploads, UploadError, TypeIcons, Format
-bootstrap/app.php       Middleware and error rendering
+bootstrap/app.php       Middleware, and where the API's errors are registered
 config/                 Only what differs from Laravel's defaults
 database/
   migrations/           The schema
@@ -666,7 +683,7 @@ database/
 docker/                 php.ini, the entrypoint, and MySQL's first-start grant
 public/static/          CSS, JS, images and the photographs, served as-is
 resources/views/        Blade templates
-routes/                 web.php, api.php, and console.php (the app:* commands)
+routes/                 web.php and api.php
 tests/
   Feature/              HTTP-level tests
   Browser/              Chromium-driven tests of the pages and dialogs

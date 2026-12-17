@@ -3,6 +3,7 @@
 use App\Models\ProductImage;
 use App\Models\ProductType;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
 
@@ -108,4 +109,13 @@ describe('reseeding the catalogue', function () {
 
         expect(User::count())->toBe(0);
     });
+});
+
+// A table the seeder does not know about would keep its rows across a reseed,
+// pointing at ids that now mean something else.
+it('decides, for every table in the schema, whether reseeding empties it', function () {
+    $tables = collect(DB::select('SHOW TABLES'))->map(fn ($row) => array_values((array) $row)[0])->sort()->values()->all();
+    $known = collect([...DatabaseSeeder::CATALOGUE_TABLES, ...DatabaseSeeder::KEPT_TABLES])->sort()->values()->all();
+
+    expect($known)->toBe($tables);
 });

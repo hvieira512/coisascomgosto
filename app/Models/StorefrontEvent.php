@@ -18,22 +18,16 @@ class StorefrontEvent extends Model
 
     public const KINDS = ['visit', 'view', 'enquiry', 'search', 'filter'];
 
-    public const TERM_MAX = 120;
-
-    protected $fillable = ['kind', 'product_id', 'product_name', 'variant_id', 'size_id', 'facet', 'facet_id', 'term', 'results'];
+    protected $fillable = ['kind', 'product_id', 'product_name', 'variant_id', 'facet', 'facet_id'];
 
     // A filter is recorded by the catalogue's query key and the item's id; the
-    // owners' words for them are read when the dashboard asks.
+    // item's name is read when the dashboard asks. Each key's model, and the
+    // owners' word for the group. A new facet is one line here.
     public const FACETS = [
-        'collection_id' => ['collections', 'Coleção'],
-        'type_id' => ['product_types', 'Tipo'],
-        'material_id' => ['materials', 'Material'],
+        'collection_id' => [Collection::class, 'Coleção'],
+        'type_id' => [ProductType::class, 'Tipo'],
+        'material_id' => [Material::class, 'Material'],
     ];
-
-    public static function tidy(string $text): string
-    {
-        return mb_substr(implode(' ', preg_split('/\s+/u', trim($text))), 0, self::TERM_MAX);
-    }
 
     // A year of events plus the window before it, which the dashboard compares
     // against. On MySQL's clock, the one that stamped created_at.

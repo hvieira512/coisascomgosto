@@ -194,9 +194,9 @@ it('marks the field the server refused', function () {
     typeDialogOpenNew($page);
 
     // The input holds the server's limit; past it, as only a script could get, the server's refusal is marked.
-    $page->assertAttribute('#formModal #tf-name', 'maxlength', '180');
+    $page->assertAttribute('#formModal #tf-name', 'maxlength', '120');
     $page->script("() => document.querySelector('#formModal #tf-name').removeAttribute('maxlength')");
-    $page->fill('#formModal #tf-name', str_repeat('a', 181));
+    $page->fill('#formModal #tf-name', str_repeat('a', 121));
     $page->click('#formModal [data-dialog-submit]');
     waitUntil($page, "document.querySelector('#formModal #tf-name').getAttribute('aria-invalid') === 'true'");
 

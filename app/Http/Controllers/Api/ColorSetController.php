@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\Paginates;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ColorSetRequest;
 use App\Http\Resources\ColorSetResource;
 use App\Models\ColorSet;
 use Illuminate\Http\JsonResponse;
@@ -15,13 +17,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ColorSetController extends Controller
 {
-    private const RULES = [
-        'name' => ['required', 'string', 'max:120'],
-        'collection_ids' => ['sometimes', 'list'],
-        'collection_ids.*' => ['integer:strict', 'exists:collections,id'],
-        'color_ids' => ['present', 'list', 'min:1'],
-        'color_ids.*' => ['integer:strict', 'exists:colors,id'],
-    ];
+    use Paginates;
 
     /** List colour sets, searched by name with ?q=, or only one collection's with ?collection_id=. */
     public function index(Request $request): array
@@ -36,9 +32,9 @@ class ColorSetController extends Controller
         return $this->pageOf($request, $query, 'color_sets', ColorSetResource::class, ['color_sets.name']);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(ColorSetRequest $request): JsonResponse
     {
-        $data = $this->payload($request, self::RULES);
+        $data = $request->validated();
 
         $set = DB::transaction(function () use ($data) {
             $set = ColorSet::create(['name' => $data['name']]);
@@ -57,9 +53,9 @@ class ColorSetController extends Controller
     }
 
     /** Replaces its name, colours and collections wholesale. */
-    public function update(Request $request, ColorSet $colorSet): ColorSetResource
+    public function update(ColorSetRequest $request, ColorSet $colorSet): ColorSetResource
     {
-        $data = $this->payload($request, self::RULES);
+        $data = $request->validated();
 
         DB::transaction(function () use ($colorSet, $data) {
             $colorSet->update(['name' => $data['name']]);
@@ -78,7 +74,7 @@ class ColorSetController extends Controller
     {
         $pieces = $colorSet->variants()->count();
         if ($pieces) {
-            $this->fail(409, $pieces.($pieces === 1 ? ' product is' : ' products are').' still offered in this colour set. Remove it from them first.');
+            abort(409, $pieces.($pieces === 1 ? ' product is' : ' products are').' still offered in this colour set. Remove it from them first.');
         }
 
         $colorSet->delete();

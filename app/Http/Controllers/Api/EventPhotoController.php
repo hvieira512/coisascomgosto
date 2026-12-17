@@ -3,23 +3,22 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\EventPhotoOrderRequest;
+use App\Http\Requests\PhotoUploadRequest;
 use App\Http\Resources\EventPhotoResource;
 use App\Models\Event;
 use App\Models\EventPhoto;
 use App\Support\Uploads;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 /** Photographs of an event, shown with it on the home page. */
 class EventPhotoController extends Controller
 {
     /** Upload one; it goes after the others. */
-    public function upload(Request $request, Event $event): JsonResponse
+    public function upload(PhotoUploadRequest $request, Event $event): JsonResponse
     {
-        $data = $request->validate(['file' => ['required', 'file']]);
-        $url = Uploads::save($data['file'], Uploads::EVENTS);
+        $url = Uploads::save($request->validated('file'), Uploads::EVENTS);
 
         $photo = EventPhoto::create([
             'event_id' => $event->id,
@@ -31,14 +30,10 @@ class EventPhotoController extends Controller
     }
 
     /** Put the event's photographs in the order of `ids`, which must name every one of them. */
-    public function order(Request $request, Event $event): array
+    public function order(EventPhotoOrderRequest $request, Event $event): array
     {
-        $ids = $this->payload($request, ['ids' => ['required', 'list'], 'ids.*' => ['integer:strict', 'distinct']])['ids'];
-
-        $photos = EventPhoto::where('event_id', $event->id)->get()->keyBy('id');
-        if (count($ids) !== $photos->count() || $photos->keys()->diff($ids)->isNotEmpty()) {
-            throw ValidationException::withMessages(['ids' => "ids must list every photograph of event #{$event->id}"]);
-        }
+        $ids = $request->validated('ids');
+        $photos = $request->photos();
         DB::transaction(function () use ($ids, $photos) {
             foreach ($ids as $position => $id) {
                 $photos[$id]->update(['position' => $position]);

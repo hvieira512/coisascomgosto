@@ -25,7 +25,7 @@ function setForm(set, colors, collections) {
     <form id="set-form" data-set-id="${set?.id ?? ""}">
       <div class="mb-3">
         <label class="form-label" for="sf-name">Nome</label>
-        <input class="form-control" id="sf-name" name="name" required maxlength="180"
+        <input class="form-control" id="sf-name" name="name" required maxlength="120"
                value="${escapeHtml(set?.name ?? "")}" placeholder="Branco e Dourado">
       </div>
 

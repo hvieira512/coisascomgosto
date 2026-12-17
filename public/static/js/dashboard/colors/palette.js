@@ -54,7 +54,7 @@ export function openColorForm({ color, after }) {
           <form>
             <div class="mb-3">
               <label class="form-label" for="cf-name">Nome</label>
-              <input class="form-control" id="cf-name" name="name" required maxlength="180" value="${escapeHtml(color.name)}">
+              <input class="form-control" id="cf-name" name="name" required maxlength="80" value="${escapeHtml(color.name)}">
             </div>
             <div class="d-flex align-items-center gap-3">
               <input class="dash-swatch-input" type="color" id="cf-hex"
