@@ -86,33 +86,22 @@ describe('what is left to do', function () {
 // The first thing the owners will see. Zeros that cannot say why are a page that
 // looks broken.
 describe('before anything is recorded', function () {
-    it('says counting has not started', function () {
+    it('says counting has not started, once, and claims nothing else', function () {
         $page = homeOpen();
 
         expect(homeText($page, '#totals-none'))->toContain('Ainda não há nada registado')
             ->and($page->script("document.getElementById('totals-defs').checkVisibility()"))
-            ->toBeFalse('nothing to define before anything is counted');
-        $page->assertNoJavaScriptErrors();
-    });
-
-    it('says it once rather than in every panel', function () {
-        expect(substr_count(homeOpen()->content(), 'Ainda não há nada registado'))->toBe(1);
-    });
-
-    it('has no panel pretending to have data', function () {
-        $page = homeOpen();
-
+            ->toBeFalse('nothing to define before anything is counted')
+            // Once rather than in every panel.
+            ->and(substr_count($page->content(), 'Ainda não há nada registado'))->toBe(1)
+            // No start date in the window line, and no change on any figure.
+            ->and(homeText($page, '#window-line'))->not->toContain('a contar desde')
+            ->and(homeText($page, '#totals'))->not->toContain('vs. período anterior');
+        // No panel pretending to have data.
         foreach (['most-viewed', 'asked-colors', 'top-filters'] as $panel) {
             $page->assertCount("#{$panel} li", 0);
         }
-    });
-
-    it('leaves the start date out of the window line', function () {
-        expect(homeText(homeOpen(), '#window-line'))->not->toContain('a contar desde');
-    });
-
-    it('claims no change on any figure', function () {
-        expect(homeText(homeOpen(), '#totals'))->not->toContain('vs. período anterior');
+        $page->assertNoJavaScriptErrors();
     });
 });
 
