@@ -294,6 +294,9 @@ it('switches the pieces shown below to the collection whose pill is tapped', fun
     $page = visit("/products/{$mine['id']}")->resize($width, 900);
     $page->assertSeeIn('.alongside .tab-pane.active', 'Bastidor Bordado');
 
+    // The pill is 32px tall; a tap 5px above it still lands on it.
+    expect($page->script("(() => { const pill = document.querySelector('.alongside [role=tablist] .event-year'); pill.scrollIntoView({ block: 'center', behavior: 'instant' }); const box = pill.getBoundingClientRect(); const hit = document.elementFromPoint(box.left + box.width / 2, box.top - 5); return hit === pill; })()"))->toBeTrue();
+
     $page->click('.alongside [role=tablist] .event-year:not(.active)');
     $page->assertSeeIn('.alongside .tab-pane.active', 'Moldura Filigrana')
         ->assertSeeIn('.alongside .tab-pane.active', 'Ver a coleção Filigrana')

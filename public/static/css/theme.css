@@ -1189,6 +1189,7 @@ img.fade-in {
 }
 
 button.event-year {
+    position: relative;
     font-family: inherit;
     cursor: pointer;
     transition: background-color var(--t-fast) var(--e-out), border-color var(--t-fast) var(--e-out);
@@ -1196,6 +1197,14 @@ button.event-year {
 
 button.event-year:hover {
     border-color: var(--ccg-primary);
+}
+
+/* 32px to look at, 44px to tap: 6px past the border either way, which the
+   year rows' padding holds. */
+button.event-year::after {
+    content: "";
+    position: absolute;
+    inset: -7.5px 0;
 }
 
 .event-year-latest,
