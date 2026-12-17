@@ -46,6 +46,16 @@ it('shows the first page, and counts the whole catalogue', function () {
         ->assertNoJavaScriptErrors();
 });
 
+// Without these the icon sits top-left, or the circle's cqw width resolves
+// against the viewport. A comment-stripping regex deleted them once. The
+// dashboard does not load store.css, so they have to come from theme.css.
+it('centres the tile of a piece with no photograph', function () {
+    $page = productsPageOpen();
+
+    expect($page->script("(s => [s.display, s.alignItems, s.justifyContent, s.containerType])(getComputedStyle(document.querySelector('#product-list .product-placeholder')))"))
+        ->toBe(['flex', 'center', 'center', 'inline-size']);
+});
+
 it('moves between pages', function () {
     $page = productsPageOpen();
 
@@ -121,4 +131,36 @@ it('deletes from the row menu after saying what goes', function () {
     waitUntil($page, "![...document.querySelectorAll('#product-list .dash-row-name')].some(n => n.textContent === 'Peça 02')");
 
     expect(Product::where('name', 'Peça 02')->exists())->toBeFalse();
+});
+
+it('keeps the filters in the address, so a reload keeps them', function () {
+    $type = makeProductType('Moldura');
+    $page = productsPageOpen();
+
+    $page->select('#filter-type', 'Moldura');
+    $page->select('#filter-photos', 'none');
+    waitUntil($page, "location.search.includes('fotos=none')");
+    expect($page->script('location.search'))->toBe("?tipo={$type['id']}&fotos=none");
+
+    $page->script('() => location.reload()');
+    waitUntil($page, "document.getElementById('filter-photos').value === 'none'");
+    expect($page->value('#filter-type'))->toBe((string) $type['id']);
+
+    $page->click('#filter-clear');
+    expect($page->script('location.search'))->toBe('');
+});
+
+// Every save remounted the filter bar, appending each type and collection
+// again, until the Tipo menu listed every family several times over.
+it('keeps one filter option per type after saving a piece', function () {
+    $page = productsPageOpen();
+    $page->script("document.querySelector('#product-list tr[data-product-id] .dash-row-name').click()");
+    waitUntil($page, "document.getElementById('editProductModal').classList.contains('show')");
+
+    $page->click('#editProductModal #edit-tabs [data-bs-target="#edit-pane-details"]');
+    $page->click('#editProductModal #edit-submit');
+    waitUntil($page, "!document.getElementById('editProductModal').classList.contains('show')");
+
+    $values = $page->script("[...document.querySelectorAll('#filter-type option')].map(o => o.value)");
+    expect($values)->toBe(array_values(array_unique($values)));
 });

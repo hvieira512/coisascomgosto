@@ -48,15 +48,6 @@ function referentialRules(): array
     ))->mapWithKeys(fn ($row) => ["{$row->tbl}.{$row->col}" => $row->rule_name])->all();
 }
 
-/** A product with a colour: one of the things that hang off it. */
-function referentialPiece(): array
-{
-    $product = makeProduct('Caixa com tudo');
-    $colorSet = makeColorSet('Azul e Dourado');
-
-    return [$product, $colorSet, makeVariant($product, $colorSet)];
-}
-
 beforeEach(fn () => signIn());
 
 it('declares exactly the rules the models follow', function () {
@@ -78,7 +69,7 @@ it('refuses an orphan', function (string $sql) {
 ]);
 
 it("refuses a photograph of another piece's colour", function () {
-    [, , $variant] = referentialPiece();
+    $variant = pieceWithVariant()['variant'];
     $other = makeProduct('Outra caixa');
 
     DB::table('product_images')->insert(['product_id' => $other['id'], 'variant_id' => $variant['id'], 'url' => '/x.jpg']);
@@ -86,7 +77,7 @@ it("refuses a photograph of another piece's colour", function () {
 
 describe('deleting cascades the way the models would', function () {
     it('takes the variants with a product', function () {
-        [$product, , $variant] = referentialPiece();
+        ['product' => $product, 'variant' => $variant] = pieceWithVariant();
 
         DB::table('products')->where('id', $product['id'])->delete();
 
@@ -94,7 +85,7 @@ describe('deleting cascades the way the models would', function () {
     });
 
     it('takes the photographs with a variant', function () {
-        [$product, , $variant] = referentialPiece();
+        ['product' => $product, 'variant' => $variant] = pieceWithVariant();
         DB::table('product_images')->insert(['product_id' => $product['id'], 'variant_id' => $variant['id'], 'url' => '/static/img/products/x.jpg']);
 
         DB::table('product_variants')->where('id', $variant['id'])->delete();
@@ -132,18 +123,18 @@ describe('deleting cascades the way the models would', function () {
 // owner meant to delete.
 describe('a colour set or colour in use', function () {
     it('cannot be deleted by the database', function (string $table) {
-        [, $colorSet] = referentialPiece();
-        $id = $table === 'color_sets' ? $colorSet['id'] : $colorSet['colors'][0]['id'];
+        $setId = pieceWithVariant()['variant']['color_set_id'];
+        $id = $table === 'color_sets' ? $setId : DB::table('color_set_colors')->where('color_set_id', $setId)->value('color_id');
 
         DB::table($table)->where('id', $id)->delete();
     })->throws(QueryException::class)->with(['color_sets', 'colors']);
 
     // The row put into use after the controller counted: still a 409, not a 500.
     it('answers 409 when the foreign key is what refuses', function () {
-        [, $colorSet] = referentialPiece();
+        $setId = pieceWithVariant()['variant']['color_set_id'];
         Route::delete('/api/_raw-color-set/{id}', fn (string $id) => DB::table('color_sets')->where('id', $id)->delete());
 
-        $this->deleteJson("/api/_raw-color-set/{$colorSet['id']}")->assertStatus(409);
+        $this->deleteJson("/api/_raw-color-set/{$setId}")->assertStatus(409);
     });
 });
 

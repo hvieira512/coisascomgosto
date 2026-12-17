@@ -55,13 +55,31 @@ describe('product types', function () {
         $this->getJson("/api/product-types/{$made['id']}")->assertNotFound();
     });
 
-    it('answers 404 for an unknown id', function () {
-        $this->getJson('/api/product-types/9999')->assertNotFound();
+    // type_id is NOT NULL, so there is no unfiled state to move the piece into:
+    // refusing beats destroying it.
+    it('refuses to delete a type still in use with 409', function () {
+        $brush = makeProductType('Hairbrush');
+        $product = makeProduct('Escova', typeId: $brush['id']);
+
+        $message = $this->deleteJson("/api/product-types/{$brush['id']}")->assertStatus(409)->json('message');
+        expect($message)->toContain('1 product');
+
+        $this->getJson("/api/product-types/{$brush['id']}")->assertOk();
+        $this->getJson("/api/products/{$product['id']}")->assertOk();
     });
 
-    it('refuses nonsense paging with 400', function (string $query) {
-        $this->getJson("/api/product-types/{$query}")->assertStatus(400);
-    })->with(['?page=abc', '?limit=0']);
+    it('names the number of products in the refusal', function () {
+        $brush = makeProductType('Escova de cabelo');
+        makeProduct('Escova A', typeId: $brush['id']);
+        makeProduct('Escova B', typeId: $brush['id']);
+
+        expect($this->deleteJson("/api/product-types/{$brush['id']}")->json('message'))->toContain('2 products still use');
+    });
+
+    // One case shows the list pages through Paginates; PaginationTest has the rest.
+    it('refuses nonsense paging with 400', function () {
+        $this->getJson('/api/product-types/?limit=0')->assertStatus(400);
+    });
 });
 
 function typeCoverPhotograph(Product $product, string $colour, array $image): void

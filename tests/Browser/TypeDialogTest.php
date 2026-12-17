@@ -2,7 +2,9 @@
 
 /*
  * core/modal.js through the product types page: what showModal() buys, and
- * what formDialog and confirmDialog wire.
+ * what formDialog and confirmDialog wire. A button says what it is doing and
+ * that it did it, a missing field is said under the field, and the toasts
+ * are in the brand's navy.
  */
 
 use Pest\Browser\Api\AwaitableWebpage as Webpage;
@@ -171,6 +173,20 @@ it('picks the drawing from drawn choices and saves it', function () {
     expect($this->getJson('/api/product-types/')->json('product_types.0.icon'))->toBe('bottle-wine');
 });
 
+// The radio is clipped out of sight and Bootstrap takes the label's outline
+// away on focus, so the ring has to be put on the drawing the keyboard is on.
+it('rings the drawing the keyboard is on', function () {
+    $page = typeDialogVisit();
+    typeDialogOpenNew($page);
+    typeDialogShown($page, 'formModal');
+
+    for ($i = 0; $i < 10 && ! $page->script("document.activeElement.matches('.dash-icon-choices .btn-check')"); $i++) {
+        $page->keys(':focus', 'Tab');
+    }
+
+    expect($page->script('getComputedStyle(document.activeElement.nextElementSibling).outlineStyle'))->toBe('solid');
+});
+
 it('keeps what was typed when the session ends mid-edit, and says how to go on', function () {
     // It used to reload into the login page and drop the form.
     $page = typeDialogVisit();
@@ -201,4 +217,68 @@ it('marks the field the server refused', function () {
     waitUntil($page, "document.querySelector('#formModal #tf-name').getAttribute('aria-invalid') === 'true'");
 
     $page->assertSeeIn('#toasts', 'Não ficou guardado.');
+});
+
+it('says the button is at work, then that it is done, before the dialog closes', function () {
+    $page = typeDialogShown(typeDialogOpenNew(typeDialogVisit()), 'formModal');
+    // Holds the save back, so the busy words can be read.
+    $page->script(<<<'JS'
+        const real = window.fetch;
+        window.fetch = (url, options) => options?.method === 'POST'
+            ? new Promise((done) => setTimeout(() => done(real(url, options)), 800))
+            : real(url, options);
+    JS);
+    $page->type('#tf-name', 'Caixa');
+    $page->click('#formModal [data-dialog-submit]');
+
+    $button = "document.querySelector('#formModal [data-dialog-submit]')";
+    waitUntil($page, "{$button}.getAttribute('aria-busy') === 'true' && {$button}.textContent.trim() === 'A criar…'");
+    waitUntil($page, "{$button}.classList.contains('is-done') && {$button}.textContent.trim() === 'Criado'");
+    waitUntil($page, "!visible('#formModal')");
+    $page->assertSeeIn('#type-rows', 'Caixa');
+});
+
+it('says a missing name under the field, not in a toast', function () {
+    $page = typeDialogShown(typeDialogOpenNew(typeDialogVisit()), 'formModal');
+    $page->click('#formModal [data-dialog-submit]');
+
+    waitUntil($page, "document.getElementById('tf-name-error')?.textContent === 'Falta o nome do tipo.'");
+    expect($page->script("document.getElementById('tf-name').getAttribute('aria-invalid')"))->toBe('true')
+        ->and($page->script("document.getElementById('tf-name').getAttribute('aria-describedby')"))->toBe('tf-name-error')
+        ->and($page->script('document.activeElement.id'))->toBe('tf-name')
+        ->and($page->script("document.querySelectorAll('#toasts .toast').length"))->toBe(0);
+});
+
+it('takes the message and its description away once the field is filled', function () {
+    $page = typeDialogShown(typeDialogOpenNew(typeDialogVisit()), 'formModal');
+    $page->click('#formModal [data-dialog-submit]');
+    waitUntil($page, "document.getElementById('tf-name-error') !== null");
+
+    $page->script(<<<'JS'
+        const real = window.fetch;
+        window.fetch = (url, options) => options?.method === 'POST'
+            ? new Promise((done) => setTimeout(() => done(real(url, options)), 800))
+            : real(url, options);
+    JS);
+    $page->type('#tf-name', 'Caixa');
+    $page->click('#formModal [data-dialog-submit]');
+
+    waitUntil($page, "document.querySelector('#formModal [data-dialog-submit]').getAttribute('aria-busy') === 'true'");
+    expect($page->script("document.getElementById('tf-name-error')"))->toBeNull()
+        ->and($page->script("document.getElementById('tf-name').hasAttribute('aria-describedby')"))->toBeFalse()
+        ->and($page->script("document.getElementById('tf-name').hasAttribute('aria-invalid')"))->toBeFalse();
+});
+
+it('shows news in a navy toast with a tick, and keeps an error until it is closed', function () {
+    $page = typeDialogVisit();
+    $page->script(<<<'JS'
+        import('/static/js/core/notify.js').then(({ Notify }) => {
+            Notify.success('Pronto, ficou guardado.');
+            Notify.error('Não ficou guardado.');
+        });
+    JS);
+
+    waitUntil($page, "document.querySelectorAll('#toasts .toast.show').length === 2");
+    expect($page->script("[...document.querySelectorAll('#toasts .toast')].map(t => [t.classList.contains('is-error') ? 'is-error' : 'is-success', bootstrap.Toast.getInstance(t)._config.autohide])"))
+        ->toBe([['is-success', true], ['is-error', false]]);
 });

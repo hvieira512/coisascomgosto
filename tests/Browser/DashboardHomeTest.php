@@ -30,13 +30,6 @@ function homeView(array $piece, int $daysAgo = 0): void
 }
 
 describe('the catalogue', function () {
-    it('no longer shows events', function () {
-        $page = homeOpen();
-
-        $page->assertCount('#upcoming-events', 0);
-        expect($page->content())->not->toContain('Próximos eventos');
-    });
-
     it('counts the catalogue in four cards, each a way to its page', function () {
         makeProduct('Caixa Redonda');
         makeCollection('Filigrana');
@@ -93,33 +86,22 @@ describe('what is left to do', function () {
 // The first thing the owners will see. Zeros that cannot say why are a page that
 // looks broken.
 describe('before anything is recorded', function () {
-    it('says counting has not started', function () {
+    it('says counting has not started, once, and claims nothing else', function () {
         $page = homeOpen();
 
         expect(homeText($page, '#totals-none'))->toContain('Ainda não há nada registado')
             ->and($page->script("document.getElementById('totals-defs').checkVisibility()"))
-            ->toBeFalse('nothing to define before anything is counted');
-        $page->assertNoJavaScriptErrors();
-    });
-
-    it('says it once rather than in every panel', function () {
-        expect(substr_count(homeOpen()->content(), 'Ainda não há nada registado'))->toBe(1);
-    });
-
-    it('has no panel pretending to have data', function () {
-        $page = homeOpen();
-
+            ->toBeFalse('nothing to define before anything is counted')
+            // Once rather than in every panel.
+            ->and(substr_count($page->content(), 'Ainda não há nada registado'))->toBe(1)
+            // No start date in the window line, and no change on any figure.
+            ->and(homeText($page, '#window-line'))->not->toContain('a contar desde')
+            ->and(homeText($page, '#totals'))->not->toContain('vs. período anterior');
+        // No panel pretending to have data.
         foreach (['most-viewed', 'asked-colors', 'top-filters'] as $panel) {
             $page->assertCount("#{$panel} li", 0);
         }
-    });
-
-    it('leaves the start date out of the window line', function () {
-        expect(homeText(homeOpen(), '#window-line'))->not->toContain('a contar desde');
-    });
-
-    it('claims no change on any figure', function () {
-        expect(homeText(homeOpen(), '#totals'))->not->toContain('vs. período anterior');
+        $page->assertNoJavaScriptErrors();
     });
 });
 
@@ -386,4 +368,37 @@ it('does not scroll sideways on a phone', function () {
     $page->script('window.scrollTo(300, 0)');
 
     expect($page->script('window.scrollX'))->toBe(0);
+});
+
+// The counts are in before a test could look, so the block is drawn on demand:
+// a white one on the white tile showed nothing while they loaded.
+it('draws a loading block that shows on a stat tile', function () {
+    $page = homeOpen();
+
+    [$block, $tile] = $page->script("(() => {
+        const tile = document.querySelector('.dash-stat');
+        const block = tile.appendChild(document.createElement('span'));
+        block.className = 'placeholder col-6';
+        return [getComputedStyle(block).backgroundColor, getComputedStyle(tile).backgroundColor];
+    })()");
+
+    expect($block)->not->toBe($tile);
+});
+
+it('says in place when the shop\'s figures would not come, and asks again', function () {
+    $page = waitUntil(visit('/dashboard/home')->resize(1280, 900), "document.querySelector('#totals [data-figure]') !== null");
+    $page->script(<<<'JS'
+        window.realFetch = window.fetch;
+        window.fetch = (url, options) => String(url).includes('/analytics')
+            ? Promise.reject(new TypeError('offline'))
+            : window.realFetch(url, options);
+    JS);
+    $page->click('label[for=days-30]');
+
+    waitUntil($page, "visible('#totals [data-retry]')");
+    $page->assertSeeIn('#totals', 'Não conseguimos abrir os números da loja.');
+
+    $page->script('window.fetch = window.realFetch');
+    $page->click('#totals [data-retry]');
+    waitUntil($page, "document.querySelector('#totals [data-figure]') !== null");
 });

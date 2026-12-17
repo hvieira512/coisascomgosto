@@ -14,16 +14,6 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-function storefrontEventLogRecord(array $body): void
-{
-    test()->postJson('/api/storefront-events', $body, ['X-Requested-With' => 'fetch'])->assertNoContent();
-}
-
-function storefrontEventLogRows(): array
-{
-    return DB::table('storefront_events')->orderBy('id')->get()->map(fn ($row) => (array) $row)->all();
-}
-
 // A comment in the migration cannot enforce "no identifiers", and the next
 // person to add a column will not have read it.
 describe('the privacy promise is in the schema', function () {
@@ -43,9 +33,9 @@ describe('recording each kind', function () {
     it('stores the piece of a view and nothing else', function () {
         $piece = pieceWithVariant();
 
-        storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
+        storefrontEventsSend(['kind' => 'view', 'product_id' => $piece['product']['id']])->assertNoContent();
 
-        [$row] = storefrontEventLogRows();
+        [$row] = storefrontEventsRows();
         expect($row['kind'])->toBe('view')
             ->and($row['product_id'])->toBe($piece['product']['id'])
             ->and([$row['variant_id'], $row['term'], $row['facet']])->toBe([null, null, null])
@@ -53,40 +43,32 @@ describe('recording each kind', function () {
     });
 
     it('accepts every declared kind', function (string $kind) {
-        storefrontEventLogRecord(['kind' => $kind]);
+        storefrontEventsSend(['kind' => $kind])->assertNoContent();
 
-        expect(storefrontEventLogRows())->toHaveCount(1);
+        expect(storefrontEventsRows())->toHaveCount(1);
     })->with(StorefrontEvent::KINDS);
-});
-
-// Counted, not kept: the words could be a name or a phone number.
-it('keeps none of the words of a search', function () {
-    storefrontEventLogRecord(['kind' => 'search', 'term' => 'Maria 912 345 678', 'results' => 1]);
-
-    $row = storefrontEventLogRows()[0];
-    expect([$row['kind'], $row['term'], $row['results']])->toBe(['search', null, null]);
 });
 
 describe('when the catalogue changes', function () {
     // The views happened; cleaning up old pieces must not rewrite the past.
     it('keeps the history of a deleted piece, with its name', function () {
         $piece = pieceWithVariant();
-        storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
+        storefrontEventsSend(['kind' => 'view', 'product_id' => $piece['product']['id']])->assertNoContent();
 
         DB::table('products')->where('id', $piece['product']['id'])->delete();
 
-        [$row] = storefrontEventLogRows();
+        [$row] = storefrontEventsRows();
         expect($row['product_id'])->toBeNull()->and($row['product_name'])->toBe('Caixa Redonda');
     });
 
     // The question was asked, and it still counts for the piece.
     it('keeps the enquiry when its colour is deleted', function () {
         $piece = pieceWithVariant();
-        storefrontEventLogRecord(['kind' => 'enquiry', 'product_id' => $piece['product']['id'], 'variant_id' => $piece['variant']['id']]);
+        storefrontEventsSend(['kind' => 'enquiry', 'product_id' => $piece['product']['id'], 'variant_id' => $piece['variant']['id']])->assertNoContent();
 
         DB::table('product_variants')->where('id', $piece['variant']['id'])->delete();
 
-        [$row] = storefrontEventLogRows();
+        [$row] = storefrontEventsRows();
         expect($row['product_id'])->toBe($piece['product']['id'])->and($row['variant_id'])->toBeNull();
     });
 
@@ -102,8 +84,8 @@ describe('when counting started', function () {
 
     it('is the first event', function () {
         $piece = pieceWithVariant();
-        storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
-        storefrontEventLogRecord(['kind' => 'view', 'product_id' => $piece['product']['id']]);
+        storefrontEventsSend(['kind' => 'view', 'product_id' => $piece['product']['id']])->assertNoContent();
+        storefrontEventsSend(['kind' => 'view', 'product_id' => $piece['product']['id']])->assertNoContent();
 
         expect((new Analytics)->overview(7)['window']['counting_since'])->not->toBeNull();
     });

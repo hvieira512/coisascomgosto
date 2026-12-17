@@ -101,26 +101,17 @@ describe('choosing a collection\'s colour sets', function () {
         waitUntil($this->page, "visible('#formModal') && document.querySelector('#formModal #cof-sets .variant-choice')");
     });
 
-    it('offers every colour set', function () {
+    it('offers every colour set, the ones it gathers first and chosen, and says where else one is', function () {
         $names = collectionDialogNames($this->page);
+        expect($names[0])->toBe('Branco e Dourado');
         sort($names);
-
         expect($names)->toBe(['Branco e Azul', 'Branco e Dourado', 'Preto e Branco']);
-        $this->page->assertNoJavaScriptErrors();
-    });
 
-    it('has the ones it gathers already chosen', function () {
         $this->page->assertChecked(collectionDialogChip('Branco e Dourado').' >> input')
             ->assertNotChecked(collectionDialogChip('Preto e Branco').' >> input');
-    });
-
-    it('says where else one another collection has is', function () {
         // Information rather than a warning: choosing it here does not take it from Bordados.
         $this->page->assertAttribute(collectionDialogChip('Branco e Azul'), 'title', 'Branco e Azul — também em Bordados');
-    });
-
-    it('lists the ones it gathers first', function () {
-        expect(collectionDialogNames($this->page)[0])->toBe('Branco e Dourado');
+        $this->page->assertNoJavaScriptErrors();
     });
 
     it('assigns a chosen one on save', function () {

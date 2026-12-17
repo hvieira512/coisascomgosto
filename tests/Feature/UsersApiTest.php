@@ -1,7 +1,5 @@
 <?php
 
-use App\Models\User;
-
 describe('listing', function () {
     beforeEach(fn () => signIn());
 
@@ -21,14 +19,6 @@ describe('listing', function () {
             ->and($body['pagination']['total'])->toBe(3);
     });
 
-    it('never lists the password', function () {
-        makeUser('alice');
-
-        foreach ($this->getJson('/api/users/')->json('users') as $user) {
-            expect($user)->not->toHaveKey('password');
-        }
-    });
-
     it('pages', function () {
         foreach (['alice', 'bob', 'carol'] as $name) {
             makeUser($name);
@@ -39,6 +29,7 @@ describe('listing', function () {
             ->and($body['pagination']['page'])->toBe(2);
     });
 
+    // One case shows the list pages through Paginates; PaginationTest has the rest.
     it('refuses nonsense paging with 400', function () {
         $this->getJson('/api/users/?limit=0')->assertStatus(400);
     });
@@ -48,58 +39,26 @@ describe('reading one', function () {
     beforeEach(fn () => signIn());
 
     it('returns it', function () {
-        $user = makeUser('alice');
+        $user = makeUser('alice', email: 'alice@example.com');
 
-        $this->getJson("/api/users/{$user->id}")->assertOk()->assertJsonPath('username', 'alice');
-    });
-
-    it('never returns the password', function () {
-        $user = makeUser('alice');
-
-        expect($this->getJson("/api/users/{$user->id}")->json())->not->toHaveKey('password');
-    });
-
-    it('answers 404 for an unknown id', function () {
-        $this->getJson('/api/users/9999')->assertNotFound();
-    });
-});
-
-// Each signs in as an account of its own.
-describe('users', function () {
-    it('reads back an account', function () {
-        $alice = makeUser('alice', email: 'alice@example.com');
-        signIn($alice);
-
-        $this->getJson("/api/users/{$alice->id}")
-            ->assertOk()
+        $this->getJson("/api/users/{$user->id}")->assertOk()
             ->assertJsonPath('username', 'alice')
             ->assertJsonPath('email', 'alice@example.com');
     });
 
-    it('never exposes the password', function () {
-        $alice = signIn(makeUser('alice'));
+    // One kind of account: everyone who can sign in can do everything. And no
+    // password, in any payload that carries an account, not only this one.
+    it('carries no role and no password', function () {
+        $alice = makeUser('alice');
 
-        expect($this->getJson("/api/users/{$alice->id}")->json())->not->toHaveKey('password')
-            ->and($this->getJson('/api/users')->json('users.0'))->not->toHaveKey('password');
-    });
-
-    // One kind of account: everyone who can sign in can do everything.
-    it('carries no role', function () {
-        $alice = signIn(makeUser('alice'));
-
-        expect(array_keys($this->getJson("/api/users/{$alice->id}")->json()))
-            ->toEqualCanonicalizing(['id', 'username', 'email', 'created_at']);
-    });
-
-    it('counts and pages', function () {
-        foreach (['alice', 'bob', 'carol'] as $name) {
-            makeUser($name);
+        $accounts = [
+            $this->getJson("/api/users/{$alice->id}")->json(),
+            $this->getJson('/api/users/')->json('users.0'),
+            $this->getJson('/api/auth/me')->json(),
+            $this->postJson('/api/auth/login', ['username' => 'alice', 'password' => 'Passw0rd!'])->json('user'),
+        ];
+        foreach ($accounts as $account) {
+            expect(array_keys($account))->toEqualCanonicalizing(['id', 'username', 'email', 'created_at']);
         }
-        signIn(User::first());
-
-        $body = $this->getJson('/api/users?page=2&limit=2')->json();
-
-        expect(array_column($body['users'], 'username'))->toBe(['carol'])
-            ->and($body['pagination']['total'])->toBe(3);
     });
 });

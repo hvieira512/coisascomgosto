@@ -89,7 +89,15 @@ describe('what must keep working', function () {
 
 // list() asks for pages as large as the server allows, and no larger.
 it('asks for a page the size of the API cap', function () {
-    $source = file_get_contents(base_path('public/static/js/core/api.js'));
+    $result = apiLayerRun(<<<'JS'
+        const limits = [];
+        window.fetch = async (url) => {
+            limits.push(Number(new URL(url).searchParams.get("limit")));
+            return new Response(JSON.stringify({ products: [], pagination: { total: 0, page: 1, limit: 100, pages: 0 } }));
+        };
+        await api.list(api.API.products.list, 'products');
+        return [...new Set(limits)];
+        JS, []);
 
-    expect($source)->toContain('limit = '.ProductController::MAX_LIMIT);
+    expect($result)->toBe(['value' => [ProductController::MAX_LIMIT]]);
 });
