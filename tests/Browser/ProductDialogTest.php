@@ -276,8 +276,7 @@ describe('the step dialog', function () {
 
         expect(productDialogJs(productDialogOpenWizard(productDialogVisit()), $animation))->toBe('step-in 0.2s');
 
-        $still = visit('/dashboard/products', ['viewport' => ['width' => 1280, 'height' => 900], 'reducedMotion' => 'reduce']);
-        waitUntil($still, "visible('#new-product')");
+        $still = waitUntil(visit('/dashboard/products', ['viewport' => ['width' => 1280, 'height' => 900], 'reducedMotion' => 'reduce']), "visible('#new-product')");
         expect(productDialogJs(productDialogOpenWizard($still), $animation))->toBe('step-in 0s');
     });
 });
