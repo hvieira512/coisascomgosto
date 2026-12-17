@@ -47,12 +47,18 @@ describe('reading one', function () {
     });
 
     // One kind of account: everyone who can sign in can do everything. And no
-    // password: every payload that carries an account, the list, login and
-    // auth/me included, goes through UserResource.
+    // password, in any payload that carries an account, not only this one.
     it('carries no role and no password', function () {
         $alice = makeUser('alice');
 
-        expect(array_keys($this->getJson("/api/users/{$alice->id}")->json()))
-            ->toEqualCanonicalizing(['id', 'username', 'email', 'created_at']);
+        $accounts = [
+            $this->getJson("/api/users/{$alice->id}")->json(),
+            $this->getJson('/api/users/')->json('users.0'),
+            $this->getJson('/api/auth/me')->json(),
+            $this->postJson('/api/auth/login', ['username' => 'alice', 'password' => 'Passw0rd!'])->json('user'),
+        ];
+        foreach ($accounts as $account) {
+            expect(array_keys($account))->toEqualCanonicalizing(['id', 'username', 'email', 'created_at']);
+        }
     });
 });
