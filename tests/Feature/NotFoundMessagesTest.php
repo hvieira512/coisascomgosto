@@ -14,6 +14,8 @@ it('names the record that does not exist', function (string $path, string $messa
     ['/api/collections/9999/color-sets', 'Collection #9999 not found'],
     ['/api/users/9999', 'User #9999 not found'],
     ['/api/nowhere', 'Resource not found'],
+    // The router's own 404, which no fallback catches, names the path; this does not.
+    ['/api', 'Resource not found'],
 ]);
 
 it('says which record another one does not belong to', function () {

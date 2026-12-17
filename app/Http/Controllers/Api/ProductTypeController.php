@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\Paginates;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ProductTypeRequest;
 use App\Http\Resources\ProductTypeResource;
 use App\Models\ProductType;
 use Illuminate\Http\JsonResponse;
@@ -15,11 +17,7 @@ use Illuminate\Http\Request;
  */
 class ProductTypeController extends Controller
 {
-    private const RULES = [
-        'name' => ['required', 'string', 'max:120'],
-        'description' => ['sometimes', 'string', 'max:5000'],
-        'icon' => ['sometimes', 'string', 'max:60'],
-    ];
+    use Paginates;
 
     /** List product types, searched by name with ?q=. */
     public function index(Request $request): array
@@ -28,11 +26,9 @@ class ProductTypeController extends Controller
             prepare: ProductType::attachCovers(...));
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(ProductTypeRequest $request): JsonResponse
     {
-        $data = $this->payload($request, self::RULES);
-
-        $type = ProductType::create($data)->refresh();
+        $type = ProductType::create($request->validated())->refresh();
         ProductType::attachCovers([$type]);
 
         return (new ProductTypeResource($type))->response()->setStatusCode(201);
@@ -43,9 +39,9 @@ class ProductTypeController extends Controller
         return new ProductTypeResource($productType);
     }
 
-    public function update(Request $request, ProductType $productType): ProductTypeResource
+    public function update(ProductTypeRequest $request, ProductType $productType): ProductTypeResource
     {
-        $productType->update($this->replacement($request, self::RULES));
+        $productType->update($request->replacement());
 
         return new ProductTypeResource($productType);
     }
@@ -57,7 +53,7 @@ class ProductTypeController extends Controller
     public function destroy(ProductType $productType): ProductTypeResource
     {
         if ($productType->pieces) {
-            $this->fail(409, $productType->pieces.($productType->pieces === 1 ? ' product still uses' : ' products still use').' this type. Move them to another type first.');
+            abort(409, $productType->pieces.($productType->pieces === 1 ? ' product still uses' : ' products still use').' this type. Move them to another type first.');
         }
 
         $productType->delete();

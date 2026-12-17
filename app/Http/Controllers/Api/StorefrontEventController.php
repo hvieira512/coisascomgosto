@@ -3,18 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Middleware\AuthenticateApi;
-use App\Models\Collection;
-use App\Models\Material;
+use App\Http\Requests\StorefrontEventRequest;
 use App\Models\Product;
-use App\Models\ProductType;
 use App\Models\ProductVariant;
 use App\Models\Size;
 use App\Models\StorefrontEvent;
 use Dedoc\Scramble\Attributes\Response as ApiResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Validation\Rule;
 
 /**
  * Recording what a visitor did — the one public write outside /auth.
@@ -33,30 +28,12 @@ class StorefrontEventController extends Controller
 
     public const PER_DAY = 300;
 
-    // The catalogue filter a facet event names, and what its facet_id points at.
-    private const FACETS = ['collection_id' => Collection::class, 'type_id' => ProductType::class, 'material_id' => Material::class];
-
     #[ApiResponse(400, 'Unknown kind, or a malformed body')]
     #[ApiResponse(403, 'Missing the X-Requested-With header')]
     #[ApiResponse(429, 'Too many events from this address')]
-    public function store(Request $request): Response
+    public function store(StorefrontEventRequest $request): Response
     {
-        // A crawler cannot set a header outside the CORS safelist, and a
-        // cross-site form cannot set one at all.
-        if (! $request->hasHeader(AuthenticateApi::REQUIRED_HEADER)) {
-            $this->fail(403, AuthenticateApi::REQUIRED_HEADER.' header required');
-        }
-
-        $data = $this->payload($request, [
-            'kind' => ['required', 'string', Rule::in(StorefrontEvent::KINDS)],
-            'product_id' => ['sometimes', 'filled', 'integer:strict'],
-            'variant_id' => ['sometimes', 'filled', 'integer:strict'],
-            'size_id' => ['sometimes', 'filled', 'integer:strict'],
-            'facet' => ['sometimes', 'string', Rule::in(array_keys(self::FACETS))],
-            'facet_id' => ['sometimes', 'filled', 'integer:strict'],
-            'term' => ['sometimes', 'string'],
-            'results' => ['sometimes', 'filled', 'integer:strict', 'max:2147483647'],
-        ], ['kind.in' => 'kind must be one of: '.implode(', ', StorefrontEvent::KINDS).'.']);
+        $data = $request->validated();
 
         $productId = $data['product_id'] ?? null;
         $productName = $productId === null ? null : Product::whereKey($productId)->value('name');
@@ -79,7 +56,7 @@ class StorefrontEventController extends Controller
         }
 
         $facet = $data['facet'] ?? null;
-        if ($facet !== null && ! self::FACETS[$facet]::whereKey($data['facet_id'] ?? null)->exists()) {
+        if ($facet !== null && ! StorefrontEvent::FACETS[$facet][0]::whereKey($data['facet_id'] ?? null)->exists()) {
             return response()->noContent();
         }
 

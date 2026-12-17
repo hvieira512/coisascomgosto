@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ProductVariantRequest;
 use App\Http\Resources\VariantResource;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /** The colour sets a piece is offered in. */
 class ProductVariantController extends Controller
@@ -20,12 +20,12 @@ class ProductVariantController extends Controller
     }
 
     /** Offer this piece in another colour set. */
-    public function store(Request $request, Product $product): JsonResponse
+    public function store(ProductVariantRequest $request, Product $product): JsonResponse
     {
-        $setId = $this->payload($request, ['color_set_id' => ['required', 'integer:strict', 'exists:color_sets,id']])['color_set_id'];
+        $setId = $request->validated('color_set_id');
 
         if ($product->variants()->where('color_set_id', $setId)->exists()) {
-            $this->fail(409, "Product #{$product->id} already has a variant in colour set #{$setId}.");
+            abort(409, "Product #{$product->id} already has a variant in colour set #{$setId}.");
         }
 
         $variant = $product->variants()->create(['color_set_id' => $setId]);

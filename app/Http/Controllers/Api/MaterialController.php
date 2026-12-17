@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\Paginates;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MaterialRequest;
 use App\Http\Resources\MaterialResource;
 use App\Models\Material;
 use Illuminate\Http\JsonResponse;
@@ -11,7 +13,7 @@ use Illuminate\Http\Request;
 /** What a piece is made of. A lookup the owners maintain themselves. */
 class MaterialController extends Controller
 {
-    private const RULES = ['name' => ['required', 'string', 'max:100']];
+    use Paginates;
 
     /** List materials, searched by name with ?q=. */
     public function index(Request $request): array
@@ -19,11 +21,9 @@ class MaterialController extends Controller
         return $this->pageOf($request, Material::query()->orderBy('id'), 'materials', MaterialResource::class);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(MaterialRequest $request): JsonResponse
     {
-        $data = $this->payload($request, self::RULES);
-
-        return (new MaterialResource(Material::create($data)))->response()->setStatusCode(201);
+        return (new MaterialResource(Material::create($request->validated())))->response()->setStatusCode(201);
     }
 
     public function show(Material $material): MaterialResource
@@ -31,9 +31,9 @@ class MaterialController extends Controller
         return new MaterialResource($material);
     }
 
-    public function update(Request $request, Material $material): MaterialResource
+    public function update(MaterialRequest $request, Material $material): MaterialResource
     {
-        $material->update($this->payload($request, self::RULES));
+        $material->update($request->validated());
 
         return new MaterialResource($material);
     }

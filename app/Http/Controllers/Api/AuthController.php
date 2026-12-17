@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\AuthenticateApi;
 use App\Http\Middleware\EndRevokedSession;
+use App\Http\Requests\LoginRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Support\Jwt;
@@ -47,12 +48,9 @@ class AuthController extends Controller
      * price of the two-step page. A username with no password is that first
      * question, and is not counted as a failed attempt.
      */
-    public function login(Request $request): JsonResponse
+    public function login(LoginRequest $request): JsonResponse
     {
-        $data = $this->payload($request, [
-            'username' => ['present', 'string'],
-            'password' => ['sometimes', 'string'],
-        ]);
+        $data = $request->validated();
         $username = $data['username'];
         $password = $data['password'] ?? '';
         // users.username compares as utf8mb4_unicode_ci, so "Alice", "álice" and
@@ -61,14 +59,14 @@ class AuthController extends Controller
         $key = "login:{$counted}|{$request->ip()}";
 
         if (RateLimiter::tooManyAttempts($key, self::FAILURES_ALLOWED)) {
-            $this->fail(429, 'Too many failed attempts for this username. Wait a few minutes and try again.');
+            abort(429, 'Too many failed attempts for this username. Wait a few minutes and try again.');
         }
 
         $accountKey = "login-account:{$counted}";
         if ($password !== ''
             && RateLimiter::attempts($accountKey) >= self::ACCOUNT_FAILURES_BEFORE_SLOWDOWN
             && ! RateLimiter::attempt("login-slow:{$counted}", 1, fn () => true, self::SLOWDOWN_SECONDS)) {
-            $this->fail(429, 'Too many failed attempts for this username. Wait a minute and try again.');
+            abort(429, 'Too many failed attempts for this username. Wait a minute and try again.');
         }
 
         $user = User::where('username', $username)->first();
@@ -77,11 +75,11 @@ class AuthController extends Controller
                 RateLimiter::hit($key, self::WINDOW_SECONDS);
                 RateLimiter::hit($accountKey, 60 * 60);
             }
-            $this->fail(404, 'User invalid.');
+            abort(404, 'User invalid.');
         }
 
         if ($password === '') {
-            $this->fail(401, 'This account exists. Send the password.');
+            abort(401, 'This account exists. Send the password.');
         }
 
         // Refusals are not counted, or the window would never drain while
@@ -89,7 +87,7 @@ class AuthController extends Controller
         if (! $user->checkPassword($password)) {
             RateLimiter::hit($key, self::WINDOW_SECONDS);
             RateLimiter::hit($accountKey, 60 * 60);
-            $this->fail(401, 'Invalid login.');
+            abort(401, 'Invalid login.');
         }
 
         RateLimiter::clear($key);
@@ -117,10 +115,10 @@ class AuthController extends Controller
     {
         $token = $request->bearerToken();
         if ($token === null) {
-            $this->fail(401, 'Missing Authorization Header');
+            abort(401, 'Missing Authorization Header');
         }
 
-        $user = Jwt::user($token, 'refresh') ?? $this->fail(401, 'Invalid, expired or revoked refresh token');
+        $user = Jwt::user($token, 'refresh') ?? abort(401, 'Invalid, expired or revoked refresh token');
 
         return response()->json([
             'access_token' => Jwt::issue($user, 'access'),
