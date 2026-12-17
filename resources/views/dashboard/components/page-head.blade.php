@@ -3,7 +3,7 @@
 <header class="dash-head">
     <div class="dash-head-text">
         <p class="eyebrow d-none d-lg-block mb-1">{{ $eyebrow }}</p>
-        <h1 class="dash-title">{{ $title }}</h1>
+        <h1 class="store-heading">{{ $title }}</h1>
         @isset($countId)
         <p class="dash-head-line" id="{{ $countId }}" aria-live="polite">{{ $subtitle ?? "\u{00A0}" }}</p>
         @elseif (! empty($subtitle))

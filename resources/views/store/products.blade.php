@@ -32,7 +32,7 @@
 
                     <div class="offcanvas-body filters-body">
                         <div class="filters-head d-none d-lg-flex">
-                            <h2 class="filters-title">Filtros</h2>
+                            <h2 class="h3 mb-0">Filtros</h2>
                             <button class="btn btn-link filters-clear" type="button" id="clear-filters" data-clear-filters hidden>
                                 Limpar filtros
                             </button>

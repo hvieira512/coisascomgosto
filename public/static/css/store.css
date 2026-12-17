@@ -37,22 +37,10 @@ h3 {
     margin-bottom: 0;
 }
 
-.store-heading {
-    font-size: 1.75rem;
-    line-height: 1.143;
-    margin-bottom: 0;
-}
-
 @media (min-width: 992px) {
     .store-display {
         font-size: 3.5rem;
         line-height: 1.07;
-    }
-
-    .store-heading {
-        font-size: 2.5rem;
-        line-height: 1.15;
-        letter-spacing: -.015em;
     }
 }
 
@@ -1168,8 +1156,6 @@ h3 {
 
 .events-featured-name {
     margin-bottom: .375rem;
-    font-size: 1.25rem;
-    line-height: 1.3;
 }
 
 .events-count {
@@ -1508,12 +1494,6 @@ h3 {
     justify-content: space-between;
     min-height: 44px;
     margin-bottom: .75rem;
-}
-
-.filters-title {
-    margin: 0;
-    font-size: 1.25rem;
-    line-height: 1.3;
 }
 
 .filters-clear {

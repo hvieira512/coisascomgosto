@@ -17,7 +17,7 @@ it('greets by the time of day, with the date in words', function (string $time, 
     $this->travelTo(Carbon::parse("2026-12-01 {$time}", 'Europe/Lisbon'));
 
     $this->get('/dashboard/home')->assertOk()
-        ->assertSee("<h1 class=\"dash-title\">{$greeting}</h1>", false)
+        ->assertSee("<h1 class=\"store-heading\">{$greeting}</h1>", false)
         ->assertSee('Terça-feira, 1 de dezembro');
 })->with([
     'morning' => ['09:30', 'Bom dia'],
