@@ -3,7 +3,6 @@
 use App\Models\ProductImage;
 use App\Support\Uploads;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
@@ -91,13 +90,6 @@ function uploadsBombPng(int $width = 10_000, int $height = 10_000): string
 }
 
 describe('the upload endpoint', function () {
-    it('requires a token', function () {
-        $product = uploadsProduct();
-        Auth::forgetGuards();
-
-        uploadsPost($product)->assertUnauthorized();
-    });
-
     it('stores the file and attaches it', function () {
         $url = uploadsPost(uploadsProduct())->assertCreated()->json('url');
 

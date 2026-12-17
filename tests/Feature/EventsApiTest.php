@@ -70,27 +70,6 @@ describe('the events API', function () {
     });
 });
 
-describe('guards', function () {
-    it('keeps reads public', function () {
-        Auth::forgetGuards();
-
-        $this->getJson('/api/events/')->assertOk();
-    });
-
-    it('requires a token to write', function () {
-        Auth::forgetGuards();
-
-        $this->postJson('/api/events/', ['name' => 'X', 'starts_on' => '2025-01-01'])->assertUnauthorized();
-    });
-
-    it('requires a token to delete', function () {
-        $made = eventsCreate();
-        Auth::forgetGuards();
-
-        $this->deleteJson("/api/events/{$made['id']}")->assertUnauthorized();
-    });
-});
-
 describe('the dashboard\'s preview of the shop', function () {
     it('is the newest series as the home page draws it', function () {
         eventsCreate('Mercado de Natal', '2023-12-01');

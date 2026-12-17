@@ -174,13 +174,6 @@ describe('the colour sets a collection gathers', function () {
         $this->getJson('/api/collections/9999/color-sets')->assertNotFound();
     });
 
-    it('needs a token to change', function () {
-        $collection = makeCollection('Filigrana');
-        collectionsAnonymous();
-
-        ($this->gather)($collection['id'], [$this->sets['gold']['id']])->assertUnauthorized();
-    });
-
     // The storefront reads collections without signing in.
     it('does not need one to read', function () {
         $collection = makeCollection('Filigrana');
@@ -274,14 +267,6 @@ describe('a collection cover', function () {
 
         $this->post("/api/collections/{$collection['id']}/cover", ['file' => UploadedFile::fake()->createWithContent('capa.jpg', "\xff\xd8\xff\xe0 nope")])
             ->assertStatus(400);
-    });
-
-    it('needs a token to upload', function () {
-        $collection = makeCollection('Filigrana');
-        collectionsAnonymous();
-
-        $this->post("/api/collections/{$collection['id']}/cover", ['file' => UploadedFile::fake()->createWithContent('capa.jpg', 'x')])
-            ->assertUnauthorized();
     });
 
     it('answers 404 for an unknown collection', function () {

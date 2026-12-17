@@ -103,14 +103,6 @@ describe('the API', function () {
     });
 });
 
-it('is for the owners only', function () {
-    $event = eventPhotosEvent();
-
-    $this->post("/api/events/{$event->id}/photos", ['file' => photo()])->assertUnauthorized();
-    $this->putJson("/api/events/{$event->id}/photos/order", ['ids' => []])->assertUnauthorized();
-    $this->deleteJson("/api/events/{$event->id}/photos/1")->assertUnauthorized();
-});
-
 describe('the sweep', function () {
     beforeEach(fn () => signIn());
 

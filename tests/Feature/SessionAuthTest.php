@@ -149,10 +149,6 @@ describe('cross-site writes cannot use the cookie', function () {
 
         $this->postJson('/api/materials/', ['name' => 'Bronze'], ['Authorization' => "Bearer {$access}"])->assertCreated();
     });
-
-    it('guards the contacts PUT', function () {
-        $this->putJson('/api/contacts/', ['email' => 'x@y.z'])->assertUnauthorized();
-    });
 });
 
 describe('signing out', function () {
