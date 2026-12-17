@@ -1637,12 +1637,6 @@ h3 {
     color: var(--ccg-ink-muted);
 }
 
-.filter-unavailable {
-    margin: 0;
-    font-size: .875rem;
-    color: var(--ccg-ink-muted);
-}
-
 .filters-foot {
     display: flex;
     align-items: center;

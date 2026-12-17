@@ -49,6 +49,18 @@ describe('listing', function () {
 
     // Material is descriptive and deliberately not searchable: a shopper looks
     // for a heart, not for wood.
+    // The storefront records a search with its result count, so a wildcard
+    // matching everything was a wrong answer and a wrong figure.
+    it('searches for % and _ as they are typed, in the list and the facets', function () {
+        makeProduct('Caixa');
+        makeProduct('Caixa 100%');
+        makeProduct('caixa_azul');
+
+        expect($this->getJson('/api/products?q='.urlencode('%'))->json('products.*.name'))->toBe(['Caixa 100%'])
+            ->and($this->getJson('/api/products?q=_')->json('products.*.name'))->toBe(['caixa_azul'])
+            ->and($this->getJson('/api/products/facets?q='.urlencode('%'))->json('total'))->toBe(1);
+    });
+
     it('searches the type name', function () {
         $heart = makeProductType('Coracao de Viana');
         $box = makeProductType('Caixa');
@@ -380,6 +392,19 @@ describe('facets', function () {
 
         expect(productsFacetCounts('collections'))->toBe([$collection['id'] => 1])
             ->and(productsFacetCounts('materials'))->toBe([$material['id'] => 1]);
+    });
+
+    // The dashboard's head reads these instead of asking the list twice.
+    it('says how many of the matches have no photograph, and how many pieces there are', function () {
+        $box = makeProductType('Caixa');
+        $photographed = pieceWithVariant('Caixa Redonda');
+        attachPhoto($photographed['product']['id'], $photographed['variant']['id']);
+        makeProduct('Caixa Alta', typeId: $box['id']);
+        makeProduct('Moldura');
+
+        $facets = $this->getJson('/api/products/facets?q=Caixa')->assertOk()->json();
+
+        expect([$facets['total'], $facets['unphotographed'], $facets['catalogue']])->toBe([2, 1, 3]);
     });
 
     // So the counts can add up to more than the catalogue holds, which is the

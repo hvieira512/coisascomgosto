@@ -96,7 +96,7 @@ describe('the totals', function () {
         recordEvent('view', 0, ['product_id' => $id]);
         recordEvent('view', 0, ['product_id' => $id]);
         recordEvent('enquiry', 0, ['product_id' => $id]);
-        recordEvent('search', 0, ['term' => 'caixa', 'results' => 3]);
+        recordEvent('search', 0);
         recordEvent('filter', 0, ['facet' => 'type_id', 'facet_id' => 1]);
 
         $totals = $this->getJson(ANALYTICS_URL)->json('totals');
@@ -276,22 +276,13 @@ describe('what people ask for', function () {
     });
 });
 
-// Hugo does not want to read what people searched for, so the overview never
-// answers it; the terms are still recorded and counted.
+// What people searched for is not kept (StorefrontEventRequest); a search is
+// only counted.
 describe('searches', function () {
     beforeEach(fn () => signIn());
 
-    it('leaves the words out of the answer', function () {
-        recordEvent('search', 0, ['term' => 'tabuleiro de queijos', 'results' => 0]);
-
-        $response = $this->getJson(ANALYTICS_URL);
-
-        expect($response->json())->not->toHaveKey('empty_searches')
-            ->and($response->getContent())->not->toContain('tabuleiro');
-    });
-
-    it('still counts them', function () {
-        recordEvent('search', 0, ['term' => 'tabuleiro de queijos', 'results' => 0]);
+    it('are counted', function () {
+        recordEvent('search', 0);
 
         expect($this->getJson(ANALYTICS_URL)->json('totals.searches'))->toBe(1);
     });

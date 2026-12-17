@@ -90,6 +90,27 @@ describe('on an empty database', function () {
     });
 });
 
+// A database from before the visitors' words stopped being kept.
+it('forgets the search words, result counts and sizes already recorded', function () {
+    $last = 'database/migrations/2026_12_17_000000_forget_what_visitors_searched_for.php';
+    $earlier = array_values(array_filter(glob(database_path('migrations/*.php')), fn ($f) => ! str_ends_with($f, basename($last))));
+    foreach ($earlier as $file) {
+        test()->artisan('migrate', ['--database' => 'scratch', '--force' => true, '--path' => $file, '--realpath' => true])->assertSuccessful();
+    }
+    $size = migrationsScratch()->table('sizes')->value('id');
+    migrationsScratch()->table('storefront_events')->insert([
+        ['kind' => 'search', 'term' => 'maria 912345678', 'results' => 0, 'size_id' => null],
+        ['kind' => 'enquiry', 'term' => null, 'results' => null, 'size_id' => $size],
+    ]);
+
+    migrationsRun();
+
+    expect(migrationsScratch()->table('storefront_events')->get(['kind', 'term', 'results', 'size_id'])->map(fn ($row) => (array) $row)->all())->toBe([
+        ['kind' => 'search', 'term' => null, 'results' => null, 'size_id' => null],
+        ['kind' => 'enquiry', 'term' => null, 'results' => null, 'size_id' => null],
+    ]);
+});
+
 it('leaves nothing pending on the test database', function () {
     $this->artisan('migrate:status')->doesntExpectOutputToContain('Pending')->assertSuccessful();
 });

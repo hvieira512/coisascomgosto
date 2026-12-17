@@ -66,6 +66,16 @@
                                                     <span class="placeholder col-1"></span>
                                                 </span>
                                             @endforeach
+                                            {{-- Hidden until the counts are in, so the skeleton gives way to the final list rather than to every option and then a cull. --}}
+                                            @foreach ($options[$group['key']] as $item)
+                                                <label class="filter-entry" hidden>
+                                                    <input class="form-check-input" type="checkbox"
+                                                           data-filter-group="{{ $group['key'] }}" data-filter-value="{{ $item->id }}"
+                                                           data-filter-label="{{ $item->name }}">
+                                                    <span class="filter-name">{{ $item->name }}</span>
+                                                    <span class="filter-count tabular"></span>
+                                                </label>
+                                            @endforeach
                                         </div>
                                     </div>
                                 </div>

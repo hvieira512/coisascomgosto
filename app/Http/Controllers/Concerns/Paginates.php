@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Concerns;
 
+use App\Support\Search;
 use Illuminate\Http\Request;
 
 /** A list's page, limit and search from the query string, and the `pagination` block it answers with. */
@@ -36,11 +37,10 @@ trait Paginates
 
         $term = trim((string) $request->query->get('q'));
         if ($term !== '') {
-            // Searched for as typed: % and _ are LIKE's wildcards.
-            $term = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
-            $query->where(function ($q) use ($term, $searchColumns) {
+            $pattern = Search::contains($term);
+            $query->where(function ($q) use ($pattern, $searchColumns) {
                 foreach ($searchColumns as $column) {
-                    $q->orWhere($column, 'like', "%{$term}%");
+                    $q->orWhere($column, 'like', $pattern);
                 }
             });
         }

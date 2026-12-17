@@ -16,8 +16,8 @@ const ICONS = [
 
 let types = [];
 
-// The photograph is one of the type's own pieces, borrowed the way the shop's
-// family tiles borrow it. Without one the type shows the drawing it lends.
+// The photograph is one of the type's own pieces (ProductType::attachCovers).
+// Without one the type shows the drawing it lends.
 function typeRow(type) {
     const pieces = type.pieces ?? 0;
     const drawing = icon(type.drawing);
@@ -40,7 +40,7 @@ function typeRow(type) {
       </tr>`;
 }
 
-// The count comes with the type, from the same query the shop's landing page asks.
+// The count comes with the type: the dashboard need not fetch every piece to count.
 async function loadTypes() {
     types = await list(API.productTypes.list, "product_types",
                        { fallback: "Não conseguimos abrir os tipos." });
@@ -74,7 +74,7 @@ function typeForm(type = null) {
     <form id="type-form" data-type-id="${type?.id ?? ""}">
       <div class="mb-3">
         <label class="form-label" for="tf-name">Nome</label>
-        <input class="form-control" id="tf-name" name="name" required maxlength="180"
+        <input class="form-control" id="tf-name" name="name" required maxlength="120"
                value="${escapeHtml(type?.name ?? "")}" placeholder="Caixa">
         <p class="help mb-0">A família da peça. A forma vai no nome da peça — "Caixa rectangular".</p>
       </div>

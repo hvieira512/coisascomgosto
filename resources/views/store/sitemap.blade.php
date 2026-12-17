@@ -4,10 +4,10 @@
 @foreach (['store.home', 'store.products', 'store.terms', 'store.privacy'] as $page)
     <url><loc>{{ route($page) }}</loc></url>
 @endforeach
-@foreach ($products as $product)
+@foreach ($products as $id)
     <url>
-        <loc>{{ route('store.product', $product->id) }}</loc>
-@foreach ($product->variants->flatMap->images->pluck('url')->unique() as $url)
+        <loc>{{ route('store.product', $id) }}</loc>
+@foreach (($photos[$id] ?? collect())->pluck('url')->unique() as $url)
         <image:image><image:loc>{{ url($url) }}</image:loc></image:image>
 @endforeach
     </url>

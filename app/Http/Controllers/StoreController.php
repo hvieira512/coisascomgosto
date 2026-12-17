@@ -3,10 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\ProductResource;
+use App\Models\Collection;
 use App\Models\Event;
+use App\Models\Material;
 use App\Models\Product;
+use App\Models\ProductType;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class StoreController extends Controller
@@ -34,6 +38,38 @@ class StoreController extends Controller
             'featured' => $featured,
             'series' => $series->reject(fn ($editions) => $editions === $featured)->values(),
         ]);
+    }
+
+    /**
+     * Every public page, and every piece with its photographs, for crawlers:
+     * the catalogue is drawn by JS. Two plain queries rather than a model per
+     * piece, colourway and photograph.
+     */
+    public function sitemap(): Response
+    {
+        $photos = DB::table('product_images')->whereNull('deleted_at')
+            ->orderBy('variant_id')->orderBy('position')->orderBy('id')
+            ->get(['product_id', 'url'])->groupBy('product_id');
+
+        return response()->view('store.sitemap', [
+            'products' => Product::orderBy('id')->pluck('id'),
+            'photos' => $photos,
+        ])->header('Content-Type', 'application/xml');
+    }
+
+    /**
+     * The catalogue. The sidebar's options are drawn here, in each list's API
+     * order; the script only fills in their counts, from /products/facets.
+     */
+    public function products(): View
+    {
+        $options = fn (string $model) => $model::orderBy('id')->get(['id', 'name']);
+
+        return view('store.products', ['options' => [
+            'collection_id' => $options(Collection::class),
+            'type_id' => $options(ProductType::class),
+            'material_id' => $options(Material::class),
+        ]]);
     }
 
     /**

@@ -139,6 +139,19 @@ describe('the upload endpoint', function () {
             ->assertJsonPath('variant_id', $variant['id']);
     });
 
+    // The colourway's first photograph is the piece's cover; seeded and older
+    // rows carry positions 1..n, and a new one at 0 used to take the cover.
+    it('goes after the colourway\'s other photographs, removed ones included', function () {
+        $product = uploadsProduct();
+        foreach ([1, 2, 3] as $position) {
+            attachPhoto($product['id'], $product['variant_id'], "/static/img/{$position}.jpg", ['position' => $position]);
+        }
+        ProductImage::where('position', 3)->first()->delete();
+
+        uploadsPost($product)->assertCreated()->assertJsonPath('position', 4);
+        expect($this->getJson("/api/products/{$product['id']}")->json('variants.0.images.0.url'))->toBe('/static/img/1.jpg');
+    });
+
     it('answers 400 for a variant of another product', function () {
         $product = uploadsProduct();
         $other = makeProduct('Outra');

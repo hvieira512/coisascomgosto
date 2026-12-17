@@ -91,14 +91,6 @@ describe('what it quietly ignores', function () {
         expect($rows)->toHaveCount(1)->and($rows[0]['variant_id'])->toBeNull();
     });
 
-    it('drops an invented size', function () {
-        storefrontEventsSend(['kind' => 'enquiry', 'product_id' => pieceWithVariant()['product']['id'], 'size_id' => 9999]);
-
-        $rows = storefrontEventsRows();
-        expect($rows)->toHaveCount(1)
-            ->and($rows[0]['kind'])->toBe('enquiry')
-            ->and($rows[0]['size_id'])->toBeNull();
-    });
 });
 
 describe('what each kind stores', function () {
@@ -113,21 +105,24 @@ describe('what each kind stores', function () {
         }
     });
 
-    it('stores the colour and size of an enquiry', function () {
+    // A page from before still sends the size; it is not kept.
+    it('stores the colour of an enquiry, and not its size', function () {
         $piece = pieceWithVariant();
         $size = Size::orderBy('position')->first();
 
         storefrontEventsSend(['kind' => 'enquiry', 'product_id' => $piece['product']['id'], 'variant_id' => $piece['variant']['id'], 'size_id' => $size->id]);
 
         $rows = storefrontEventsRows();
-        expect($rows[0]['variant_id'])->toBe($piece['variant']['id'])->and($rows[0]['size_id'])->toBe($size->id);
+        expect($rows[0]['variant_id'])->toBe($piece['variant']['id'])->and($rows[0]['size_id'])->toBeNull();
     });
 
-    it('stores the normalised term and result count of a search', function () {
-        storefrontEventsSend(['kind' => 'search', 'term' => '  Caixa   AZUL ', 'results' => 0]);
+    // Counted, not kept: the words could be a name or a phone number.
+    it('stores a search as a search, without its words or count', function () {
+        storefrontEventsSend(['kind' => 'search', 'term' => 'Maria 912 345 678', 'results' => 2147483648]);
 
         $rows = storefrontEventsRows();
-        expect($rows[0]['term'])->toBe('caixa azul')->and($rows[0]['results'])->toBe(0);
+        expect($rows)->toHaveCount(1)
+            ->and([$rows[0]['kind'], $rows[0]['term'], $rows[0]['results']])->toBe(['search', null, null]);
     });
 
     // Keys and ids, not words: a copy edit or a rename would split the count.

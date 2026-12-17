@@ -29,7 +29,7 @@
 {{-- What the shop is missing, each linked to its fix. Drawn here rather than by home.js: it sits
      above everything, so arriving late it pushed the whole page down. --}}
 @php
-    $pieces = $unphotographed->count();
+    $pieces = $unphotographed;
     $covers = $uncovered->count();
 @endphp
 @if ($pieces || $covers)
@@ -38,7 +38,7 @@
     <div class="flex-grow-1 min-w-0" style="flex-basis: 20rem">
         <p class="fs-7 mb-1">Por fazer</p>
         @if ($pieces)
-        <h2 id="todo-title">{{ $pieces === 1 ? $unphotographed->first().' ainda não tem fotografia' : $pieces.' peças ainda não têm fotografia' }}</h2>
+        <h2 id="todo-title">{{ $pieces === 1 ? $firstUnphotographed.' ainda não tem fotografia' : $pieces.' peças ainda não têm fotografia' }}</h2>
         <p class="mb-0">Na loja {{ $pieces === 1 ? 'aparece' : 'aparecem' }} com o desenho do tipo.@if ($covers)
             {{ $uncovered->join(', ', ' e ') }} também {{ $covers === 1 ? 'está' : 'estão' }} sem capa.@endif</p>
         @else

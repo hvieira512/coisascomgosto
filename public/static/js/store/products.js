@@ -196,7 +196,7 @@ async function loadProducts(token) {
     const term = StoreFilters.term();
     if (term && term !== reported) {
         reported = term;
-        Track.search(term, total);
+        Track.search(term);
     }
 }
 
@@ -272,5 +272,3 @@ StoreFilters.onChange(draw);
 
 if (view === "list") skeleton();
 draw();
-// A link's filters are drawn as chips before their names have loaded.
-facetPanel.ready.then(renderChips);

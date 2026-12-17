@@ -290,60 +290,6 @@ describe('a collection cover', function () {
     });
 });
 
-// With no cover of its own, a collection shows a photograph of a piece it
-// gathers, reached through the colour set.
-describe('a borrowed cover', function () {
-    beforeEach(function () {
-        $this->gathered = function (string $collectionName, string $setName, string $productName, string $url) {
-            $collection = makeCollection($collectionName);
-            $set = makeColorSet($setName, [makeColor("{$setName} colour")['id']], [$collection['id']]);
-            $product = makeProduct($productName);
-            $variant = makeVariant($product, $set);
-            $image = attachPhoto($product['id'], $variant['id'], $url);
-
-            return [$collection, $set, $product, $image];
-        };
-        $this->cover = fn (int $id) => $this->getJson("/api/collections/{$id}")->json();
-    });
-
-    it('borrows a photograph of a piece it gathers', function () {
-        [$collection] = ($this->gathered)('Filigrana', 'Branco e Dourado', 'Caixa Redonda', '/static/img/caixa.jpg');
-
-        $body = ($this->cover)($collection['id']);
-        expect($body['image_url'])->toBeNull()
-            ->and($body['borrowed_image_url'])->toBe('/static/img/caixa.jpg');
-    });
-
-    it('borrows nothing when no piece is photographed', function () {
-        expect(($this->cover)(makeCollection('Lenços')['id'])['borrowed_image_url'])->toBeNull();
-    });
-
-    it('does not borrow a removed photograph', function () {
-        [$collection, , $product, $image] = ($this->gathered)('Filigrana', 'Branco e Dourado', 'Caixa Redonda', '/static/img/caixa.jpg');
-        $this->deleteJson("/api/products/{$product['id']}/images/{$image['id']}")->assertOk();
-
-        expect(($this->cover)($collection['id'])['borrowed_image_url'])->toBeNull();
-    });
-
-    // Why the ordering is not simply the newest piece: Filigrana and Bordados
-    // both gather Branco e Dourado, which nearly every piece has, so recency
-    // alone gave the two of them the same photograph side by side.
-    it('prefers a colour of its own over one every collection shares', function () {
-        [$filigrana, $shared] = ($this->gathered)('Filigrana', 'Branco e Dourado', 'Caixa Redonda', '/static/img/comum.jpg');
-        [$bordados] = ($this->gathered)('Bordados', 'Rosa e Castanho', 'Bastidor', '/static/img/proprio.jpg');
-
-        // The shared set's piece is the older one, so only the sharing count
-        // keeps them apart.
-        $this->putJson("/api/color-sets/{$shared['id']}", [
-            'name' => $shared['name'],
-            'color_ids' => array_column($shared['colors'], 'id'),
-            'collection_ids' => [$filigrana['id'], $bordados['id']],
-        ])->assertOk();
-
-        expect(($this->cover)($bordados['id'])['borrowed_image_url'])->toBe('/static/img/proprio.jpg');
-    });
-});
-
 describe('pieces', function () {
     // Two of a piece's colourways in one collection are still one piece in it.
     it('counts each piece a collection reaches once', function () {

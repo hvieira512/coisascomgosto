@@ -79,7 +79,6 @@ document.getElementById("enquiry-link")?.addEventListener("click", () => {
     Track.enquiry({
         productId: product.id,
         variantId: chosen.variant?.id ?? null,
-        sizeId: chosen.size?.id ?? null,
     });
 });
 

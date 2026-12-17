@@ -6,6 +6,11 @@ use App\Http\Middleware\AuthenticateApi;
 use App\Models\StorefrontEvent;
 use Illuminate\Validation\Rule;
 
+/**
+ * A search is recorded as a search and nothing more: the words a visitor
+ * typed, and how many pieces they found, are not kept, and neither is the size
+ * of an enquiry. A page from before this still sends them; they are ignored.
+ */
 class StorefrontEventRequest extends JsonRequest
 {
     // A crawler cannot set a header outside the CORS safelist, and a
@@ -26,11 +31,8 @@ class StorefrontEventRequest extends JsonRequest
             'kind' => ['required', 'string', Rule::in(StorefrontEvent::KINDS)],
             'product_id' => ['sometimes', 'filled', 'integer:strict'],
             'variant_id' => ['sometimes', 'filled', 'integer:strict'],
-            'size_id' => ['sometimes', 'filled', 'integer:strict'],
             'facet' => ['sometimes', 'string', Rule::in(array_keys(StorefrontEvent::FACETS))],
             'facet_id' => ['sometimes', 'filled', 'integer:strict'],
-            'term' => ['sometimes', 'string'],
-            'results' => ['sometimes', 'filled', 'integer:strict', 'max:2147483647'],
         ];
     }
 
