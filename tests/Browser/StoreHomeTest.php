@@ -40,6 +40,17 @@ function storeHomeFront($page): int
     return $page->script("[...document.querySelectorAll('.showcase-card')].findIndex(c => c.dataset.slot === '0')");
 }
 
+/**
+ * From the next deal it schedules, the stack waits 200ms instead of
+ * showcase.js's 5s, so a test can show in a second that nothing deals. A dot
+ * for the card already in front reschedules without dealing.
+ */
+function storeHomeQuicken($page): void
+{
+    $page->script('(() => { const wait = window.setTimeout; window.setTimeout = (run, ms, ...rest) => wait(run, ms === 5000 ? 200 : ms, ...rest); })()');
+    $page->script("document.querySelectorAll('.showcase-dot')[".storeHomeFront($page).'].click()');
+}
+
 /** [front card, the pill's piece, the current dot], read at one instant. */
 function storeHomeShowing($page): array
 {
@@ -77,12 +88,16 @@ it('deals the next piece every few seconds, the pill and dots following', functi
 
 it('stays on its piece once paused', function () {
     $page = storeHomeOpen();
+    storeHomeQuicken($page);
+    // Dealing quickly now, so a pause that did nothing would show within the second.
+    waitUntil($page, "[...document.querySelectorAll('.showcase-card')].findIndex(c => c.dataset.slot === '0') > 0");
 
     $page->script("document.querySelector('.showcase-pause').click()");
     $page->assertAttribute('.showcase-pause', 'aria-pressed', 'true');
-    $page->wait(6);
+    $paused = storeHomeFront($page);
+    $page->wait(1);
 
-    expect(storeHomeFront($page))->toBe(0);
+    expect(storeHomeFront($page))->toBe($paused);
 });
 
 it('brings a piece to the front from its dot', function () {
@@ -97,7 +112,8 @@ it('brings a piece to the front from its dot', function () {
 
 it('keeps the stack still for a visitor who asked for less motion', function () {
     $page = storeHomeOpen(still: true);
-    $page->wait(6);
+    storeHomeQuicken($page);
+    $page->wait(1);
 
     expect(storeHomeFront($page))->toBe(0)
         ->and($page->script("document.querySelector('.showcase-pause').hidden"))->toBeTrue()
@@ -109,28 +125,30 @@ it('drifts the row of pieces once it is in view, and stops it under the pointer'
     $page = storeHomeOpen();
     $row = "document.querySelector('[data-piece-row]')";
 
-    // At rest it sits one set of copies along: seven cards of 246px.
-    $page->wait(3);
+    // At rest it sits one set of copies along: seven cards of 246px. Out of view
+    // it stays there past the 2.5s a row in view rests before drifting.
+    waitUntil($page, "performance.now() > performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd + 2600");
     expect($page->script("{$row}.scrollLeft"))->toBe(1722);
 
     // Not to the top: Chromium on Linux keeps its unseen mouse at 0,0, and a row
     // scrolled under it is hovered, which rightly holds the drift.
     $page->script("{$row}.scrollIntoView({block: 'center'})");
+    // It rests a moment, lined up, before it drifts.
+    expect($page->script("{$row}.scrollLeft"))->toBe(1722);
     // Far enough along that the nearest card edge is not where it stops.
     waitUntil($page, "{$row}.scrollLeft > 1722 + 60");
     // Captured ahead of the row's own listener: where it was the moment the pointer arrived.
     $page->script("addEventListener('pointerenter', (e) => { if (e.target === {$row}) window.arrivedAt = e.target.scrollLeft; }, true)");
     $page->hover('[data-piece-row]');
-    $page->wait(1.2);
+    $page->wait(0.5);
 
     expect(abs($page->script("{$row}.scrollLeft") - $page->script('window.arrivedAt')))->toBeLessThanOrEqual(1);
 
     // And it carries on from there once the pointer leaves.
     $held = $page->script("{$row}.scrollLeft");
     $page->hover('#h-pecas');
-    $page->wait(0.5);
-    expect($page->script("{$row}.scrollLeft"))->toBeGreaterThan($held)
-        ->toBeLessThan($held + 40);
+    waitUntil($page, "{$row}.scrollLeft > {$held}");
+    expect($page->script("{$row}.scrollLeft"))->toBeLessThan($held + 40);
 });
 
 it('drags the row with the mouse without opening the card it was grabbed by', function () {
@@ -141,15 +159,15 @@ it('drags the row with the mouse without opening the card it was grabbed by', fu
     // From the third piece's middle to the first's, past the seven copies ahead of
     // them: two cards and their gaps on from 1722, which wraps round to 492.
     $page->drag('.piece-row-item:nth-child(10) .piece-card', '.piece-row-item:nth-child(8) .piece-card');
-    $page->wait(0.5);
+    waitUntil($page, "Math.abs({$row}.scrollLeft - 492) <= 2");
 
     expect(abs($page->script("{$row}.scrollLeft") - 492))->toBeLessThanOrEqual(2);
     $page->assertPathIs('/');
 
     // Dragged back past the start of the copies, it wraps round as the drift does.
     $page->drag('.piece-row-item:nth-child(3) .piece-card', '.piece-row-item:nth-child(6) .piece-card');
-    $page->wait(0.5);
     // 492 - 738 wraps to 1722 - 246.
+    waitUntil($page, "Math.abs({$row}.scrollLeft - 1476) <= 2");
     expect(abs($page->script("{$row}.scrollLeft") - 1476))->toBeLessThanOrEqual(2);
     $page->assertPathIs('/')->assertNoJavaScriptErrors();
 });
@@ -163,10 +181,11 @@ it('opens the piece from a plain click on its card in the row', function () {
     $page->assertPathIs($href);
 });
 
-it('starts the row still, its first piece lined up under the heading', function (int $width) {
+// Paused, so the drift cannot move it before it is measured.
+it('starts the row with its first piece lined up under the heading', function (int $width) {
     $page = storeHomeOpen($width);
+    $page->script("document.querySelector('.piece-row-pause').click()");
     $page->script("document.querySelector('#h-pecas').scrollIntoView()");
-    $page->wait(1.5);
 
     $left = fn (string $selector) => $page->script("document.querySelector('{$selector}').getBoundingClientRect().left");
     expect(abs($left('.piece-row-item:not([aria-hidden])') - $left('#h-pecas')))->toBeLessThanOrEqual(1);
@@ -179,8 +198,7 @@ it('puts the first piece back under the heading when the window is resized at re
 
     foreach ([1920, 390] as $width) {
         $page->resize($width, 900);
-        $page->wait(0.5);
-        expect($page->script($aligned))->toBeTrue("Not under the heading at {$width}px");
+        waitUntil($page, $aligned);
     }
 });
 
@@ -193,15 +211,13 @@ it('keeps a row that has moved inside its loop when the window is resized', func
 
     // At 390px the cards are 210px apart and the inset 20px: 1800 wraps to 20 + 310.
     $page->resize(390, 900);
-    $page->wait(0.5);
-
-    expect($page->script("Math.round({$row}.scrollLeft)"))->toBe(330);
+    waitUntil($page, "Math.round({$row}.scrollLeft) === 330");
 });
 
 it('fills the window left of the heading with cards on a wide screen', function (int $width) {
     $page = storeHomeOpen($width);
+    $page->script("document.querySelector('.piece-row-pause').click()");
     $page->script("document.querySelector('#h-pecas').scrollIntoView()");
-    $page->wait(1.5);
 
     $before = "[...document.querySelectorAll('.piece-row-item')].filter(i => { const r = i.getBoundingClientRect(); return r.right > 0 && r.right <= document.querySelector('#h-pecas').getBoundingClientRect().left; }).length";
     expect($page->script($before))->toBeGreaterThanOrEqual($width === 2560 ? 2 : 1);
@@ -222,9 +238,8 @@ it('wraps a row scrolled by hand past its start round into the copies', function
 
     // Short of the 120px inset to the heading, where the empty padding would show.
     $page->script("{$row}.scrollLeft = 20");
-    $page->wait(0.3);
 
-    expect($page->script("Math.round({$row}.scrollLeft)"))->toBe(20 + 1722);
+    waitUntil($page, "Math.round({$row}.scrollLeft) === 20 + 1722");
 });
 
 it('lets the row be scrolled by hand while it rests, staying where it was put', function () {
@@ -244,10 +259,9 @@ it('snaps the still row to a card when scrolled by hand', function () {
     $row = "document.querySelector('[data-piece-row]')";
 
     $page->script("{$row}.scrollLeft = 300");
-    $page->wait(0.5);
 
     // 232px cards 14px apart: the second card's edge.
-    expect($page->script("Math.round({$row}.scrollLeft)"))->toBe(246);
+    waitUntil($page, "Math.round({$row}.scrollLeft) === 246");
 });
 
 it('repeats the row for the drift without announcing the copies', function () {
