@@ -589,10 +589,12 @@
     padding: 1.25rem;
 }
 
+/* A panel's rows fade in like the lists of .arrive (theme.css). */
 .dash-panel-rows {
     margin: .5rem 0 0;
     padding: 0;
     list-style: none;
+    animation: ccg-arrive var(--t-slow) var(--e-out);
 }
 
 .dash-panel-rows > li {
@@ -652,6 +654,114 @@
 .dash-swatch-input::-moz-color-swatch {
     border: 1px solid var(--ccg-swatch-ring);
     border-radius: 50%;
+}
+
+/* ----------------------------------------------------------------
+   Dialogs, dropdowns, skeleton rows, help text and choice chips: only the
+   dashboard draws them, so they stay out of what the shop loads.
+   ---------------------------------------------------------------- */
+
+.modal {
+    --bs-modal-bg: var(--ccg-canvas);
+    --bs-modal-border-width: 0;
+    --bs-modal-border-radius: var(--bs-border-radius-xl);
+    --bs-modal-inner-border-radius: var(--bs-border-radius-xl);
+    --bs-modal-header-border-width: 0;
+    --bs-modal-footer-border-width: 0;
+}
+
+.modal-backdrop {
+    --bs-backdrop-bg: var(--ccg-ink);
+    --bs-backdrop-opacity: .4;
+}
+
+/* A dialog settles in from 97% and 8px low; it leaves faster than it came. */
+.modal.fade,
+.modal-backdrop.fade {
+    transition: opacity var(--t-base) var(--e-in);
+}
+
+.modal.fade.show,
+.modal-backdrop.fade.show {
+    transition: opacity var(--t-slow) var(--e-out);
+}
+
+.modal.fade .modal-dialog {
+    transform: translateY(8px) scale(.97);
+    transition: transform var(--t-base) var(--e-in);
+}
+
+.modal.show .modal-dialog {
+    transform: none;
+    transition: transform var(--t-slow) var(--e-out);
+}
+
+.dropdown-menu {
+    --bs-dropdown-bg: var(--ccg-surface);
+    --bs-dropdown-border-color: var(--ccg-line);
+    --bs-dropdown-border-radius: var(--radius-card);
+    --bs-dropdown-padding-x: .375rem;
+    --bs-dropdown-padding-y: .375rem;
+    --bs-dropdown-item-padding-x: .875rem;
+    --bs-dropdown-item-padding-y: .625rem;
+    --bs-dropdown-item-border-radius: var(--radius-control);
+    --bs-dropdown-link-color: var(--ccg-ink);
+    --bs-dropdown-link-hover-color: var(--ccg-primary);
+    --bs-dropdown-link-hover-bg: var(--ccg-calm);
+    --bs-dropdown-link-active-color: #FFFFFF;
+    --bs-dropdown-link-active-bg: var(--ccg-primary);
+    --bs-dropdown-divider-bg: var(--ccg-line);
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    min-height: 44px;
+}
+
+/* A row-shaped block, as <x-skeleton> draws it. */
+.placeholder-row {
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+}
+
+.help {
+    color: var(--ccg-ink-muted);
+    font-size: .75rem;
+    line-height: 1.33;
+    margin-top: .375rem;
+}
+
+/* A checkbox drawn as a 44px chip: <label class="choice-chip"><input
+   class="form-check-input" type="checkbox"> Caixa</label> */
+.choice-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 44px;
+    padding: 0 1rem 0 .75rem;
+    border: 1px solid var(--ccg-line);
+    border-radius: var(--bs-border-radius-pill);
+    background: var(--ccg-surface);
+    color: var(--ccg-ink);
+    font-size: .875rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.choice-chip .form-check-input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex: none;
+}
+
+.choice-chip:has(:checked) {
+    background: var(--ccg-calm);
+    border-color: var(--ccg-calm);
+    color: var(--ccg-primary);
 }
 
 /* ----------------------------------------------------------------
