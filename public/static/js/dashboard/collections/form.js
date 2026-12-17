@@ -12,7 +12,7 @@ function markup(collection) {
         <div class="col-md">
           <div class="mb-3">
             <label class="form-label fs-7" for="cof-name">Nome</label>
-            <input class="form-control" id="cof-name" name="name" required maxlength="180"
+            <input class="form-control" id="cof-name" name="name" required maxlength="120"
                    value="${escapeHtml(collection?.name ?? "")}" placeholder="Filigrana">
           </div>
 

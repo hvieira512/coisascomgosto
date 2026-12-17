@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StorefrontEventRequest;
 use App\Models\Product;
 use App\Models\ProductVariant;
-use App\Models\Size;
 use App\Models\StorefrontEvent;
 use Dedoc\Scramble\Attributes\Response as ApiResponse;
 use Illuminate\Http\Response;
@@ -50,17 +49,10 @@ class StorefrontEventController extends Controller
             $variantId = null;
         }
 
-        $sizeId = $data['size_id'] ?? null;
-        if ($sizeId !== null && ! Size::whereKey($sizeId)->exists()) {
-            $sizeId = null;
-        }
-
         $facet = $data['facet'] ?? null;
         if ($facet !== null && ! StorefrontEvent::FACETS[$facet][0]::whereKey($data['facet_id'] ?? null)->exists()) {
             return response()->noContent();
         }
-
-        $term = $data['term'] ?? '';
 
         StorefrontEvent::create([
             'kind' => $data['kind'],
@@ -68,12 +60,8 @@ class StorefrontEventController extends Controller
             // Outlives the piece, so its history can still be named once it is deleted.
             'product_name' => $productName,
             'variant_id' => $variantId,
-            'size_id' => $sizeId,
             'facet' => $facet,
             'facet_id' => $facet !== null ? $data['facet_id'] : null,
-            // Lowercased so two spellings do not split a count.
-            'term' => $term !== '' ? mb_strtolower(StorefrontEvent::tidy($term)) : null,
-            'results' => $data['results'] ?? null,
         ]);
 
         return response()->noContent();

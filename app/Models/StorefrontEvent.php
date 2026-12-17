@@ -18,9 +18,7 @@ class StorefrontEvent extends Model
 
     public const KINDS = ['visit', 'view', 'enquiry', 'search', 'filter'];
 
-    public const TERM_MAX = 120;
-
-    protected $fillable = ['kind', 'product_id', 'product_name', 'variant_id', 'size_id', 'facet', 'facet_id', 'term', 'results'];
+    protected $fillable = ['kind', 'product_id', 'product_name', 'variant_id', 'facet', 'facet_id'];
 
     // A filter is recorded by the catalogue's query key and the item's id; the
     // item's name is read when the dashboard asks. Each key's model, and the
@@ -30,11 +28,6 @@ class StorefrontEvent extends Model
         'type_id' => [ProductType::class, 'Tipo'],
         'material_id' => [Material::class, 'Material'],
     ];
-
-    public static function tidy(string $text): string
-    {
-        return mb_substr(implode(' ', preg_split('/\s+/u', trim($text))), 0, self::TERM_MAX);
-    }
 
     // A year of events plus the window before it, which the dashboard compares
     // against. On MySQL's clock, the one that stamped created_at.

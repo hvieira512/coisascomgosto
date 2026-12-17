@@ -7,8 +7,7 @@ import { filterParams, isFiltered, photoFilter } from "./filters.js";
 const productList = document.getElementById("product-list");
 
 export const photoCount = (product) =>
-    (product.images ?? []).length
-    + product.variants.reduce((n, v) => n + (v.images ?? []).length, 0);
+    product.variants.reduce((n, v) => n + (v.images ?? []).length, 0);
 
 const noPhoto = `<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">${icon("image-off")}Sem fotografia</span>`;
 
@@ -105,21 +104,16 @@ const PAGE_SIZE = 50;
 let currentPage = 1;
 let latest = 0;
 
-/** How many of the filtered pieces have no photograph, asked of the server. */
-const countMissing = async (total) => {
-    if (photoFilter() === "none") return total;
-    if (photoFilter() === "some") return 0;
-
-    const { pagination } = await request(API.products.list, {
-        params: { ...filterParams({ photos: "none" }), limit: 1 },
-    });
-    return pagination.total;
-};
-
-const countCatalogue = async () => {
-    if (!isFiltered()) return null;
-    const { pagination } = await request(API.products.list, { params: { limit: 1 } });
-    return pagination.total;
+/**
+ * Of the filtered pieces, how many have no photograph; and, when filtered, how
+ * many pieces there are at all. One /products/facets under the same filters,
+ * the photograph filter aside, rather than a list call per number.
+ */
+const countAround = async (total) => {
+    const { q, type_id, collection_id } = filterParams();
+    const facets = await request(API.products.facets, { params: { q, type_id, collection_id } });
+    const missing = { none: total, some: 0 }[photoFilter()] ?? facets.unphotographed;
+    return [missing, isFiltered() ? facets.catalogue : null];
 };
 
 /** Page `page` of the filtered pieces; a filter change asks for page 1, a save for the same page. */
@@ -141,7 +135,7 @@ export const fetchProducts = async (page = currentPage) => {
 
         renderProducts(products);
         renderPager(pagination);
-        const [missing, all] = await Promise.all([countMissing(pagination.total), countCatalogue()]);
+        const [missing, all] = await countAround(pagination.total);
         if (call !== latest) return;
         catalogueTotal = all;
         renderCount(pagination.total, missing);

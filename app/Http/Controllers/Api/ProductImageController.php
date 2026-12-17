@@ -16,17 +16,20 @@ use Illuminate\Http\JsonResponse;
  */
 class ProductImageController extends Controller
 {
-    /** Upload a photograph and attach it to one of the piece's colours. */
+    /** Upload a photograph and attach it to one of the piece's colours, after its others. */
     public function upload(ProductImageRequest $request, Product $product): JsonResponse
     {
         $data = $request->validated();
         $url = Uploads::save($data['file']);
 
+        // After the colourway's other photographs: its first is the piece's cover,
+        // and a new one must not take that place from it.
         $image = ProductImage::create([
             'product_id' => $product->id,
             'variant_id' => $data['variant_id'],
             'url' => $url,
             'alt' => $data['alt'] ?? null,
+            'position' => (int) ProductImage::withTrashed()->where('variant_id', $data['variant_id'])->max('position') + 1,
         ]);
 
         return (new ImageResource($image->refresh()))->response()->setStatusCode(201);

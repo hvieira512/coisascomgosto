@@ -630,7 +630,8 @@ like any other wrong type: omit it instead.
   opens them all in the lightbox. Their alt text is the event's name and year.
 - **`/storefront-events`** is the one public write outside `/auth`. It answers
   `204` and nothing else, drops ids that do not exist rather than refusing them,
-  and stores no identifier of the visitor.
+  and stores no identifier of the visitor. A search is counted, not kept: the
+  words typed, the number of pieces found and an enquiry's size are ignored.
 
 ---
 

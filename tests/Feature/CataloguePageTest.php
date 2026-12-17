@@ -16,3 +16,18 @@ it('preloads only modules that exist', function () {
         expect(public_path($href))->toBeFile();
     }
 });
+
+// Fetched by the script once, at the cost of every list's counts and covers, to
+// read a name and an id.
+it('draws the filter options itself, each with its group and id', function () {
+    signIn();
+    $collection = makeCollection('Barra da Saia');
+    $type = makeProductType('Caixa');
+    $material = makeMaterial('Feltro & lã');
+
+    $this->get('/products')->assertOk()
+        ->assertSee('data-filter-group="collection_id" data-filter-value="'.$collection['id'].'"', false)
+        ->assertSee('data-filter-group="type_id" data-filter-value="'.$type['id'].'"', false)
+        ->assertSee('data-filter-label="Feltro &amp; lã"', false)
+        ->assertSee('data-filter-value="'.$material['id'].'"', false);
+});

@@ -31,6 +31,19 @@ class Event extends Model
             ->values();
     }
 
+    /**
+     * The editions of the newest event's series, as series() would group them,
+     * with only their photographs loaded.
+     */
+    public static function newestSeries(): ?Collection
+    {
+        $events = static::query()->orderByDesc('starts_on')->orderByDesc('id')->get();
+        $newest = $events->first()?->seriesName();
+
+        return $newest === null ? null
+            : $events->filter(fn (self $event) => $event->seriesName() === $newest)->values()->load('photos');
+    }
+
     public function photos(): HasMany
     {
         return $this->hasMany(EventPhoto::class)->orderBy('position')->orderBy('id');

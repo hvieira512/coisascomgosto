@@ -61,6 +61,14 @@ it('drops the calm word when something is missing', function () {
         ->assertDontSee('Tudo em dia');
 });
 
+it('names the one piece without a photograph, and counts several', function () {
+    makeProduct('Caixa Redonda');
+    $this->get('/dashboard/home')->assertSee('Caixa Redonda ainda não tem fotografia');
+
+    makeProduct('Moldura');
+    $this->get('/dashboard/home')->assertSee('2 peças ainda não têm fotografia');
+});
+
 it('names the piece asked about most in all its colours, then its colour asked most', function () {
     $box = pieceWithVariant('Caixa Redonda', 'Branco e Dourado');
     $blue = ProductVariant::create(['product_id' => $box['product']['id'], 'color_set_id' => ColorSet::create(['name' => 'Azul e Branco'])->id]);

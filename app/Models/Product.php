@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Search;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
@@ -70,9 +71,10 @@ class Product extends Model
     {
         $term = trim((string) $search);
         if ($term !== '') {
+            $pattern = Search::contains($term);
             $query->where(fn (Builder $q) => $q
-                ->where('products.name', 'like', "%{$term}%")
-                ->orWhereHas('type', fn (Builder $t) => $t->where('name', 'like', "%{$term}%")));
+                ->where('products.name', 'like', $pattern)
+                ->orWhereHas('type', fn (Builder $t) => $t->where('name', 'like', $pattern)));
         }
 
         if ($typeIds) {
@@ -199,6 +201,10 @@ class Product extends Model
 
         return [
             'total' => (clone $matching)->count(),
+            // The dashboard's head: how many of these have no photograph, and
+            // how many pieces there are at all.
+            'unphotographed' => self::query()->filtered($search, $typeIds, $collectionIds, $materialIds)->photographed(false)->count(),
+            'catalogue' => self::count(),
             'types' => $rows(DB::table('products')->whereIn('id', clone $matching)
                 ->groupBy('type_id')->select('type_id as id', DB::raw('COUNT(*) AS count'))),
             'collections' => $rows(DB::table('collection_color_sets as ccs')

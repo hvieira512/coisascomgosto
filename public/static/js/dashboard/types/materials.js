@@ -51,7 +51,7 @@ export function mountMaterials() {
             body: `
               <form>
                 <label class="form-label" for="mf-name">Nome</label>
-                <input class="form-control" id="mf-name" name="name" required maxlength="180"
+                <input class="form-control" id="mf-name" name="name" required maxlength="100"
                        value="${escapeHtml(nameOf(id))}">
               </form>`,
             submitLabel: "Guardar",

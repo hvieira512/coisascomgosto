@@ -61,7 +61,7 @@ export const Track = {
         send({ kind: "view", product_id: id });
     },
 
-    enquiry({ productId, variantId = null, sizeId = null }) {
+    enquiry({ productId, variantId = null }) {
         const id = Number(productId);
         if (!id) return;
 
@@ -70,17 +70,16 @@ export const Track = {
                 kind: "enquiry",
                 product_id: id,
                 ...(variantId ? { variant_id: Number(variantId) } : {}),
-                ...(sizeId ? { size_id: Number(sizeId) } : {}),
             },
             { keepalive: true }
         );
     },
 
-    search(term, results) {
-        const text = String(term || "").trim();
-        if (text.length < 3) return;
+    // Counted, not kept: the words are read here only to tell a search from somebody still typing.
+    search(term) {
+        if (String(term || "").trim().length < 3) return;
 
-        send({ kind: "search", term: text, results: Number(results) || 0 });
+        send({ kind: "search" });
     },
 
     // The catalogue's query key and the item's id: names change, these do not.

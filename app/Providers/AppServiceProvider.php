@@ -77,7 +77,7 @@ class AppServiceProvider extends ServiceProvider
             });
         });
 
-        // These read with counts and borrowed photographs that only their own query can add.
+        // These read with counts, and the type's cover, that only their own query can add.
         Route::bind('collection', fn (string $id) => Collection::withDetail()->findOrFail($id));
         Route::bind('color_set', fn (string $id) => ColorSet::withDetail()->findOrFail($id));
         Route::bind('product_type', function (string $id) {

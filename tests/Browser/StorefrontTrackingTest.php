@@ -182,7 +182,7 @@ describe('an enquiry', function () {
         $page->assertNoJavaScriptErrors();
     });
 
-    it('carries the size too', function () {
+    it('leaves the size out', function () {
         $page = visit("/products/{$this->piece['id']}");
         waitUntil($page, "document.querySelector('#size-options .segment') !== null");
 
@@ -190,7 +190,7 @@ describe('an enquiry', function () {
         trackingAsk($page);
 
         $row = trackingOnly($page, 'enquiry');
-        expect($row->size_id)->toBe($this->size['id']);
+        expect($row->size_id)->toBeNull();
     });
 
     // Unlike a view: asking again is asking again.
@@ -219,26 +219,23 @@ describe('an enquiry', function () {
 });
 
 describe('a search', function () {
-    it('is recorded with what it found', function () {
+    // Counted, not kept: the words could be a name or a phone number.
+    it('is recorded without its words or what it found', function () {
         $page = trackingCatalogue();
 
         $page->fill('#filter-search', 'Caixa');
 
         $row = trackingOnly($page, 'search');
-        expect($row->term)->toBe('caixa')
-            ->and($row->results)->toBe(1, 'one piece is called Caixa Redonda');
+        expect($row->term)->toBeNull()->and($row->results)->toBeNull();
         $page->assertNoJavaScriptErrors();
     });
 
-    // A list of things people want and the catalogue does not offer.
     it('is recorded when it finds nothing', function () {
         $page = trackingCatalogue();
 
         $page->fill('#filter-search', 'tabuleiro de queijos');
 
-        $row = trackingOnly($page, 'search');
-        expect($row->term)->toBe('tabuleiro de queijos')
-            ->and($row->results)->toBe(0);
+        trackingOnly($page, 'search');
     });
 
     it('ignores two letters, which are somebody still typing', function () {
