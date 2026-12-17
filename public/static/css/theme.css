@@ -2,7 +2,7 @@
  * Design tokens and the shared components. Loaded after bootstrap.min.css so it
  * can retint Bootstrap through its own custom properties — no Sass build.
  *
- * Warm paper underneath, white borderless cards on top, the brand's navy for
+ * A cool canvas underneath, white borderless cards on top, the brand's navy for
  * what carries weight. No shadows anywhere. The gold comes from the photographs
  * of the pieces, never from the stylesheet.
  */
@@ -50,8 +50,6 @@
     --ccg-success: #27724A;
     --ccg-success-ink: #1F5C3B;
     --ccg-success-soft: #E3EFE8;
-    --ccg-warning: #78452C;
-    --ccg-warning-soft: #F6E5D9;
     --ccg-danger: #A3412B;
     --ccg-danger-hover: #8A3523;
     --ccg-danger-soft: #F6E1DC;
@@ -90,13 +88,9 @@
     --bs-emphasis-color: var(--ccg-ink);
     --bs-emphasis-color-rgb: 29, 42, 58;
     --bs-secondary-color: var(--ccg-ink-muted);
-    --bs-secondary-color-rgb: 85, 101, 117;
     --bs-tertiary-color: var(--ccg-ink-muted);
-    --bs-tertiary-color-rgb: 85, 101, 117;
     --bs-secondary-bg: var(--ccg-surface-muted);
-    --bs-secondary-bg-rgb: 237, 241, 246;
     --bs-tertiary-bg: var(--ccg-canvas);
-    --bs-tertiary-bg-rgb: 245, 247, 250;
 
     --bs-border-color: var(--ccg-line);
     --bs-border-color-translucent: var(--ccg-line);
@@ -107,86 +101,27 @@
     --bs-border-radius-xxl: var(--radius-sheet);
     --bs-box-shadow: none;
     --bs-box-shadow-sm: none;
-    --bs-box-shadow-lg: none;
 
     --bs-link-color: var(--ccg-accent);
     --bs-link-color-rgb: 58, 100, 176;
     --bs-link-hover-color: var(--ccg-primary);
     --bs-link-hover-color-rgb: 31, 56, 100;
-    --bs-link-decoration: none;
 
-    --bs-focus-ring-width: 2px;
-    --bs-focus-ring-opacity: 1;
     --bs-focus-ring-color: var(--ccg-accent);
 
-    --bs-primary: var(--ccg-primary);
     --bs-primary-rgb: 31, 56, 100;
     --bs-primary-text-emphasis: var(--ccg-primary);
     --bs-primary-bg-subtle: var(--ccg-calm);
-    --bs-primary-border-subtle: #C5D3EA;
 
-    --bs-secondary: var(--ccg-ink-muted);
-    --bs-secondary-rgb: 85, 101, 117;
-    --bs-secondary-text-emphasis: #3F4B59;
-    --bs-secondary-bg-subtle: var(--ccg-surface-muted);
-    --bs-secondary-border-subtle: var(--ccg-line);
-
-    --bs-info: var(--ccg-accent);
-    --bs-info-rgb: 58, 100, 176;
-    --bs-info-text-emphasis: var(--ccg-primary);
-    --bs-info-bg-subtle: var(--ccg-calm);
-    --bs-info-border-subtle: #C5D3EA;
-
-    --bs-success: var(--ccg-success);
     --bs-success-rgb: 39, 114, 74;
     --bs-success-text-emphasis: var(--ccg-success-ink);
     --bs-success-bg-subtle: var(--ccg-success-soft);
-    --bs-success-border-subtle: #BFD9C9;
 
-    --bs-warning: var(--ccg-warning);
-    --bs-warning-rgb: 120, 69, 44;
     --bs-warning-text-emphasis: var(--ccg-attention-ink);
-    --bs-warning-bg-subtle: var(--ccg-warning-soft);
-    --bs-warning-border-subtle: #E8CBB6;
+    --bs-warning-bg-subtle: var(--ccg-attention);
 
-    --bs-danger: var(--ccg-danger);
     --bs-danger-rgb: 163, 65, 43;
-    --bs-danger-text-emphasis: var(--ccg-danger-hover);
     --bs-danger-bg-subtle: var(--ccg-danger-soft);
-    --bs-danger-border-subtle: #E8C0B6;
-
-    --bs-light: var(--ccg-canvas);
-    --bs-light-rgb: 245, 247, 250;
-    --bs-dark: var(--ccg-ink);
-    --bs-dark-rgb: 29, 42, 58;
-
-    --bs-form-valid-color: var(--ccg-success);
-    --bs-form-valid-border-color: var(--ccg-success);
-    --bs-form-invalid-color: var(--ccg-danger);
-    --bs-form-invalid-border-color: var(--ccg-danger);
-}
-
-/* The one deep band — the contacts at the foot of the landing page — as
-   Bootstrap's own inversion in the brand navy, so everything inside it is built
-   from bg-body, text-body-secondary and border-top with nothing to override. */
-[data-bs-theme="dark"] {
-    --bs-body-bg: var(--ccg-primary);
-    --bs-body-bg-rgb: 31, 56, 100;
-    --bs-body-color: #FFFFFF;
-    --bs-body-color-rgb: 255, 255, 255;
-    --bs-emphasis-color: #FFFFFF;
-    --bs-secondary-color: rgba(255, 255, 255, .78);
-    --bs-tertiary-color: rgba(255, 255, 255, .7);
-    --bs-secondary-bg: #2A4675;
-    --bs-tertiary-bg: #2A4675;
-    --bs-heading-color: #FFFFFF;
-    --bs-border-color: rgba(255, 255, 255, .16);
-    --bs-border-color-translucent: rgba(255, 255, 255, .16);
-    --bs-link-color: #C5D3EA;
-    --bs-link-color-rgb: 197, 211, 234;
-    --bs-link-hover-color: #FFFFFF;
-    --bs-link-hover-color-rgb: 255, 255, 255;
-    --bs-focus-ring-color: #C5D3EA;
 }
 
 body {
@@ -269,6 +204,20 @@ main :is(p, dd) a:not([class]):hover {
     box-shadow: none;
 }
 
+/* A choice drawn as a button: its input is clipped out of sight, so the ring
+   goes on what is seen. Bootstrap's own rule here takes the outline away. */
+.btn-check:focus-visible + :is(.btn, .nav-link) {
+    outline: 3px solid var(--bs-focus-ring-color);
+    outline-offset: 3px;
+    box-shadow: none;
+}
+
+/* Apart, so a browser without :has() keeps every ring above. */
+:is(.variant-option, .variant-choice, .segment):has(:focus-visible) {
+    outline: 3px solid var(--bs-focus-ring-color);
+    outline-offset: 3px;
+}
+
 /* Zero specificity: the ring is rounded only where nothing has a radius already. */
 :where(:focus-visible) {
     border-radius: 4px;
@@ -343,7 +292,7 @@ html {
     --bs-btn-font-size: 1rem;
     --bs-btn-font-weight: 700;
     --bs-btn-line-height: 1.25;
-    --bs-btn-border-radius: 999px;
+    --bs-btn-border-radius: var(--bs-border-radius-pill);
     --bs-btn-disabled-opacity: .6;
     --bs-btn-focus-box-shadow: none;
     display: inline-flex;
@@ -363,13 +312,11 @@ html {
     --bs-btn-padding-x: 1.125rem;
     --bs-btn-padding-y: .25rem;
     --bs-btn-font-size: .875rem;
-    --bs-btn-border-radius: 999px;
     min-height: 44px;
 }
 
 .btn-lg {
     --bs-btn-font-size: 1.0625rem;
-    --bs-btn-border-radius: 999px;
     min-height: 56px;
 }
 
@@ -404,9 +351,6 @@ html {
 }
 
 .btn-link {
-    --bs-btn-color: var(--ccg-accent);
-    --bs-btn-hover-color: var(--ccg-primary);
-    --bs-btn-active-color: var(--ccg-primary);
     --bs-btn-disabled-color: var(--ccg-accent);
     --bs-btn-padding-x: .5rem;
     min-height: 44px;
@@ -505,9 +449,10 @@ html {
     }
 }
 
+/* The rest of the motion runs on the --t-* durations, which reduced motion
+   sets to zero; these have their own, so they stop here. */
 @media (prefers-reduced-motion: reduce) {
-    .btn[aria-busy="true"]::before,
-    .btn.is-done .icon {
+    .btn[aria-busy="true"]::before {
         animation: none;
     }
 }
@@ -553,11 +498,8 @@ html {
 .form-select {
     min-height: 56px;
     padding: .875rem 1rem;
-    font-size: 1rem;
-    color: var(--ccg-ink);
     background-color: var(--ccg-surface);
     border: 1px solid var(--ccg-line-control);
-    border-radius: var(--radius-control);
 }
 
 .form-select {
@@ -633,7 +575,7 @@ html {
 }
 
 /* A checkbox drawn as a 44px chip: <label class="choice-chip"><input
-   class="form-check-input" type="checkbox"> Caixa <span class="count">4</span></label> */
+   class="form-check-input" type="checkbox"> Caixa</label> */
 .choice-chip {
     display: inline-flex;
     align-items: center;
@@ -641,7 +583,7 @@ html {
     min-height: 44px;
     padding: 0 1rem 0 .75rem;
     border: 1px solid var(--ccg-line);
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     background: var(--ccg-surface);
     color: var(--ccg-ink);
     font-size: .875rem;
@@ -662,16 +604,6 @@ html {
     color: var(--ccg-primary);
 }
 
-.choice-chip:has(:disabled) {
-    opacity: .55;
-    cursor: default;
-}
-
-.choice-chip .count {
-    color: var(--ccg-ink-muted);
-    font-variant-numeric: tabular-nums;
-}
-
 /* ------------------------------------------------------------------
    Cards and rows: white, 16px radius, no border, no shadow.
    ------------------------------------------------------------------ */
@@ -681,8 +613,6 @@ html {
     --bs-card-border-width: 0;
     --bs-card-border-radius: var(--radius-card);
     --bs-card-inner-border-radius: var(--radius-card);
-    --bs-card-spacer-x: 1rem;
-    --bs-card-spacer-y: 1rem;
     --bs-card-cap-bg: transparent;
     --bs-card-title-color: var(--ccg-heading);
 }
@@ -795,7 +725,7 @@ button.list-row:hover {
     --bs-badge-padding-y: 0;
     --bs-badge-font-size: .8125rem;
     --bs-badge-font-weight: 500;
-    --bs-badge-border-radius: 999px;
+    --bs-badge-border-radius: var(--bs-border-radius-pill);
     display: inline-flex;
     align-items: center;
     gap: .375rem;
@@ -824,8 +754,7 @@ button.list-row:hover {
     margin-bottom: 1rem;
 }
 
-.empty-state h2,
-.empty-state h3 {
+.empty-state h2 {
     font-size: 1.25rem;
     line-height: 1.3;
     margin-bottom: .375rem;
@@ -838,20 +767,15 @@ button.list-row:hover {
 
 /* ------------------------------------------------------------------
    Loading: pulsing blocks in the shape of what comes (Bootstrap's
-   placeholder-glow). White on the canvas, muted on a white card.
+   placeholder-glow). Muted everywhere: every skeleton sits on something
+   white, and a white block drew nothing on the dashboard's stat tiles.
    ------------------------------------------------------------------ */
 
 .placeholder {
-    background-color: var(--ccg-surface);
-    border-radius: 8px;
+    background-color: var(--ccg-surface-muted);
+    border-radius: var(--bs-border-radius-sm);
     opacity: 1;
     cursor: default;
-}
-
-.card .placeholder,
-.list-row .placeholder,
-.bg-white .placeholder {
-    background-color: var(--ccg-surface-muted);
 }
 
 /* Loading: a light passing over the blocks, left to right, reads as "on its way". */
@@ -895,10 +819,7 @@ img.fade-in {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .placeholder-glow .placeholder,
-    .arrive > *,
-    .dash-panel-rows,
-    .field-error {
+    .placeholder-glow .placeholder {
         animation: none;
     }
 }
@@ -907,15 +828,14 @@ img.fade-in {
    Overlays: sheets and dialogs over the scrim, on the canvas.
    ------------------------------------------------------------------ */
 
-.modal-backdrop,
-.offcanvas-backdrop {
-    --bs-backdrop-bg: #1D2A3A;
+.modal-backdrop {
+    --bs-backdrop-bg: var(--ccg-ink);
     --bs-backdrop-opacity: .4;
-    --bs-offcanvas-backdrop-bg: #1D2A3A;
 }
 
+/* Bootstrap paints this one #000 outright, with no variable to retint. */
 .offcanvas-backdrop {
-    background-color: #1D2A3A;
+    background-color: var(--ccg-ink);
 }
 
 .offcanvas-backdrop.show {
@@ -1002,25 +922,14 @@ img.fade-in {
     --bs-modal-border-width: 0;
     --bs-modal-border-radius: var(--bs-border-radius-xl);
     --bs-modal-inner-border-radius: var(--bs-border-radius-xl);
-    --bs-modal-box-shadow: none;
-    --bs-modal-padding: 1.5rem;
-    --bs-modal-header-padding: 1.25rem 1.5rem .5rem;
     --bs-modal-header-border-width: 0;
     --bs-modal-footer-border-width: 0;
-    --bs-modal-title-line-height: 1.3;
-}
-
-.modal-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--ccg-heading);
 }
 
 .offcanvas,
 .offcanvas-lg {
     --bs-offcanvas-bg: var(--ccg-canvas);
     --bs-offcanvas-border-width: 0;
-    --bs-offcanvas-box-shadow: none;
     --bs-offcanvas-padding-x: 1.25rem;
     --bs-offcanvas-padding-y: 1rem;
 }
@@ -1049,8 +958,6 @@ img.fade-in {
     --bs-dropdown-bg: var(--ccg-surface);
     --bs-dropdown-border-color: var(--ccg-line);
     --bs-dropdown-border-radius: var(--radius-card);
-    --bs-dropdown-inner-border-radius: calc(var(--radius-card) - 1px);
-    --bs-dropdown-box-shadow: none;
     --bs-dropdown-padding-x: .375rem;
     --bs-dropdown-padding-y: .375rem;
     --bs-dropdown-item-padding-x: .875rem;
@@ -1077,7 +984,7 @@ img.fade-in {
    ------------------------------------------------------------------ */
 
 .nav-pills {
-    --bs-nav-pills-border-radius: 999px;
+    --bs-nav-pills-border-radius: var(--bs-border-radius-pill);
     --bs-nav-pills-link-active-color: #FFFFFF;
     --bs-nav-pills-link-active-bg: var(--ccg-primary);
     --bs-nav-link-color: var(--ccg-ink);
@@ -1179,7 +1086,7 @@ img.fade-in {
     min-width: 0;
     height: 28px;
     padding: 0 11px 0 6px;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     background-color: var(--cs-bg, var(--ccg-surface-muted));
     color: var(--cs-fg, var(--ccg-ink));
     font-size: .8125rem;
@@ -1217,7 +1124,7 @@ img.fade-in {
     align-items: center;
     height: 28px;
     padding: 0 10px;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     font-size: .8125rem;
     font-weight: 500;
     background: var(--ccg-surface);
@@ -1284,7 +1191,7 @@ img.fade-in {
     align-items: center;
     gap: .3125rem;
     padding: .1875rem .5625rem;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     background: var(--ccg-calm);
     color: var(--ccg-heading);
     font-size: .75rem;
@@ -1342,7 +1249,7 @@ img.fade-in {
     height: 32px;
     padding: 0 .75rem;
     border: 1.5px solid var(--ccg-calm-hover);
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     background: var(--ccg-surface);
     color: var(--ccg-heading);
     font-size: .875rem;
@@ -1415,11 +1322,11 @@ button.event-year:hover {
     display: block;
     aspect-ratio: 4 / 5;
     padding: 6px;
-    border-radius: 16px;
+    border-radius: var(--radius-card);
     background: var(--ccg-surface);
     box-shadow: 0 1px 2px rgb(29 42 58 / .08), 0 10px 26px -12px rgb(29 42 58 / .35);
     transform: rotate(var(--r));
-    transition: transform .45s cubic-bezier(.65, 0, .35, 1);
+    transition: transform var(--t-page) cubic-bezier(.65, 0, .35, 1);
 }
 
 .events-featured .event-photo {
@@ -1503,7 +1410,7 @@ button.event-year:hover {
     .event-photo,
     .events-featured .event-photo {
         padding: 6px;
-        border-radius: 16px;
+        border-radius: var(--radius-card);
         transform-origin: 50% 130%;
     }
 

@@ -730,7 +730,7 @@ h3 {
     min-height: 44px;
     max-width: 100%;
     padding: 0 .875rem 0 .5rem;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     background: var(--ccg-surface);
     color: var(--ccg-ink);
     font-size: .8125rem;
@@ -769,7 +769,7 @@ h3 {
 .showcase-dot span {
     width: 8px;
     height: 8px;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     background: var(--ccg-line-control);
     transition: width var(--t-slow) var(--e-move), background-color var(--t-slow) var(--e-move);
 }
@@ -806,7 +806,6 @@ h3 {
 .showcase-pause:hover,
 .piece-row-pause:hover {
     background: var(--ccg-calm);
-    color: var(--ccg-heading);
 }
 
 @media (min-width: 992px) {
@@ -989,7 +988,7 @@ h3 {
 .piece-card-swatch {
     display: inline-flex;
     padding: 3px;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     background: var(--ccg-canvas);
 }
 
@@ -1069,7 +1068,7 @@ h3 {
 .origin-card {
     padding: .5rem .5rem 1.5rem;
     background: var(--ccg-surface);
-    border-radius: 24px;
+    border-radius: var(--bs-border-radius-xl);
 }
 
 .origin-photo {
@@ -1118,10 +1117,6 @@ h3 {
     height: 44px;
 }
 
-.craft-step h3 {
-    font-size: 1.25rem;
-}
-
 @media (min-width: 768px) {
     .craft-step {
         flex-direction: column;
@@ -1145,7 +1140,7 @@ h3 {
     position: relative;
     margin-bottom: 1rem;
     padding: 1.25rem;
-    border-radius: 24px;
+    border-radius: var(--bs-border-radius-xl);
 }
 
 .events-featured-head {
@@ -1366,9 +1361,6 @@ h3 {
 }
 
 .view-toggle .btn-check:focus-visible + .btn {
-    outline: 3px solid var(--ccg-accent);
-    outline-offset: 3px;
-    box-shadow: none;
     z-index: 2;
 }
 
@@ -1404,7 +1396,7 @@ h3 {
     min-height: 44px;
     padding: 0 1rem;
     border: 1px solid var(--ccg-line);
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     background: var(--ccg-surface);
     color: var(--ccg-ink);
     font-size: .9375rem;
@@ -1415,7 +1407,7 @@ h3 {
 .type-pill[aria-pressed="true"] {
     border-color: var(--ccg-primary);
     background: var(--ccg-primary);
-    color: #fff;
+    color: #FFFFFF;
     font-weight: 700;
 }
 
@@ -1455,7 +1447,7 @@ h3 {
         gap: .375rem;
         width: auto;
         padding: 0 1rem 0 .75rem;
-        border-radius: 999px;
+        border-radius: var(--bs-border-radius-pill);
     }
 
     .pagination .page-item:last-child .page-link-word {
@@ -1482,7 +1474,7 @@ h3 {
     overflow-wrap: anywhere;
     text-align: left;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     background: var(--ccg-calm);
     color: var(--ccg-primary);
     font-size: .875rem;
@@ -1509,10 +1501,6 @@ h3 {
 /* The sheet takes focus when it opens; the ring around all of it says nothing. */
 .offcanvas:focus-visible {
     outline: 0;
-}
-
-.filters .placeholder {
-    background-color: var(--ccg-surface-muted);
 }
 
 .filters-head {
@@ -1567,12 +1555,6 @@ h3 {
 
 .filter-group-toggle:focus-visible {
     border-radius: 6px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .filter-group-toggle .icon {
-        transition: none;
-    }
 }
 
 .filter-options {
@@ -1669,10 +1651,6 @@ h3 {
     color: var(--ccg-accent);
 }
 
-.product-row > .icon:last-child {
-    flex: none;
-}
-
 .product-row-sets {
     display: flex;
     flex-wrap: wrap;
@@ -1689,20 +1667,18 @@ h3 {
 }
 
 /* Skeletons wear the real classes; only the blocks differ. */
-.product-skeleton .placeholder {
-    background-color: var(--ccg-surface-muted);
-}
-
 .product-skeleton .photo-card-media.placeholder,
 .product-skeleton .list-row-thumb.placeholder {
     display: block;
     min-height: 0;
+    /* .photo-card-media would paint it calm blue. */
+    background-color: var(--ccg-surface-muted);
 }
 
 .skeleton-pill {
     width: 8.5rem;
     height: 28px;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
 }
 
 @media (min-width: 992px) {
@@ -1878,7 +1854,7 @@ h3 {
     gap: .25rem;
     min-height: 36px;
     padding: 0 .875rem 0 .5rem;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     background: var(--ccg-surface);
     font-size: .875rem;
     font-weight: 500;
@@ -1916,7 +1892,7 @@ h3 {
     margin-left: auto;
     padding: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     background: var(--ccg-surface);
     color: var(--ccg-accent);
     font: inherit;
@@ -2025,15 +2001,12 @@ h3 {
 .alongside-pills {
     --bs-nav-link-padding-x: .875rem;
     --bs-nav-link-padding-y: 0;
-    --bs-nav-pills-border-radius: 999px;
-    --bs-nav-pills-link-active-bg: var(--ccg-primary);
     gap: .5rem;
 }
 
 .alongside-pills .nav-link {
     display: inline-flex;
     align-items: center;
-    height: 36px;
     border: 1.5px solid var(--ccg-calm-hover);
     background: var(--ccg-surface);
     color: var(--ccg-heading);
@@ -2123,7 +2096,7 @@ h3 {
     gap: .5rem;
     min-height: 44px;
     padding: 0 .75rem 0 .5rem;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     background: var(--cs-bg, var(--ccg-surface-muted));
     color: var(--cs-fg, var(--ccg-ink));
     font-size: .875rem;
@@ -2160,19 +2133,13 @@ h3 {
     display: block;
 }
 
-.variant-option:has(:focus-visible),
-.segment:has(:focus-visible) {
-    outline: 3px solid var(--ccg-accent);
-    outline-offset: 3px;
-}
-
 /* Sizes as a segmented control: one track, the chosen size a white pill. */
 .segmented {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
     padding: 4px;
-    border-radius: 24px;
+    border-radius: var(--bs-border-radius-xl);
     background: var(--ccg-surface-muted);
 }
 
@@ -2184,7 +2151,7 @@ h3 {
     min-width: 5rem;
     min-height: 44px;
     padding: 0 .75rem;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     font-size: .9375rem;
     font-weight: 500;
     cursor: pointer;
@@ -2253,7 +2220,7 @@ h3 {
 }
 
 .stage-arrow[disabled] {
-    display: none !important;
+    display: none;
 }
 
 .stage-arrow-left {
@@ -2269,7 +2236,7 @@ h3 {
     position: absolute;
     display: inline-flex;
     align-items: center;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     background: var(--ccg-surface);
 }
 
@@ -2321,7 +2288,7 @@ h3 {
     height: 6px;
     margin: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     overflow: hidden;
     text-indent: 0;
     background: #C3CEDD;
@@ -2340,10 +2307,8 @@ h3 {
     object-fit: cover;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .gallery .strip-thumb {
-        transition: width .2s;
-    }
+.gallery .strip-thumb {
+    transition: width var(--t-base);
 }
 
 /* The viewer (lightbox.js): the shop's navy at night, so the photograph is
@@ -2366,7 +2331,7 @@ body .pswp__counter {
     height: auto;
     margin: 0;
     padding: 6px 14px;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     background: rgba(255, 255, 255, .14);
     color: #FFFFFF;
     font-size: 15px;
@@ -2409,10 +2374,8 @@ body .pswp__error-msg {
     opacity: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .pswp :is(.pswp__caption, .pswp__thumbs) {
-        transition: opacity .25s;
-    }
+.pswp :is(.pswp__caption, .pswp__thumbs) {
+    transition: opacity var(--t-base);
 }
 
 /* Side by side from md: on a tablet the photograph alone used to fill the screen. */
@@ -2529,10 +2492,6 @@ body .pswp__error-msg {
         color: var(--ccg-ink-muted);
     }
 
-    .stage-arrow {
-        display: inline-flex;
-    }
-
     .stage-counter {
         right: 1rem;
         bottom: 1rem;
@@ -2635,12 +2594,6 @@ body .pswp__error-msg {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .photo-card-media img {
-        transition: none;
-    }
-}
-
 /* ------------------------------------------------------------------
    The error pages: one white card in the middle of the canvas.
    ------------------------------------------------------------------ */
@@ -2707,7 +2660,7 @@ body .pswp__error-msg {
     display: inline-flex;
     align-items: center;
     padding: 3px 9px;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     background: var(--ccg-calm);
     color: var(--ccg-heading);
     font-size: .6875rem;
@@ -2971,11 +2924,5 @@ body .pswp__error-msg {
 
     .faq-answer {
         padding: 0 1.375rem 1.25rem;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .faq-answer {
-        animation: none;
     }
 }

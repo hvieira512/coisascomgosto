@@ -1,5 +1,5 @@
 /*
- * The dashboard: the storefront's language — warm canvas, white borderless
+ * The dashboard: the storefront's language — cool canvas, white borderless
  * cards, navy pills — arranged as a workbench. Bootstrap and theme.css carry
  * the components; what is here is the shell, the rows and the few shapes only
  * the dashboard draws.
@@ -173,7 +173,7 @@
     justify-content: center;
     width: 56px;
     height: 32px;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     font-size: 1.125rem;
 }
 
@@ -299,7 +299,7 @@
     height: 44px;
     padding: 0 2.25rem 0 1rem;
     border: 1px solid var(--ccg-line-control);
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     background: var(--ccg-surface);
     font-size: .9375rem;
     cursor: pointer;
@@ -328,11 +328,6 @@
     appearance: none;
     font-weight: 600;
     cursor: pointer;
-}
-
-/* The whole pill opens the menu: the select covers it, the words show through. */
-.dash-filter select::-ms-expand {
-    display: none;
 }
 
 .dash-filter > .icon {
@@ -438,10 +433,6 @@
     border-radius: var(--radius-control);
     object-fit: cover;
     overflow: hidden;
-    background: var(--ccg-surface-muted);
-}
-
-.dash-row-thumb.product-placeholder {
     background: var(--ccg-surface-muted);
 }
 
@@ -579,10 +570,6 @@
 .badge-quiet {
     background: var(--ccg-surface-muted);
     color: var(--ccg-ink);
-}
-
-.dash-rows-loading .placeholder {
-    background-color: var(--ccg-surface-muted);
 }
 
 .dash-table > tbody.is-loading {
@@ -917,12 +904,6 @@
     animation: step-in var(--t-base) var(--e-out);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    [data-step] {
-        animation: none;
-    }
-}
-
 /* A note set into a white card, or white in a dialog's grey. */
 .dash-info {
     display: flex;
@@ -951,7 +932,7 @@
     padding: 4px;
     background: none;
     border: 2px solid transparent;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     color: var(--ccg-primary);
     cursor: pointer;
 }
@@ -967,11 +948,6 @@
 
 .variant-choice:has(:checked) > .icon {
     display: inline;
-}
-
-.variant-choice:has(:focus-visible) {
-    outline: 2px solid var(--ccg-primary);
-    outline-offset: 2px;
 }
 
 /* The materials and sizes are checkboxes drawn as chips. */
@@ -1222,7 +1198,7 @@
 .dash-periods {
     padding: 4px;
     background: var(--ccg-canvas);
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
     gap: 0;
 }
 
@@ -1235,11 +1211,6 @@ label.nav-link {
     background: var(--bs-nav-pills-link-active-bg);
     color: var(--bs-nav-pills-link-active-color);
     font-weight: 700;
-}
-
-.dash-periods .btn-check:focus-visible + .nav-link {
-    outline: 3px solid var(--bs-focus-ring-color);
-    outline-offset: 3px;
 }
 
 .dash-figure {

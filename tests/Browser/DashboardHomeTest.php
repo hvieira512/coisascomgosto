@@ -387,3 +387,18 @@ it('does not scroll sideways on a phone', function () {
 
     expect($page->script('window.scrollX'))->toBe(0);
 });
+
+// The counts are in before a test could look, so the block is drawn on demand:
+// a white one on the white tile showed nothing while they loaded.
+it('draws a loading block that shows on a stat tile', function () {
+    $page = homeOpen();
+
+    [$block, $tile] = $page->script("(() => {
+        const tile = document.querySelector('.dash-stat');
+        const block = tile.appendChild(document.createElement('span'));
+        block.className = 'placeholder col-6';
+        return [getComputedStyle(block).backgroundColor, getComputedStyle(tile).backgroundColor];
+    })()");
+
+    expect($block)->not->toBe($tile);
+});
