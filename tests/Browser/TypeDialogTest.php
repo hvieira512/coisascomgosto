@@ -171,6 +171,20 @@ it('picks the drawing from drawn choices and saves it', function () {
     expect($this->getJson('/api/product-types/')->json('product_types.0.icon'))->toBe('bottle-wine');
 });
 
+// The radio is clipped out of sight and Bootstrap takes the label's outline
+// away on focus, so the ring has to be put on the drawing the keyboard is on.
+it('rings the drawing the keyboard is on', function () {
+    $page = typeDialogVisit();
+    typeDialogOpenNew($page);
+    typeDialogShown($page, 'formModal');
+
+    for ($i = 0; $i < 10 && ! $page->script("document.activeElement.matches('.dash-icon-choices .btn-check')"); $i++) {
+        $page->keys(':focus', 'Tab');
+    }
+
+    expect($page->script('getComputedStyle(document.activeElement.nextElementSibling).outlineStyle'))->toBe('solid');
+});
+
 it('keeps what was typed when the session ends mid-edit, and says how to go on', function () {
     // It used to reload into the login page and drop the form.
     $page = typeDialogVisit();

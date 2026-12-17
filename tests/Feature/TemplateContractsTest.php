@@ -177,10 +177,10 @@ describe('dashboard pages', function () {
 // this one reads the stylesheet.
 it('slides the stepped create forms with a reduced-motion escape', function () {
     $css = file_get_contents(public_path('static/css/dashboard.css'));
-    expect($css)->toContain('@keyframes step-in')->toContain('[data-step] {');
+    expect($css)->toContain('@keyframes step-in');
 
-    $reduced = array_slice(explode('prefers-reduced-motion: reduce', $css), 1);
-    expect(array_filter($reduced, fn ($block) => str_contains($block, '[data-step]')))->not->toBeEmpty();
+    // The escape: theme.css sets every --t-* duration to 0ms under reduced motion.
+    expect($css)->toMatch('/\[data-step\] \{\s*animation: step-in var\(--t-[a-z]+\)/');
 });
 
 describe('the product gallery', function () {
