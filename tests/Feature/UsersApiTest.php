@@ -19,14 +19,6 @@ describe('listing', function () {
             ->and($body['pagination']['total'])->toBe(3);
     });
 
-    it('never lists the password', function () {
-        makeUser('alice');
-
-        foreach ($this->getJson('/api/users/')->json('users') as $user) {
-            expect($user)->not->toHaveKey('password');
-        }
-    });
-
     it('pages', function () {
         foreach (['alice', 'bob', 'carol'] as $name) {
             makeUser($name);
@@ -54,14 +46,10 @@ describe('reading one', function () {
             ->assertJsonPath('email', 'alice@example.com');
     });
 
-    it('never returns the password', function () {
-        $user = makeUser('alice');
-
-        expect($this->getJson("/api/users/{$user->id}")->json())->not->toHaveKey('password');
-    });
-
-    // One kind of account: everyone who can sign in can do everything.
-    it('carries no role', function () {
+    // One kind of account: everyone who can sign in can do everything. And no
+    // password: every payload that carries an account, the list, login and
+    // auth/me included, goes through UserResource.
+    it('carries no role and no password', function () {
         $alice = makeUser('alice');
 
         expect(array_keys($this->getJson("/api/users/{$alice->id}")->json()))

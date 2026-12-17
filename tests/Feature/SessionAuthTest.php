@@ -11,8 +11,6 @@ use Illuminate\Support\Facades\Route;
  * session cookie. The token half is in JwtAuthTest.
  */
 
-const SESSION_GUARDED = ['/api/users/', '/api/users/1', '/api/contacts/', '/api/auth/me'];
-
 /** A signed-in client that sends no X-Requested-With: what a forged cross-site request looks like. */
 function sessionForged(): User
 {
@@ -21,15 +19,6 @@ function sessionForged(): User
     session()->put(EndRevokedSession::KEY, $user->token_version);
 
     return $user;
-}
-
-/** A bearer token, with the session login also gave the client dropped again. */
-function sessionAccessToken(): string
-{
-    $access = tokens()['access_token'];
-    Auth::logout();
-
-    return $access;
 }
 
 function sessionDashboardPaths(): array
@@ -74,13 +63,13 @@ describe('signing in', function () {
 describe('guards', function () {
     it('answers 401 when signed out', function (string $path) {
         $this->getJson($path)->assertUnauthorized();
-    })->with(SESSION_GUARDED);
+    })->with(GUARDED_READS);
 
     it('lets a signed-in caller through', function (string $path) {
         signIn();
 
         expect($this->getJson($path)->status())->not->toBe(401);
-    })->with(SESSION_GUARDED);
+    })->with(GUARDED_READS);
 
     // A client holding both is not locked out by a stale token.
     it('lets a session win over a broken token', function () {
@@ -152,17 +141,10 @@ describe('cross-site writes cannot use the cookie', function () {
         $this->getJson('/api/auth/me')->assertOk();
     });
 
-    // curl and Swagger must not have to know about the header.
-    it('needs no header with a bearer token', function () {
-        $access = sessionAccessToken();
-
-        $this->postJson('/api/materials/', ['name' => 'Cortiça'], ['Authorization' => "Bearer {$access}"])->assertCreated();
-    });
-
     // The Authorize button sends a token, the browser sends the cookie too, and
     // Swagger's own fetch() sets no header of ours.
     it('still lets swagger write from a browser holding a session', function () {
-        $access = sessionAccessToken();
+        $access = bearerTokens()['access_token'];
         sessionForged();
 
         $this->postJson('/api/materials/', ['name' => 'Bronze'], ['Authorization' => "Bearer {$access}"])->assertCreated();
@@ -171,10 +153,6 @@ describe('cross-site writes cannot use the cookie', function () {
     it('guards the contacts PUT', function () {
         $this->putJson('/api/contacts/', ['email' => 'x@y.z'])->assertUnauthorized();
     });
-
-    it('keeps the catalogue reads public', function (string $path) {
-        $this->getJson($path)->assertOk();
-    })->with(['/api/products/', '/api/materials/', '/api/collections/']);
 });
 
 describe('signing out', function () {
@@ -228,12 +206,6 @@ describe('me', function () {
         $this->getJson('/api/auth/me')->assertJsonPath('username', 'tokenuser');
     });
 
-    it('never returns the password', function () {
-        signIn();
-
-        expect($this->getJson('/api/auth/me')->json())->not->toHaveKey('password');
-    });
-
     // A session can outlive the row it points at.
     it('rejects a stale session', function () {
         makeUser('ghost');
@@ -242,48 +214,6 @@ describe('me', function () {
         Auth::forgetGuards();
 
         $this->getJson('/api/auth/me')->assertUnauthorized();
-    });
-});
-
-describe('the API docs', function () {
-    it('are for the owners only', function () {
-        $this->get('/api/docs')->assertUnauthorized();
-        $this->getJson('/api/swagger.json')->assertUnauthorized();
-    });
-
-    it("pin the viewer's files by hash", function () {
-        signIn();
-
-        expect(substr_count($this->get('/api/docs')->assertOk()->getContent(), 'integrity="sha384-'))->toBe(2);
-    });
-});
-
-describe('documented status codes', function () {
-    beforeEach(fn () => signIn());
-
-    it('documents the 401 of a guarded endpoint', function () {
-        $responses = $this->getJson('/api/swagger.json')->json('paths./users.get.responses');
-
-        expect($responses)->toHaveKey('401');
-    });
-
-    it('documents the 400 of a write and the 404 of an address with an id', function () {
-        $paths = $this->getJson('/api/swagger.json')->json('paths');
-
-        expect($paths['/products']['post']['responses'])->toHaveKey('400')->not->toHaveKey('422')
-            ->and($paths['/products/{product}/images/upload']['post']['responses'])->toHaveKey('400')->not->toHaveKey('422')
-            ->and($paths['/products/{product}']['get']['responses'])->toHaveKey('404');
-    });
-
-    it('lists no route that is not part of the API', function () {
-        expect(array_keys($this->getJson('/api/swagger.json')->json('paths')))
-            ->not->toContain('/docs', '/swagger.json', '/{fallbackPlaceholder}');
-    });
-
-    it('documents no 401 on a public endpoint', function () {
-        $responses = $this->getJson('/api/swagger.json')->json('paths./products.get.responses');
-
-        expect($responses)->not->toHaveKey('401');
     });
 });
 

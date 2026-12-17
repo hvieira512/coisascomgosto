@@ -132,6 +132,22 @@ function tokens(string $username = 'apiclient'): array
         ->assertOk()->json();
 }
 
+/**
+ * The token pair alone. Login also signs the test client in by session, which
+ * would pass every guard on its own, so the session is dropped again.
+ */
+function bearerTokens(string $username = 'apiclient'): array
+{
+    $pair = tokens($username);
+    auth()->logout();
+    test()->getJson('/api/auth/me')->assertUnauthorized();
+
+    return $pair;
+}
+
+/** Reads that need an account, unlike the catalogue's. */
+const GUARDED_READS = ['/api/users/', '/api/users/1', '/api/contacts/', '/api/auth/me'];
+
 function created(string $uri, array $payload): array
 {
     return test()->postJson($uri, $payload)->assertCreated()->json();

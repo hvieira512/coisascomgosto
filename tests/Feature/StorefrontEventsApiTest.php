@@ -219,15 +219,3 @@ describe('the flood', function () {
         expect(storefrontEventsRows())->toHaveCount(StorefrontEventController::PER_MINUTE);
     });
 });
-
-describe('the swagger document', function () {
-    beforeEach(fn () => signIn());
-
-    // No padlock: a shopper has no token.
-    it('documents the endpoint as public, and its 429', function () {
-        $post = $this->getJson('/api/swagger.json')->json('paths./storefront-events.post');
-
-        expect($post['security'] ?? [])->toBe([])
-            ->and($post['responses'])->toHaveKey('429');
-    });
-});

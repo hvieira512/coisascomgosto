@@ -40,9 +40,3 @@ it('writes nothing without a token', function () {
 
     expect($this->getJson('/api/materials/')->json('materials.*.name'))->not->toContain('Intruso');
 });
-
-it('still lets a signed-in write through', function () {
-    signIn();
-
-    $this->postJson('/api/materials/', ['name' => 'Madeira'])->assertCreated();
-});
