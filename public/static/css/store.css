@@ -780,14 +780,12 @@ h3 {
 
 .showcase-pause,
 .piece-row-pause {
-    border-radius: 50%;
-    background: var(--ccg-surface);
-    color: var(--ccg-heading);
-}
-
-.showcase-pause:hover,
-.piece-row-pause:hover {
-    background: var(--ccg-calm);
+    --bs-btn-color: var(--ccg-heading);
+    --bs-btn-bg: var(--ccg-surface);
+    --bs-btn-hover-color: var(--ccg-heading);
+    --bs-btn-hover-bg: var(--ccg-calm);
+    --bs-btn-active-color: var(--ccg-heading);
+    --bs-btn-active-bg: var(--ccg-calm);
 }
 
 @media (min-width: 992px) {
@@ -1307,27 +1305,24 @@ h3 {
     outline: 0;
 }
 
+/* Bootstrap draws a choice's hover from --bs-btn-color, so hover sets that. */
 .view-toggle .btn {
-    display: inline-flex;
-    align-items: center;
+    --bs-btn-padding-x: .75rem;
+    --bs-btn-padding-y: 0;
+    --bs-btn-font-size: .875rem;
+    --bs-btn-font-weight: 500;
+    --bs-btn-color: var(--ccg-ink-muted);
+    --bs-btn-bg: var(--ccg-surface);
+    --bs-btn-border-color: var(--ccg-line);
+    --bs-btn-active-color: var(--ccg-primary);
+    --bs-btn-active-bg: var(--ccg-calm);
+    --bs-btn-active-border-color: var(--ccg-calm);
     gap: .375rem;
     min-height: 44px;
-    padding: 0 .75rem;
-    border: 1px solid var(--ccg-line);
-    background: var(--ccg-surface);
-    color: var(--ccg-ink-muted);
-    font-size: .875rem;
-    font-weight: 500;
 }
 
 .view-toggle .btn:hover {
-    color: var(--ccg-primary);
-}
-
-.view-toggle .btn-check:checked + .btn {
-    border-color: var(--ccg-calm);
-    background: var(--ccg-calm);
-    color: var(--ccg-primary);
+    --bs-btn-color: var(--ccg-primary);
 }
 
 .view-toggle .btn-check:focus-visible + .btn {
