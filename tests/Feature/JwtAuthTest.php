@@ -71,9 +71,9 @@ describe('issuing tokens', function () {
 
 describe('guards', function () {
     it('accepts a bearer token', function (string $path) {
-        $access = bearerTokens()['access_token'];
+        $pair = bearerTokens();
 
-        expect($this->getJson($path, jwtBearer($access))->status())->not->toBe(401);
+        $this->getJson(str_replace('{id}', $pair['user']['id'], $path), jwtBearer($pair['access_token']))->assertOk();
     })->with(GUARDED_READS);
 
     // With no X-Requested-With: curl and Swagger must not have to know about the header.

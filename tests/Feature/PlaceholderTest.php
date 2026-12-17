@@ -98,24 +98,3 @@ describe('guessing an icon', function () {
         expect(TypeIcons::for(null, null))->toBe('gift');
     });
 });
-
-it('keeps the load-bearing rules of the tile', function () {
-    // Without these the icon sits top-left, or the circle's cqw width resolves
-    // against the viewport. A comment-stripping regex deleted this block once.
-    $css = file_get_contents(base_path('public/static/css/theme.css'));
-    $block = explode('}', explode('.product-placeholder {', $css)[1])[0];
-
-    expect($block)->toContain('display: flex')
-        ->toContain('align-items: center')
-        ->toContain('justify-content: center')
-        ->toContain('container-type: inline-size');
-});
-
-it('styles the tile where both halves of the product load it', function () {
-    // The dashboard draws this tile too, and does not load store.css.
-    $this->get('/dashboard/products')->assertDontSee('css/store.css', false);
-
-    $store = file_get_contents(base_path('public/static/css/store.css'));
-    expect($store)->not->toMatch('/^\.product-placeholder \{/m')
-        ->not->toMatch('/^\.product-placeholder-circle \{/m');
-});

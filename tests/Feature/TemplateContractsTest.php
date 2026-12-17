@@ -48,6 +48,10 @@ describe('the dashboard chrome', function () {
             ->assertSee('id="moreToggle"', false)
             ->assertSee('data-bs-target="#moreSheet"', false);
     });
+});
+
+describe("the dashboard's products page (js/dashboard/products/list.js)", function () {
+    beforeEach(fn () => signIn());
 
     it('has the product list container list.js renders into', function () {
         $this->get('/dashboard/products')->assertSee('id="product-list"', false);
@@ -171,16 +175,6 @@ describe('dashboard pages', function () {
             ['collection-rows', 'collection-count', 'new-collection', 'formModal', 'confirmModal'],
             'js/dashboard/collections/main.js', 'Coleções'],
     ]);
-});
-
-// No browser test can see an animation that a reduced-motion setting skips, so
-// this one reads the stylesheet.
-it('slides the stepped create forms with a reduced-motion escape', function () {
-    $css = file_get_contents(public_path('static/css/dashboard.css'));
-    expect($css)->toContain('@keyframes step-in');
-
-    // The escape: theme.css sets every --t-* duration to 0ms under reduced motion.
-    expect($css)->toMatch('/\[data-step\] \{\s*animation: step-in var\(--t-[a-z]+\)/');
 });
 
 describe('the product gallery', function () {

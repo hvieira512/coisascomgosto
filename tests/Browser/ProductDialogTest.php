@@ -299,6 +299,17 @@ describe('the step dialog', function () {
             ->and(productDialogVisible($page, '#editProductModal [name="description"]'))->toBeTrue()
             ->and(productDialogCount($page, '#editProductModal [data-step-label]'))->toBe(0);
     });
+
+    // Reduced motion sets every --t-* duration to zero, the step's included.
+    it('slides each step in, unless motion is reduced', function () {
+        $animation = "(s => s.animationName + ' ' + s.animationDuration)(getComputedStyle(document.querySelector('#newProductModal [data-step]')))";
+
+        expect(productDialogJs(productDialogOpenWizard(productDialogVisit()), $animation))->toBe('step-in 0.2s');
+
+        $still = visit('/dashboard/products', ['viewport' => ['width' => 1280, 'height' => 900], 'reducedMotion' => 'reduce']);
+        waitUntil($still, "visible('#new-product')");
+        expect(productDialogJs(productDialogOpenWizard($still), $animation))->toBe('step-in 0s');
+    });
 });
 
 describe('choosing colours while creating', function () {

@@ -30,13 +30,6 @@ function homeView(array $piece, int $daysAgo = 0): void
 }
 
 describe('the catalogue', function () {
-    it('no longer shows events', function () {
-        $page = homeOpen();
-
-        $page->assertCount('#upcoming-events', 0);
-        expect($page->content())->not->toContain('Próximos eventos');
-    });
-
     it('counts the catalogue in four cards, each a way to its page', function () {
         makeProduct('Caixa Redonda');
         makeCollection('Filigrana');

@@ -504,6 +504,8 @@ describe('a piece with no photograph', function () {
 
         expect($page->script("document.querySelector('{$tile}').getAttribute('style')"))->toBeNull()
             ->and($page->script("getComputedStyle(document.querySelector('{$tile}')).backgroundColor"))->toBe('rgb(230, 236, 246)')
+            ->and($page->script("(s => [s.display, s.alignItems, s.justifyContent, s.containerType])(getComputedStyle(document.querySelector('{$tile}')))"))
+            ->toBe(['flex', 'center', 'center', 'inline-size'])
             ->and($page->script("document.querySelector('{$tile} .product-placeholder-note').textContent"))->toBe('Fotografia em breve');
 
         $page->click('label[for="view-list"]');

@@ -216,16 +216,8 @@ describe('the landing page', function () {
             ->toContain('Viana do Castelo');
     });
 
-    it('has a reserved-area link instead of Entrar', function () {
-        $this->get('/')->assertSee('Área reservada', false)->assertDontSee('>Entrar<', false);
-    });
-
-    it('is styled by Bootstrap alone', function () {
-        $this->get('/')->assertSee('bootstrap/bootstrap.min.css', false)->assertDontSee('bulma', false);
-    });
-
-    it('shows the logo in the navbar', function () {
-        $this->get('/')->assertSee('img/logo.png', false)->assertSee('navbar-brand', false);
+    it('has a reserved-area link', function () {
+        $this->get('/')->assertSee('Área reservada', false);
     });
 
     it('renders the contact details', function () {

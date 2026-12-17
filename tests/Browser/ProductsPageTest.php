@@ -46,6 +46,16 @@ it('shows the first page, and counts the whole catalogue', function () {
         ->assertNoJavaScriptErrors();
 });
 
+// Without these the icon sits top-left, or the circle's cqw width resolves
+// against the viewport. A comment-stripping regex deleted them once. The
+// dashboard does not load store.css, so they have to come from theme.css.
+it('centres the tile of a piece with no photograph', function () {
+    $page = productsPageOpen();
+
+    expect($page->script("(s => [s.display, s.alignItems, s.justifyContent, s.containerType])(getComputedStyle(document.querySelector('#product-list .product-placeholder')))"))
+        ->toBe(['flex', 'center', 'center', 'inline-size']);
+});
+
 it('moves between pages', function () {
     $page = productsPageOpen();
 

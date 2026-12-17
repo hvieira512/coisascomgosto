@@ -46,11 +46,13 @@ describe('signing in', function () {
         $this->getJson('/api/auth/me')->assertUnauthorized();
     });
 
+    // Forgetting the guard drops the user it holds, so only the session can say who is calling.
     it('carries across requests', function () {
-        signIn();
+        makeUser('alice');
+        $this->postJson('/api/auth/login', ['username' => 'alice', 'password' => 'Passw0rd!'])->assertOk();
+        Auth::forgetGuards();
 
-        $this->getJson('/api/auth/me')->assertOk();
-        $this->getJson('/api/auth/me')->assertOk();
+        $this->getJson('/api/auth/me')->assertOk()->assertJsonPath('username', 'alice');
     });
 
     it('authorises a write', function () {
@@ -62,13 +64,13 @@ describe('signing in', function () {
 
 describe('guards', function () {
     it('answers 401 when signed out', function (string $path) {
-        $this->getJson($path)->assertUnauthorized();
+        $this->getJson(str_replace('{id}', makeUser()->id, $path))->assertUnauthorized();
     })->with(GUARDED_READS);
 
     it('lets a signed-in caller through', function (string $path) {
-        signIn();
+        $user = signIn();
 
-        expect($this->getJson($path)->status())->not->toBe(401);
+        $this->getJson(str_replace('{id}', $user->id, $path))->assertOk();
     })->with(GUARDED_READS);
 
     // A client holding both is not locked out by a stale token.

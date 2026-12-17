@@ -145,8 +145,8 @@ function bearerTokens(string $username = 'apiclient'): array
     return $pair;
 }
 
-/** Reads that need an account, unlike the catalogue's. */
-const GUARDED_READS = ['/api/users/', '/api/users/1', '/api/contacts/', '/api/auth/me'];
+/** Reads that need an account, unlike the catalogue's. `{id}` is an account that exists. */
+const GUARDED_READS = ['/api/users/', '/api/users/{id}', '/api/contacts/', '/api/auth/me'];
 
 function created(string $uri, array $payload): array
 {
