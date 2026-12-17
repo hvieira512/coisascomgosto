@@ -11,15 +11,6 @@ use App\Models\ProductImage;
 
 beforeEach(fn () => signIn());
 
-/** A product with one colour, which is the least a photograph needs. */
-function imagesPiece(): array
-{
-    $set = makeColorSet('White and Green', [makeColor('White')['id'], makeColor('Green')['id']]);
-    $product = makeProduct('Caixa Redonda');
-
-    return ['product' => $product, 'variant' => makeVariant($product, $set)];
-}
-
 function imagesAdd(array $piece, string $url, array $fields = []): array
 {
     return attachPhoto($piece['product']['id'], $piece['variant']['id'], $url, $fields);
@@ -42,7 +33,7 @@ describe('a photograph belongs to a colour', function () {
     });
 
     it('shows them on their colour, in position order', function () {
-        $piece = imagesPiece();
+        $piece = pieceWithVariant();
         foreach ([['/static/img/products/c.jpg', 3], ['/static/img/products/a.jpg', 1], ['/static/img/products/b.jpg', 2]] as [$url, $position]) {
             imagesAdd($piece, $url, ['position' => $position]);
         }
@@ -55,7 +46,7 @@ describe('the tile the catalogue shows', function () {
     // A piece whose first colour has no photograph still gets a tile from
     // whichever colour does, not a placeholder.
     it('is the first photograph of the first photographed colour', function () {
-        $piece = imagesPiece();
+        $piece = pieceWithVariant();
         makeVariant($piece['product'], makeColorSet('Sem fotografia', [makeColor('Cinza')['id']]));
         imagesAdd($piece, '/static/img/products/first.jpg', ['position' => 1]);
         imagesAdd($piece, '/static/img/products/second.jpg', ['position' => 2]);
@@ -67,7 +58,7 @@ describe('the tile the catalogue shows', function () {
 
 describe('removing', function () {
     it('deletes it', function () {
-        $piece = imagesPiece();
+        $piece = pieceWithVariant();
         $made = imagesAdd($piece, '/static/img/products/x.jpg');
 
         $this->deleteJson("/api/products/{$piece['product']['id']}/images/{$made['id']}")->assertOk();
@@ -75,7 +66,7 @@ describe('removing', function () {
     });
 
     it('keeps another product\'s photograph out of reach', function () {
-        $piece = imagesPiece();
+        $piece = pieceWithVariant();
         $second = makeProduct('Segunda');
         $image = imagesAdd($piece, '/static/img/products/x.jpg');
 
@@ -83,7 +74,7 @@ describe('removing', function () {
     });
 
     it('removes the photographs with the product', function () {
-        $piece = imagesPiece();
+        $piece = pieceWithVariant();
         imagesAdd($piece, '/static/img/products/x.jpg');
 
         $this->deleteJson("/api/products/{$piece['product']['id']}");
@@ -93,7 +84,7 @@ describe('removing', function () {
 
     // A photograph with no colour is the state this cutover removed.
     it('removes the photographs with their colour', function () {
-        $piece = imagesPiece();
+        $piece = pieceWithVariant();
         imagesAdd($piece, '/static/img/products/x.jpg');
 
         $this->deleteJson("/api/products/{$piece['product']['id']}/variants/{$piece['variant']['id']}");

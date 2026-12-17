@@ -10,25 +10,14 @@
 use App\Http\Controllers\Api\StorefrontEventController;
 use App\Models\ProductType;
 use App\Models\Size;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 
 const STOREFRONT_EVENTS_URL = '/api/storefront-events';
-
-function storefrontEventsSend(array $body)
-{
-    return test()->postJson(STOREFRONT_EVENTS_URL, $body, ['X-Requested-With' => 'fetch']);
-}
 
 /** This minute's events from $ip, under the key the throttle middleware gives its counter. */
 function storefrontEventsCounted(string $ip): int
 {
     return RateLimiter::attempts(md5("storefront-events{$ip}"));
-}
-
-function storefrontEventsRows(): array
-{
-    return DB::table('storefront_events')->orderBy('id')->get()->map(fn ($row) => (array) $row)->all();
 }
 
 describe('it needs no account', function () {

@@ -9,21 +9,12 @@ use Illuminate\Testing\TestResponse;
 
 beforeEach(fn () => signIn());
 
-/** A product with one colour on it: every photograph belongs to one. */
-function uploadsProduct(): array
+/** A pieceWithVariant(). `variant_id` defaults to its colour: every photograph belongs to one. */
+function uploadsPost(array $piece, ?UploadedFile $file = null, array $form = []): TestResponse
 {
-    $product = makeProduct('Caixa');
-    $variant = makeVariant($product, makeColorSet('Branco', [makeColor('Branco', '#F5F3EF')['id']]));
-
-    return [...$product, 'variant_id' => $variant['id']];
-}
-
-/** `variant_id` defaults to the product's own colour. */
-function uploadsPost(array $product, ?UploadedFile $file = null, array $form = []): TestResponse
-{
-    return test()->post("/api/products/{$product['id']}/images/upload", [
+    return test()->post("/api/products/{$piece['product']['id']}/images/upload", [
         'file' => $file ?? photo('foto.jpg'),
-        'variant_id' => (string) $product['variant_id'],
+        'variant_id' => (string) $piece['variant']['id'],
         ...$form,
     ]);
 }
@@ -91,7 +82,7 @@ function uploadsBombPng(int $width = 10_000, int $height = 10_000): string
 
 describe('the upload endpoint', function () {
     it('stores the file and attaches it', function () {
-        $url = uploadsPost(uploadsProduct())->assertCreated()->json('url');
+        $url = uploadsPost(pieceWithVariant())->assertCreated()->json('url');
 
         expect($url)->toStartWith('/static/img/products/')
             ->and(uploadsPathOf($url))->toBeFile();
@@ -99,34 +90,34 @@ describe('the upload endpoint', function () {
 
     // The viewer lays a photograph out from these instead of downloading it to measure.
     it('records the size the photograph was stored at', function () {
-        uploadsPost(uploadsProduct(), photo('largo.jpg', width: 3000, height: 1500))
+        uploadsPost(pieceWithVariant(), photo('largo.jpg', width: 3000, height: 1500))
             ->assertCreated()->assertJsonPath('width', 2000)->assertJsonPath('height', 1000);
     });
 
     it('refuses a non-image', function () {
-        expect(uploadsPost(uploadsProduct(), uploadsFile('notas.txt', 'olá'))->assertStatus(400)->json('message'))->toContain('suportado');
+        expect(uploadsPost(pieceWithVariant(), uploadsFile('notas.txt', 'olá'))->assertStatus(400)->json('message'))->toContain('suportado');
     });
 
     it('keeps a refused file out of the error log', function () {
         Log::spy();
-        uploadsPost(uploadsProduct(), uploadsFile('notas.txt', 'olá'))->assertStatus(400);
+        uploadsPost(pieceWithVariant(), uploadsFile('notas.txt', 'olá'))->assertStatus(400);
 
         Log::shouldNotHaveReceived('error');
     });
 
     it('refuses an oversized file', function () {
-        uploadsPost(uploadsProduct(), uploadsFile('foto.jpg', str_repeat('x', Uploads::MAX_BYTES + 1)))->assertStatus(400);
+        uploadsPost(pieceWithVariant(), uploadsFile('foto.jpg', str_repeat('x', Uploads::MAX_BYTES + 1)))->assertStatus(400);
     });
 
     it('answers 404 for an unknown product', function () {
-        uploadsPost(['id' => 9999, 'variant_id' => 1])->assertNotFound();
+        uploadsPost(['product' => ['id' => 9999], 'variant' => ['id' => 1]])->assertNotFound();
     });
 
     it('can be pinned to a variant', function () {
-        $product = uploadsProduct();
-        $variant = makeVariant($product, makeColorSet('Vermelho', [makeColor('Vermelho', '#B3282D')['id']]));
+        $piece = pieceWithVariant();
+        $variant = makeVariant($piece['product'], makeColorSet('Vermelho', [makeColor('Vermelho', '#B3282D')['id']]));
 
-        uploadsPost($product, form: ['variant_id' => (string) $variant['id']])
+        uploadsPost($piece, form: ['variant_id' => (string) $variant['id']])
             ->assertCreated()
             ->assertJsonPath('variant_id', $variant['id']);
     });
@@ -134,30 +125,30 @@ describe('the upload endpoint', function () {
     // The colourway's first photograph is the piece's cover; seeded and older
     // rows carry positions 1..n, and a new one at 0 used to take the cover.
     it('goes after the colourway\'s other photographs, removed ones included', function () {
-        $product = uploadsProduct();
+        $piece = pieceWithVariant();
         foreach ([1, 2, 3] as $position) {
-            attachPhoto($product['id'], $product['variant_id'], "/static/img/{$position}.jpg", ['position' => $position]);
+            attachPhoto($piece['product']['id'], $piece['variant']['id'], "/static/img/{$position}.jpg", ['position' => $position]);
         }
         ProductImage::where('position', 3)->first()->delete();
 
-        uploadsPost($product)->assertCreated()->assertJsonPath('position', 4);
-        expect($this->getJson("/api/products/{$product['id']}")->json('variants.0.images.0.url'))->toBe('/static/img/1.jpg');
+        uploadsPost($piece)->assertCreated()->assertJsonPath('position', 4);
+        expect($this->getJson("/api/products/{$piece['product']['id']}")->json('variants.0.images.0.url'))->toBe('/static/img/1.jpg');
     });
 
     it('answers 400 for a variant of another product', function () {
-        $product = uploadsProduct();
+        $piece = pieceWithVariant();
         $other = makeProduct('Outra');
         $variant = makeVariant($other, makeColorSet('Azul', [makeColor('Azul', '#2C5FA8')['id']]));
 
-        uploadsPost($product, form: ['variant_id' => (string) $variant['id']])->assertStatus(400);
+        uploadsPost($piece, form: ['variant_id' => (string) $variant['id']])->assertStatus(400);
     });
 
     it('leaves the file when the image is deleted', function () {
-        $product = uploadsProduct();
-        $made = uploadsPost($product)->json();
+        $piece = pieceWithVariant();
+        $made = uploadsPost($piece)->json();
         expect(uploadsPathOf($made['url']))->toBeFile();
 
-        $this->deleteJson("/api/products/{$product['id']}/images/{$made['id']}");
+        $this->deleteJson("/api/products/{$piece['product']['id']}/images/{$made['id']}");
 
         expect(uploadsPathOf($made['url']))->toBeFile();
     });
@@ -170,59 +161,59 @@ describe('the upload endpoint', function () {
  */
 describe('no deletion touches a file', function () {
     beforeEach(function () {
-        $this->product = uploadsProduct();
+        $this->piece = pieceWithVariant();
         $this->colorSet = makeColorSet('Vermelho', [makeColor('Vermelho', '#B3282D')['id']]);
-        $this->variant = makeVariant($this->product, $this->colorSet);
+        $this->variant = makeVariant($this->piece['product'], $this->colorSet);
     });
 
     it('keeps the file when a photograph is removed', function () {
-        $made = uploadsPost($this->product)->json();
+        $made = uploadsPost($this->piece)->json();
 
-        $this->deleteJson("/api/products/{$this->product['id']}/images/{$made['id']}")->assertOk();
+        $this->deleteJson("/api/products/{$this->piece['product']['id']}/images/{$made['id']}")->assertOk();
 
         expect(uploadsPathOf($made['url']))->toBeFile();
     });
 
     // Kept on disk, and kept out of sight: the surviving row must not bring it back.
     it('takes a removed photograph out of the catalogue', function () {
-        $made = uploadsPost($this->product)->json();
+        $made = uploadsPost($this->piece)->json();
 
-        $this->deleteJson("/api/products/{$this->product['id']}/images/{$made['id']}");
+        $this->deleteJson("/api/products/{$this->piece['product']['id']}/images/{$made['id']}");
 
-        $this->getJson("/api/products/{$this->product['id']}")
+        $this->getJson("/api/products/{$this->piece['product']['id']}")
             ->assertJsonPath('primary_image', null)
             ->assertJsonPath('variants.0.images', []);
     });
 
     it('cannot remove a photograph twice', function () {
-        $made = uploadsPost($this->product)->json();
-        $this->deleteJson("/api/products/{$this->product['id']}/images/{$made['id']}");
+        $made = uploadsPost($this->piece)->json();
+        $this->deleteJson("/api/products/{$this->piece['product']['id']}/images/{$made['id']}");
 
-        $this->deleteJson("/api/products/{$this->product['id']}/images/{$made['id']}")->assertNotFound();
+        $this->deleteJson("/api/products/{$this->piece['product']['id']}/images/{$made['id']}")->assertNotFound();
     });
 
     // There is no button for it yet; restoring the row is the whole recovery.
     it('can put a removed photograph back', function () {
-        $made = uploadsPost($this->product)->json();
-        $this->deleteJson("/api/products/{$this->product['id']}/images/{$made['id']}");
+        $made = uploadsPost($this->piece)->json();
+        $this->deleteJson("/api/products/{$this->piece['product']['id']}/images/{$made['id']}");
 
         ProductImage::withTrashed()->findOrFail($made['id'])->restore();
 
-        expect($this->getJson("/api/products/{$this->product['id']}")->json('variants.0.images.*.id'))->toBe([$made['id']]);
+        expect($this->getJson("/api/products/{$this->piece['product']['id']}")->json('variants.0.images.*.id'))->toBe([$made['id']]);
     });
 
     it('keeps the photographs when the piece is deleted', function () {
-        $made = uploadsPost($this->product)->json();
+        $made = uploadsPost($this->piece)->json();
 
-        $this->deleteJson("/api/products/{$this->product['id']}");
+        $this->deleteJson("/api/products/{$this->piece['product']['id']}");
 
         expect(uploadsPathOf($made['url']))->toBeFile();
     });
 
     it('keeps the photographs when a colour is dropped', function () {
-        $made = uploadsPost($this->product, form: ['variant_id' => (string) $this->variant['id']])->json();
+        $made = uploadsPost($this->piece, form: ['variant_id' => (string) $this->variant['id']])->json();
 
-        $this->deleteJson("/api/products/{$this->product['id']}/variants/{$this->variant['id']}");
+        $this->deleteJson("/api/products/{$this->piece['product']['id']}/variants/{$this->variant['id']}");
 
         expect(uploadsPathOf($made['url']))->toBeFile();
     });
@@ -230,11 +221,11 @@ describe('no deletion touches a file', function () {
     // A removed photograph of a colour that no longer exists is a state nothing
     // could present, so those rows go outright. Only the file survives.
     it('still removes the rows when the colour goes', function () {
-        uploadsPost($this->product, form: ['variant_id' => (string) $this->variant['id']])->assertCreated();
+        uploadsPost($this->piece, form: ['variant_id' => (string) $this->variant['id']])->assertCreated();
 
-        $this->deleteJson("/api/products/{$this->product['id']}/variants/{$this->variant['id']}");
+        $this->deleteJson("/api/products/{$this->piece['product']['id']}/variants/{$this->variant['id']}");
 
-        expect(ProductImage::withTrashed()->where('product_id', $this->product['id'])->exists())->toBeFalse();
+        expect(ProductImage::withTrashed()->where('product_id', $this->piece['product']['id'])->exists())->toBeFalse();
     });
 });
 
@@ -296,9 +287,9 @@ describe('the sweep is the only thing that deletes', function () {
 
     // This is what makes removal reversible: the row keeps the file alive.
     it('treats a removed photograph as referenced until its row is purged', function () {
-        $product = uploadsProduct();
-        $made = uploadsPost($product)->json();
-        $this->deleteJson("/api/products/{$product['id']}/images/{$made['id']}");
+        $piece = pieceWithVariant();
+        $made = uploadsPost($piece)->json();
+        $this->deleteJson("/api/products/{$piece['product']['id']}/images/{$made['id']}");
         uploadsAge($made['url'], 400);
 
         $this->artisan('app:sweep', ['--days' => 30])->assertSuccessful();
@@ -307,9 +298,9 @@ describe('the sweep is the only thing that deletes', function () {
     });
 
     it('frees the file once the row is purged', function () {
-        $product = uploadsProduct();
-        $made = uploadsPost($product)->json();
-        $this->deleteJson("/api/products/{$product['id']}/images/{$made['id']}");
+        $piece = pieceWithVariant();
+        $made = uploadsPost($piece)->json();
+        $this->deleteJson("/api/products/{$piece['product']['id']}/images/{$made['id']}");
         uploadsAge($made['url'], 400);
 
         // Marked a moment ago, so nothing to purge yet at thirty days.
@@ -327,10 +318,10 @@ describe('the sweep is the only thing that deletes', function () {
     // A cascade leaves no deleted_at behind, and the file's mtime is its upload
     // date: the thirty days count from the first sweep that finds it unused.
     it('keeps a photograph of a deleted piece for thirty days from the deletion', function () {
-        $product = uploadsProduct();
-        $made = uploadsPost($product)->json();
+        $piece = pieceWithVariant();
+        $made = uploadsPost($piece)->json();
         uploadsAge($made['url'], 400);
-        $this->deleteJson("/api/products/{$product['id']}")->assertOk();
+        $this->deleteJson("/api/products/{$piece['product']['id']}")->assertOk();
 
         $this->artisan('app:sweep')->expectsOutputToContain('Files removed: 0.')->assertSuccessful();
         $this->travel(29)->days();
@@ -348,8 +339,8 @@ describe('the sweep is the only thing that deletes', function () {
         $path = uploadsOrphan(400);
         $this->artisan('app:sweep')->assertSuccessful();
 
-        $product = uploadsProduct();
-        ProductImage::create(['product_id' => $product['id'], 'variant_id' => $product['variant_id'], 'url' => '/'.Uploads::PRODUCTS.'/'.basename($path)]);
+        $piece = pieceWithVariant();
+        ProductImage::create(['product_id' => $piece['product']['id'], 'variant_id' => $piece['variant']['id'], 'url' => '/'.Uploads::PRODUCTS.'/'.basename($path)]);
         $this->artisan('app:sweep')->assertSuccessful();
 
         expect(DB::table('unreferenced_files')->count())->toBe(0);
@@ -374,7 +365,7 @@ describe('the sweep is the only thing that deletes', function () {
 
 describe('filename safety', function () {
     it('strips traversal from the name', function () {
-        $url = uploadsPost(uploadsProduct(), photo('../../../evil.jpg'))->assertCreated()->json('url');
+        $url = uploadsPost(pieceWithVariant(), photo('../../../evil.jpg'))->assertCreated()->json('url');
 
         expect($url)->not->toContain('..')
             ->and(dirname($url))->toBe('/static/img/products')
@@ -382,17 +373,17 @@ describe('filename safety', function () {
     });
 
     it('does not collide on two uploads of one name', function () {
-        $product = uploadsProduct();
+        $piece = pieceWithVariant();
 
-        expect(uploadsPost($product, photo('caixa.jpg'))->json('url'))
-            ->not->toBe(uploadsPost($product, photo('caixa.jpg'))->json('url'));
+        expect(uploadsPost($piece, photo('caixa.jpg'))->json('url'))
+            ->not->toBe(uploadsPost($piece, photo('caixa.jpg'))->json('url'));
     });
 });
 
 // An extension is a claim by whoever uploaded the file, so the bytes decide.
 describe('what is actually in the file', function () {
     it('refuses a file that is not an image', function () {
-        $response = uploadsPost(uploadsProduct(), uploadsFile('foto.jpg', "\xff\xd8\xff\xe0 fake jpeg"));
+        $response = uploadsPost(pieceWithVariant(), uploadsFile('foto.jpg', "\xff\xd8\xff\xe0 fake jpeg"));
 
         expect($response->assertStatus(400)->json('message'))->toContain('não é uma imagem');
         uploadsNothingStored();
@@ -402,20 +393,20 @@ describe('what is actually in the file', function () {
     it('refuses a truncated image', function () {
         $whole = uploadsBytes(photo('foto.jpg', 'jpeg', 200, 200));
 
-        uploadsPost(uploadsProduct(), uploadsFile('foto.jpg', substr($whole, 0, intdiv(strlen($whole), 3))))->assertStatus(400);
+        uploadsPost(pieceWithVariant(), uploadsFile('foto.jpg', substr($whole, 0, intdiv(strlen($whole), 3))))->assertStatus(400);
         uploadsNothingStored();
     });
 
     // The suffix is what the browser will be told the file is when it is served.
     it('stores the suffix of the real format', function () {
-        $url = uploadsPost(uploadsProduct(), uploadsFile('enganador.png', uploadsBytes(photo('x.jpg'))))->json('url');
+        $url = uploadsPost(pieceWithVariant(), uploadsFile('enganador.png', uploadsBytes(photo('x.jpg'))))->json('url');
 
         expect($url)->toEndWith('.jpg')
             ->and(getimagesize(uploadsPathOf($url))[2])->toBe(IMAGETYPE_JPEG);
     });
 
     it('keeps a WebP as WebP', function () {
-        $url = uploadsPost(uploadsProduct(), photo('foto.webp', 'webp'))->json('url');
+        $url = uploadsPost(pieceWithVariant(), photo('foto.webp', 'webp'))->json('url');
 
         expect($url)->toEndWith('.webp')
             ->and(getimagesize(uploadsPathOf($url))[2])->toBe(IMAGETYPE_WEBP);
@@ -429,7 +420,7 @@ describe('what is actually in the file', function () {
         ob_start();
         imagepng($image);
 
-        $url = uploadsPost(uploadsProduct(), uploadsFile('recorte.png', ob_get_clean()))->assertCreated()->json('url');
+        $url = uploadsPost(pieceWithVariant(), uploadsFile('recorte.png', ob_get_clean()))->assertCreated()->json('url');
 
         $stored = imagecreatefromwebp(uploadsPathOf($url));
         expect($url)->toEndWith('.webp')
@@ -440,7 +431,7 @@ describe('what is actually in the file', function () {
     it('refuses an SVG dressed as a PNG', function () {
         $svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
 
-        uploadsPost(uploadsProduct(), uploadsFile('foto.png', $svg))->assertStatus(400);
+        uploadsPost(pieceWithVariant(), uploadsFile('foto.png', $svg))->assertStatus(400);
         uploadsNothingStored();
     });
 });
@@ -453,7 +444,7 @@ describe('metadata is stripped', function () {
         $source = uploadsFile('foto.jpg', $original);
         expect(@exif_read_data($source->getRealPath()))->toHaveKey('Make');
 
-        $url = uploadsPost(uploadsProduct(), $source)->assertCreated()->json('url');
+        $url = uploadsPost(pieceWithVariant(), $source)->assertCreated()->json('url');
 
         $stored = file_get_contents(uploadsPathOf($url));
         expect($stored)->not->toContain("Exif\0\0")->not->toContain('TestPhone');
@@ -463,14 +454,14 @@ describe('metadata is stripped', function () {
         $source = uploadsFile('foto.jpg', uploadsPhoneJpeg());
         expect(@exif_read_data($source->getRealPath()))->toHaveKey('GPSLatitudeRef');
 
-        $url = uploadsPost(uploadsProduct(), $source)->json('url');
+        $url = uploadsPost(pieceWithVariant(), $source)->json('url');
 
         expect(@exif_read_data(uploadsPathOf($url)) ?: [])->not->toHaveKey('GPSLatitudeRef');
     });
 
     // Re-encoding must leave the picture itself intact.
     it('keeps the photograph itself', function () {
-        $url = uploadsPost(uploadsProduct(), photo('foto.jpg', 'jpeg', 64, 48))->json('url');
+        $url = uploadsPost(pieceWithVariant(), photo('foto.jpg', 'jpeg', 64, 48))->json('url');
 
         [$width, $height, $type] = getimagesize(uploadsPathOf($url));
         expect([$width, $height, $type])->toBe([64, 48, IMAGETYPE_JPEG]);
@@ -478,7 +469,7 @@ describe('metadata is stripped', function () {
 
     it('scales a large photograph down to the long edge, keeping its shape', function () {
         $edge = Uploads::MAX_EDGE;
-        $url = uploadsPost(uploadsProduct(), photo('foto.jpg', 'jpeg', $edge + 400, intdiv($edge + 400, 2)))->json('url');
+        $url = uploadsPost(pieceWithVariant(), photo('foto.jpg', 'jpeg', $edge + 400, intdiv($edge + 400, 2)))->json('url');
 
         expect(array_slice(getimagesize(uploadsPathOf($url)), 0, 2))->toBe([$edge, intdiv($edge, 2)]);
     });
@@ -488,16 +479,16 @@ describe('the decompression limit', function () {
     // A few hundred kilobytes of PNG can decode to gigabytes of bitmap, so the
     // pixel count is checked from the header, before anything is decoded.
     it('refuses a bomb rather than decoding it', function () {
-        uploadsPost(uploadsProduct(), uploadsFile('foto.png', uploadsBombPng()))->assertStatus(400);
+        uploadsPost(pieceWithVariant(), uploadsFile('foto.png', uploadsBombPng()))->assertStatus(400);
         uploadsNothingStored();
     });
 });
 
 describe('the sizes of photographs', function () {
     it('measures a photograph attached by its address', function () {
-        $product = uploadsProduct();
-        $url = uploadsPost($product, photo('ligada.jpg', width: 30, height: 20))->json('url');
+        $piece = pieceWithVariant();
+        $url = uploadsPost($piece, photo('ligada.jpg', width: 30, height: 20))->json('url');
 
-        expect(attachPhoto($product['id'], $product['variant_id'], $url))->toMatchArray(['width' => 30, 'height' => 20]);
+        expect(attachPhoto($piece['product']['id'], $piece['variant']['id'], $url))->toMatchArray(['width' => 30, 'height' => 20]);
     });
 });

@@ -13,11 +13,6 @@ use Illuminate\Support\Facades\DB;
 
 beforeEach(fn () => $this->travelTo(Carbon::parse('2026-12-02 12:00', 'Europe/Lisbon')));
 
-function eventPhotosEvent(string $name = 'Mercado de Natal', string $startsOn = '2025-12-06'): Event
-{
-    return Event::create(['name' => $name, 'starts_on' => $startsOn]);
-}
-
 function eventPhotosUpload(Event $event, string $name = 'feira.jpg'): array
 {
     return test()->post("/api/events/{$event->id}/photos", ['file' => photo($name)])->assertCreated()->json();
@@ -32,7 +27,7 @@ describe('the API', function () {
     beforeEach(fn () => signIn());
 
     it('uploads a photograph into a folder of its own, after the others', function () {
-        $event = eventPhotosEvent();
+        $event = makeEvent();
 
         $first = eventPhotosUpload($event);
         $second = eventPhotosUpload($event);
@@ -44,7 +39,7 @@ describe('the API', function () {
     });
 
     it('refuses what the pieces\' photographs refuse', function () {
-        $event = eventPhotosEvent();
+        $event = makeEvent();
 
         $this->post("/api/events/{$event->id}/photos", [])->assertStatus(400);
         $this->post("/api/events/{$event->id}/photos", ['file' => photo('notas.txt')])
@@ -53,7 +48,7 @@ describe('the API', function () {
     });
 
     it('puts them in the order given', function () {
-        $event = eventPhotosEvent();
+        $event = makeEvent();
         $ids = collect(range(1, 3))->map(fn () => eventPhotosUpload($event)['id']);
 
         $this->putJson("/api/events/{$event->id}/photos/order", ['ids' => $ids->reverse()->values()])->assertOk();
@@ -62,7 +57,7 @@ describe('the API', function () {
     });
 
     it('keeps the old order whole when saving the new one fails partway', function () {
-        $event = eventPhotosEvent();
+        $event = makeEvent();
         $ids = collect(range(1, 3))->map(fn () => eventPhotosUpload($event)['id']);
         EventPhoto::updating(fn (EventPhoto $photo) => $photo->position === 2 ? throw new RuntimeException('disk full') : null);
 
@@ -74,10 +69,10 @@ describe('the API', function () {
     });
 
     it('refuses an order that leaves one out or names another event\'s', function () {
-        $event = eventPhotosEvent();
+        $event = makeEvent();
         $a = eventPhotosUpload($event)['id'];
         $b = eventPhotosUpload($event)['id'];
-        $other = eventPhotosUpload(eventPhotosEvent('Feiras Novas'))['id'];
+        $other = eventPhotosUpload(makeEvent('Feiras Novas'))['id'];
 
         $this->putJson("/api/events/{$event->id}/photos/order", ['ids' => [$a]])->assertStatus(400);
         $this->putJson("/api/events/{$event->id}/photos/order", ['ids' => [$a, $other]])->assertStatus(400);
@@ -86,7 +81,7 @@ describe('the API', function () {
     });
 
     it('removes one from sight and keeps the file', function () {
-        $event = eventPhotosEvent();
+        $event = makeEvent();
         $made = eventPhotosUpload($event);
 
         $this->deleteJson("/api/events/{$event->id}/photos/{$made['id']}")->assertOk();
@@ -97,9 +92,9 @@ describe('the API', function () {
     });
 
     it('will not remove another event\'s photograph', function () {
-        $made = eventPhotosUpload(eventPhotosEvent());
+        $made = eventPhotosUpload(makeEvent());
 
-        $this->deleteJson('/api/events/'.eventPhotosEvent('Feiras Novas')->id."/photos/{$made['id']}")->assertNotFound();
+        $this->deleteJson('/api/events/'.makeEvent('Feiras Novas')->id."/photos/{$made['id']}")->assertNotFound();
     });
 });
 
@@ -107,7 +102,7 @@ describe('the sweep', function () {
     beforeEach(fn () => signIn());
 
     it('treats a removed photograph as in use until its row is purged', function () {
-        $event = eventPhotosEvent();
+        $event = makeEvent();
         $made = eventPhotosUpload($event);
         touch(eventPhotosPath($made['url']), time() - 400 * 86400);
         $this->deleteJson("/api/events/{$event->id}/photos/{$made['id']}");
@@ -123,7 +118,7 @@ describe('the sweep', function () {
     });
 
     it('keeps the photographs of a deleted event for thirty days from the deletion', function () {
-        $event = eventPhotosEvent();
+        $event = makeEvent();
         $made = eventPhotosUpload($event);
         touch(eventPhotosPath($made['url']), time() - 400 * 86400);
         $this->deleteJson("/api/events/{$event->id}")->assertOk();
@@ -147,14 +142,14 @@ describe('the home page', function () {
     }
 
     it('draws an event without photographs exactly as before', function () {
-        eventPhotosEvent();
+        makeEvent();
 
         expect(eventPhotosSection())->not->toContain('data-event-photos')->not->toContain('photoswipe');
     });
 
     it('shows the newest year\'s photographs, five and the rest as a count, alt from the name and year', function () {
-        $older = eventPhotosEvent('XXIII Feira de Artesanato', '2025-08-08');
-        $newer = eventPhotosEvent('XXIV Feira de Artesanato', '2026-08-07');
+        $older = makeEvent('XXIII Feira de Artesanato', '2025-08-08');
+        $newer = makeEvent('XXIV Feira de Artesanato', '2026-08-07');
         foreach ([[$newer, 7], [$older, 2]] as [$event, $count]) {
             foreach (range(1, $count) as $position) {
                 $event->photos()->create(['url' => "/static/img/events/{$event->id}-{$position}.jpg", 'position' => $position]);
@@ -185,7 +180,7 @@ describe('the home page', function () {
     // So the viewer opens at once, rather than after downloading the year to measure it.
     it('hands the viewer each photograph\'s size, stored when it was uploaded', function () {
         signIn();
-        $event = eventPhotosEvent();
+        $event = makeEvent();
         $this->post("/api/events/{$event->id}/photos", ['file' => photo('feira.jpg', width: 30, height: 20)])->assertCreated();
 
         preg_match("/data-event-photos='([^']+)'/", eventPhotosSection(), $json);
@@ -193,7 +188,7 @@ describe('the home page', function () {
     });
 
     it('leaves a removed photograph out', function () {
-        $event = eventPhotosEvent();
+        $event = makeEvent();
         $event->photos()->create(['url' => '/static/img/events/gone.jpg'])->delete();
 
         expect(eventPhotosSection())->not->toContain('data-event-photos');

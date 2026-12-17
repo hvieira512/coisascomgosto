@@ -4,11 +4,6 @@ use Illuminate\Support\Facades\Auth;
 
 beforeEach(fn () => signIn());
 
-function eventsCreate(string $name = 'Feira de Artesanato', string $startsOn = '2025-08-12', array $fields = []): array
-{
-    return created('/api/events/', ['name' => $name, 'starts_on' => $startsOn, ...$fields]);
-}
-
 describe('the events API', function () {
     it('answers an empty page on an empty table', function () {
         $this->getJson('/api/events/')
@@ -17,7 +12,7 @@ describe('the events API', function () {
     });
 
     it('reads back what was created', function () {
-        $made = eventsCreate('Mostra de Artesanato', '2025-08-12', ['location' => 'Viana do Castelo']);
+        $made = created('/api/events/', ['name' => 'Mostra de Artesanato', 'starts_on' => '2025-08-12', 'location' => 'Viana do Castelo']);
 
         $this->getJson("/api/events/{$made['id']}")
             ->assertJsonPath('name', 'Mostra de Artesanato')
@@ -25,43 +20,43 @@ describe('the events API', function () {
     });
 
     it('derives the year from the start date', function () {
-        expect(eventsCreate(startsOn: '2023-05-01')['year'])->toBe('2023');
+        expect(created('/api/events/', ['name' => 'Feira de Artesanato', 'starts_on' => '2023-05-01'])['year'])->toBe('2023');
     });
 
     it('leaves the optional fields null', function () {
-        $made = eventsCreate();
+        $made = created('/api/events/', ['name' => 'Feira de Artesanato', 'starts_on' => '2025-08-12']);
 
         expect($made['ends_on'])->toBeNull()->and($made['url'])->toBeNull();
     });
 
     it('lists the most recent first', function () {
-        eventsCreate('Antiga', '2021-06-01');
-        eventsCreate('Recente', '2025-06-01');
-        eventsCreate('Intermédia', '2023-06-01');
+        makeEvent('Antiga', '2021-06-01');
+        makeEvent('Recente', '2025-06-01');
+        makeEvent('Intermédia', '2023-06-01');
 
         expect($this->getJson('/api/events/')->json('events.*.name'))->toBe(['Recente', 'Intermédia', 'Antiga']);
     });
 
     it('searches by name or location', function () {
-        eventsCreate('Feira do Livro', '2025-01-01', ['location' => 'Porto']);
-        eventsCreate('Mercado de Natal', '2025-12-01', ['location' => 'Braga']);
+        makeEvent('Feira do Livro', '2025-01-01', null, ['location' => 'Porto']);
+        makeEvent('Mercado de Natal', '2025-12-01', null, ['location' => 'Braga']);
 
         expect($this->getJson('/api/events/?q=Livro')->json('events.*.name'))->toBe(['Feira do Livro'])
             ->and($this->getJson('/api/events/?q=Braga')->json('events.*.name'))->toBe(['Mercado de Natal']);
     });
 
     it('updates the event', function () {
-        $made = eventsCreate('Nome antigo', '2025-01-01');
+        $made = makeEvent('Nome antigo', '2025-01-01');
 
-        $this->putJson("/api/events/{$made['id']}", ['name' => 'Nome novo', 'starts_on' => '2025-01-01'])
+        $this->putJson("/api/events/{$made->id}", ['name' => 'Nome novo', 'starts_on' => '2025-01-01'])
             ->assertOk()->assertJsonPath('name', 'Nome novo');
     });
 
     it('deletes it', function () {
-        $made = eventsCreate();
+        $made = makeEvent();
 
-        $this->deleteJson("/api/events/{$made['id']}")->assertOk();
-        $this->getJson("/api/events/{$made['id']}")->assertNotFound();
+        $this->deleteJson("/api/events/{$made->id}")->assertOk();
+        $this->getJson("/api/events/{$made->id}")->assertNotFound();
     });
 
     it('refuses missing required fields with 400', function () {
@@ -72,8 +67,8 @@ describe('the events API', function () {
 
 describe('the dashboard\'s preview of the shop', function () {
     it('is the newest series as the home page draws it', function () {
-        eventsCreate('Mercado de Natal', '2023-12-01');
-        eventsCreate('XXV Feira do Artesanato', '2025-07-04', ['location' => 'Jardim Público, Viana do Castelo']);
+        makeEvent('Mercado de Natal', '2023-12-01');
+        makeEvent('XXV Feira do Artesanato', '2025-07-04', null, ['location' => 'Jardim Público, Viana do Castelo']);
 
         $this->get('/dashboard/events/preview')->assertOk()
             ->assertSee('class="card h-100 event-card"', false)
