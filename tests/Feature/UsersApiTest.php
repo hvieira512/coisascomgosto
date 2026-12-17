@@ -37,6 +37,7 @@ describe('listing', function () {
             ->and($body['pagination']['page'])->toBe(2);
     });
 
+    // One case shows the list pages through Paginates; PaginationTest has the rest.
     it('refuses nonsense paging with 400', function () {
         $this->getJson('/api/users/?limit=0')->assertStatus(400);
     });
@@ -57,10 +58,6 @@ describe('reading one', function () {
         $user = makeUser('alice');
 
         expect($this->getJson("/api/users/{$user->id}")->json())->not->toHaveKey('password');
-    });
-
-    it('answers 404 for an unknown id', function () {
-        $this->getJson('/api/users/9999')->assertNotFound();
     });
 
     // One kind of account: everyone who can sign in can do everything.

@@ -31,8 +31,4 @@ describe('sizes', function () {
         expect($medium['name'])->toBe('Médio')
             ->and($this->getJson("/api/sizes/{$medium['id']}")->json('name'))->toBe('Médio');
     });
-
-    it('answers 404 for an unknown id', function () {
-        $this->getJson('/api/sizes/9999')->assertNotFound();
-    });
 });

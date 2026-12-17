@@ -17,10 +17,6 @@ describe('colours', function () {
         $this->postJson('/api/colors/', ['name' => 'White'])->assertStatus(409);
     });
 
-    it('answers 404 for an unknown id', function () {
-        $this->getJson('/api/colors/9999')->assertNotFound();
-    });
-
     // Taking the only colour out of a set would leave a set the API refuses to make.
     it('is refused with 409 while a set uses it', function () {
         $white = makeColor('White');

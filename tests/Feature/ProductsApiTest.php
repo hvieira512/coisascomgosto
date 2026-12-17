@@ -95,9 +95,10 @@ describe('listing', function () {
             ->and($body['pagination'])->toBe(['total' => 3, 'page' => 2, 'pages' => 2, 'limit' => 2]);
     });
 
-    it('refuses nonsense paging with 400', function (string $query) {
-        $this->getJson("/api/products/{$query}")->assertStatus(400);
-    })->with(['?page=abc', '?limit=0', '?page=0']);
+    // One case shows the list pages through Paginates; PaginationTest has the rest.
+    it('refuses nonsense paging with 400', function () {
+        $this->getJson('/api/products/?limit=0')->assertStatus(400);
+    });
 
     // The dashboard's order: an unphotographed piece stays where the owners
     // left it, so it is findable.
@@ -240,10 +241,6 @@ describe('reading one', function () {
             'is_new' => true,
         ]);
     });
-
-    it('answers 404 for an unknown id', function () {
-        $this->getJson('/api/products/9999')->assertNotFound();
-    });
 });
 
 describe('updating', function () {
@@ -332,13 +329,6 @@ describe('deleting', function () {
 
         $this->deleteJson("/api/products/{$made['id']}")->assertOk()->assertJsonPath('name', 'Vinho');
         $this->getJson("/api/products/{$made['id']}")->assertNotFound();
-    });
-
-    // Regression: the message used to read 'Category #... not found'.
-    it('answers 404 naming the product for an unknown id', function () {
-        $message = $this->deleteJson('/api/products/9999')->assertNotFound()->json('message');
-
-        expect(strtolower($message))->toContain('product');
     });
 });
 

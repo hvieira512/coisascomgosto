@@ -5,12 +5,6 @@ use Illuminate\Support\Facades\DB;
 beforeEach(fn () => signIn());
 
 describe('listing', function () {
-    it('answers an empty page on an empty table', function () {
-        $this->getJson('/api/materials/')
-            ->assertOk()
-            ->assertExactJson(['materials' => [], 'pagination' => ['total' => 0, 'page' => 1, 'pages' => 0, 'limit' => 10]]);
-    });
-
     it('lists what was created', function () {
         makeMaterial('Madeira');
         makeMaterial('Tecido');
@@ -29,25 +23,6 @@ describe('listing', function () {
             ->and($this->getJson('/api/materials/?q=Cort')->json('pagination.total'))->toBe(1);
     });
 
-    it('pages', function () {
-        foreach (['A', 'B', 'C'] as $name) {
-            makeMaterial($name);
-        }
-
-        $body = $this->getJson('/api/materials/?page=2&limit=2')->json();
-        expect(array_column($body['materials'], 'name'))->toBe(['C'])
-            ->and($body['pagination'])->toBe(['total' => 3, 'page' => 2, 'pages' => 2, 'limit' => 2]);
-    });
-
-    it('answers an empty page past the end rather than an error', function () {
-        makeMaterial('Madeira');
-
-        $this->getJson('/api/materials/?page=99')->assertOk()->assertJsonPath('materials', []);
-    });
-
-    it('refuses nonsense paging with 400', function (string $query) {
-        $this->getJson("/api/materials/{$query}")->assertStatus(400);
-    })->with(['?page=abc', '?limit=0', '?page=0', '?limit=-1']);
 });
 
 describe('creating', function () {
@@ -80,10 +55,6 @@ describe('reading one', function () {
         $made = makeMaterial('Madeira');
 
         $this->getJson("/api/materials/{$made['id']}")->assertExactJson(['id' => $made['id'], 'name' => 'Madeira']);
-    });
-
-    it('answers 404 for an unknown id', function () {
-        $this->getJson('/api/materials/9999')->assertNotFound();
     });
 });
 

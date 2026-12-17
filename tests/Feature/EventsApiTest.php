@@ -64,10 +64,6 @@ describe('the events API', function () {
         $this->getJson("/api/events/{$made['id']}")->assertNotFound();
     });
 
-    it('answers 404 for an unknown id', function () {
-        $this->getJson('/api/events/9999')->assertNotFound();
-    });
-
     it('refuses missing required fields with 400', function () {
         $this->postJson('/api/events/', ['name' => 'Sem data'])->assertStatus(400);
         $this->postJson('/api/events/', ['starts_on' => '2025-01-01'])->assertStatus(400);

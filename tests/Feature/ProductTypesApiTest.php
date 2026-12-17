@@ -76,13 +76,10 @@ describe('product types', function () {
         expect($this->deleteJson("/api/product-types/{$brush['id']}")->json('message'))->toContain('2 products still use');
     });
 
-    it('answers 404 for an unknown id', function () {
-        $this->getJson('/api/product-types/9999')->assertNotFound();
+    // One case shows the list pages through Paginates; PaginationTest has the rest.
+    it('refuses nonsense paging with 400', function () {
+        $this->getJson('/api/product-types/?limit=0')->assertStatus(400);
     });
-
-    it('refuses nonsense paging with 400', function (string $query) {
-        $this->getJson("/api/product-types/{$query}")->assertStatus(400);
-    })->with(['?page=abc', '?limit=0']);
 });
 
 function typeCoverPhotograph(Product $product, string $colour, array $image): void

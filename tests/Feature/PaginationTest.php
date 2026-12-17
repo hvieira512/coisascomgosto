@@ -13,7 +13,7 @@ function paginationMaterials(int $count): void
 
 describe('the query string', function () {
     it('defaults to the first page of ten', function () {
-        $this->getJson('/api/materials/')->assertJsonPath('pagination', ['total' => 0, 'page' => 1, 'pages' => 0, 'limit' => 10]);
+        $this->getJson('/api/materials/')->assertExactJson(['materials' => [], 'pagination' => ['total' => 0, 'page' => 1, 'pages' => 0, 'limit' => 10]]);
     });
 
     it('derives the offset from page and limit', function () {
@@ -40,6 +40,12 @@ describe('the query string', function () {
 
         expect($this->getJson('/api/materials/?q='.urlencode('%'))->json('materials.*.name'))->toBe(['50% lã'])
             ->and($this->getJson('/api/materials/?q=_')->json('materials.*.name'))->toBe(['fio_azul']);
+    });
+
+    it('answers an empty page past the end rather than an error', function () {
+        makeMaterial('Madeira');
+
+        $this->getJson('/api/materials/?page=99')->assertOk()->assertJsonPath('materials', []);
     });
 
     it('refuses a page or limit below one', function (string $value) {
