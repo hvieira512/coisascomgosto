@@ -1329,14 +1329,27 @@ h3 {
     z-index: 2;
 }
 
-/* The icons say it on a phone; the words stay for the screen reader. */
-@media (max-width: 991.98px) {
+/* Words the icon says on a small screen, kept for the screen reader:
+   Bootstrap's .visually-hidden, which has no breakpoints. The copy link and
+   the stage's Ampliar show theirs from md, the view toggle from lg. */
+.view-toggle .btn span,
+.copy-link-label,
+.stage-zoom-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+@media (min-width: 992px) {
     .view-toggle .btn span {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip: auto;
     }
 }
 
@@ -1446,8 +1459,10 @@ h3 {
     font-weight: 500;
 }
 
-/* Hit area 44px, the chip itself 36. */
-.filter-chip::after {
+/* Hit area 44px for a 36px pill: these, the back pill, the copy link from md. */
+.filter-chip::after,
+.back-pill::after,
+.copy-link::after {
     content: "";
     position: absolute;
     inset: -4px 0;
@@ -1819,13 +1834,6 @@ h3 {
     font-weight: 500;
 }
 
-/* Hit area 44px, the pill itself 36. */
-.back-pill::after {
-    content: "";
-    position: absolute;
-    inset: -4px 0;
-}
-
 .product-page {
     padding: .25rem 0 0;
 }
@@ -1842,6 +1850,7 @@ h3 {
 
 /* A round icon on a phone, a labelled pill from lg, like the stage's Ampliar. */
 .copy-link {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1870,14 +1879,6 @@ h3 {
     background: var(--ccg-success-soft);
     color: var(--ccg-success);
     transition: background-color var(--t-fast) var(--e-out), color var(--t-fast) var(--e-out);
-}
-
-.copy-link-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
 }
 
 .product-layout {
@@ -2198,14 +2199,6 @@ h3 {
     pointer-events: none;
 }
 
-.stage-zoom-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-}
-
 /* The carousel's indicators, under the stage rather than on it: dots on a
    phone, the photographs themselves from md. */
 .gallery .thumb-strip {
@@ -2321,19 +2314,13 @@ body .pswp__error-msg {
     }
 
     .copy-link {
-        position: relative;
         width: auto;
         height: 36px;
         padding: 0 .875rem 0 .75rem;
     }
 
-    .copy-link::after {
-        content: "";
-        position: absolute;
-        inset: -4px 0;
-    }
-
-    .copy-link-label {
+    .copy-link-label,
+    .stage-zoom-label {
         position: static;
         width: auto;
         height: auto;
@@ -2441,14 +2428,6 @@ body .pswp__error-msg {
         padding: 0 1rem 0 .75rem;
         font-size: .875rem;
         font-weight: 700;
-    }
-
-    .stage-zoom-label {
-        position: static;
-        width: auto;
-        height: auto;
-        overflow: visible;
-        clip: auto;
     }
 
     /* Centred under the stage however few there are, six to a row at most. */
