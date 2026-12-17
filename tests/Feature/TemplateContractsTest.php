@@ -69,6 +69,26 @@ describe("the dashboard's products page (js/dashboard/products/list.js)", functi
     });
 });
 
+describe('the dashboard contacts page (js/dashboard/contacts.js)', function () {
+    beforeEach(fn () => signIn());
+
+    it('has an input for every field', function () {
+        $page = $this->get('/dashboard/contacts');
+
+        foreach (['address', 'maps_url', 'email', 'whatsapp', 'facebook_url', 'instagram_url'] as $name) {
+            $page->assertSee("id=\"cf-{$name}\"", false);
+        }
+    });
+
+    it('loads its module', function () {
+        $this->get('/dashboard/contacts')->assertSee('js/dashboard/contacts.js', false)->assertSee('id="contact-form"', false);
+    });
+
+    it('is in the sidebar', function () {
+        $this->get('/dashboard/contacts')->assertSee('/dashboard/contacts', false)->assertSee('Contactos', false);
+    });
+});
+
 describe('the storefront (js/store/*.js)', function () {
     it('has the catalogue hooks', function () {
         $response = $this->get('/products');

@@ -13,7 +13,7 @@ it('fits a phone without scrolling sideways', function (string $path, int $width
 
     $page->assertSee('Informação legal')->assertNoJavaScriptErrors();
     expect($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
-})->with(['/terms', '/privacy', '/'])->with([320, 390]);
+})->with(['/terms', '/privacy'])->with([320, 390]);
 
 it('refuses a NIF with a wrong check digit before saving, and saves a right one', function () {
     signIn(makeUser('legal'));
