@@ -523,20 +523,6 @@ describe('colours and photographs are one panel', function () {
 
         $page->assertNoJavaScriptErrors();
     });
-
-    // Every save remounted the filter bar, appending each type and collection
-    // again, until the Tipo menu listed every family several times over.
-    it('keeps one filter option per type after saving', function () {
-        $page = productDialogOpenColours(colours: false);
-        waitUntil($page, "document.getElementById('editProductModal').classList.contains('show')");
-
-        $page->click('#editProductModal #edit-tabs [data-bs-target="#edit-pane-details"]');
-        $page->click('#editProductModal #edit-submit');
-        waitUntil($page, "!document.getElementById('editProductModal').classList.contains('show')");
-
-        $values = productDialogJs($page, "[...document.querySelectorAll('#filter-type option')].map(o => o.value)");
-        expect($values)->toBe(array_values(array_unique($values)));
-    });
 });
 
 describe('a confirm raised from inside the editor', function () {
@@ -638,24 +624,6 @@ describe('the owner hears why a save failed', function () {
             mb_internal_encoding($encoding);
         }
     });
-});
-
-it('keeps the filters in the address, so a reload keeps them', function () {
-    $type = makeProductType('Moldura');
-    makeProduct('Caixa Redonda');
-    $page = productDialogVisit();
-
-    $page->select('#filter-type', 'Moldura');
-    $page->select('#filter-photos', 'none');
-    waitUntil($page, "location.search.includes('fotos=none')");
-    expect(productDialogJs($page, 'location.search'))->toBe("?tipo={$type['id']}&fotos=none");
-
-    $page->script('() => location.reload()');
-    waitUntil($page, "document.getElementById('filter-photos').value === 'none'");
-    expect($page->value('#filter-type'))->toBe((string) $type['id']);
-
-    $page->click('#filter-clear');
-    expect(productDialogJs($page, 'location.search'))->toBe('');
 });
 
 // One request saves the whole piece, sizes included: a dropped connection can no

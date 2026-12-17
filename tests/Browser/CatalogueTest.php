@@ -98,6 +98,15 @@ describe('the pieces', function () {
 
         expect($page->script("[...document.querySelectorAll('.filter-entry')].find(e => e.textContent.includes('Tipo vazio')).hidden"))->toBeTrue();
     });
+
+    it('shows a photograph once it has loaded', function () {
+        $piece = Product::firstWhere('name', 'Caixa Redonda');
+        attachPhoto($piece->id, $piece->variants()->value('id'), '/static/img/hero-lid.jpg');
+
+        $page = catalogueOpen();
+        waitUntil($page, "document.querySelector('#product-results img.fade-in')?.classList.contains('is-loaded')");
+        expect($page->script("getComputedStyle(document.querySelector('#product-results img.fade-in')).opacity"))->toBe('1');
+    });
 });
 
 describe('the sidebar', function () {
@@ -298,6 +307,24 @@ describe('while the pieces load', function () {
         catalogueWaitFor($page, 1);
         expect($page->script("document.querySelectorAll('.product-skeleton').length"))->toBe(0);
     });
+
+    it('says when the pieces would not come, and tries again when asked', function () {
+        $page = catalogueOpen();
+        $page->script(<<<'JS'
+            window.realFetch = window.fetch;
+            window.fetch = (url, options) => String(url).includes('/api/products/?')
+                ? Promise.reject(new TypeError('offline'))
+                : window.realFetch(url, options);
+        JS);
+        $page->type('#filter-search', 'caixa');
+
+        waitUntil($page, "!document.getElementById('results-retry').hidden");
+        $page->assertSeeIn('#grid-empty h2', 'Não conseguimos mostrar as peças agora.');
+
+        $page->script('window.fetch = window.realFetch');
+        $page->click('#results-retry');
+        waitUntil($page, "document.getElementById('grid-empty').hidden && document.querySelector('#product-results .product-card:not(.product-skeleton)') !== null");
+    });
 });
 
 describe('old links', function () {
@@ -493,6 +520,16 @@ describe('when nothing matches', function () {
 
         $page->assertSeeIn('#grid-empty h2', 'Nenhuma peça junta estes filtros.')
             ->assertVisible('#grid-empty [data-clear-filters]');
+    });
+
+    it('comforts an empty search and offers to ask', function () {
+        $page = catalogueOpen();
+        $page->type('#filter-search', 'azulejo');
+
+        waitUntil($page, "!document.getElementById('grid-empty').hidden");
+        $page->assertSeeIn('#grid-empty h2', 'Não encontrámos “azulejo”.')
+            ->assertSeeIn('#grid-empty', 'muitas peças fazem-se por medida');
+        expect($page->script("!document.getElementById('empty-ask').hidden"))->toBeTrue();
     });
 });
 

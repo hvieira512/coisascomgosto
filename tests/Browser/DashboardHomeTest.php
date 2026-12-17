@@ -384,3 +384,21 @@ it('draws a loading block that shows on a stat tile', function () {
 
     expect($block)->not->toBe($tile);
 });
+
+it('says in place when the shop\'s figures would not come, and asks again', function () {
+    $page = waitUntil(visit('/dashboard/home')->resize(1280, 900), "document.querySelector('#totals [data-figure]') !== null");
+    $page->script(<<<'JS'
+        window.realFetch = window.fetch;
+        window.fetch = (url, options) => String(url).includes('/analytics')
+            ? Promise.reject(new TypeError('offline'))
+            : window.realFetch(url, options);
+    JS);
+    $page->click('label[for=days-30]');
+
+    waitUntil($page, "visible('#totals [data-retry]')");
+    $page->assertSeeIn('#totals', 'Não conseguimos abrir os números da loja.');
+
+    $page->script('window.fetch = window.realFetch');
+    $page->click('#totals [data-retry]');
+    waitUntil($page, "document.querySelector('#totals [data-figure]') !== null");
+});

@@ -132,3 +132,35 @@ it('deletes from the row menu after saying what goes', function () {
 
     expect(Product::where('name', 'Peça 02')->exists())->toBeFalse();
 });
+
+it('keeps the filters in the address, so a reload keeps them', function () {
+    $type = makeProductType('Moldura');
+    $page = productsPageOpen();
+
+    $page->select('#filter-type', 'Moldura');
+    $page->select('#filter-photos', 'none');
+    waitUntil($page, "location.search.includes('fotos=none')");
+    expect($page->script('location.search'))->toBe("?tipo={$type['id']}&fotos=none");
+
+    $page->script('() => location.reload()');
+    waitUntil($page, "document.getElementById('filter-photos').value === 'none'");
+    expect($page->value('#filter-type'))->toBe((string) $type['id']);
+
+    $page->click('#filter-clear');
+    expect($page->script('location.search'))->toBe('');
+});
+
+// Every save remounted the filter bar, appending each type and collection
+// again, until the Tipo menu listed every family several times over.
+it('keeps one filter option per type after saving a piece', function () {
+    $page = productsPageOpen();
+    $page->script("document.querySelector('#product-list tr[data-product-id] .dash-row-name').click()");
+    waitUntil($page, "document.getElementById('editProductModal').classList.contains('show')");
+
+    $page->click('#editProductModal #edit-tabs [data-bs-target="#edit-pane-details"]');
+    $page->click('#editProductModal #edit-submit');
+    waitUntil($page, "!document.getElementById('editProductModal').classList.contains('show')");
+
+    $values = $page->script("[...document.querySelectorAll('#filter-type option')].map(o => o.value)");
+    expect($values)->toBe(array_values(array_unique($values)));
+});
