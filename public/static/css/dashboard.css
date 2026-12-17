@@ -73,12 +73,6 @@
     color: var(--ccg-heading);
 }
 
-.dash-brand img {
-    border-radius: 50%;
-    background: var(--ccg-surface);
-    object-fit: contain;
-}
-
 .dash-brand-name {
     font-size: 1.0625rem;
     line-height: 1.3;
@@ -439,13 +433,6 @@
     overflow-wrap: anywhere;
 }
 
-.dash-row-sub {
-    display: block;
-    font-size: .8125rem;
-    line-height: 1.385;
-    color: var(--ccg-ink-muted);
-}
-
 .dash-row-cell {
     font-size: .875rem;
     color: var(--ccg-ink-muted);
@@ -641,14 +628,6 @@
     line-height: 1.33;
 }
 
-.dash-swatch {
-    width: 24px;
-    height: 24px;
-    flex: none;
-    border-radius: 50%;
-    border: 1px solid rgb(29 42 58 / .25);
-}
-
 /* <input type="color"> drawn as the round swatch it picks. */
 .dash-swatch-input {
     width: 52px;
@@ -666,12 +645,12 @@
 }
 
 .dash-swatch-input::-webkit-color-swatch {
-    border: 1px solid rgb(29 42 58 / .25);
+    border: 1px solid var(--ccg-swatch-ring);
     border-radius: 50%;
 }
 
 .dash-swatch-input::-moz-color-swatch {
-    border: 1px solid rgb(29 42 58 / .25);
+    border: 1px solid var(--ccg-swatch-ring);
     border-radius: 50%;
 }
 
@@ -827,12 +806,7 @@
 
     .dash-modal .modal-content::before {
         content: "";
-        display: block;
-        width: 40px;
-        height: 5px;
-        margin: 0 auto;
-        border-radius: 3px;
-        background: #C9C5B9;
+        margin-bottom: 0;
     }
 
     .dash-modal.fade .modal-dialog {
@@ -1163,14 +1137,6 @@
     line-height: 1.1;
     color: var(--ccg-heading);
     font-variant-numeric: tabular-nums;
-}
-
-.dash-stat-dots {
-    display: inline-flex;
-}
-
-.dash-stat-dots .dash-swatch + .dash-swatch {
-    margin-left: -8px;
 }
 
 .dash-periods {

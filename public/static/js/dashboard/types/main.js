@@ -29,7 +29,7 @@ function typeRow(type) {
             : `<span class="dash-row-thumb d-inline-flex align-items-center justify-content-center fs-4">${drawing}</span>`}</td>
         <td>
           <span class="dash-row-name">${escapeHtml(type.name)}</span>
-          ${type.description ? `<span class="dash-row-sub">${escapeHtml(type.description)}</span>` : ""}
+          ${type.description ? `<span class="list-row-sub">${escapeHtml(type.description)}</span>` : ""}
         </td>
         <td class="dash-row-wide"><span class="dash-type-icon" title="Sem fotografia, as peças mostram este desenho">${drawing}</span></td>
         <td class="dash-row-cell text-body">${piecesCell(pieces)}</td>

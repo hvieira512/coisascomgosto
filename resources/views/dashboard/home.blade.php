@@ -78,7 +78,7 @@
             @if ($icon)
             <span class="disc disc-md disc-calm"><x-icon :name="$icon"/></span>
             @else
-            <span class="dash-stat-dots" aria-hidden="true">@foreach ($swatches as $hex)<span class="dash-swatch" style="background:{{ $hex }}"></span>@endforeach</span>
+            <span class="swatch-set" aria-hidden="true">@foreach ($swatches as $hex)<span class="swatch swatch-lg" style="background:{{ $hex }}"></span>@endforeach</span>
             @endif
             <span class="min-w-0"><b class="placeholder-glow"><span class="placeholder col-6"></span></b><span data-stat-label>{{ $label }}</span></span>
         </a>

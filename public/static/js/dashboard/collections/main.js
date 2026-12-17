@@ -26,7 +26,7 @@ function collectionRow(collection) {
         <td class="dash-row-lead">${cover(collection)}</td>
         <td>
           <span class="dash-row-name">${escapeHtml(collection.name)}</span>
-          <span class="dash-row-sub">${escapeHtml(collection.description || "Sem descrição")}</span>
+          <span class="list-row-sub">${escapeHtml(collection.description || "Sem descrição")}</span>
         </td>
         <td class="dash-row-cell text-body dash-row-wide">${plural(sets, "conjunto", "conjuntos")}</td>
         <td class="dash-row-cell text-body">${piecesCell(collection.pieces)}</td>

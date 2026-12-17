@@ -119,12 +119,6 @@ h3 {
     transition-delay: calc(var(--reveal-step, 0) * var(--t-fast) / 2);
 }
 
-.store-logo {
-    border-radius: 50%;
-    background: var(--ccg-surface);
-    object-fit: contain;
-}
-
 /* ------------------------------------------------------------------
    The navbar and the footer
    ------------------------------------------------------------------ */
@@ -1188,16 +1182,6 @@ h3 {
     pointer-events: none;
 }
 
-.events-featured-name a {
-    color: var(--ccg-heading);
-    text-decoration-color: #B9C6DE;
-    text-underline-offset: 4px;
-}
-
-.events-featured-name a:hover {
-    text-decoration-color: currentColor;
-}
-
 .events-more {
     margin-top: 1rem;
 }
@@ -1977,33 +1961,6 @@ h3 {
     margin-inline: calc(var(--bs-gutter-x) * -.5);
 }
 
-/* The collection pills, drawn like the events' year pills. */
-.alongside-pills {
-    --bs-nav-link-padding-x: .875rem;
-    --bs-nav-link-padding-y: 0;
-    gap: .5rem;
-}
-
-.alongside-pills .nav-link {
-    display: inline-flex;
-    align-items: center;
-    border: 1.5px solid var(--ccg-calm-hover);
-    background: var(--ccg-surface);
-    color: var(--ccg-heading);
-    font-size: .9375rem;
-    font-weight: 600;
-}
-
-.alongside-pills .nav-link:hover {
-    border-color: var(--ccg-primary);
-    color: var(--ccg-heading);
-}
-
-.alongside-pills .nav-link.active {
-    border-color: var(--ccg-primary);
-    color: #FFFFFF;
-}
-
 @media (min-width: 768px) {
     .alongside {
         margin-top: 4rem;
@@ -2602,12 +2559,6 @@ body .pswp__error-msg {
     background: var(--ccg-calm);
 }
 
-.error-mark img {
-    border-radius: 50%;
-    background: var(--ccg-surface);
-    object-fit: contain;
-}
-
 .error-actions {
     display: flex;
     flex-wrap: wrap;
@@ -2708,14 +2659,7 @@ body .pswp__error-msg {
     gap: .875rem;
 }
 
-.how-step-disc {
-    width: 44px;
-    height: 44px;
-    background: var(--ccg-calm);
-    color: var(--ccg-heading);
-}
-
-.how-step-disc.is-first {
+.how-step .disc.is-first {
     background: var(--ccg-primary);
     color: #FFFFFF;
 }

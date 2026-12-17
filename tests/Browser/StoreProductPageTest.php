@@ -294,7 +294,7 @@ it('switches the pieces shown below to the collection whose pill is tapped', fun
     $page = visit("/products/{$mine['id']}")->resize($width, 900);
     $page->assertSeeIn('.alongside .tab-pane.active', 'Bastidor Bordado');
 
-    $page->click('.alongside-pills .nav-link:not(.active)');
+    $page->click('.alongside [role=tablist] .event-year:not(.active)');
     $page->assertSeeIn('.alongside .tab-pane.active', 'Moldura Filigrana')
         ->assertSeeIn('.alongside .tab-pane.active', 'Ver a coleção Filigrana')
         ->assertNoJavaScriptErrors();

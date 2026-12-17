@@ -2,7 +2,7 @@
 <aside class="dash-rail d-none d-lg-flex flex-column" aria-label="Secções do painel">
     <a class="dash-brand d-flex align-items-center gap-3 text-decoration-none"
        href="{{ route('dashboard.home', absolute: false) }}">
-        <img src="/static/img/logo.png" alt="" width="40" height="40">
+        <img src="/static/img/logo.png" alt="" width="40" height="40" class="store-logo">
         <span>
             <span class="d-block dash-brand-name">Coisas com Gosto</span>
             <span class="d-block fs-8 text-body-secondary fw-medium">Painel</span>

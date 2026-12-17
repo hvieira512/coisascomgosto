@@ -37,8 +37,8 @@ const row = (product) => {
         <td class="dash-row-lead">${thumb(product)}</td>
         <td>
           <span class="dash-row-name">${escapeHtml(product.name)}</span>
-          <span class="dash-row-sub dash-row-wide">${type} · ${sizes(product)}</span>
-          <span class="dash-row-sub dash-row-narrow">${type} · ${photos
+          <span class="list-row-sub dash-row-wide">${type} · ${sizes(product)}</span>
+          <span class="list-row-sub dash-row-narrow">${type} · ${photos
               ? plural(photos, "fotografia", "fotografias")
               : `<span class="text-warning-emphasis">sem fotografia</span>`}</span>
         </td>

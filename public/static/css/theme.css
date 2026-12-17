@@ -38,6 +38,8 @@
     --ccg-ink-muted: #556575;
     --ccg-line: #E3E8EF;
     --ccg-line-control: #7D8796;
+    /* A white dot on a pale wash is only its outline, so swatches keep a ring. */
+    --ccg-swatch-ring: rgb(29 42 58 / .25);
 
     --ccg-primary: #1F3864;
     --ccg-primary-hover: #182C4F;
@@ -171,6 +173,13 @@ h3, .h3 { font-size: 1.25rem; line-height: 1.3; }
 
 .measure {
     max-width: var(--measure);
+}
+
+/* The round logo, wherever it stands: shop, dashboard, login, error pages. */
+.store-logo {
+    border-radius: 50%;
+    background: var(--ccg-surface);
+    object-fit: contain;
 }
 
 /* Counts, dates and ids line up in columns. */
@@ -904,13 +913,8 @@ img.fade-in {
 }
 
 .toast-disc {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     width: 28px;
     height: 28px;
-    border-radius: 50%;
     background: var(--ccg-success);
 }
 
@@ -948,7 +952,9 @@ img.fade-in {
 }
 
 /* The bottom sheet: auto height, 28px top corners and a grab handle. Bootstrap
-   gives a responsive one (offcanvas-lg) max-height: 100%, hence the second selector. */
+   gives a responsive one (offcanvas-lg) max-height: 100%, hence the second selector.
+   The handle also tops a dashboard dialog drawn as a sheet, which turns it on
+   with content (dashboard.css). */
 .offcanvas-bottom,
 .offcanvas-lg.offcanvas-bottom {
     --bs-offcanvas-height: auto;
@@ -959,12 +965,16 @@ img.fade-in {
 
 .offcanvas-bottom::before {
     content: "";
+}
+
+.offcanvas-bottom::before,
+.dash-modal .modal-content::before {
     display: block;
     width: 40px;
     height: 5px;
     margin: 0 auto .25rem;
     border-radius: 3px;
-    background: #C9C5B9;
+    background: var(--ccg-calm-hover);
 }
 
 .dropdown-menu {
@@ -1120,15 +1130,24 @@ img.fade-in {
 
 .swatch {
     display: block;
+    flex: none;
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    /* A white dot on a pale wash is only its outline, so the ring stays. */
-    border: 1px solid rgb(29 42 58 / .25);
+    border: 1px solid var(--ccg-swatch-ring);
 }
 
 .swatch + .swatch {
     margin-left: -5px;
+}
+
+.swatch-lg {
+    width: 24px;
+    height: 24px;
+}
+
+.swatch-lg + .swatch-lg {
+    margin-left: -8px;
 }
 
 /* The count of colourways a card has no room to name. */
@@ -1178,13 +1197,15 @@ img.fade-in {
     line-height: 1.375;
 }
 
-.event-name a {
+.event-name a,
+.events-featured-name a {
     color: var(--ccg-heading);
     text-decoration-color: #B9C6DE;
     text-underline-offset: 4px;
 }
 
-.event-name a:hover {
+.event-name a:hover,
+.events-featured-name a:hover {
     text-decoration-color: currentColor;
 }
 
