@@ -1952,6 +1952,17 @@ h3 {
     margin-top: 2.5rem;
 }
 
+/* A collection's name can run to 120 characters: on a phone it wraps inside
+   its pill rather than pushing the page sideways. One line still sits at 32px. */
+.alongside .event-year {
+    max-width: 100%;
+    height: auto;
+    min-height: 32px;
+    padding-block: .25rem;
+    white-space: normal;
+    text-align: start;
+}
+
 .alongside .piece-row {
     --row-inset: calc(var(--bs-gutter-x) * .5);
     margin-inline: calc(var(--bs-gutter-x) * -.5);

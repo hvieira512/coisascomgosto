@@ -282,7 +282,7 @@ it('fits more from the same collection on a tablet, long names and all', functio
 
 it('switches the pieces shown below to the collection whose pill is tapped', function (int $width) {
     $filigree = makeCollection('Filigrana');
-    $embroidery = makeCollection('Bordados');
+    $embroidery = makeCollection('Bordados de Viana feitos à mão, em linho e algodão, com pontos de cruz');
     $mine = makeProduct('Caixa Pequena');
     makeVariant($mine, makeColorSet('Branco Liso', [makeColor('Liso', '#FFFFFF')['id']], [$filigree['id'], $embroidery['id']]));
     foreach (['Moldura Filigrana' => $filigree, 'Bastidor Bordado' => $embroidery] as $name => $collection) {
