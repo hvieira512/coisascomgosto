@@ -47,67 +47,38 @@ describe('db:seed', function () {
     });
 });
 
+// Each reseed costs a second, so each test seeds once and checks everything
+// that state can show.
 describe('reseeding the catalogue', function () {
-    it('keeps the accounts', function () {
-        makeUser('hugo');
-
-        seedCatalogue();
-
-        expect(User::pluck('username')->all())->toBe(['hugo']);
-    });
-
-    // A preserved row that cannot be logged into is no better than none.
-    it('keeps the password hash and the email', function () {
-        $hugo = makeUser('hugo');
-
-        seedCatalogue();
-
-        expect(DB::table('users')->where('username', 'hugo')->first())
-            ->password->toBe($hugo->password)
-            ->email->toBe('hugo@example.com');
-    });
-
-    it('keeps the ids, so references still point at the same person', function () {
-        $first = makeUser('hugo');
-        $second = makeUser('maria');
-
-        seedCatalogue();
-
-        expect(User::orderBy('id')->pluck('username', 'id')->all())->toBe([$first->id => 'hugo', $second->id => 'maria']);
-    });
-
-    // Preserving accounts must not turn the reseed into a no-op.
-    it('still replaces the catalogue', function () {
+    it('keeps the accounts, their passwords, emails and ids, and still replaces the catalogue', function () {
         ProductType::create(['name' => 'Tipo de teste']);
-        makeUser('hugo');
+        $hugo = makeUser('hugo');
+        $maria = makeUser('maria');
 
         seedCatalogue();
 
-        expect(ProductType::where('name', 'Tipo de teste')->exists())->toBeFalse()
+        // The ids too, so references still point at the same person.
+        expect(User::orderBy('id')->pluck('username', 'id')->all())->toBe([$hugo->id => 'hugo', $maria->id => 'maria'])
+            // A preserved row that cannot be logged into is no better than none.
+            ->and(DB::table('users')->where('username', 'hugo')->first())
+            ->password->toBe($hugo->password)
+            ->email->toBe('hugo@example.com')
+            // Preserving accounts must not turn the reseed into a no-op.
+            ->and(ProductType::where('name', 'Tipo de teste')->exists())->toBeFalse()
             ->and(ProductType::where('name', 'Caixa')->exists())->toBeTrue();
     });
 
-    it('points every photograph at a file in the repository', function () {
+    it('does not mind an empty users table, points every photograph at a file and gives every piece the same age', function () {
         seedCatalogue();
 
         $missing = ProductImage::pluck('url')->reject(fn ($url) => is_file(public_path($url)));
 
-        expect(ProductImage::count())->toBeGreaterThan(0)
-            ->and($missing->all())->toBe([]);
-    });
-
-    // Newest first is the shop's order, so pieces seeded a second apart would
-    // swap places between runs and the appearance baselines with them.
-    it('gives every piece the same age', function () {
-        seedCatalogue();
-
-        expect(DB::table('products')->distinct()->count('created_at'))->toBe(1);
-    });
-
-    it('does not mind an empty users table', function () {
-        seedCatalogue();
-
-        expect(User::count())->toBe(0);
+        expect(User::count())->toBe(0)
+            ->and(ProductImage::count())->toBeGreaterThan(0)
+            ->and($missing->all())->toBe([])
+            // Newest first is the shop's order, so pieces seeded a second apart would
+            // swap places between runs and the appearance baselines with them.
+            ->and(DB::table('products')->distinct()->count('created_at'))->toBe(1);
     });
 });
 
