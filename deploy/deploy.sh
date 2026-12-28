@@ -12,6 +12,9 @@ cd "$(dirname "$0")/.."
 COMPOSE="docker compose -f compose.prod.yml"
 IMAGE=coisascomgosto-web
 
+# compose.prod.yml joins this network, shared with the portfolio's stack.
+docker network inspect edge >/dev/null 2>&1 || docker network create edge >/dev/null
+
 # The base images float on their minor line (PHP 8.4, MySQL 8.4), and only a
 # pull brings their patch releases in.
 $COMPOSE build --pull

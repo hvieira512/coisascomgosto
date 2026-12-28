@@ -161,7 +161,8 @@ docker compose up -d --build web
 Production is one small Linux server running the same image as development,
 through `compose.prod.yml`. Everything below is done once. After that, every
 push to `main` that passes the checks goes live on its own, through the
-`deploy` job in `.github/workflows/checks.yml`.
+`deploy` job in `.github/workflows/checks.yml`. The shop's Caddy also fronts a
+second site, `hugovieira.dev`, over the Docker network `edge`.
 
 1. **A server.** Any Ubuntu 24.04 or Debian 13 machine with 2 GB of memory or
    more. The shop runs on a small VPS (Debian); a `Host` entry in `~/.ssh/config`
