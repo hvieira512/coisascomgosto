@@ -33,7 +33,7 @@ Accounts are made only from the console — every account can rewrite the whole
 catalogue, so none comes from the open web:
 
 ```bash
-docker compose exec web php artisan app:create-user hugo
+docker compose exec web php artisan app:create-user NAME
 ```
 
 The storefront is then at http://127.0.0.1:5000 and MySQL is exposed on :3306,
@@ -161,13 +161,13 @@ docker compose up -d --build web
 Production is one small Linux server running the same image as development,
 through `compose.prod.yml`. Everything below is done once. After that, every
 push to `main` that passes the checks goes live on its own, through the
-`deploy` job in `.github/workflows/checks.yml`.
+`deploy` job in `.github/workflows/checks.yml`. The shop's Caddy also fronts a
+second site, `hugovieira.dev`, over the Docker network `edge`.
 
 1. **A server.** Any Ubuntu 24.04 or Debian 13 machine with 2 GB of memory or
-   more. The shop runs on a netcup VPS Lite 1 (Debian 13, 62.83.136.160), DNS
-   at amen; `Host coisascomgosto` in `~/.ssh/config` makes it `ssh coisascomgosto`.
-   netcup's own firewall blocks outgoing mail (SMTP) until its "netcup Mail
-   Block" policy is deleted in the Server Control Panel. Create it with your SSH public key
+   more. The shop runs on a small VPS (Debian); a `Host` entry in `~/.ssh/config`
+   saves typing the address. Some hosts block outgoing mail (SMTP) by default:
+   lift that block in the provider's control panel. Create the server with your SSH public key
    (`~/.ssh/id_ed25519.pub`), and have backups on: they cover the database and
    the photographs together. In its firewall allow inbound TCP 22, 80 and 443,
    and UDP 443.
@@ -300,7 +300,7 @@ missing, and prints the deploy key only on the run that makes it.
 
 The copy off the server is encrypted: the dumps hold the accounts' password
 hashes and the contacts. `b2crypt` is an rclone `crypt` remote wrapping the
-`b2` remote (`b2:coisascomgosto-backups/encrypted`), both made with `rclone config`
+`b2` remote (`b2:<bucket>/encrypted`), both made with `rclone config`
 as `deploy` on the server. Its password is chosen by hand when the remote is
 made and kept in the password manager as well: rclone's config on the server
 holds it only obscured, and with the server gone that copy is the only way to
@@ -325,7 +325,7 @@ cd /srv/coisascomgosto && deploy/restore.sh ~/backups/2026-11-27
 A night that is only on the remote comes back first, decrypted on the way, with
 `rclone copy b2crypt:2026-11-27 ~/backups/2026-11-27`. On a new server, make
 the two remotes again first (`rclone config`: the `b2` remote with a B2 key,
-then `b2crypt` of type `crypt` over `b2:coisascomgosto-backups/encrypted`, standard
+then `b2crypt` of type `crypt` over `b2:<bucket>/encrypted`, standard
 filename encryption, the password from the password manager, no salt password
 unless one was set). The site shows the maintenance page while it runs, and
 the database as it was is dumped first to `~/backups/prerestore-TIME`, so a
@@ -513,7 +513,7 @@ POST /auth/logout                                   -> ends the browser's sessio
 ```bash
 ACCESS=$(curl -s -X POST localhost:5000/api/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"username":"hugo","password":"..."}' | jq -r .access_token)
+  -d '{"username":"NAME","password":"..."}' | jq -r .access_token)
 
 curl -H "Authorization: Bearer $ACCESS" localhost:5000/api/users/
 ```

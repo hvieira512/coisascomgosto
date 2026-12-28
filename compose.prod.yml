@@ -67,6 +67,19 @@ services:
             Referrer-Policy strict-origin-when-cross-origin
             -Server
         }
+      # The portfolio, another compose project on this server, reached over
+      # the external `edge` network (deploy/deploy.sh makes it).
+      CADDY_EXTRA_CONFIG: |
+        hugovieira.dev {
+            reverse_proxy portfolio-web:80
+            header {
+                Strict-Transport-Security "max-age=31536000"
+                -Server
+            }
+        }
+        www.hugovieira.dev {
+            redir https://hugovieira.dev{uri} permanent
+        }
     # The landing page, which also proves the database answers. `up --wait`
     # holds for this, and deploy/deploy.sh puts the previous image back when
     # it never passes.
@@ -80,6 +93,7 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
+    networks: [default, edge]
     volumes:
       # Uploaded photographs outlive the container.
       - product_photos:/app/public/static/img/products
@@ -91,6 +105,9 @@ services:
       # Caddy's certificates and state.
       - caddy_data:/data
       - caddy_config:/config
+
+networks:
+  edge: {external: true}
 
 volumes:
   mysql_data:
