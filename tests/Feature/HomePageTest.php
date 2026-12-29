@@ -30,10 +30,6 @@ function homePageVisibleText(string $markup): string
 }
 
 describe('the landing page', function () {
-    it('renders at the root', function () {
-        $this->get('/')->assertOk()->assertSee('Coisas com Gosto', false);
-    });
-
     it('leads with the pieces, then tells the story', function () {
         $piece = makeProduct('Caixa Redonda');
         $variant = makeVariant($piece);

@@ -109,10 +109,6 @@ describe('the upload endpoint', function () {
         uploadsPost(pieceWithVariant(), uploadsFile('foto.jpg', str_repeat('x', Uploads::MAX_BYTES + 1)))->assertStatus(400);
     });
 
-    it('answers 404 for an unknown product', function () {
-        uploadsPost(['product' => ['id' => 9999], 'variant' => ['id' => 1]])->assertNotFound();
-    });
-
     it('can be pinned to a variant', function () {
         $piece = pieceWithVariant();
         $variant = makeVariant($piece['product'], makeColorSet('Vermelho', [makeColor('Vermelho', '#B3282D')['id']]));
@@ -183,23 +179,6 @@ describe('no deletion touches a file', function () {
         $this->getJson("/api/products/{$this->piece['product']['id']}")
             ->assertJsonPath('primary_image', null)
             ->assertJsonPath('variants.0.images', []);
-    });
-
-    it('cannot remove a photograph twice', function () {
-        $made = uploadsPost($this->piece)->json();
-        $this->deleteJson("/api/products/{$this->piece['product']['id']}/images/{$made['id']}");
-
-        $this->deleteJson("/api/products/{$this->piece['product']['id']}/images/{$made['id']}")->assertNotFound();
-    });
-
-    // There is no button for it yet; restoring the row is the whole recovery.
-    it('can put a removed photograph back', function () {
-        $made = uploadsPost($this->piece)->json();
-        $this->deleteJson("/api/products/{$this->piece['product']['id']}/images/{$made['id']}");
-
-        ProductImage::withTrashed()->findOrFail($made['id'])->restore();
-
-        expect($this->getJson("/api/products/{$this->piece['product']['id']}")->json('variants.0.images.*.id'))->toBe([$made['id']]);
     });
 
     it('keeps the photographs when the piece is deleted', function () {

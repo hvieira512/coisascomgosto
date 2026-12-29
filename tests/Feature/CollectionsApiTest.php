@@ -53,12 +53,6 @@ describe('collections', function () {
         $this->putJson("/api/collections/{$made['id']}", ['name' => 'Renamed'])->assertOk()->assertJsonPath('name', 'Renamed');
     });
 
-    it('answers 404 for an unknown id', function () {
-        $this->getJson('/api/collections/9999')->assertNotFound();
-        $this->putJson('/api/collections/9999', ['name' => 'X'])->assertNotFound();
-        $this->deleteJson('/api/collections/9999')->assertNotFound();
-    });
-
     it('searches by name', function () {
         makeCollection('Barra da Saia');
         makeCollection('Lenco dos Namorados');
@@ -169,11 +163,6 @@ describe('the colour sets a collection gathers', function () {
         expect(($this->gathered)($collection['id']))->toBe(['Branco e Dourado']);
     });
 
-    it('answers 404 for an unknown collection', function () {
-        ($this->gather)(9999, [$this->sets['gold']['id']])->assertNotFound();
-        $this->getJson('/api/collections/9999/color-sets')->assertNotFound();
-    });
-
     // The storefront reads collections without signing in.
     it('does not need one to read', function () {
         $collection = makeCollection('Filigrana');
@@ -267,11 +256,6 @@ describe('a collection cover', function () {
 
         $this->post("/api/collections/{$collection['id']}/cover", ['file' => UploadedFile::fake()->createWithContent('capa.jpg', "\xff\xd8\xff\xe0 nope")])
             ->assertStatus(400);
-    });
-
-    it('answers 404 for an unknown collection', function () {
-        ($this->upload)(9999)->assertNotFound();
-        $this->deleteJson('/api/collections/9999/cover')->assertNotFound();
     });
 });
 

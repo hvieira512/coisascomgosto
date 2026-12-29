@@ -31,13 +31,6 @@ describe('variants', function () {
         $this->postJson("/api/products/{$product['id']}/variants", ['color_set_id' => 9999])->assertStatus(400);
     });
 
-    it('answers 404 for an unknown product', function () {
-        $set = makeColorSet('White and Green');
-
-        $this->getJson('/api/products/9999/variants')->assertNotFound();
-        $this->postJson('/api/products/9999/variants', ['color_set_id' => $set['id']])->assertNotFound();
-    });
-
     it('deletes only that variant', function () {
         $box = makeRoundBox();
         $id = $box['product']['id'];

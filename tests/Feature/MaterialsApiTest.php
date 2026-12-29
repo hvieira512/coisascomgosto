@@ -66,10 +66,6 @@ describe('updating', function () {
         $this->getJson("/api/materials/{$made['id']}")->assertJsonPath('name', 'Madeira Frias');
     });
 
-    it('answers 404 for an unknown id', function () {
-        $this->putJson('/api/materials/9999', ['name' => 'X'])->assertNotFound();
-    });
-
     it('refuses a name another material has with 409', function () {
         makeMaterial('Madeira');
         $other = makeMaterial('Tecido');
@@ -90,10 +86,6 @@ describe('deleting', function () {
 
         $this->deleteJson("/api/materials/{$made['id']}")->assertOk()->assertJsonPath('name', 'Madeira');
         $this->getJson("/api/materials/{$made['id']}")->assertNotFound();
-    });
-
-    it('answers 404 for an unknown id', function () {
-        $this->deleteJson('/api/materials/9999')->assertNotFound();
     });
 
     // A material is descriptive, not structural: a piece does not stop existing

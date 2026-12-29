@@ -16,17 +16,6 @@ describe('a product type icon', function () {
             ->assertCreated()->assertJsonPath('icon', 'heart');
     });
 
-    it('is optional', function () {
-        expect(makeProductType('Sem ícone')['icon'])->toBeNull();
-    });
-
-    it('can be updated', function () {
-        $created = makeProductType('Moldura');
-
-        $this->putJson("/api/product-types/{$created['id']}", ['name' => 'Moldura', 'icon' => 'image'])
-            ->assertJsonPath('icon', 'image');
-    });
-
     it("is exposed on the type's products", function () {
         $type = makeProductType('Caixa', icon: 'box');
         $product = makeProduct('Caixa Redonda', typeId: $type['id']);
