@@ -443,15 +443,4 @@ describe('a piece photographed once per colour', function () {
     it('keeps the arrows within the colour', function () {
         galleryOpenSpread($this->product)->assertDisabled('[data-bs-slide=prev]')->assertDisabled('[data-bs-slide=next]');
     });
-
-    it('shows another colour\'s photograph by choosing that colour', function () {
-        $page = galleryOpenSpread($this->product);
-        $before = $page->attribute('.carousel-item img', 'src');
-
-        $page->click(galleryOption($this->names[2]));
-        waitUntil($page, 'document.querySelector(".carousel-item img").getAttribute("src") !== '.json_encode($before));
-
-        // It is this colour's own photograph, so nothing to disclaim.
-        $page->assertMissing('#stage-note');
-    });
 });

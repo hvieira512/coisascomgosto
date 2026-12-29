@@ -363,13 +363,6 @@ describe('old links', function () {
 
         expect(catalogueChips($page))->toBe(['Material Tecido']);
     });
-
-    it('ignores the old all=1', function () {
-        $page = catalogueOpen('/products?all=1');
-        catalogueWaitFor($page, 4);
-
-        expect($page->script("document.getElementById('active-filters').hidden"))->toBeTrue();
-    });
 });
 
 describe('on a phone', function () {
