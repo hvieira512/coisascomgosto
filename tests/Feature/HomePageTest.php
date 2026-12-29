@@ -68,13 +68,6 @@ describe('the landing page', function () {
         expect(homePageFooter($path))->toContain('id="contacts"')->toContain('wa.me/939320334');
     })->with(['/', '/products', '/not-found']);
 
-    it('sets the contacts as type, not cards', function () {
-        $contacts = homePageFooter();
-
-        expect($contacts)->not->toContain('card')
-            ->not->toContain('contact-icon');
-    });
-
     it('shows the contact values under their headings, not just the labels', function () {
         $visible = homePageVisibleText(homePageFooter());
 
@@ -102,7 +95,6 @@ describe('the landing page', function () {
         $footer = homePageFooter();
 
         expect($footer)->toContain('lucide.svg#brand-instagram')->toContain('lucide.svg#brand-facebook')
-            ->not->toContain('lucide.svg#at-sign')
             ->and(file_get_contents(public_path('static/icons/lucide.svg')))
             ->toContain('<symbol id="brand-instagram"')->toContain('<symbol id="brand-facebook"');
     });

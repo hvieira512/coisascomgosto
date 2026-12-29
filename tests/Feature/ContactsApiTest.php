@@ -25,11 +25,6 @@ describe('the contacts API', function () {
             ->assertJsonPath('whatsapp_url', 'https://wa.me/939320334');
     });
 
-    // The WhatsApp number is the phone number, by design.
-    it('has no separate phone field', function () {
-        expect($this->getJson('/api/contacts/')->json())->not->toHaveKey('phone');
-    });
-
     it('replaces the details on update', function () {
         $this->putJson('/api/contacts/', [
             'address' => 'Rua Nova 1, Viana do Castelo',

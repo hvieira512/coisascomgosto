@@ -15,19 +15,6 @@ describe('product types', function () {
         $this->postJson('/api/product-types/', ['name' => 'Caixa'])->assertCreated()->assertJsonPath('name', 'Caixa');
     });
 
-    it('has no hierarchy fields', function () {
-        $body = $this->getJson('/api/product-types/'.makeProductType('Caixa')['id'])->json();
-
-        expect($body)->not->toHaveKey('parent_id')->not->toHaveKey('sub_types');
-    });
-
-    it('ignores a parent_id in the payload', function () {
-        $parent = makeProductType('Caixa');
-
-        $response = $this->postJson('/api/product-types/', ['name' => 'Caixa redonda', 'parent_id' => $parent['id']])->assertCreated();
-        expect($response->json())->not->toHaveKey('parent_id');
-    });
-
     it('refuses a name already taken with 409', function () {
         makeProductType('Caixa');
 

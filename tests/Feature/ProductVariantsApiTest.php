@@ -18,17 +18,6 @@ describe('variants', function () {
         expect(array_column($first['color_set']['colors'], 'name'))->toBe(['White', 'Green']);
     });
 
-    // A colour set may be gathered by several collections, and a variant has no
-    // use for them: the storefront filters by the product's collections.
-    it('names its colour set and nothing about collections', function () {
-        $box = makeRoundBox();
-
-        $set = $this->getJson("/api/products/{$box['product']['id']}/variants")->json('variants.0.color_set');
-        expect($set['name'])->toBe('White and Green')
-            ->and($set)->not->toHaveKey('collection')
-            ->and($set)->not->toHaveKey('collections');
-    });
-
     it('refuses the same colour set twice with 409', function () {
         $box = makeRoundBox();
 

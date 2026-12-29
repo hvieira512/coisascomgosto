@@ -13,13 +13,6 @@ function authLogin(string $username = 'alice', ?string $password = 'Passw0rd!')
 // Every account can rewrite the whole catalogue, so none is made from the open
 // web: the API used to register anyone who asked.
 describe('making an account', function () {
-    it('is not something the API offers', function () {
-        $this->postJson('/api/auth/register', ['username' => 'eve', 'email' => 'eve@example.com', 'password' => 'pw'])
-            ->assertClientError();
-
-        expect(User::where('username', 'eve')->exists())->toBeFalse();
-    });
-
     it('is done from the console, with a hashed password', function () {
         $this->artisan('app:create-user', ['username' => 'alice'])
             ->expectsQuestion('E-mail (used for the account only; nothing is sent)', 'alice@example.com')

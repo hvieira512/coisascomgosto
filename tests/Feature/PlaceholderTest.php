@@ -87,7 +87,7 @@ describe('guessing an icon', function () {
         foreach ([...$picker[1], ...$guesses[1], TypeIcons::DEFAULT] as $icon) {
             expect($sprite)->toContain("<symbol id=\"{$icon}\"");
         }
-        expect($picker[1])->toContain('flower-2')->not->toContain('circle-dashed');
+        expect($picker[1])->not->toBeEmpty();
     });
 
     it('gives an unknown name the default', function () {

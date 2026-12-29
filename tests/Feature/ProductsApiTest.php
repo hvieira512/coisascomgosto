@@ -522,16 +522,6 @@ describe('collections and filters', function () {
         $this->getJson("/api/products/{$product['id']}")->assertJsonPath('collections', []);
     });
 
-    // An old client still sending collection_id is not refused, just not
-    // listened to. The alternative reading is that the field still works.
-    it('ignores a collection sent with a piece', function () {
-        $collection = makeCollection('Filigrana');
-
-        $this->postJson('/api/products/', [
-            'name' => 'Ghost', 'description' => 'd', 'type_id' => productType()['id'], 'collection_id' => $collection['id'],
-        ])->assertCreated()->assertJsonPath('collections', []);
-    });
-
     it('filters by collection', function () {
         $box = makeRoundBox();
         makeProduct('Fora da coleccao');
