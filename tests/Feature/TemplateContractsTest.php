@@ -1,9 +1,6 @@
 <?php
 
-/*
- * What the templates promise beyond the element ids, which the browser tests
- * already query and would fail on.
- */
+use App\Models\Product;
 
 function templateContractsMain(string $html): string
 {
@@ -11,6 +8,49 @@ function templateContractsMain(string $html): string
 
     return $match[1];
 }
+
+// The ids the front-end JavaScript queries. A template rewrite once dropped
+// id="form-header" and id="auth-container": the HTML was still valid, and only
+// the browser knew the login page was broken. Many of these pages have no
+// browser test, so this is the only thing that notices.
+it('keeps the element ids its script reads', function (string $path, array $ids) {
+    signIn();
+    $response = $this->get($path)->assertOk();
+    foreach ($ids as $id) {
+        $response->assertSee("id=\"{$id}\"", false);
+    }
+})->with([
+    'catalogue' => ['/products', ['catalogue', 'product-results', 'active-filters', 'grid-empty', 'filter-groups', 'filter-search',
+        'clear-filters', 'filters-chosen', 'filters-show', 'result-count', 'pagination', 'page-list', 'view-grid', 'view-list']],
+    'home' => ['/dashboard/home', ['catalogue-line', 'totals', 'most-viewed', 'asked-colors', 'top-filters', 'days-7']],
+    'products' => ['/dashboard/products', ['product-list', 'product-count', 'new-product', 'newProductModal', 'editProductModal',
+        'deleteProductModal', 'filter-q', 'filter-type', 'filter-collection', 'filter-photos', 'filter-clear']],
+    'types' => ['/dashboard/types', ['type-rows', 'type-count', 'new-type', 'material-rows', 'material-count', 'material-form',
+        'material-name', 'formModal', 'confirmModal']],
+    'events' => ['/dashboard/events', ['event-rows', 'event-count', 'new-event', 'formModal', 'confirmModal']],
+    'colours' => ['/dashboard/colors', ['set-rows', 'set-count', 'new-set', 'color-rows', 'color-count', 'color-form', 'color-name',
+        'color-hex', 'set-filter-q', 'set-filter-collection', 'set-filter-pieces', 'set-filter-clear', 'formModal', 'colorModal', 'confirmModal']],
+    'collections' => ['/dashboard/collections', ['collection-rows', 'collection-count', 'new-collection', 'formModal', 'confirmModal']],
+    'contacts' => ['/dashboard/contacts', ['contact-form']],
+]);
+
+it('keeps the login and product page ids their scripts read', function () {
+    $response = $this->get('/auth')->assertOk();
+    foreach (['auth-form', 'usernameField', 'passwordField', 'revealPassword', 'submitBtn'] as $id) {
+        $response->assertSee("id=\"{$id}\"", false);
+    }
+
+    signIn();
+    $product = makeProduct('Caixa');
+    // The page draws the colour and size choices only for a piece that has them.
+    makeVariant($product);
+    Product::find($product['id'])->sizes()->sync([array_values(sizes())[0]['id']]);
+    $response = $this->get("/products/{$product['id']}");
+    foreach (['gallery', 'gallery-stage', 'stage-track', 'stage-slide', 'thumb-strip', 'strip-thumb', 'stage-counter', 'stage-zoom',
+        'variant-options', 'size-options', 'enquiry-note'] as $id) {
+        $response->assertSee("id=\"{$id}\"", false);
+    }
+});
 
 it('marks the current section in the rail and ends it with the store and the account', function () {
     signIn();
