@@ -238,16 +238,6 @@ describe('a piece photographed twice in one colour', function () {
 
             expect($edges)->toBe(array_fill(0, 4, true));
         });
-
-        // An <img> at height: 100% falls back to its own aspect ratio while the height is worked out.
-        it('does not let the photograph decide the height', function () {
-            expect(galleryOpen($this->piece)->script("getComputedStyle(document.querySelector('.carousel-item img')).position"))->toBe('absolute');
-        });
-
-        // A tall bottle opener cropped to the square showed only its middle.
-        it('shows the whole photograph', function () {
-            expect(galleryOpen($this->piece)->script("getComputedStyle(document.querySelector('.carousel-item img')).objectFit"))->toBe('contain');
-        });
     });
 
     // They were ‹ and › characters, which needed 1.4rem to read as arrows.

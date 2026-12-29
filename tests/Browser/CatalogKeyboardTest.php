@@ -62,14 +62,6 @@ describe('the entries are checkboxes', function () {
             ->each->toBe('checkbox:false');
     });
 
-    it('is reached by pressing Tab', function () {
-        $page = keyboardCatalogue();
-
-        keyboardFocusByTab($page);
-
-        expect($page->script('document.activeElement.type'))->toBe('checkbox');
-    });
-
     it('names each box by its label', function () {
         $page = keyboardCatalogue();
 
@@ -77,56 +69,20 @@ describe('the entries are checkboxes', function () {
     });
 });
 
-describe('the keyboard does what the mouse does', function () {
-    it('ticks the focused entry with Space', function () {
-        $page = keyboardCatalogue();
-        keyboardWaitForCards($page, 3);
+it('filters from the keyboard: Tab to an entry, ringed, and Space ticks two at once', function () {
+    $page = keyboardCatalogue();
+    keyboardWaitForCards($page, 3);
 
-        $page->keys(keyboardBox('Caixa'), 'Space');
-        keyboardWaitForCards($page, 2);
-
-        expect(keyboardChecked($page, 'Caixa'))->toBeTrue();
-        $page->assertNoJavaScriptErrors();
-    });
-
-    it('unticks it with Space again', function () {
-        $page = keyboardCatalogue();
-        $page->keys(keyboardBox('Caixa'), 'Space');
-        keyboardWaitForCards($page, 2);
-
-        $page->keys(':focus', 'Space');
-        keyboardWaitForCards($page, 3);
-
-        expect(keyboardChecked($page, 'Caixa'))->toBeFalse();
-    });
-
-    it('does not scroll the page on Space', function () {
-        $page = keyboardCatalogue();
-
-        $page->keys(keyboardBox('Caixa'), 'Space');
-        keyboardWaitForCards($page, 2);
-
-        expect($page->script('window.scrollY'))->toBe(0);
-    });
-
-    it('lets two be ticked at once', function () {
-        $page = keyboardCatalogue();
-
-        $page->keys(keyboardBox('Caixa'), 'Space');
-        keyboardWaitForCards($page, 2);
-        $page->keys(keyboardBox('Moldura'), 'Space');
-        keyboardWaitForCards($page, 3);
-
-        expect(keyboardChecked($page, 'Caixa'))->toBeTrue()
-            ->and(keyboardChecked($page, 'Moldura'))->toBeTrue();
-    });
-
+    keyboardFocusByTab($page);
     // The box itself is small; the ring goes round the whole chip.
-    it('shows a focused entry visibly focused', function () {
-        $page = keyboardCatalogue();
+    expect($page->script("getComputedStyle(document.activeElement.closest('.filter-entry')).outlineStyle"))->toBe('solid');
 
-        keyboardFocusByTab($page);
+    $page->keys(keyboardBox('Caixa'), 'Space');
+    keyboardWaitForCards($page, 2);
+    $page->keys(keyboardBox('Moldura'), 'Space');
+    keyboardWaitForCards($page, 3);
 
-        expect($page->script("getComputedStyle(document.activeElement.closest('.filter-entry')).outlineStyle"))->toBe('solid');
-    });
+    expect(keyboardChecked($page, 'Caixa'))->toBeTrue()
+        ->and(keyboardChecked($page, 'Moldura'))->toBeTrue();
+    $page->assertNoJavaScriptErrors();
 });

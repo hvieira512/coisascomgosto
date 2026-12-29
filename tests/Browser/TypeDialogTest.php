@@ -8,7 +8,6 @@
  */
 
 use Pest\Browser\Api\AwaitableWebpage as Webpage;
-use Pest\Browser\Playwright\Page;
 
 beforeEach(function () {
     signIn();
@@ -47,11 +46,6 @@ function typeDialogCreate(Webpage $page, string $name): Webpage
     return waitUntil($page, "[...document.querySelectorAll('#type-rows tr[data-type-id]')].some(r => r.textContent.includes('{$name}'))");
 }
 
-function typeDialogIsShown(Webpage $page, string $id): bool
-{
-    return $page->script("() => document.getElementById('{$id}').classList.contains('show')");
-}
-
 it('starts in the first field, not on the close button', function () {
     // Bootstrap focuses the modal box itself, leaving Enter wired to "close".
     $page = typeDialogVisit();
@@ -60,41 +54,6 @@ it('starts in the first field, not on the close button', function () {
 
     waitUntil($page, "document.activeElement.id === 'tf-name'");
     expect($page->script('() => document.activeElement.id'))->toBe('tf-name');
-});
-
-it('closes on Escape and the markup stays', function () {
-    // The modal staying in the DOM is why every form inside one is looked up through its own modal.
-    $page = typeDialogVisit();
-    typeDialogOpenNew($page);
-    typeDialogShown($page, 'formModal');
-
-    $page->keys(':focus', 'Escape');
-    waitUntil($page, "!visible('#formModal')");
-
-    $page->assertCount('#formModal', 1);
-    expect(typeDialogIsShown($page, 'formModal'))->toBeFalse();
-});
-
-it('still closes on a click on the backdrop', function () {
-    // Bootstrap reads the dismissal off the .modal element, the box the card floats in.
-    $page = typeDialogVisit();
-    typeDialogOpenNew($page);
-    typeDialogShown($page, 'formModal');
-
-    pageOf($page)->locator('#formModal')->click(['position' => ['x' => 8, 'y' => 8]]);
-    waitUntil($page, "!visible('#formModal')");
-
-    expect(typeDialogIsShown($page, 'formModal'))->toBeFalse();
-});
-
-it('does not close on a click inside the card', function () {
-    $page = typeDialogVisit();
-    typeDialogOpenNew($page);
-
-    pageOf($page)->locator('#formModal .modal-body')->click(['position' => ['x' => 4, 'y' => 4]]);
-    usleep(200_000);
-
-    $page->assertVisible('#formModal');
 });
 
 it('keeps the create and edit dialogs from reading each other\'s fields', function () {

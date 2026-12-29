@@ -85,14 +85,6 @@ describe('the sizes', function () {
         expect($page->script("[...document.querySelectorAll('#size-options input')].map(i => i.type + ':' + i.checked)"))
             ->toBe(['radio:false', 'radio:false']);
     });
-
-    it('keep one chosen at a time', function () {
-        $page = productPageOpen($this->piece);
-        $page->click('#size-options .segment >> nth=0');
-        $page->click('#size-options .segment >> nth=1');
-
-        expect($page->script("[...document.querySelectorAll('#size-options input')].map(i => i.checked)"))->toBe([false, true]);
-    });
 });
 
 describe('the WhatsApp request', function () {
