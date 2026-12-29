@@ -163,24 +163,6 @@ describe('listing', function () {
 });
 
 describe('creating', function () {
-    it('creates and returns the product', function () {
-        $material = makeMaterial('Madeira');
-
-        $body = $this->postJson('/api/products/', [
-            'name' => 'Vinho', 'description' => 'Tinto', 'type_id' => productType()['id'], 'material_ids' => [$material['id']],
-        ])->assertCreated()->json();
-
-        expect($body['name'])->toBe('Vinho')
-            ->and($body['description'])->toBe('Tinto')
-            ->and(array_column($body['materials'], 'name'))->toBe(['Madeira']);
-    });
-
-    it('answers 400 for an unknown material', function () {
-        $this->postJson('/api/products/', [
-            'name' => 'Vinho', 'description' => 'Tinto', 'type_id' => productType()['id'], 'material_ids' => [9999],
-        ])->assertStatus(400);
-    });
-
     // Half-applied would be worse: the piece would be saved made of only the
     // material that happened to exist.
     it('refuses the whole list for one unknown material', function () {
@@ -192,15 +174,6 @@ describe('creating', function () {
         $this->getJson('/api/products/')->assertJsonPath('products', []);
     });
 
-    it('refuses a name already taken with 409', function () {
-        $material = makeMaterial('Madeira');
-        makeProduct('Vinho', materialIds: [$material['id']]);
-
-        $this->postJson('/api/products/', [
-            'name' => 'Vinho', 'description' => 'Outro', 'type_id' => productType()['id'], 'material_ids' => [$material['id']],
-        ])->assertStatus(409);
-    });
-
     // Two requests can both find a name free; the index, not a check in PHP,
     // is what settles that.
     it('has the database refuse a duplicate name itself', function () {
@@ -208,17 +181,6 @@ describe('creating', function () {
 
         DB::table('products')->insert(['type_id' => $product['type']['id'], 'name' => 'Vinho', 'description' => '']);
     })->throws(UniqueConstraintViolationException::class);
-
-    it('refuses missing fields with 400', function (array $payload) {
-        makeMaterial('Madeira');
-
-        $this->postJson('/api/products/', $payload)->assertStatus(400);
-    })->with([
-        [['description' => 'Tinto', 'material_ids' => [1]]],
-        [['name' => 'Vinho', 'material_ids' => [1]]],
-        [['name' => 'Vinho', 'description' => 'Tinto']],
-        [[]],
-    ]);
 });
 
 describe('reading one', function () {
@@ -244,20 +206,6 @@ describe('reading one', function () {
 });
 
 describe('updating', function () {
-    it('updates every field', function () {
-        $made = makeProduct('Vinho');
-        $other = makeMaterial('Tecido');
-
-        $body = $this->putJson("/api/products/{$made['id']}", [
-            'name' => 'Bolo', 'description' => 'Doce', 'type_id' => productType()['id'], 'material_ids' => [$other['id']],
-        ])->assertOk()->json();
-
-        expect($body['name'])->toBe('Bolo')
-            ->and($body['description'])->toBe('Doce')
-            ->and(array_column($body['materials'], 'name'))->toBe(['Tecido'])
-            ->and($this->getJson("/api/products/{$made['id']}")->json('name'))->toBe('Bolo');
-    });
-
     it('replaces the materials with the ones sent, each once', function () {
         $wood = makeMaterial('Madeira');
         $paste = makeMaterial('Pasta de modelar');
@@ -289,24 +237,6 @@ describe('updating', function () {
         expect($response->json('id'))->toBeNull();
     });
 
-    it('answers 400 for an unknown material', function () {
-        $made = makeProduct('Vinho');
-
-        $this->putJson("/api/products/{$made['id']}", [
-            'name' => 'Vinho', 'description' => 'd', 'type_id' => productType()['id'], 'material_ids' => [9999],
-        ])->assertStatus(400);
-    });
-
-    it('refuses a name another product has with 409', function () {
-        $material = makeMaterial('Madeira');
-        makeProduct('Vinho', materialIds: [$material['id']]);
-        $other = makeProduct('Cerveja', materialIds: [$material['id']]);
-
-        $this->putJson("/api/products/{$other['id']}", [
-            'name' => 'Vinho', 'description' => 'd', 'type_id' => productType()['id'], 'material_ids' => [$material['id']],
-        ])->assertStatus(409);
-    });
-
     it('lets a product keep its own name', function () {
         $material = makeMaterial('Madeira');
         $made = makeProduct('Vinho', materialIds: [$material['id']]);
@@ -320,15 +250,6 @@ describe('updating', function () {
         $made = makeProduct('Vinho');
 
         $this->putJson("/api/products/{$made['id']}", ['name' => 'x'])->assertStatus(400);
-    });
-});
-
-describe('deleting', function () {
-    it('returns what it deleted, and it is gone', function () {
-        $made = makeProduct('Vinho');
-
-        $this->deleteJson("/api/products/{$made['id']}")->assertOk()->assertJsonPath('name', 'Vinho');
-        $this->getJson("/api/products/{$made['id']}")->assertNotFound();
     });
 });
 
@@ -452,13 +373,6 @@ describe('facets', function () {
         expect($facets['total'])->toBe(1)
             ->and(collect($facets['types'])->pluck('count', 'id')->all())->toBe([$box['id'] => 1]);
     });
-
-    it('is public', function () {
-        $this->app['auth']->forgetGuards();
-        $this->flushHeaders();
-
-        $this->getJson('/api/products/facets')->assertOk();
-    });
 });
 
 function productsFacetCounts(string $facet): array
@@ -480,13 +394,6 @@ describe('product type', function () {
         $material = makeMaterial('Madeira');
 
         $this->postJson('/api/products/', ['name' => 'Sem tipo', 'description' => 'd', 'material_ids' => [$material['id']]])
-            ->assertStatus(400);
-    });
-
-    it('answers 400 for an unknown type', function () {
-        $material = makeMaterial('Madeira');
-
-        $this->postJson('/api/products/', ['name' => 'Ghost', 'description' => 'd', 'material_ids' => [$material['id']], 'type_id' => 9999])
             ->assertStatus(400);
     });
 

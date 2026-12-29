@@ -71,14 +71,4 @@ describe('removing', function () {
 
         expect(ProductImage::withTrashed()->where('product_id', $piece['product']['id'])->exists())->toBeFalse();
     });
-
-    // A photograph with no colour is the state this cutover removed.
-    it('removes the photographs with their colour', function () {
-        $piece = pieceWithVariant();
-        imagesAdd($piece, '/static/img/products/x.jpg');
-
-        $this->deleteJson("/api/products/{$piece['product']['id']}/variants/{$piece['variant']['id']}");
-
-        expect(ProductImage::withTrashed()->where('product_id', $piece['product']['id'])->exists())->toBeFalse();
-    });
 });

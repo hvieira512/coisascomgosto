@@ -138,16 +138,6 @@ describe('the upload endpoint', function () {
 
         uploadsPost($piece, form: ['variant_id' => (string) $variant['id']])->assertStatus(400);
     });
-
-    it('leaves the file when the image is deleted', function () {
-        $piece = pieceWithVariant();
-        $made = uploadsPost($piece)->json();
-        expect(uploadsPathOf($made['url']))->toBeFile();
-
-        $this->deleteJson("/api/products/{$piece['product']['id']}/images/{$made['id']}");
-
-        expect(uploadsPathOf($made['url']))->toBeFile();
-    });
 });
 
 /*

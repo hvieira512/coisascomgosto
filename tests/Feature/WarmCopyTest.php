@@ -8,15 +8,6 @@
 use App\Models\Contact;
 use Illuminate\Support\Facades\Route;
 
-it('asks about the piece and says asking commits to nothing, before the script runs', function () {
-    Contact::updateOrCreate(['id' => 1], ['whatsapp' => '939320334']);
-    $piece = pieceWithVariant();
-
-    $this->get("/products/{$piece['product']['id']}")->assertOk()
-        ->assertSee('Perguntar por esta peça')
-        ->assertSee('Abre o WhatsApp com a peça e a cor já escritas. Sem compromisso: perguntar não é encomendar.');
-});
-
 it('offers an e-mail with the piece in the subject when the shop has no WhatsApp number', function () {
     Contact::updateOrCreate(['id' => 1], ['whatsapp' => null, 'email' => 'geral@example.com']);
     $piece = pieceWithVariant('Caixa Redonda');
@@ -25,10 +16,6 @@ it('offers an e-mail with the piece in the subject when the shop has no WhatsApp
         ->assertSee('href="mailto:geral@example.com?subject=Caixa%20Redonda"', false)
         ->assertSee('Escrever-nos por e-mail')
         ->assertDontSee('id="enquiry-link"', false);
-});
-
-it('says a missing piece may still be asked about', function () {
-    $this->get('/products/999999')->assertNotFound()->assertSee('Esta peça já não está no catálogo.');
 });
 
 it('tells a server error it was not the visitor, with a way to try again and to write', function () {

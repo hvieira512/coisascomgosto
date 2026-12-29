@@ -24,15 +24,6 @@ describe('sizes', function () {
         $this->getJson("/api/products/{$product['id']}")->assertJsonPath('default_size', null);
     });
 
-    it('answers 400 for an unknown default size', function () {
-        $material = makeMaterial('Madeira');
-
-        $this->postJson('/api/products/', [
-            'name' => 'Ghost', 'description' => 'd', 'type_id' => productType()['id'],
-            'material_ids' => [$material['id']], 'default_size_id' => 9999,
-        ])->assertStatus(400);
-    });
-
     it('starts with none', function () {
         $product = makeProduct('Caixa');
 

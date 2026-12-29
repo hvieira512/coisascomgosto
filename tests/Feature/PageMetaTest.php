@@ -57,10 +57,15 @@ it('falls back to the shop line and the lid for a piece without either', functio
         ->assertSee('<meta property="og:image" content="http://localhost/static/img/hero-lid.jpg">', false);
 });
 
+// The shell renders, as a 404; the page's JS shows the error state.
 it('keeps the page for a piece that does not exist, answered as not found', function () {
-    $this->get('/products/9999')->assertNotFound()
+    $html = $this->get('/products/9999')->assertNotFound()
         ->assertSee('<title>Peça · Coisas com Gosto</title>', false)
-        ->assertSee('id="detail-error"', false);
+        ->assertSee('id="detail-error"', false)
+        ->assertSee('Esta peça já não está no catálogo.')
+        ->getContent();
+
+    expect($html)->not->toContain('application/ld+json');
 });
 
 it('escapes a piece\'s name in the title once, not twice', function () {

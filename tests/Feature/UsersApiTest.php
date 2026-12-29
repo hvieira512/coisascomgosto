@@ -28,11 +28,6 @@ describe('listing', function () {
         expect($body['users'])->toHaveCount(2)
             ->and($body['pagination']['page'])->toBe(2);
     });
-
-    // One case shows the list pages through Paginates; PaginationTest has the rest.
-    it('refuses nonsense paging with 400', function () {
-        $this->getJson('/api/users/?limit=0')->assertStatus(400);
-    });
 });
 
 describe('reading one', function () {

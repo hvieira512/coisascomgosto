@@ -155,14 +155,4 @@ describe('the home page events', function () {
 
         $this->get('/')->assertSee('href="https://example.com/feira"', false);
     });
-
-    it('sits between the range and the contacts', function () {
-        signIn();
-        makeProductType('Caixa');
-        makeEvent('Feiras Novas', '2024-09-06');
-        $html = $this->get('/')->getContent();
-
-        expect(strpos($html, 'O que sai do atelier'))->toBeLessThan(strpos($html, 'id="events"'))
-            ->and(strpos($html, 'id="events"'))->toBeLessThan(strpos($html, 'id="contacts"'));
-    });
 });

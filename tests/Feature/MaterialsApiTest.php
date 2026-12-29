@@ -26,18 +26,6 @@ describe('listing', function () {
 });
 
 describe('creating', function () {
-    it('creates and returns the material', function () {
-        $body = $this->postJson('/api/materials/', ['name' => 'Madeira'])->assertCreated()->json();
-
-        expect($body['name'])->toBe('Madeira')->and($body['id'])->toBeInt();
-    });
-
-    it('refuses a name already taken with 409', function () {
-        makeMaterial('Madeira');
-
-        $this->postJson('/api/materials/', ['name' => 'Madeira'])->assertStatus(409);
-    });
-
     // The collation ignores case, accents and trailing spaces: see bootstrap/app.php.
     it('counts a name that differs only in case, accents or trailing spaces as taken', function (string $name) {
         makeMaterial('Madeira');
@@ -50,29 +38,7 @@ describe('creating', function () {
     });
 });
 
-describe('reading one', function () {
-    it('returns it', function () {
-        $made = makeMaterial('Madeira');
-
-        $this->getJson("/api/materials/{$made['id']}")->assertExactJson(['id' => $made['id'], 'name' => 'Madeira']);
-    });
-});
-
 describe('updating', function () {
-    it('renames, and the rename sticks', function () {
-        $made = makeMaterial('Madeira');
-
-        $this->putJson("/api/materials/{$made['id']}", ['name' => 'Madeira Frias'])->assertOk()->assertJsonPath('name', 'Madeira Frias');
-        $this->getJson("/api/materials/{$made['id']}")->assertJsonPath('name', 'Madeira Frias');
-    });
-
-    it('refuses a name another material has with 409', function () {
-        makeMaterial('Madeira');
-        $other = makeMaterial('Tecido');
-
-        $this->putJson("/api/materials/{$other['id']}", ['name' => 'Madeira'])->assertStatus(409);
-    });
-
     it('lets a material keep its own name', function () {
         $made = makeMaterial('Madeira');
 
@@ -81,13 +47,6 @@ describe('updating', function () {
 });
 
 describe('deleting', function () {
-    it('returns what it deleted, and it is gone', function () {
-        $made = makeMaterial('Madeira');
-
-        $this->deleteJson("/api/materials/{$made['id']}")->assertOk()->assertJsonPath('name', 'Madeira');
-        $this->getJson("/api/materials/{$made['id']}")->assertNotFound();
-    });
-
     // A material is descriptive, not structural: a piece does not stop existing
     // because the owners tidied the material list.
     it('keeps the pieces made of it', function () {

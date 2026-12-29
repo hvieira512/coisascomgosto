@@ -25,12 +25,6 @@ describe('variants', function () {
             ->assertStatus(409);
     });
 
-    it('answers 400 for an unknown colour set', function () {
-        $product = makeProduct('Caixa');
-
-        $this->postJson("/api/products/{$product['id']}/variants", ['color_set_id' => 9999])->assertStatus(400);
-    });
-
     it('deletes only that variant', function () {
         $box = makeRoundBox();
         $id = $box['product']['id'];

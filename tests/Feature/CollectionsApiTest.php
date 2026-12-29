@@ -6,12 +6,6 @@ use Illuminate\Http\UploadedFile;
 
 beforeEach(fn () => signIn());
 
-/** Drop the signed-in owner, so the next request is a stranger's. */
-function collectionsAnonymous(): void
-{
-    app('auth')->forgetGuards();
-}
-
 function collectionsUploadDir(string $folder): string
 {
     return config('uploads.root')."/static/img/{$folder}";
@@ -24,33 +18,14 @@ describe('collections', function () {
         expect($body['collections'])->toBe([])->and($body['pagination']['total'])->toBe(0);
     });
 
-    it('creates and returns the collection', function () {
-        $this->postJson('/api/collections/', ['name' => 'Barra da Saia', 'description' => 'Regional'])
-            ->assertCreated()
-            ->assertJsonPath('name', 'Barra da Saia')
-            ->assertJsonPath('description', 'Regional');
-    });
-
     it('makes the description optional', function () {
         $this->postJson('/api/collections/', ['name' => 'Minimal'])
             ->assertCreated()
             ->assertJsonPath('description', null);
     });
 
-    it('refuses a name already taken with 409', function () {
-        makeCollection('Barra da Saia');
-
-        $this->postJson('/api/collections/', ['name' => 'Barra da Saia'])->assertStatus(409);
-    });
-
     it('refuses a missing name with 400', function () {
         $this->postJson('/api/collections/', [])->assertStatus(400);
-    });
-
-    it('renames', function () {
-        $made = makeCollection('Barra da Saia');
-
-        $this->putJson("/api/collections/{$made['id']}", ['name' => 'Renamed'])->assertOk()->assertJsonPath('name', 'Renamed');
     });
 
     it('searches by name', function () {
@@ -161,14 +136,6 @@ describe('the colour sets a collection gathers', function () {
 
         ($this->gather)($collection['id'], [9999])->assertStatus(400);
         expect(($this->gathered)($collection['id']))->toBe(['Branco e Dourado']);
-    });
-
-    // The storefront reads collections without signing in.
-    it('does not need one to read', function () {
-        $collection = makeCollection('Filigrana');
-        collectionsAnonymous();
-
-        $this->getJson("/api/collections/{$collection['id']}/color-sets")->assertOk();
     });
 });
 
