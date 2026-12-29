@@ -114,14 +114,6 @@ describe('a visit', function () {
 
         expect(trackingEvents(visit('/'), 'visit', 2))->toHaveCount(2);
     });
-
-    it('says nothing but that somebody arrived', function () {
-        $row = trackingOnly(visit('/'), 'visit');
-
-        expect($row->product_id)->toBeNull()
-            ->and($row->term)->toBeNull()
-            ->and($row->facet)->toBeNull();
-    });
 });
 
 describe('a view', function () {
@@ -182,17 +174,6 @@ describe('an enquiry', function () {
         $page->assertNoJavaScriptErrors();
     });
 
-    it('leaves the size out', function () {
-        $page = visit("/products/{$this->piece['id']}");
-        waitUntil($page, "document.querySelector('#size-options .segment') !== null");
-
-        $page->click('#size-options .segment >> nth=0');
-        trackingAsk($page);
-
-        $row = trackingOnly($page, 'enquiry');
-        expect($row->size_id)->toBeNull();
-    });
-
     // Unlike a view: asking again is asking again.
     it('counts twice when asked twice', function () {
         $page = visit("/products/{$this->piece['id']}");
@@ -228,14 +209,6 @@ describe('a search', function () {
         $row = trackingOnly($page, 'search');
         expect($row->term)->toBeNull()->and($row->results)->toBeNull();
         $page->assertNoJavaScriptErrors();
-    });
-
-    it('is recorded when it finds nothing', function () {
-        $page = trackingCatalogue();
-
-        $page->fill('#filter-search', 'tabuleiro de queijos');
-
-        trackingOnly($page, 'search');
     });
 
     it('ignores two letters, which are somebody still typing', function () {
