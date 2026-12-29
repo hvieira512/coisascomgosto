@@ -40,7 +40,7 @@ function storeHomeFront($page): int
 
 /**
  * From the next deal it schedules, the stack waits 200ms instead of
- * showcase.js's 5s, so a test can show in a second that nothing deals. A dot
+ * showcase.js's 5s, so a test sees a deal, or that nothing deals, in a second. A dot
  * for the card already in front reschedules without dealing.
  */
 function storeHomeQuicken($page): void
@@ -74,17 +74,7 @@ it('leads with the newest piece, its photograph fetched first', function () {
     $page->assertNoJavaScriptErrors();
 });
 
-it('deals the next piece every few seconds, the pill and dots following', function () {
-    $page = storeHomeOpen();
-
-    waitUntil($page, "[...document.querySelectorAll('.showcase-card')].findIndex(c => c.dataset.slot === '0') === 1");
-
-    // Read in one go: the stack goes on dealing while the test talks to the page.
-    expect(storeHomeShowing($page))->toBe([1, 'Caixa de Joias', 1]);
-    $page->assertNoJavaScriptErrors();
-});
-
-it('stays on its piece once paused', function () {
+it('deals the next piece, the pill and dots following, and stays on its piece once paused', function () {
     $page = storeHomeOpen();
     storeHomeQuicken($page);
     // Dealing quickly now, so a pause that did nothing would show within the second.
@@ -92,10 +82,12 @@ it('stays on its piece once paused', function () {
 
     $page->script("document.querySelector('.showcase-pause').click()");
     $page->assertAttribute('.showcase-pause', 'aria-pressed', 'true');
-    $paused = storeHomeFront($page);
+    [$paused, $pill, $dot] = storeHomeShowing($page);
+    expect($pill)->toBe(array_reverse(HOME_PIECES)[$paused])->and($dot)->toBe($paused);
     $page->wait(1);
 
     expect(storeHomeFront($page))->toBe($paused);
+    $page->assertNoJavaScriptErrors();
 });
 
 it('brings a piece to the front from its dot', function () {
