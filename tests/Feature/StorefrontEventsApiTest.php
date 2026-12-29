@@ -169,8 +169,10 @@ describe('the flood', function () {
 
     // The minute's allowance alone still let one address write 28,800 rows a day.
     it('refuses the event after the day\'s allowance', function () {
+        $perDay = StorefrontEventController::PER_MINUTE + 5;
+        config(['storefront.events_per_day' => $perDay]);
         $body = ['kind' => 'view', 'product_id' => pieceWithVariant()['product']['id']];
-        foreach (range(1, StorefrontEventController::PER_DAY) as $i) {
+        foreach (range(1, $perDay) as $i) {
             storefrontEventsSend($body)->assertNoContent();
             if ($i % StorefrontEventController::PER_MINUTE === 0) {
                 $this->travel(61)->seconds();

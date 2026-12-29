@@ -88,12 +88,6 @@ describe('the upload endpoint', function () {
             ->and(uploadsPathOf($url))->toBeFile();
     });
 
-    // The viewer lays a photograph out from these instead of downloading it to measure.
-    it('records the size the photograph was stored at', function () {
-        uploadsPost(pieceWithVariant(), photo('largo.jpg', width: 3000, height: 1500))
-            ->assertCreated()->assertJsonPath('width', 2000)->assertJsonPath('height', 1000);
-    });
-
     it('refuses a non-image', function () {
         expect(uploadsPost(pieceWithVariant(), uploadsFile('notas.txt', 'olá'))->assertStatus(400)->json('message'))->toContain('suportado');
     });
@@ -436,9 +430,12 @@ describe('metadata is stripped', function () {
         expect([$width, $height, $type])->toBe([64, 48, IMAGETYPE_JPEG]);
     });
 
-    it('scales a large photograph down to the long edge, keeping its shape', function () {
+    // The viewer lays a photograph out from the recorded size instead of downloading it to measure.
+    it('scales a large photograph down to the long edge, keeping its shape, and records the size', function () {
         $edge = Uploads::MAX_EDGE;
-        $url = uploadsPost(pieceWithVariant(), photo('foto.jpg', 'jpeg', $edge + 400, intdiv($edge + 400, 2)))->json('url');
+        $url = uploadsPost(pieceWithVariant(), photo('foto.jpg', 'jpeg', $edge + 400, intdiv($edge + 400, 2)))
+            ->assertCreated()->assertJsonPath('width', $edge)->assertJsonPath('height', intdiv($edge, 2))
+            ->json('url');
 
         expect(array_slice(getimagesize(uploadsPathOf($url)), 0, 2))->toBe([$edge, intdiv($edge, 2)]);
     });

@@ -1,7 +1,7 @@
 <?php
 
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 beforeEach(fn () => signIn());
 
@@ -113,13 +113,18 @@ describe('update semantics', function () {
 // Only the table-does-not-exist case is tolerated — the gap between a clone and
 // the first migration. Anything else must reach the owners.
 describe('contact injection', function () {
+    // Faked rather than renaming the table: DDL commits the test's transaction.
     it('renders pages before the table exists', function () {
-        Schema::rename('contacts', 'contacts_aside');
-        try {
-            $this->get('/')->assertOk()->assertSee('Coisas com Gosto', false);
-        } finally {
-            Schema::rename('contacts_aside', 'contacts');
-        }
+        DB::beforeExecuting(function (string $query) {
+            if (str_contains($query, '`contacts`')) {
+                $missing = new PDOException("SQLSTATE[42S02]: Base table or view not found: 1146 Table 'contacts' doesn't exist");
+                $missing->errorInfo = ['42S02', 1146, "Table 'contacts' doesn't exist"];
+
+                throw new QueryException('mysql', $query, [], $missing);
+            }
+        });
+
+        $this->get('/')->assertOk()->assertSee('Coisas com Gosto', false);
     });
 
     it('does not hide a real database failure', function () {

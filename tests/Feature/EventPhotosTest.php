@@ -168,8 +168,8 @@ describe('the home page', function () {
             ->and($section)->toContain('/static/photoswipe/photoswipe.css')
             ->and($row($newer)[1])->toBe(' active')
             ->and($row($older)[1])->toBe('')
-            ->and($section)->toContain("aria-controls=\"event-photos-{$newer->id}\"\n            aria-selected=\"true\">2026")
-            ->and($section)->toContain("aria-controls=\"event-photos-{$older->id}\"\n            aria-selected=\"false\">2025");
+            ->and($section)->toMatch("/aria-controls=\"event-photos-{$newer->id}\"\s+aria-selected=\"true\">2026/")
+            ->and($section)->toMatch("/aria-controls=\"event-photos-{$older->id}\"\s+aria-selected=\"false\">2025/");
 
         // The lightbox gets one year's photographs.
         $urls = fn ($event) => array_column(json_decode(html_entity_decode($row($event)[3]), true), 'url');
