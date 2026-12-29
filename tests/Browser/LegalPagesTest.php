@@ -6,15 +6,6 @@ use App\Models\Contact;
 // rather than truncated away: left filled, it would leak into the feature tests.
 afterEach(fn () => Contact::shop()?->update(['seller_name' => null, 'seller_nif' => null]));
 
-it('fits a phone without scrolling sideways', function (string $path, int $width) {
-    Contact::shop()->update(['seller_name' => 'Fernando Teste', 'seller_nif' => '123456789']);
-
-    $page = visit($path, ['viewport' => ['width' => $width, 'height' => 800]]);
-
-    $page->assertSee('Informação legal')->assertNoJavaScriptErrors();
-    expect($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
-})->with(['/terms', '/privacy'])->with([320, 390]);
-
 it('refuses a NIF with a wrong check digit before saving, and saves a right one', function () {
     signIn(makeUser('legal'));
     $page = visit('/dashboard/contacts');

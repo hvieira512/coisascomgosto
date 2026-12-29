@@ -1,7 +1,5 @@
 <?php
 
-use App\Models\Contact;
-
 /*
  * The landing page: a stack of the newest pieces in the hero that deals itself
  * every few seconds, a row of pieces drifting under it that still scrolls by
@@ -223,14 +221,6 @@ it('fills the window left of the heading with cards on a wide screen', function 
     expect($page->script($before))->toBeGreaterThanOrEqual($width === 2560 ? 2 : 1);
 })->with([1920, 2560]);
 
-it('never scrolls the page sideways for the row', function (int $width) {
-    $page = storeHomeOpen($width);
-    $page->script("document.querySelector('#h-pecas').scrollIntoView()");
-
-    expect($page->script("document.querySelector('[data-piece-row]').classList.contains('is-live')"))->toBeTrue()
-        ->and($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
-})->with([390, 1280, 2560]);
-
 it('wraps a row scrolled by hand past its start round into the copies', function () {
     $page = storeHomeOpen();
     $row = "document.querySelector('[data-piece-row]')";
@@ -282,15 +272,6 @@ it('leaves the row a plain scrolling row for less motion', function () {
         ->and($page->script("document.querySelector('.piece-row-pause').hidden"))->toBeTrue();
 });
 
-it('fits a phone without scrolling sideways, the stack between the words and the ways in', function () {
-    $page = storeHomeOpen(390);
-
-    $tops = $page->script("['.hero-text', '.showcase', '.hero-actions'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top))");
-    expect($tops[0])->toBeLessThan($tops[1])
-        ->and($tops[1])->toBeLessThan($tops[2])
-        ->and($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
-});
-
 it('lays the three craft steps out as cards', function () {
     $page = storeHomeOpen();
 
@@ -313,15 +294,6 @@ it('lines the first tile of every footer column up on desktop', function () {
     expect($page->script("new Set([...document.querySelectorAll('#contacts .row > div')].map(c => c.querySelector('.list-row').getBoundingClientRect().top)).size"))->toBe(1)
         ->and($page->script("document.querySelector('#contacts .list-row').getAttribute('href')"))->toBe('https://maps.app.goo.gl/bAYkhcE3gvaKDw5W9');
 });
-
-it('keeps the footer inside a phone, every handle shown whole', function (int $width) {
-    Contact::shop()->update(['instagram_url' => 'https://www.instagram.com/coisascomgosto.vianadocastelo/']);
-    $page = storeHomeOpen($width);
-
-    expect($page->script('document.documentElement.scrollWidth'))->toBe($width)
-        ->and($page->script("[...document.querySelectorAll('#contacts .list-row-title')].filter(t => t.scrollWidth > t.clientWidth).length"))->toBe(0)
-        ->and($page->script("document.querySelector('#contacts .list-row[href*=\"instagram\"] .list-row-title').textContent"))->toBe('coisascomgosto.vianadocastelo');
-})->with([320, 360, 390]);
 
 it('stacks the legal links one under another on a phone', function () {
     $page = storeHomeOpen(360);

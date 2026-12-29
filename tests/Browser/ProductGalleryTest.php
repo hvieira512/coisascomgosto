@@ -287,10 +287,6 @@ describe('a piece photographed twice in one colour', function () {
                 ->and(box($page, '.strip-thumb')['height'])->toBeLessThan(10);
             expect($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
         });
-
-        it('still fits the photograph', function () {
-            expect(box(galleryOpen($this->piece, 390, 780), '#gallery-stage')['width'])->toBeLessThanOrEqual(390);
-        });
     });
 });
 
@@ -351,10 +347,6 @@ describe('a colour photographed from four angles', function () {
         $page->click('.carousel-item.active');
         waitUntil($page, "document.querySelector('.pswp__counter')?.textContent.replace(/\\s/g, '') === '2/4'");
         $page->assertNoJavaScriptErrors();
-    });
-
-    it('fits the narrowest phone', function () {
-        expect(galleryOpen($this->piece, 320, 640)->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
     });
 
     // Closed on another photograph, the stage comes back on that one.

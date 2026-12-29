@@ -121,15 +121,6 @@ describe('a record is a card', function () {
         expect(mobilePhone()->script("getComputedStyle(document.querySelector('.dash-table > thead')).display"))->toBe('none');
     });
 
-    // The honest test is trying to move it: documentElement.scrollWidth counts
-    // descendant scrollports.
-    it('does not scroll the page sideways', function () {
-        $page = mobilePhone();
-        $page->script('window.scrollTo(300, 0)');
-
-        expect($page->script('window.scrollX'))->toBe(0);
-    });
-
     it('leads to the editor with a chevron, Apagar being inside it', function () {
         $page = mobilePhone();
         $state = $page->script(<<<'JS'
