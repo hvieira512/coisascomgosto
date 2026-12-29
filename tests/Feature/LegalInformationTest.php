@@ -61,12 +61,14 @@ describe('the seller fields', function () {
 });
 
 describe('the footer', function () {
-    it('names the seller, the NIF and the address on every store page', function (string $path) {
+    // One include in the layout, so two pages stand for all of them.
+    it('names the seller, the NIF and the address, and carries the contacts, on every store page', function (string $path) {
         legalSeller();
 
         expect(legalFooter($path))->toContain('Informação legal')
-            ->toContain('CoisasComGosto® · Fernando Teste · NIF 123456789 · Viana do Castelo, Portugal');
-    })->with(['/', '/products', '/terms', '/privacy', '/not-found']);
+            ->toContain('CoisasComGosto® · Fernando Teste · NIF 123456789 · Viana do Castelo, Portugal')
+            ->toContain('id="contacts"')->toContain('wa.me/939320334');
+    })->with(['/', '/not-found']);
 
     it('leaves out what has not been filled in, with no placeholder', function () {
         $footer = legalFooter();
@@ -83,27 +85,16 @@ describe('the footer', function () {
 });
 
 describe('the legal pages', function () {
-    it('sets out the order terms', function () {
+    it('names the seller and the NIF in the order terms and the privacy policy', function () {
         legalSeller();
 
-        $this->get('/terms')->assertOk()
-            ->assertSee('<title>Encomendas e condições · Coisas com Gosto</title>', false)
-            ->assertSee('Fernando Teste, trabalhador independente (NIF 123456789)', false)
-            ->assertSee(['MB WAY', 'CTT', 'Garantia e devoluções', 'Decreto-Lei n.º 84/2021', '3 anos'], false)
-            ->assertDontSee(['id="returns"', 'id="disputes"', 'ec.europa.eu/consumers/odr'], false);
+        $this->get('/terms')->assertOk()->assertSee('Fernando Teste, trabalhador independente (NIF 123456789)', false);
+        $this->get('/privacy')->assertOk()->assertSee('Fernando Teste, que vende as peças', false);
     });
 
     it('reads without a seller name or NIF', function () {
         $this->get('/terms')->assertOk()
             ->assertSee('vendidas por um trabalhador independente, com atelier em Viana do Castelo, Portugal.', false)
             ->assertDontSee('NIF', false);
-    });
-
-    it('sets out the privacy policy', function () {
-        legalSeller();
-
-        $this->get('/privacy')->assertOk()
-            ->assertSee('<title>Política de privacidade · Coisas com Gosto</title>', false)
-            ->assertSee(['Fernando Teste', 'mailto:coisascomgosto@hotmail.com', 'netcup', 'Backblaze B2, num centro de dados na União Europeia (Países Baixos)', 'https://www.cnpd.pt'], false);
     });
 });

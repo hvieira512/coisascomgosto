@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\EventPhoto;
 use App\Models\ProductImage;
 use App\Models\ProductType;
 use App\Models\User;
@@ -71,11 +72,18 @@ describe('reseeding the catalogue', function () {
     it('does not mind an empty users table, points every photograph at a file and gives every piece the same age', function () {
         seedCatalogue();
 
-        $missing = ProductImage::pluck('url')->reject(fn ($url) => is_file(public_path($url)));
+        $missing = [...ProductImage::pluck('url'), ...EventPhoto::pluck('url')];
+        $missing = array_values(array_filter($missing, fn ($url) => ! is_file(public_path($url))));
 
         expect(User::count())->toBe(0)
             ->and(ProductImage::count())->toBeGreaterThan(0)
-            ->and($missing->all())->toBe([])
+            ->and(EventPhoto::count())->toBeGreaterThan(0)
+            ->and($missing)->toBe([])
+            // The fair photographs that are not the workshop's own credit their source.
+            ->and(EventPhoto::pluck('alt')->all())->toContain(
+                "Romaria d'Agonia 2021, fotografia © Arménio Belo",
+                "Romaria d'Agonia 2022, fotografia VianaFestas",
+            )
             // Newest first is the shop's order, so pieces seeded a second apart would
             // swap places between runs and the appearance baselines with them.
             ->and(DB::table('products')->distinct()->count('created_at'))->toBe(1);

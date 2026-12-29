@@ -9,7 +9,6 @@
 
 use App\Http\Controllers\Api\StorefrontEventController;
 use App\Models\ProductType;
-use App\Models\Size;
 use Illuminate\Support\Facades\RateLimiter;
 
 const STOREFRONT_EVENTS_URL = '/api/storefront-events';
@@ -94,15 +93,12 @@ describe('what each kind stores', function () {
         }
     });
 
-    // A page from before still sends the size; it is not kept.
-    it('stores the colour of an enquiry, and not its size', function () {
+    it('stores the colour of an enquiry', function () {
         $piece = pieceWithVariant();
-        $size = Size::orderBy('position')->first();
 
-        storefrontEventsSend(['kind' => 'enquiry', 'product_id' => $piece['product']['id'], 'variant_id' => $piece['variant']['id'], 'size_id' => $size->id]);
+        storefrontEventsSend(['kind' => 'enquiry', 'product_id' => $piece['product']['id'], 'variant_id' => $piece['variant']['id']]);
 
-        $rows = storefrontEventsRows();
-        expect($rows[0]['variant_id'])->toBe($piece['variant']['id'])->and($rows[0]['size_id'])->toBeNull();
+        expect(storefrontEventsRows()[0]['variant_id'])->toBe($piece['variant']['id']);
     });
 
     // Counted, not kept: the words could be a name or a phone number.
@@ -173,8 +169,10 @@ describe('the flood', function () {
 
     // The minute's allowance alone still let one address write 28,800 rows a day.
     it('refuses the event after the day\'s allowance', function () {
+        $perDay = StorefrontEventController::PER_MINUTE + 5;
+        config(['storefront.events_per_day' => $perDay]);
         $body = ['kind' => 'view', 'product_id' => pieceWithVariant()['product']['id']];
-        foreach (range(1, StorefrontEventController::PER_DAY) as $i) {
+        foreach (range(1, $perDay) as $i) {
             storefrontEventsSend($body)->assertNoContent();
             if ($i % StorefrontEventController::PER_MINUTE === 0) {
                 $this->travel(61)->seconds();

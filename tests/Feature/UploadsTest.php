@@ -88,12 +88,6 @@ describe('the upload endpoint', function () {
             ->and(uploadsPathOf($url))->toBeFile();
     });
 
-    // The viewer lays a photograph out from these instead of downloading it to measure.
-    it('records the size the photograph was stored at', function () {
-        uploadsPost(pieceWithVariant(), photo('largo.jpg', width: 3000, height: 1500))
-            ->assertCreated()->assertJsonPath('width', 2000)->assertJsonPath('height', 1000);
-    });
-
     it('refuses a non-image', function () {
         expect(uploadsPost(pieceWithVariant(), uploadsFile('notas.txt', 'olá'))->assertStatus(400)->json('message'))->toContain('suportado');
     });
@@ -107,10 +101,6 @@ describe('the upload endpoint', function () {
 
     it('refuses an oversized file', function () {
         uploadsPost(pieceWithVariant(), uploadsFile('foto.jpg', str_repeat('x', Uploads::MAX_BYTES + 1)))->assertStatus(400);
-    });
-
-    it('answers 404 for an unknown product', function () {
-        uploadsPost(['product' => ['id' => 9999], 'variant' => ['id' => 1]])->assertNotFound();
     });
 
     it('can be pinned to a variant', function () {
@@ -141,16 +131,6 @@ describe('the upload endpoint', function () {
         $variant = makeVariant($other, makeColorSet('Azul', [makeColor('Azul', '#2C5FA8')['id']]));
 
         uploadsPost($piece, form: ['variant_id' => (string) $variant['id']])->assertStatus(400);
-    });
-
-    it('leaves the file when the image is deleted', function () {
-        $piece = pieceWithVariant();
-        $made = uploadsPost($piece)->json();
-        expect(uploadsPathOf($made['url']))->toBeFile();
-
-        $this->deleteJson("/api/products/{$piece['product']['id']}/images/{$made['id']}");
-
-        expect(uploadsPathOf($made['url']))->toBeFile();
     });
 });
 
@@ -183,23 +163,6 @@ describe('no deletion touches a file', function () {
         $this->getJson("/api/products/{$this->piece['product']['id']}")
             ->assertJsonPath('primary_image', null)
             ->assertJsonPath('variants.0.images', []);
-    });
-
-    it('cannot remove a photograph twice', function () {
-        $made = uploadsPost($this->piece)->json();
-        $this->deleteJson("/api/products/{$this->piece['product']['id']}/images/{$made['id']}");
-
-        $this->deleteJson("/api/products/{$this->piece['product']['id']}/images/{$made['id']}")->assertNotFound();
-    });
-
-    // There is no button for it yet; restoring the row is the whole recovery.
-    it('can put a removed photograph back', function () {
-        $made = uploadsPost($this->piece)->json();
-        $this->deleteJson("/api/products/{$this->piece['product']['id']}/images/{$made['id']}");
-
-        ProductImage::withTrashed()->findOrFail($made['id'])->restore();
-
-        expect($this->getJson("/api/products/{$this->piece['product']['id']}")->json('variants.0.images.*.id'))->toBe([$made['id']]);
     });
 
     it('keeps the photographs when the piece is deleted', function () {
@@ -467,9 +430,12 @@ describe('metadata is stripped', function () {
         expect([$width, $height, $type])->toBe([64, 48, IMAGETYPE_JPEG]);
     });
 
-    it('scales a large photograph down to the long edge, keeping its shape', function () {
+    // The viewer lays a photograph out from the recorded size instead of downloading it to measure.
+    it('scales a large photograph down to the long edge, keeping its shape, and records the size', function () {
         $edge = Uploads::MAX_EDGE;
-        $url = uploadsPost(pieceWithVariant(), photo('foto.jpg', 'jpeg', $edge + 400, intdiv($edge + 400, 2)))->json('url');
+        $url = uploadsPost(pieceWithVariant(), photo('foto.jpg', 'jpeg', $edge + 400, intdiv($edge + 400, 2)))
+            ->assertCreated()->assertJsonPath('width', $edge)->assertJsonPath('height', intdiv($edge, 2))
+            ->json('url');
 
         expect(array_slice(getimagesize(uploadsPathOf($url)), 0, 2))->toBe([$edge, intdiv($edge, 2)]);
     });

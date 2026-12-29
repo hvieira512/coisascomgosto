@@ -130,7 +130,8 @@ class AppServiceProvider extends ServiceProvider
         // counter on the limiter's name and by() alone, so the day needs its own by().
         RateLimiter::for('storefront-events', fn (Request $request) => [
             Limit::perMinute(StorefrontEventController::PER_MINUTE)->by($request->ip()),
-            Limit::perDay(StorefrontEventController::PER_DAY)->by("day:{$request->ip()}"),
+            // Read from config only so the tests can reach the cap without 300 requests.
+            Limit::perDay(config('storefront.events_per_day', StorefrontEventController::PER_DAY))->by("day:{$request->ip()}"),
         ]);
     }
 

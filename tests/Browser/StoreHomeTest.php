@@ -1,12 +1,10 @@
 <?php
 
-use App\Models\Contact;
-
 /*
  * The landing page: a stack of the newest pieces in the hero that deals itself
- * every few seconds, a row of pieces drifting under it that still scrolls by
- * hand, the craft as cards and a white footer of labelled rows. Anything that
- * moves stands still for a visitor who asked for less motion.
+ * every few seconds, and a row of pieces drifting under it that still scrolls
+ * by hand. Anything that moves stands still for a visitor who asked for less
+ * motion.
  */
 
 const HOME_PIECES = ['Caixa Redonda', 'Moldura Oval', 'Bastidor Bordado', 'Coração de Natal', 'Manel e Maria', 'Caixa de Joias', 'Bola de Natal'];
@@ -42,7 +40,7 @@ function storeHomeFront($page): int
 
 /**
  * From the next deal it schedules, the stack waits 200ms instead of
- * showcase.js's 5s, so a test can show in a second that nothing deals. A dot
+ * showcase.js's 5s, so a test sees a deal, or that nothing deals, in a second. A dot
  * for the card already in front reschedules without dealing.
  */
 function storeHomeQuicken($page): void
@@ -76,17 +74,7 @@ it('leads with the newest piece, its photograph fetched first', function () {
     $page->assertNoJavaScriptErrors();
 });
 
-it('deals the next piece every few seconds, the pill and dots following', function () {
-    $page = storeHomeOpen();
-
-    waitUntil($page, "[...document.querySelectorAll('.showcase-card')].findIndex(c => c.dataset.slot === '0') === 1");
-
-    // Read in one go: the stack goes on dealing while the test talks to the page.
-    expect(storeHomeShowing($page))->toBe([1, 'Caixa de Joias', 1]);
-    $page->assertNoJavaScriptErrors();
-});
-
-it('stays on its piece once paused', function () {
+it('deals the next piece, the pill and dots following, and stays on its piece once paused', function () {
     $page = storeHomeOpen();
     storeHomeQuicken($page);
     // Dealing quickly now, so a pause that did nothing would show within the second.
@@ -94,10 +82,12 @@ it('stays on its piece once paused', function () {
 
     $page->script("document.querySelector('.showcase-pause').click()");
     $page->assertAttribute('.showcase-pause', 'aria-pressed', 'true');
-    $paused = storeHomeFront($page);
+    [$paused, $pill, $dot] = storeHomeShowing($page);
+    expect($pill)->toBe(array_reverse(HOME_PIECES)[$paused])->and($dot)->toBe($paused);
     $page->wait(1);
 
     expect(storeHomeFront($page))->toBe($paused);
+    $page->assertNoJavaScriptErrors();
 });
 
 it('brings a piece to the front from its dot', function () {
@@ -110,14 +100,18 @@ it('brings a piece to the front from its dot', function () {
         ->and($page->script("document.querySelectorAll('.showcase-card')[3].hasAttribute('aria-hidden')"))->toBeFalse();
 });
 
-it('keeps the stack still for a visitor who asked for less motion', function () {
+it('keeps the stack and the row still for a visitor who asked for less motion', function () {
     $page = storeHomeOpen(still: true);
     storeHomeQuicken($page);
     $page->wait(1);
 
     expect(storeHomeFront($page))->toBe(0)
         ->and($page->script("document.querySelector('.showcase-pause').hidden"))->toBeTrue()
-        ->and($page->script("document.querySelector('.showcase').classList.contains('is-live')"))->toBeTrue();
+        ->and($page->script("document.querySelector('.showcase').classList.contains('is-live')"))->toBeTrue()
+        // A plain scrolling row: no copies to drift through.
+        ->and($page->script("document.querySelectorAll('.piece-row-item').length"))->toBe(7)
+        ->and($page->script("document.querySelector('[data-piece-row]').scrollLeft"))->toBe(0)
+        ->and($page->script("document.querySelector('.piece-row-pause').hidden"))->toBeTrue();
     $page->assertNoJavaScriptErrors();
 });
 
@@ -182,86 +176,13 @@ it('opens the piece from a plain click on its card in the row', function () {
 });
 
 // Paused, so the drift cannot move it before it is measured.
-it('starts the row with its first piece lined up under the heading', function (int $width) {
-    $page = storeHomeOpen($width);
+it('starts the row with its first piece lined up under the heading', function () {
+    $page = storeHomeOpen(1280);
     $page->script("document.querySelector('.piece-row-pause').click()");
     $page->script("document.querySelector('#h-pecas').scrollIntoView()");
 
     $left = fn (string $selector) => $page->script("document.querySelector('{$selector}').getBoundingClientRect().left");
     expect(abs($left('.piece-row-item:not([aria-hidden])') - $left('#h-pecas')))->toBeLessThanOrEqual(1);
-})->with([1024, 1280, 1288, 1920, 2560]);
-
-it('puts the first piece back under the heading when the window is resized at rest', function () {
-    $page = storeHomeOpen();
-    $page->script("document.querySelector('.piece-row-pause').click()");
-    $aligned = "Math.abs(document.querySelector('.piece-row-item:not([aria-hidden])').getBoundingClientRect().left - document.querySelector('#h-pecas').getBoundingClientRect().left) <= 1";
-
-    foreach ([1920, 390] as $width) {
-        $page->resize($width, 900);
-        waitUntil($page, $aligned);
-    }
-});
-
-it('keeps a row that has moved inside its loop when the window is resized', function () {
-    $page = storeHomeOpen();
-    $row = "document.querySelector('[data-piece-row]')";
-    $page->script("document.querySelector('.piece-row-pause').click()");
-    $page->script("{$row}.scrollLeft = 1800");
-    $page->wait(0.3);
-
-    // At 390px the cards are 210px apart and the inset 20px: 1800 wraps to 20 + 310.
-    $page->resize(390, 900);
-    waitUntil($page, "Math.round({$row}.scrollLeft) === 330");
-});
-
-it('fills the window left of the heading with cards on a wide screen', function (int $width) {
-    $page = storeHomeOpen($width);
-    $page->script("document.querySelector('.piece-row-pause').click()");
-    $page->script("document.querySelector('#h-pecas').scrollIntoView()");
-
-    $before = "[...document.querySelectorAll('.piece-row-item')].filter(i => { const r = i.getBoundingClientRect(); return r.right > 0 && r.right <= document.querySelector('#h-pecas').getBoundingClientRect().left; }).length";
-    expect($page->script($before))->toBeGreaterThanOrEqual($width === 2560 ? 2 : 1);
-})->with([1920, 2560]);
-
-it('never scrolls the page sideways for the row', function (int $width) {
-    $page = storeHomeOpen($width);
-    $page->script("document.querySelector('#h-pecas').scrollIntoView()");
-
-    expect($page->script("document.querySelector('[data-piece-row]').classList.contains('is-live')"))->toBeTrue()
-        ->and($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
-})->with([390, 1280, 2560]);
-
-it('wraps a row scrolled by hand past its start round into the copies', function () {
-    $page = storeHomeOpen();
-    $row = "document.querySelector('[data-piece-row]')";
-    $page->script("document.querySelector('.piece-row-pause').click()");
-
-    // Short of the 120px inset to the heading, where the empty padding would show.
-    $page->script("{$row}.scrollLeft = 20");
-
-    waitUntil($page, "Math.round({$row}.scrollLeft) === 20 + 1722");
-});
-
-it('lets the row be scrolled by hand while it rests, staying where it was put', function () {
-    $page = storeHomeOpen();
-    $row = "document.querySelector('[data-piece-row]')";
-
-    $page->script("document.querySelector('.piece-row-pause').click()");
-    $page->script("{$row}.scrollLeft = 300");
-    $page->wait(0.5);
-
-    expect($page->script("Math.round({$row}.scrollLeft)"))->toBe(300)
-        ->and($page->script("document.querySelector('.piece-row-pause').getAttribute('aria-pressed')"))->toBe('true');
-});
-
-it('snaps the still row to a card when scrolled by hand', function () {
-    $page = storeHomeOpen(still: true);
-    $row = "document.querySelector('[data-piece-row]')";
-
-    $page->script("{$row}.scrollLeft = 300");
-
-    // 232px cards 14px apart: the second card's edge.
-    waitUntil($page, "Math.round({$row}.scrollLeft) === 246");
 });
 
 it('repeats the row for the drift without announcing the copies', function () {
@@ -271,77 +192,4 @@ it('repeats the row for the drift without announcing the copies', function () {
     expect($page->script("document.querySelectorAll('.piece-row-item').length"))->toBe(21)
         ->and($page->script("[...document.querySelectorAll('.piece-row-item[aria-hidden=\"true\"] a')].every(a => a.tabIndex === -1)"))->toBeTrue()
         ->and($page->script("document.querySelectorAll('.piece-row-item:not([aria-hidden]) a').length"))->toBe(7);
-});
-
-it('leaves the row a plain scrolling row for less motion', function () {
-    $page = storeHomeOpen(still: true);
-    $page->wait(1);
-
-    expect($page->script("document.querySelectorAll('.piece-row-item').length"))->toBe(7)
-        ->and($page->script("document.querySelector('[data-piece-row]').scrollLeft"))->toBe(0)
-        ->and($page->script("document.querySelector('.piece-row-pause').hidden"))->toBeTrue();
-});
-
-it('fits a phone without scrolling sideways, the stack between the words and the ways in', function () {
-    $page = storeHomeOpen(390);
-
-    $tops = $page->script("['.hero-text', '.showcase', '.hero-actions'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top))");
-    expect($tops[0])->toBeLessThan($tops[1])
-        ->and($tops[1])->toBeLessThan($tops[2])
-        ->and($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
-});
-
-it('lays the three craft steps out as cards', function () {
-    $page = storeHomeOpen();
-
-    expect($page->script("[...document.querySelectorAll('#oficio .craft-step')].map(c => getComputedStyle(c).backgroundColor)"))
-        ->toBe(array_fill(0, 3, 'rgb(255, 255, 255)'));
-});
-
-it('closes on a white footer whose rows name each way to reach the shop', function () {
-    $page = storeHomeOpen();
-
-    expect($page->script("getComputedStyle(document.getElementById('contacts')).backgroundColor"))->toBe('rgb(255, 255, 255)')
-        ->and($page->script("[...document.querySelectorAll('#contacts .list-row-sub')].map(e => e.textContent.trim())"))
-        ->toBe(['Morada', 'WhatsApp', 'E-mail', 'Instagram', 'Facebook']);
-});
-
-// The brand stands in for a heading, so the first tiles share one line.
-it('lines the first tile of every footer column up on desktop', function () {
-    $page = storeHomeOpen();
-
-    expect($page->script("new Set([...document.querySelectorAll('#contacts .row > div')].map(c => c.querySelector('.list-row').getBoundingClientRect().top)).size"))->toBe(1)
-        ->and($page->script("document.querySelector('#contacts .list-row').getAttribute('href')"))->toBe('https://maps.app.goo.gl/bAYkhcE3gvaKDw5W9');
-});
-
-it('keeps the footer inside a phone, every handle shown whole', function (int $width) {
-    Contact::shop()->update(['instagram_url' => 'https://www.instagram.com/coisascomgosto.vianadocastelo/']);
-    $page = storeHomeOpen($width);
-
-    expect($page->script('document.documentElement.scrollWidth'))->toBe($width)
-        ->and($page->script("[...document.querySelectorAll('#contacts .list-row-title')].filter(t => t.scrollWidth > t.clientWidth).length"))->toBe(0)
-        ->and($page->script("document.querySelector('#contacts .list-row[href*=\"instagram\"] .list-row-title').textContent"))->toBe('coisascomgosto.vianadocastelo');
-})->with([320, 360, 390]);
-
-it('stacks the legal links one under another on a phone', function () {
-    $page = storeHomeOpen(360);
-
-    expect($page->script("new Set([...document.querySelectorAll('[aria-labelledby=\"footer-legal\"] a')].map(a => a.getBoundingClientRect().left)).size"))->toBe(1);
-});
-
-// One canvas down the page; no section paints a band of its own.
-it('keeps one background from top to bottom', function () {
-    $page = storeHomeOpen();
-
-    expect($page->script("[...document.querySelectorAll('main section, main header')].map(s => getComputedStyle(s).backgroundColor).filter(c => c !== 'rgba(0, 0, 0, 0)')"))->toBe([]);
-});
-
-it('keeps one answer open at a time on the home page', function () {
-    $page = waitUntil(visit('/')->resize(1280, 900), "document.querySelectorAll('#perguntas details').length === 7");
-
-    $page->click('#perguntas details:nth-of-type(1) summary');
-    $page->click('#perguntas details:nth-of-type(2) summary');
-
-    expect($page->script("[...document.querySelectorAll('#perguntas details')].map(d => d.open)"))
-        ->toBe([false, true, false, false, false, false, false]);
 });

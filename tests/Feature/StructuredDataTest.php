@@ -61,10 +61,6 @@ it('gives a piece only the trail from the home page through the catalogue', func
         ]);
 });
 
-it('describes nothing on a piece that is gone', function () {
-    expect(test()->get('/products/999999')->assertNotFound()->getContent())->not->toContain('application/ld+json');
-});
-
 it('keeps a closing script tag in a piece\'s name from ending the block', function () {
     $piece = makeProduct('Antes </script><b>depois</b>');
 

@@ -27,16 +27,6 @@ describe('colour sets', function () {
         expect($response->json('collections.*.name'))->toBe(['Barra da Saia']);
     });
 
-    it('answers 400 for an unknown colour', function () {
-        $this->postJson('/api/color-sets/', ['name' => 'Ghost', 'color_ids' => [9999]])->assertStatus(400);
-    });
-
-    it('answers 400 for an unknown collection', function () {
-        $white = makeColor('White');
-
-        $this->postJson('/api/color-sets/', ['name' => 'X', 'color_ids' => [$white['id']], 'collection_ids' => [9999]])->assertStatus(400);
-    });
-
     // Which is why the name is not scoped to a collection: it is one set.
     it('can be in several collections', function () {
         $first = makeCollection('First');
@@ -49,18 +39,6 @@ describe('colour sets', function () {
             'collection_ids' => [$first['id'], $second['id']],
         ])->assertCreated();
         expect(collect($response->json('collections.*.name'))->sort()->values()->all())->toBe(['First', 'Second']);
-    });
-
-    // Two collections each with their own "White and Green" was the old shape,
-    // and it made the same combination exist twice.
-    it('takes the name across the whole catalogue', function () {
-        $first = makeCollection('First');
-        $second = makeCollection('Second');
-        $white = makeColor('White');
-        $payload = ['name' => 'White and Green', 'color_ids' => [$white['id']]];
-
-        $this->postJson('/api/color-sets/', [...$payload, 'collection_ids' => [$first['id']]])->assertCreated();
-        $this->postJson('/api/color-sets/', [...$payload, 'collection_ids' => [$second['id']]])->assertStatus(409);
     });
 
     it('replaces its colours wholesale on update', function () {

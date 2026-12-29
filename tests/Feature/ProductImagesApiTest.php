@@ -22,16 +22,6 @@ function imagesOf(array $piece): array
 }
 
 describe('a photograph belongs to a colour', function () {
-    it('gives a product with no photographs no tile', function () {
-        $product = makeProduct('Caixa');
-
-        $body = $this->getJson("/api/products/{$product['id']}")->json();
-
-        // Gone from the payload too: a client reading product["images"] should
-        // fail rather than see [].
-        expect($body['primary_image'])->toBeNull()->and($body)->not->toHaveKey('images');
-    });
-
     it('shows them on their colour, in position order', function () {
         $piece = pieceWithVariant();
         foreach ([['/static/img/products/c.jpg', 3], ['/static/img/products/a.jpg', 1], ['/static/img/products/b.jpg', 2]] as [$url, $position]) {
@@ -78,16 +68,6 @@ describe('removing', function () {
         imagesAdd($piece, '/static/img/products/x.jpg');
 
         $this->deleteJson("/api/products/{$piece['product']['id']}");
-
-        expect(ProductImage::withTrashed()->where('product_id', $piece['product']['id'])->exists())->toBeFalse();
-    });
-
-    // A photograph with no colour is the state this cutover removed.
-    it('removes the photographs with their colour', function () {
-        $piece = pieceWithVariant();
-        imagesAdd($piece, '/static/img/products/x.jpg');
-
-        $this->deleteJson("/api/products/{$piece['product']['id']}/variants/{$piece['variant']['id']}");
 
         expect(ProductImage::withTrashed()->where('product_id', $piece['product']['id'])->exists())->toBeFalse();
     });

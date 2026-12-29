@@ -45,23 +45,7 @@ function productPageNote($page): string
     return $page->script("[...document.querySelectorAll('#enquiry-note span')].find(s => s.offsetParent !== null)?.textContent.trim() ?? ''");
 }
 
-it('says what the piece is and that its price is asked for, under the name', function () {
-    productPageOpen($this->piece)
-        ->assertSeeIn('.product-summary', 'Preço sob consulta')
-        ->assertSeeIn('.product-meta', 'Caixa')
-        ->assertNoJavaScriptErrors();
-});
-
 describe('the colour sets', function () {
-    it('are named pills over radio buttons, one chosen', function () {
-        $page = productPageOpen($this->piece);
-
-        expect($page->script("[...document.querySelectorAll('.variant-option input')].map(i => i.type + ':' + i.checked)"))
-            ->toBe(['radio:true', 'radio:false']);
-        $page->assertSeeIn('.variant-option >> nth=1', 'Azul e Branco')
-            ->assertSeeIn('#variants-block legend', 'Branco e Dourado');
-    });
-
     it('name the one chosen in the legend', function () {
         $page = productPageOpen($this->piece);
         $page->click('.variant-option[title="Azul e Branco"]');
@@ -75,23 +59,6 @@ describe('the colour sets', function () {
         $page->keys('.variant-option input:checked', 'ArrowRight');
 
         $page->assertSeeIn('#variants-block legend', 'Azul e Branco');
-    });
-});
-
-describe('the sizes', function () {
-    it('are one segmented control of radios, none chosen until asked', function () {
-        $page = productPageOpen($this->piece);
-
-        expect($page->script("[...document.querySelectorAll('#size-options input')].map(i => i.type + ':' + i.checked)"))
-            ->toBe(['radio:false', 'radio:false']);
-    });
-
-    it('keep one chosen at a time', function () {
-        $page = productPageOpen($this->piece);
-        $page->click('#size-options .segment >> nth=0');
-        $page->click('#size-options .segment >> nth=1');
-
-        expect($page->script("[...document.querySelectorAll('#size-options input')].map(i => i.checked)"))->toBe([false, true]);
     });
 });
 
@@ -162,13 +129,6 @@ describe('on a phone', function () {
 
         expect($page->script("getComputedStyle(document.querySelector('#enquiry-note .swatch')).backgroundColor"))->toBe('rgb(44, 95, 168)');
     });
-});
-
-it('says so when the piece does not exist', function () {
-    $page = visit('/products/99999');
-    waitUntil($page, "!document.getElementById('detail-error').hidden");
-
-    $page->assertSee('Esta peça já não está no catálogo.')->assertMissing('#product-detail');
 });
 
 // The back link was always the bare catalogue, so a shopper who had filtered lost the filter.

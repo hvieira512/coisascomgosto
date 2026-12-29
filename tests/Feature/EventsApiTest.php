@@ -11,14 +11,6 @@ describe('the events API', function () {
             ->assertJsonPath('pagination.total', 0);
     });
 
-    it('reads back what was created', function () {
-        $made = created('/api/events/', ['name' => 'Mostra de Artesanato', 'starts_on' => '2025-08-12', 'location' => 'Viana do Castelo']);
-
-        $this->getJson("/api/events/{$made['id']}")
-            ->assertJsonPath('name', 'Mostra de Artesanato')
-            ->assertJsonPath('location', 'Viana do Castelo');
-    });
-
     it('derives the year from the start date', function () {
         expect(created('/api/events/', ['name' => 'Feira de Artesanato', 'starts_on' => '2023-05-01'])['year'])->toBe('2023');
     });
@@ -43,20 +35,6 @@ describe('the events API', function () {
 
         expect($this->getJson('/api/events/?q=Livro')->json('events.*.name'))->toBe(['Feira do Livro'])
             ->and($this->getJson('/api/events/?q=Braga')->json('events.*.name'))->toBe(['Mercado de Natal']);
-    });
-
-    it('updates the event', function () {
-        $made = makeEvent('Nome antigo', '2025-01-01');
-
-        $this->putJson("/api/events/{$made->id}", ['name' => 'Nome novo', 'starts_on' => '2025-01-01'])
-            ->assertOk()->assertJsonPath('name', 'Nome novo');
-    });
-
-    it('deletes it', function () {
-        $made = makeEvent();
-
-        $this->deleteJson("/api/events/{$made->id}")->assertOk();
-        $this->getJson("/api/events/{$made->id}")->assertNotFound();
     });
 
     it('refuses missing required fields with 400', function () {

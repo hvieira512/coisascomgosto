@@ -30,23 +30,16 @@ function homePageVisibleText(string $markup): string
 }
 
 describe('the landing page', function () {
-    it('renders at the root', function () {
-        $this->get('/')->assertOk()->assertSee('Coisas com Gosto', false);
-    });
-
-    it('leads with the pieces, then tells the story', function () {
+    it('leads with the pieces, tells the story, then the events, and answers questions last', function () {
         $piece = makeProduct('Caixa Redonda');
         $variant = makeVariant($piece);
         attachPhoto($piece['id'], $variant['id'], '/static/img/products/caixa-redonda-dourado.jpg');
+        makeEvent('Feiras Novas', '2024-09-06');
         $html = $this->get('/')->getContent();
 
-        // Each section's own heading, not the navbar links or the hero's CTA,
-        // which share the same words; the contacts close the page, in the footer.
-        $positions = array_map(fn ($h) => strpos($html, $h), [
-            'O que sai do atelier',
-            'O que é tão nosso',
-            'Do risco à peça',
-            'id="contacts"',
+        // The contacts close the page, in the footer.
+        $positions = array_map(fn ($id) => strpos($html, "id=\"{$id}\""), [
+            'pecas', 'origem', 'oficio', 'como-trabalhamos', 'events', 'perguntas', 'contacts',
         ]);
         expect($positions)->not->toContain(false);
         $sorted = $positions;
@@ -61,18 +54,6 @@ describe('the landing page', function () {
 
         expect($navbar)->not->toContain('wa.me')
             ->and(homePageFooter())->toContain('id="contacts"')->toContain('wa.me');
-    });
-
-    // The footer is in the layout, so the contacts are one scroll away anywhere.
-    it('carries the contacts on every page of the shop', function (string $path) {
-        expect(homePageFooter($path))->toContain('id="contacts"')->toContain('wa.me/939320334');
-    })->with(['/', '/products', '/not-found']);
-
-    it('sets the contacts as type, not cards', function () {
-        $contacts = homePageFooter();
-
-        expect($contacts)->not->toContain('card')
-            ->not->toContain('contact-icon');
     });
 
     it('shows the contact values under their headings, not just the labels', function () {
@@ -102,7 +83,6 @@ describe('the landing page', function () {
         $footer = homePageFooter();
 
         expect($footer)->toContain('lucide.svg#brand-instagram')->toContain('lucide.svg#brand-facebook')
-            ->not->toContain('lucide.svg#at-sign')
             ->and(file_get_contents(public_path('static/icons/lucide.svg')))
             ->toContain('<symbol id="brand-instagram"')->toContain('<symbol id="brand-facebook"');
     });

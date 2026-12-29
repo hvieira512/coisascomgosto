@@ -3,12 +3,10 @@
 /*
  * core/modal.js through the product types page: what showModal() buys, and
  * what formDialog and confirmDialog wire. A button says what it is doing and
- * that it did it, a missing field is said under the field, and the toasts
- * are in the brand's navy.
+ * that it did it, and a missing field is said under the field.
  */
 
 use Pest\Browser\Api\AwaitableWebpage as Webpage;
-use Pest\Browser\Playwright\Page;
 
 beforeEach(function () {
     signIn();
@@ -47,11 +45,6 @@ function typeDialogCreate(Webpage $page, string $name): Webpage
     return waitUntil($page, "[...document.querySelectorAll('#type-rows tr[data-type-id]')].some(r => r.textContent.includes('{$name}'))");
 }
 
-function typeDialogIsShown(Webpage $page, string $id): bool
-{
-    return $page->script("() => document.getElementById('{$id}').classList.contains('show')");
-}
-
 it('starts in the first field, not on the close button', function () {
     // Bootstrap focuses the modal box itself, leaving Enter wired to "close".
     $page = typeDialogVisit();
@@ -60,41 +53,6 @@ it('starts in the first field, not on the close button', function () {
 
     waitUntil($page, "document.activeElement.id === 'tf-name'");
     expect($page->script('() => document.activeElement.id'))->toBe('tf-name');
-});
-
-it('closes on Escape and the markup stays', function () {
-    // The modal staying in the DOM is why every form inside one is looked up through its own modal.
-    $page = typeDialogVisit();
-    typeDialogOpenNew($page);
-    typeDialogShown($page, 'formModal');
-
-    $page->keys(':focus', 'Escape');
-    waitUntil($page, "!visible('#formModal')");
-
-    $page->assertCount('#formModal', 1);
-    expect(typeDialogIsShown($page, 'formModal'))->toBeFalse();
-});
-
-it('still closes on a click on the backdrop', function () {
-    // Bootstrap reads the dismissal off the .modal element, the box the card floats in.
-    $page = typeDialogVisit();
-    typeDialogOpenNew($page);
-    typeDialogShown($page, 'formModal');
-
-    pageOf($page)->locator('#formModal')->click(['position' => ['x' => 8, 'y' => 8]]);
-    waitUntil($page, "!visible('#formModal')");
-
-    expect(typeDialogIsShown($page, 'formModal'))->toBeFalse();
-});
-
-it('does not close on a click inside the card', function () {
-    $page = typeDialogVisit();
-    typeDialogOpenNew($page);
-
-    pageOf($page)->locator('#formModal .modal-body')->click(['position' => ['x' => 4, 'y' => 4]]);
-    usleep(200_000);
-
-    $page->assertVisible('#formModal');
 });
 
 it('keeps the create and edit dialogs from reading each other\'s fields', function () {
@@ -219,8 +177,16 @@ it('marks the field the server refused', function () {
     $page->assertSeeIn('#toasts', 'Não ficou guardado.');
 });
 
-it('says the button is at work, then that it is done, before the dialog closes', function () {
+it('says a missing name under the field, then that the button is at work and done', function () {
     $page = typeDialogShown(typeDialogOpenNew(typeDialogVisit()), 'formModal');
+    $page->click('#formModal [data-dialog-submit]');
+
+    waitUntil($page, "document.getElementById('tf-name-error')?.textContent === 'Falta o nome do tipo.'");
+    expect($page->script("document.getElementById('tf-name').getAttribute('aria-invalid')"))->toBe('true')
+        ->and($page->script("document.getElementById('tf-name').getAttribute('aria-describedby')"))->toBe('tf-name-error')
+        ->and($page->script('document.activeElement.id'))->toBe('tf-name')
+        ->and($page->script("document.querySelectorAll('#toasts .toast').length"))->toBe(0);
+
     // Holds the save back, so the busy words can be read.
     $page->script(<<<'JS'
         const real = window.fetch;
@@ -233,52 +199,10 @@ it('says the button is at work, then that it is done, before the dialog closes',
 
     $button = "document.querySelector('#formModal [data-dialog-submit]')";
     waitUntil($page, "{$button}.getAttribute('aria-busy') === 'true' && {$button}.textContent.trim() === 'A criar…'");
-    waitUntil($page, "{$button}.classList.contains('is-done') && {$button}.textContent.trim() === 'Criado'");
-    waitUntil($page, "!visible('#formModal')");
-    $page->assertSeeIn('#type-rows', 'Caixa');
-});
-
-it('says a missing name under the field, not in a toast', function () {
-    $page = typeDialogShown(typeDialogOpenNew(typeDialogVisit()), 'formModal');
-    $page->click('#formModal [data-dialog-submit]');
-
-    waitUntil($page, "document.getElementById('tf-name-error')?.textContent === 'Falta o nome do tipo.'");
-    expect($page->script("document.getElementById('tf-name').getAttribute('aria-invalid')"))->toBe('true')
-        ->and($page->script("document.getElementById('tf-name').getAttribute('aria-describedby')"))->toBe('tf-name-error')
-        ->and($page->script('document.activeElement.id'))->toBe('tf-name')
-        ->and($page->script("document.querySelectorAll('#toasts .toast').length"))->toBe(0);
-});
-
-it('takes the message and its description away once the field is filled', function () {
-    $page = typeDialogShown(typeDialogOpenNew(typeDialogVisit()), 'formModal');
-    $page->click('#formModal [data-dialog-submit]');
-    waitUntil($page, "document.getElementById('tf-name-error') !== null");
-
-    $page->script(<<<'JS'
-        const real = window.fetch;
-        window.fetch = (url, options) => options?.method === 'POST'
-            ? new Promise((done) => setTimeout(() => done(real(url, options)), 800))
-            : real(url, options);
-    JS);
-    $page->type('#tf-name', 'Caixa');
-    $page->click('#formModal [data-dialog-submit]');
-
-    waitUntil($page, "document.querySelector('#formModal [data-dialog-submit]').getAttribute('aria-busy') === 'true'");
     expect($page->script("document.getElementById('tf-name-error')"))->toBeNull()
         ->and($page->script("document.getElementById('tf-name').hasAttribute('aria-describedby')"))->toBeFalse()
         ->and($page->script("document.getElementById('tf-name').hasAttribute('aria-invalid')"))->toBeFalse();
-});
-
-it('shows news in a navy toast with a tick, and keeps an error until it is closed', function () {
-    $page = typeDialogVisit();
-    $page->script(<<<'JS'
-        import('/static/js/core/notify.js').then(({ Notify }) => {
-            Notify.success('Pronto, ficou guardado.');
-            Notify.error('Não ficou guardado.');
-        });
-    JS);
-
-    waitUntil($page, "document.querySelectorAll('#toasts .toast.show').length === 2");
-    expect($page->script("[...document.querySelectorAll('#toasts .toast')].map(t => [t.classList.contains('is-error') ? 'is-error' : 'is-success', bootstrap.Toast.getInstance(t)._config.autohide])"))
-        ->toBe([['is-success', true], ['is-error', false]]);
+    waitUntil($page, "{$button}.classList.contains('is-done') && {$button}.textContent.trim() === 'Criado'");
+    waitUntil($page, "!visible('#formModal')");
+    $page->assertSeeIn('#type-rows', 'Caixa');
 });

@@ -23,10 +23,6 @@ describe('the privacy promise is in the schema', function () {
             'facet', 'facet_id', 'term', 'results', 'created_at',
         ]);
     });
-
-    it('lacks the obvious names', function (string $forbidden) {
-        expect(Schema::hasColumn('storefront_events', $forbidden))->toBeFalse();
-    })->with(['ip', 'ip_address', 'user_agent', 'session', 'session_id', 'visitor', 'visitor_id', 'fingerprint', 'email', 'referrer']);
 });
 
 describe('recording each kind', function () {

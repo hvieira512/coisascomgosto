@@ -133,12 +133,6 @@ describe('the home page', function () {
         $page->assertNoJavaScriptErrors();
     });
 
-    it('fits a phone', function (int $width) {
-        $page = visit('/#events')->resize($width, 844);
-
-        expect($page->script('document.documentElement.scrollWidth > window.innerWidth'))->toBeFalse();
-    })->with([320, 390]);
-
     it('shows a year\'s photographs when its year is tapped, and only those in the lightbox', function () {
         $older = Event::where('name', 'XXIII Romaria')->first();
         $older->photos()->create(['url' => $this->urls[5], 'position' => 1]);

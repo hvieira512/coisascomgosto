@@ -7,6 +7,8 @@
  * Events are inserted with explicit timestamps so a test can put one nine days ago.
  */
 
+use Illuminate\Support\Facades\DB;
+
 const ANALYTICS_URL = '/api/analytics/overview';
 
 describe('who may read it', function () {
@@ -138,7 +140,13 @@ describe('the totals', function () {
 });
 
 describe('the daily series', function () {
-    beforeEach(fn () => signIn());
+    // Both the rows and the overview read MySQL's NOW(), so the clock is frozen
+    // there: a run straddling midnight would otherwise shift every day by one.
+    beforeEach(function () {
+        signIn();
+        DB::statement('SET timestamp = UNIX_TIMESTAMP(CURDATE() + INTERVAL 12 HOUR)');
+    });
+    afterEach(fn () => DB::statement('SET timestamp = DEFAULT'));
 
     it('has one value per day in the window', function () {
         recordEvent('view', 0, ['product_id' => pieceWithVariant()['product']['id']]);

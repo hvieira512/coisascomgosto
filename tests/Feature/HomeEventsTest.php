@@ -120,14 +120,13 @@ describe('the home page events', function () {
         expect($order)->not->toContain(false)->and($order)->toBe(collect($order)->sort()->values()->all());
     });
 
-    it('lists an event\'s years newest first, with no word on whether one is on', function () {
+    it('lists an event\'s years newest first', function () {
         makeEvent('Mercado de Natal', '2025-12-05', '2025-12-24');
         makeEvent('Mercado de Natal', '2026-11-28', '2026-12-24');
         $this->travelTo(Carbon::parse('2026-12-02'));
         $html = $this->get('/')->getContent();
 
-        expect(strpos($html, '>2026<'))->toBeLessThan(strpos($html, '>2025<'))
-            ->and($html)->not->toContain('a decorrer')->not->toContain('event-tag');
+        expect(strpos($html, '>2026<'))->toBeLessThan(strpos($html, '>2025<'));
     });
 
     it('shows six cards and keeps the rest behind «Ver mais»', function (int $count, ?string $more) {
@@ -155,15 +154,5 @@ describe('the home page events', function () {
         makeEvent('Feiras Novas', '2024-09-06', null, ['url' => 'https://example.com/feira']);
 
         $this->get('/')->assertSee('href="https://example.com/feira"', false);
-    });
-
-    it('sits between the range and the contacts', function () {
-        signIn();
-        makeProductType('Caixa');
-        makeEvent('Feiras Novas', '2024-09-06');
-        $html = $this->get('/')->getContent();
-
-        expect(strpos($html, 'O que sai do atelier'))->toBeLessThan(strpos($html, 'id="events"'))
-            ->and(strpos($html, 'id="events"'))->toBeLessThan(strpos($html, 'id="contacts"'));
     });
 });

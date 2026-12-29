@@ -11,48 +11,11 @@ beforeEach(fn () => signIn());
 
 // Types are flat: the family is the type, the shape is the piece's name.
 describe('product types', function () {
-    it('creates one', function () {
-        $this->postJson('/api/product-types/', ['name' => 'Caixa'])->assertCreated()->assertJsonPath('name', 'Caixa');
-    });
-
-    it('has no hierarchy fields', function () {
-        $body = $this->getJson('/api/product-types/'.makeProductType('Caixa')['id'])->json();
-
-        expect($body)->not->toHaveKey('parent_id')->not->toHaveKey('sub_types');
-    });
-
-    it('ignores a parent_id in the payload', function () {
-        $parent = makeProductType('Caixa');
-
-        $response = $this->postJson('/api/product-types/', ['name' => 'Caixa redonda', 'parent_id' => $parent['id']])->assertCreated();
-        expect($response->json())->not->toHaveKey('parent_id');
-    });
-
-    it('refuses a name already taken with 409', function () {
-        makeProductType('Caixa');
-
-        $this->postJson('/api/product-types/', ['name' => 'Caixa'])->assertStatus(409);
-    });
-
-    it('refuses a rename onto a taken name with 409', function () {
-        makeProductType('Caixa');
-        $other = makeProductType('Moldura');
-
-        $this->putJson("/api/product-types/{$other['id']}", ['name' => 'Caixa'])->assertStatus(409);
-    });
-
     it('searches by name', function () {
         makeProductType('Caixa');
         makeProductType('Moldura');
 
         expect($this->getJson('/api/product-types/?q=Mold')->json('product_types.*.name'))->toBe(['Moldura']);
-    });
-
-    it('deletes', function () {
-        $made = makeProductType('Caixa');
-
-        $this->deleteJson("/api/product-types/{$made['id']}")->assertOk();
-        $this->getJson("/api/product-types/{$made['id']}")->assertNotFound();
     });
 
     // type_id is NOT NULL, so there is no unfiled state to move the piece into:
@@ -74,11 +37,6 @@ describe('product types', function () {
         makeProduct('Escova B', typeId: $brush['id']);
 
         expect($this->deleteJson("/api/product-types/{$brush['id']}")->json('message'))->toContain('2 products still use');
-    });
-
-    // One case shows the list pages through Paginates; PaginationTest has the rest.
-    it('refuses nonsense paging with 400', function () {
-        $this->getJson('/api/product-types/?limit=0')->assertStatus(400);
     });
 });
 

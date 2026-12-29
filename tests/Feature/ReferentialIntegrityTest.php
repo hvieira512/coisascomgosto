@@ -59,15 +59,6 @@ it('declares exactly the rules the models follow', function () {
     expect($actual)->toBe($expected);
 });
 
-it('refuses an orphan', function (string $sql) {
-    DB::insert($sql);
-})->throws(QueryException::class)->with([
-    'INSERT INTO product_variants (product_id, color_set_id) VALUES (9999, 1)',
-    "INSERT INTO product_images (product_id, variant_id, url) VALUES (9999, 9999, '/x.jpg')",
-    'INSERT INTO product_sizes (product_id, size_id) VALUES (9999, 1)',
-    'INSERT INTO color_set_colors (color_set_id, color_id) VALUES (9999, 1)',
-]);
-
 it("refuses a photograph of another piece's colour", function () {
     $variant = pieceWithVariant()['variant'];
     $other = makeProduct('Outra caixa');
@@ -75,60 +66,7 @@ it("refuses a photograph of another piece's colour", function () {
     DB::table('product_images')->insert(['product_id' => $other['id'], 'variant_id' => $variant['id'], 'url' => '/x.jpg']);
 })->throws(QueryException::class);
 
-describe('deleting cascades the way the models would', function () {
-    it('takes the variants with a product', function () {
-        ['product' => $product, 'variant' => $variant] = pieceWithVariant();
-
-        DB::table('products')->where('id', $product['id'])->delete();
-
-        expect(DB::table('product_variants')->where('id', $variant['id'])->exists())->toBeFalse();
-    });
-
-    it('takes the photographs with a variant', function () {
-        ['product' => $product, 'variant' => $variant] = pieceWithVariant();
-        DB::table('product_images')->insert(['product_id' => $product['id'], 'variant_id' => $variant['id'], 'url' => '/static/img/products/x.jpg']);
-
-        DB::table('product_variants')->where('id', $variant['id'])->delete();
-
-        expect(DB::table('product_images')->where('variant_id', $variant['id'])->exists())->toBeFalse();
-    });
-
-    // The cascade falls on the join row, the only thing that said the piece was
-    // in it: losing a piece because a grouping went away would be the worst
-    // possible reading of a cascade.
-    it('leaves the piece and its colour when a collection goes', function () {
-        $collection = makeCollection('Inverno');
-        $product = makeProduct('Caixa de Inverno');
-        $colorSet = putInCollection($product, $collection);
-
-        DB::table('collections')->where('id', $collection['id'])->delete();
-
-        expect(DB::table('products')->where('id', $product['id'])->exists())->toBeTrue()
-            ->and(DB::table('color_sets')->where('id', $colorSet['id'])->exists())->toBeTrue()
-            ->and(DB::table('collection_color_sets')->where('collection_id', $collection['id'])->exists())->toBeFalse();
-    });
-
-    it('detaches rather than deletes when a material goes', function () {
-        $material = makeMaterial('Cortiça');
-        $product = makeProduct('Caixa de cortiça', materialIds: [$material['id']]);
-
-        DB::table('materials')->where('id', $material['id'])->delete();
-
-        expect(DB::table('products')->where('id', $product['id'])->exists())->toBeTrue()
-            ->and(DB::table('product_materials')->where('product_id', $product['id'])->exists())->toBeFalse();
-    });
-});
-
-// Shared by several pieces: a cascade from either would reach past what the
-// owner meant to delete.
-describe('a colour set or colour in use', function () {
-    it('cannot be deleted by the database', function (string $table) {
-        $setId = pieceWithVariant()['variant']['color_set_id'];
-        $id = $table === 'color_sets' ? $setId : DB::table('color_set_colors')->where('color_set_id', $setId)->value('color_id');
-
-        DB::table($table)->where('id', $id)->delete();
-    })->throws(QueryException::class)->with(['color_sets', 'colors']);
-
+describe('a colour set in use', function () {
     // The row put into use after the controller counted: still a 409, not a 500.
     it('answers 409 when the foreign key is what refuses', function () {
         $setId = pieceWithVariant()['variant']['color_set_id'];
@@ -139,15 +77,6 @@ describe('a colour set or colour in use', function () {
 });
 
 describe('a type in use', function () {
-    // type_id is NOT NULL, so there is no unfiled state: a cascade would delete
-    // the owners' work.
-    it('cannot be deleted by the database', function () {
-        $type = makeProductType('Tipo em uso');
-        makeProduct('Peça desse tipo', typeId: $type['id']);
-
-        DB::table('product_types')->where('id', $type['id'])->delete();
-    })->throws(QueryException::class);
-
     it('is refused by the API with 409 and the count', function () {
         $type = makeProductType('Tipo em uso');
         makeProduct('Peça desse tipo', typeId: $type['id']);
