@@ -40,7 +40,7 @@ class DatabaseSeeder extends Seeder
 
     private const CONTACT = [
         'address' => 'Rua de Cardielos, n. 222, Viana do Castelo',
-        'email' => 'geral@coisascomgosto.pt',
+        'email' => 'coisascomgosto@hotmail.com',
         'whatsapp' => '939320334',
         'maps_url' => 'https://maps.app.goo.gl/bAYkhcE3gvaKDw5W9',
         'facebook_url' => 'https://www.facebook.com/coisascomgosto.vianadocastelo/',

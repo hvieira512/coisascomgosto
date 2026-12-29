@@ -28,7 +28,7 @@
                 <div class="mb-3">
                     <label class="form-label" for="cf-email">E-mail</label>
                     <input class="form-control" id="cf-email" name="email" type="email"
-                           placeholder="geral@coisascomgosto.pt">
+                           placeholder="coisascomgosto@hotmail.com">
                 </div>
 
                 <div class="mb-4">

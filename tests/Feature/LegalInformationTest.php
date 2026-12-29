@@ -104,6 +104,6 @@ describe('the legal pages', function () {
 
         $this->get('/privacy')->assertOk()
             ->assertSee('<title>Política de privacidade · Coisas com Gosto</title>', false)
-            ->assertSee(['Fernando Teste', 'mailto:geral@coisascomgosto.pt', 'netcup', 'Backblaze B2, num centro de dados na União Europeia (Países Baixos)', 'https://www.cnpd.pt'], false);
+            ->assertSee(['Fernando Teste', 'mailto:coisascomgosto@hotmail.com', 'netcup', 'Backblaze B2, num centro de dados na União Europeia (Países Baixos)', 'https://www.cnpd.pt'], false);
     });
 });

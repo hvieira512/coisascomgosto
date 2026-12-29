@@ -9,7 +9,7 @@ describe('the contacts API', function () {
     it('serves the seeded contact details', function () {
         $this->getJson('/api/contacts/')
             ->assertJsonPath('address', 'Viana do Castelo, Portugal')
-            ->assertJsonPath('email', 'geral@coisascomgosto.pt');
+            ->assertJsonPath('email', 'coisascomgosto@hotmail.com');
     });
 
     it('seeds the socials', function () {
@@ -96,7 +96,7 @@ describe('update semantics', function () {
     it('keeps every field that is sent', function () {
         $payload = [
             'address' => 'Rua de Cardielos, n. 222',
-            'email' => 'geral@coisascomgosto.pt',
+            'email' => 'coisascomgosto@hotmail.com',
             'whatsapp' => '939320334',
             'maps_url' => 'https://maps.app.goo.gl/x',
             'facebook_url' => 'https://facebook.com/x',
