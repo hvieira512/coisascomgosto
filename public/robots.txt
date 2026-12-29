@@ -3,4 +3,4 @@ Disallow: /dashboard
 Disallow: /auth
 Disallow: /api
 
-Sitemap: https://coisascomgosto.pt/sitemap.xml
+Sitemap: https://coisascomgosto.com/sitemap.xml

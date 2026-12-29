@@ -2,12 +2,12 @@
 # Sets up a fresh Ubuntu or Debian server to run the shop, start to finish. From your own
 # machine, in the project folder:
 #
-#     ssh root@SERVER sh -s coisascomgosto.pt coisascomgosto.com < deploy/setup-server.sh
+#     ssh root@SERVER sh -s coisascomgosto.com coisascomgosto.pt < deploy/setup-server.sh
 #
 # or, on a provider whose images log you in as a sudo user instead of root
 # (OVH's Ubuntu images: `ubuntu`):
 #
-#     ssh ubuntu@SERVER sudo sh -s coisascomgosto.pt coisascomgosto.com < deploy/setup-server.sh
+#     ssh ubuntu@SERVER sudo sh -s coisascomgosto.com coisascomgosto.pt < deploy/setup-server.sh
 #
 # Installs Docker, makes a `deploy` user for the site and for the deploy job,
 # clones main under /srv, writes a .env with freshly generated secrets, starts

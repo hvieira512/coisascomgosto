@@ -7,14 +7,14 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The shop answers on www and on .com too; search engines should see one site,
- * so every other name sends the visitor to the same page on coisascomgosto.pt.
+ * The shop answers on www and on .pt too; search engines should see one site,
+ * so every other name sends the visitor to the same page on coisascomgosto.com.
  */
 class RedirectToCanonicalDomain
 {
-    private const CANONICAL = 'https://coisascomgosto.pt';
+    private const CANONICAL = 'https://coisascomgosto.com';
 
-    private const ALIASES = ['www.coisascomgosto.pt', 'coisascomgosto.com', 'www.coisascomgosto.com'];
+    private const ALIASES = ['www.coisascomgosto.com', 'coisascomgosto.pt', 'www.coisascomgosto.pt'];
 
     public function handle(Request $request, Closure $next): Response
     {

@@ -45,7 +45,7 @@ it('lists each piece\'s photographs under it, once each', function () {
 it('keeps crawlers out of the dashboard and points them at the sitemap', function () {
     $robots = file_get_contents(public_path('robots.txt'));
 
-    expect($robots)->toContain("Disallow: /dashboard\n", "Disallow: /api\n", 'Sitemap: https://coisascomgosto.pt/sitemap.xml');
+    expect($robots)->toContain("Disallow: /dashboard\n", "Disallow: /api\n", 'Sitemap: https://coisascomgosto.com/sitemap.xml');
 });
 
 // The FrankenPHP image runs with short_open_tag on, which makes Blade read a
