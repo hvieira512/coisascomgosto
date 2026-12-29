@@ -78,8 +78,14 @@ describe('the landing page', function () {
     it('shows the contact values under their headings, not just the labels', function () {
         $visible = homePageVisibleText(homePageFooter());
 
-        expect($visible)->toContain('geral@coisascomgosto.pt')->toContain('939320334')
+        expect($visible)->toContain('coisascomgosto@hotmail.com')->toContain('939320334')
             ->toContain('Fale connosco')->toContain('Siga-nos')->toContain('Viana do Castelo');
+    });
+
+    it('shows one email address, the shop\'s', function () {
+        preg_match_all('/[\w.+-]+@[\w-]+(\.[\w-]+)+/', $this->get('/')->getContent(), $found);
+
+        expect(array_unique($found[0]))->toBe(['coisascomgosto@hotmail.com']);
     });
 
     // The URL is still the link.

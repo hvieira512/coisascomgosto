@@ -22,7 +22,7 @@ class LookupSeeder extends Seeder
         DB::table('contacts')->insert([
             'id' => 1,
             'address' => 'Viana do Castelo, Portugal',
-            'email' => 'geral@coisascomgosto.pt',
+            'email' => 'coisascomgosto@hotmail.com',
             'whatsapp' => '939320334',
             'maps_url' => 'https://maps.app.goo.gl/bAYkhcE3gvaKDw5W9',
             'facebook_url' => 'https://www.facebook.com/coisascomgosto.vianadocastelo/',

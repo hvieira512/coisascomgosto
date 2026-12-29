@@ -3,7 +3,7 @@
 @section('page_title', 'Política de privacidade')
 @section('description', 'Que dados a Coisas com Gosto trata, para quê, durante quanto tempo e como exercer os seus direitos.')
 
-@php($email = $contact->email ?: 'geral@coisascomgosto.pt')
+@php($email = $contact->email ?: 'coisascomgosto@hotmail.com')
 
 @section('content')
 <section class="section">
