@@ -1,0 +1,21 @@
+# coisascomgosto.pt lapses on 28-07-2027. Pings issue #132 once it is due;
+# closing the issue silences it.
+name: pt-lapse-reminder
+
+on:
+  schedule:
+    - cron: '0 8 3 8 *'
+  workflow_dispatch:
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          [ "$(gh issue view 132 --json state -q .state)" = OPEN ] || exit 0
+          gh issue comment 132 --body "@hvieira512 coisascomgosto.pt expired on 28-07-2027: time for the checklist above. Confirm with \`whois coisascomgosto.pt\` first."
